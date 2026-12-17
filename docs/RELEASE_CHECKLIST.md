@@ -6,7 +6,7 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (district expansion: 4 houses, 6 truck bays).
+Last updated: Thu Dec 17, 2026 (RC stability pass: map boundary walls, non-collidable house signs, multiplayer and persistence test plans).
 
 ## Audit baseline (Dec 17)
 
@@ -27,6 +27,28 @@ These were all observed directly in Studio:
 
 ## Change log
 
+- **Dec 17, RC stability pass (place change only; no gameplay code changed).**
+  - **Live build checked through Open Cloud:**
+    - `GET /assets/v1/assets/93134686037234/versions` marks **version 6 as published** (`published: true`).
+    - `GET /cloud/v2/universes/10789235694/places/93134686037234` returns **`serverSize: 6`** (Max Players 6).
+  - **Recovery point:** published version 6. The Edit place matched it before the change (112 district parts, 138 descendants).
+  - **Map boundary:** `Workspace.District.Boundary` holds 4 anchored, collidable, **visible** concrete walls (`WallNorth`, `WallSouth`, `WallEast`, `WallWest`).
+    - Size: 12 studs high, 4 thick, on the baseplate edges, inner faces at ±252.
+    - Clearance: the nearest driven area is the cross street (edge z = −232), 20 studs away. Nothing invisible was added to any driving area.
+    - `District.luau` only reads `Properties`, `Destinations` and `Depot`, so the new folder is ignored by code.
+  - **House signs:** `Sign` and `SignPost` in House_01–House_04 are now `CanCollide = false`.
+    - They stay visible and anchored.
+    - The destination sign (on the house front, y 7.5–10.5) was left as it is.
+    - The speed and fall checks in `VehicleSystem` are unchanged.
+  - **Saved:** cloud **version 8**, note "RC Stability - Map Boundary Walls, Non-Collidable House Signs - December 17, 2026" (Roblox reported it truncated).
+    - Open Cloud: `versions/8`, created 2026-12-17T12:42:47Z, Approved.
+    - Version 7 (12:34:35Z) is a Team Create autosave from around a Studio crash (below).
+    - **Version 6 is still the published version; the user must publish version 8.**
+  - **Studio crash during testing:** the Moving Empire Studio instance disconnected in the middle of a Play job and reopened in Edit.
+    - The unsaved place edits were kept by Team Create.
+    - The next Play loaded the owner's real profile at once with unchanged values ($1,200, 100 XP, 4 jobs, same `foundedAt`) and no ProfileStore warnings.
+    - The unfinished job was discarded and nothing was paid for it.
+  - **Tests:** results are under "RC stability pass results" in section 5. 133/133 unit tests and the five validation commands pass.
 - **Dec 17, district expansion (place change, cloud place 93134686037234).**
   - **Recovery point:** before any district change, cloud **version 4** was saved with the note "Pre-expansion - 1 House, 2 Truck Bays - December 17, 2026". Open Cloud confirmed `assets/93134686037234/versions/4` (created 2026-12-17T07:50:21Z, moderation Approved). By the user's decision, Roblox version history replaces local `.rbxl` backups.
   - **Houses:** House_02 "Birch House" (46, −110), House_03 "Cedar House" (−46, −170) and House_04 "Elm House" (46, −170) were added, cloned from House_01.
@@ -38,7 +60,7 @@ These were all observed directly in Studio:
   - **Saved expansion:** cloud **version 6** was saved with the note "District Expansion - 4 Houses, 6 Truck Bays - December 17, 2026". Roblox reported the note as truncated.
     - Open Cloud confirmed `assets/93134686037234/versions/6` (created 2026-12-17T08:06:25Z, moderation Approved).
     - Version 5 (08:02:23Z) was not made by Claude; it is probably a Team Create autosave.
-    - **Saving does not publish.** The published version is still **version 2**, so players do not see the expansion until the user publishes.
+    - **Saving does not publish.** At that time the published version was still version 2. The user later published version 6 (see the RC stability pass entry).
   - **Code:** `DebugHooks` gained the Studio-only commands `holdProperties` and `releaseProperty`. They reserve houses under placeholder ids so that a test job lands on a chosen house. No gameplay code changed.
   - **Tests:** 133/133 unit tests pass (run twice in Play on the cloud place) and the five validation commands pass. Play results are recorded under 3.x and 5.x.
 - **Dec 17, truck-spawn obstruction fix.**
@@ -57,17 +79,17 @@ These were all observed directly in Studio:
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
 | 1.1 | Durable copy of `MovingEmpire.rbxl` | Superseded (user decision, Dec 17) | The cloud place is now the working copy; 1.3 is the recovery mechanism. The local `MovingEmpire.rbxl` was left untouched. | User | — |
-| 1.2 | Recovery point before every place edit | Verified (Dec 17) | Before a change to `Workspace.District`, save a labelled cloud version and confirm it through Open Cloud. | Claude | Version 4 (pre-expansion), confirmed before any district change |
-| 1.3 | Cloud version history | Verified (Dec 17) | Versions are listed with `GET /assets/v1/assets/93134686037234/versions`. | Claude | Versions 2 (published), 4 (pre-expansion) and 6 (expansion) |
+| 1.2 | Recovery point before every place edit | Verified (Dec 17) | Before a change to `Workspace.District`, save a labelled cloud version and confirm it through Open Cloud. | Claude | Version 4 (pre-expansion), confirmed before any district change; published version 6 before the RC stability pass |
+| 1.3 | Cloud version history | Verified (Dec 17) | Versions are listed with `GET /assets/v1/assets/93134686037234/versions`. | Claude | Versions 4 (pre-expansion), 6 (expansion, **published**) and 8 (RC stability pass) |
 | 1.4 | Code committed and reviewed | In Progress | Commit each release change on `development` after the validations and the review. Do not push. | Claude | `git log`, clean `git status` |
 
 ## 2. Private publishing and Roblox configuration
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 2.1 | Publish as a new private experience | Verified (Dec 17: placeId 93134686037234, universe 10789235694; the user confirmed Private) | The published version is 2. **Publish again** so that the expansion (version 6) reaches the private release candidate. | User | Studio lists the cloud place; user confirmation |
+| 2.1 | Publish as a new private experience | Verified (Dec 17: placeId 93134686037234, universe 10789235694; the user confirmed Private) | Open Cloud shows **version 6 published** (Dec 17). **Publish again** so that version 8 (boundary walls, sign fix) reaches the private release candidate. | User | Open Cloud `published: true` on the version |
 | 2.2 | Studio Access to API Services | Verified (Dec 17: user confirmed; Play log shows "data will be saved", backend `Access`) | — | User | Confirmed |
-| 2.3 | Server size | Not Started (**user action**) | Game Settings → Places → Configure Place → Max Players 6 (4 houses, 6 truck bays). Claude cannot change or check this setting. | User | User confirmation or screenshot |
+| 2.3 | Server size | Verified (Dec 17, Open Cloud) | Max Players 6 (4 houses, 6 truck bays), set by the user. | User | `GET /cloud/v2/universes/10789235694/places/93134686037234` → `serverSize: 6` |
 | 2.4 | Avatar / genre / devices settings | Not Started | Pick the genre. Enable Computer, Phone, Tablet, Console only after section 7 passes on them. | User | Settings screenshot |
 | 2.5 | Input Action System setting | Not Started | Confirm the G-to-drop action works in a published server. There is a button fallback if the system is missing. | Claude + User | G drop works in a published test |
 
@@ -78,10 +100,36 @@ These were all observed directly in Studio:
 | 3.1 | Profile creation | In Progress (Dec 17: the owner account's profile was created and loaded through the real store, backend `Access`; no fresh test account yet) | First join on a fresh test account. | User joins, Claude checks | DebugHooks `status`: backend `Access`, money 0, level 1 |
 | 3.2 | Money saves | Verified in Studio (real store, owner account); published server not yet | Dec 17: 4 jobs paid $1,200. A kick was followed by Play stop and Play start; the profile then reloaded with money 1200. `foundedAt` was unchanged, so the profile was not reset. During the session one autosave got a transient DataStore 502 (`UpdateAsync`, Roblox-side). ProfileStore retried and the later save succeeded. Repeat in a published server. | User + Claude | Money after rejoin matches |
 | 3.3 | XP and statistics save | Verified in Studio (real store, owner account); published server not yet | Same reload: totalXp 100 (Level 2), contractsCompleted 4, lifetimeEarnings 1200. | User + Claude | Values after rejoin match |
-| 3.4 | Session locking | Blocked | Join the same account from two servers or devices one after the other, while the first session is still open. | User | The second join waits or kicks the first; no money is lost or duplicated |
+| 3.4 | Session locking | Blocked (needs a published server and a test account; plan P-6 below) | Join the same account from two servers or devices one after the other, while the first session is still open. A Studio crash on Dec 17 did not block the next load of the owner profile, but that is not a locking test. | User | The second join waits or kicks the first; no money is lost or duplicated |
 | 3.5 | Duplicate payment prevention | Verified in Studio (mock store; Dec 17 real store: 4 jobs → exactly 4 `contract:StarterMove` ledger entries of $300, and abandons paid nothing) | Repeat in a published server: replay a completed job's actions. | Claude | One ledger entry per job (`transactions`) |
 | 3.6 | Profile load failure | Verified in Studio (fault injection), not in a published server | A failed load must keep the player out of gameplay with a clear kick message. | Claude | Kick message observed |
 | 3.7 | Migration v1→v2 | Not Started | No real v1 profiles exist yet. Confirm a fresh profile saves as version 2. | Claude | Saved profile `version = 2` |
+
+### Persistence test plan (published private server, fresh test account) — not yet run
+
+**Safety rules:**
+- Use only a **fresh test account** that has never joined, so its key `Player_<testUserId>` in `MovingEmpire_Profiles_v1` does not exist yet.
+- Never reset, delete or overwrite the owner's real profile (`Player_11787127809`), and never write to any DataStore entry.
+- If a step shows lost or duplicated data, stop and report. Do not retry destructive steps.
+
+**Preparation (user):**
+1. Publish version 8 and confirm it in Open Cloud.
+2. Give the test account access while the experience stays private (for example, add it as a collaborator). Confirm the account can join before testing.
+3. Note the test account's userId.
+
+**Reading the data:** `DebugHooks` refuses to run outside Studio. Evidence comes from:
+- the in-game HUD (money, level, XP bar);
+- a **read-only** Open Cloud call: `GET /cloud/v2/universes/10789235694/data-stores/MovingEmpire_Profiles_v1/entries/Player_<testUserId>`. Its scope is `universe-datastores.objects:read`, which the user grants. The entry is the ProfileStore wrapper; the game data is under `Data`.
+
+| # | Test | Steps | Pass when |
+|---|---|---|---|
+| P-1 | Profile creation | Test account joins the published server for the first time. | The character spawns only after loading. The HUD shows $0 and Level 1. After about 60 s (one autosave) the Open Cloud read shows the entry with `version = 2`, money 0, totalXp 0 and a `foundedAt`. |
+| P-2 | Money saving | Finish one job (+$300). Wait for an autosave, or leave the game. | The Open Cloud read shows money 300. |
+| P-3 | XP saving | Same job. | totalXp 25, Level 1 (60 XP reaches Level 2). |
+| P-4 | Completed-job statistics | Same job. | contractsCompleted 1, lifetimeEarnings 300, contractsFailed 0. |
+| P-5 | Rejoining | Leave, wait about 10 s, join again (a new server is fine). | The HUD shows $300, the same level and XP, and the same `foundedAt`. A second job takes money to 600, with exactly one +300 step. |
+| P-6 | Session locking | The test account is in server A with a job in progress. Join the same account from a second device or client. Roblox ends the first session; ProfileStore hands the lock to the new server. Then finish a job in the new session. | The new session loads after A releases. It shows A's last saved money (no loss) and no duplicate +300. The Open Cloud read matches the HUD afterwards. |
+| P-7 | Owner profile untouched | Read `Player_11787127809` (read-only) before and after P-1 to P-6. | Unchanged unless the owner played in between. |
 
 ## 4. Multiplayer
 
@@ -92,6 +140,25 @@ These were all observed directly in Studio:
 | 4.3 | Another company's truck (test 11) | Not Started | Player B uses the Drive prompt or sits in A's seat. | Claude | Ejected with "That's not your truck." |
 | 4.4 | Disconnect during a shared session | Not Started | A leaves mid-job while B keeps working. | Claude | A's truck, boxes and house released; B unaffected |
 | 4.5 | Store page wording | Not Started | Do not advertise multiplayer until 4.1–4.4 are Verified. | Claude | Description reviewed |
+
+### Multiplayer test plan — not yet run; nothing here is Verified
+
+**Setup:**
+- Studio → Test → Clients and Servers → 2 players, on the version 8 place.
+- Local test players have userIds −1 and −2, so they use their own profile keys and never touch the owner's profile.
+- Server-side checks use `ServerStorage.MovingEmpireDebug` (`status`, `transactions`) and the `OwnerUserId`, `ContractId`, `ItemState`, `ActiveOwnerUserId` and `ActiveContractId` attributes.
+- Then repeat MP-1, MP-5 and MP-8 in the published server with two real accounts.
+
+| # | Test | Steps | Pass when |
+|---|---|---|---|
+| MP-1 | Two simultaneous jobs (4.1) | A and B accept within a few seconds of each other, and both finish. | Two trucks in two different bays (Spot1, Spot2) and two different houses reserved. Each player is paid $300 and 25 XP **once** (one `transactions` entry each). New offers appear for both. |
+| MP-2 | Independent property reservations | A accepts, then B accepts. A abandons (two taps); B keeps working. Then A accepts again. | B never gets A's house while A holds it. A's abandon clears only A's house attributes; B's house, truck and boxes are unchanged. |
+| MP-3 | Box ownership (4.2) | B walks to A's boxes. B's client then fires `FurnitureAction` pickup, load and drop with A's item id (Client `execute_luau`). | No prompt is shown to B on A's boxes. The server refuses every action, and A's box keeps its `ItemState`, position and owner. |
+| MP-4 | Truck ownership (4.3) | B uses the Drive prompt on A's truck, then tries to sit in A's seat, then tries to load B's own box into A's slots. | B is refused or ejected with "That's not your truck." No B box ends up in A's truck, and A's driving is unaffected. |
+| MP-5 | Simultaneous destination use (5.5) | Both trucks park on the Oak Street Home pad and unload at the same time. | Both trucks fit. Each delivery counts only for its own job; both finish and are paid once. Note any blocking or physics trouble on the pad. |
+| MP-6 | Dropped-box overlap | A and B both drop a box (G) on the same spot, then each picks up again. | Nothing is flung off the pad. Each player can pick up only their own box, and delivered counts stay correct. |
+| MP-7 | Truck reset interactions | (a) B parks on A's bay (Spot1). On the server, move A's truck below y −50 to trigger the fall reset. (b) Drive A and B into each other at speed. | (a) Record what happens. The fall reset ignores bay occupancy, so overlap or flinging is possible; if it occurs, log it as a launch-blocking bug. A's cargo stays loaded. (b) No speed-check reset unless a truck really jumps; both trucks still drivable. |
+| MP-8 | One player disconnects (4.4) | A leaves (closes the client) mid-job with boxes loaded. B continues and finishes. | Within 5 s: A's truck and boxes are gone, A's house is released and A's bay is free. B's job finishes and is paid once. A rejoins with the money A had before the job. |
 
 ## 5. District expansion (4 houses, 6 truck bays)
 
@@ -128,10 +195,33 @@ accept → correct house reserved → 3 boxes spawned at its BoxSpots → all 3 
 
 ### Findings (Dec 17)
 
-- **No map-edge barrier.** The baseplate ends at z = −256, about 24 studs south of the cross street. A truck driven off the edge is reset to its bay by the fall check. Its cargo stays loaded and the job continues. Players can still fall off on foot. Consider an invisible wall or a wider ground plane before launch.
-- **House signs are collidable beside the road.** All four signs sit at x = ±16, 4 studs outside the main road edge (x ±12), and run parallel to it. A truck that drifted off the road at about 35 studs/s hit the House_02 sign. The speed sanity check then reset the truck twice to its last good position: harmless, but jarring. Consider making the signs non-collidable.
-- **Fall reset ignores bay occupancy.** The reset teleports to the truck's own bay without an occupancy check. With several players a fallen truck could land on another truck. This needs a multiplayer test (4.x).
+- **No map-edge barrier — fixed in version 8 (boundary walls).** The baseplate ends at z = −256, about 24 studs south of the cross street. A truck driven off the edge was reset to its bay by the fall check, with its cargo still loaded. Players could also fall off on foot. The walls now stop both.
+- **House signs were collidable beside the road — fixed in version 8.** All four signs sit at x = ±16, 4 studs outside the main road edge (x ±12). A truck that drifted off the road hit the House_02 sign, and the speed sanity check reset it twice. Signs and posts are now non-collidable.
+- **Fall reset ignores bay occupancy.** The reset teleports to the truck's own bay without an occupancy check. With several players a fallen truck could land on another truck. The walls make falling out of the map unlikely, but test it in MP-7 before deciding on a code change.
 - **Abandon needs two taps** ("Tap again to abandon"). This is by design; it is noted here for testers.
+
+### RC stability pass results (Studio Play, Dec 17, 1 player, real DataStore)
+
+**Physics test (Play server, test bodies only):** truck-template clones, welded into one body with friction removed, were pushed into the walls and through the sign lines. They were destroyed afterwards.
+- South wall head-on at **64 studs/s** (just under the 69 studs/s speed-check limit) and at 40: stopped, centre at z −243 at most, no climbing (max y 1.7).
+- Glancing south wall, east, west and north walls at 40: all stayed inside (|x|, |z| ≤ 247.6, max y 2.1).
+- Sign lines x = +16 and x = −16 at 30 studs/s: passed straight through, from z −85 to −120 and from −100 to −134.
+
+**Player-driven truck (keyboard input, real `VehicleSystem`):**
+- **Signs:** drove through the House_02 sign line (x ≈ 19, z ≈ −102) at a steady 40 studs/s. No slowdown and no reset.
+- **South wall, head-on:** hit at 40 studs/s and stopped at z −243, inside the wall. No reset.
+- **South wall with cargo:** in the delivery run, 3 boxes were loaded and the truck hit the wall at an angle and slid along it. **The cargo stayed Loaded** and there was no reset.
+- **No resets fired:** `[VehicleSystem] reset truck` never appeared in the console during either session. That warning prints on every reset.
+- The only slowdown came from driving into House_04's walls, which are real building geometry, as intended.
+
+**Starter loop:** House_01 job (bay Spot1).
+- Accept → 3 boxes picked up and loaded → drive → 3 unloaded and dropped on the pad → all Delivered.
+- Money $1,200 → $1,500, XP 100 → 125, contractsCompleted 4 → 5.
+- Exactly one ledger entry (`contract:StarterMove`, +300). Pass.
+
+**Not re-run in this pass:** the 6-bay sweep, abandon and disconnect regressions, and the other three houses. The change touched only signs and a new folder at the map edge (≥ 200 studs from the yard), and none of those parts are read by gameplay code. Last verified on version 6 (above).
+
+**Unit tests:** 133/133 (Play server, after the changes). **Validation:** all five commands pass.
 
 ## 6. First-time player experience
 
