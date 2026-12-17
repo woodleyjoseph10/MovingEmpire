@@ -1,0 +1,86 @@
+--!strict
+-- Studio-only test hooks. Creates ServerStorage.MovingEmpireDebug (a BindableFunction) so a
+-- tester can drive server systems from the Studio command bar or MCP during Play.
+-- ServerStorage never replicates and BindableFunctions cannot be called by clients; install()
+-- also refuses to run outside Studio, so none of this exists on live servers.
+--
+-- Usage (server context): ServerStorage.MovingEmpireDebug:Invoke(command, ...)
+--   "status"                     -> per-player readiness, money, settings, backend state
+--   "grant", userId, amount      -> EconomySystem.grant result
+--   "spend", userId, amount      -> EconomySystem.trySpend result
+--   "transactions", userId       -> recent transactions
+--   "reload", userId             -> release and reload the profile (save/load round trip)
+--   "failLoads", enabled         -> make subsequent profile loads fail
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
+local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
+local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
+
+local DebugHooks = {}
+
+local function findPlayer(userId: unknown): Player?
+	if type(userId) ~= "number" then
+		return nil
+	end
+	return Players:GetPlayerByUserId(userId)
+end
+
+local function handle(command: unknown, a: unknown, b: unknown): unknown
+	if command == "status" then
+		local players = {}
+		for _, player in Players:GetPlayers() do
+			local data = PlayerDataSystem.getData(player)
+			table.insert(players, {
+				userId = player.UserId,
+				ready = PlayerDataSystem.isReady(player),
+				money = if data then data.money else nil,
+				settings = if data then table.clone(data.settings) else nil,
+				hasCharacter = player.Character ~= nil,
+			})
+		end
+		return { backend = ProfileRepository.getBackendState(), players = players }
+	end
+
+	if command == "failLoads" then
+		ProfileRepository.setSimulatedLoadFailure(a == true)
+		return { ok = true }
+	end
+
+	local player = findPlayer(a)
+	if player == nil then
+		return { ok = false, err = "player not found" }
+	end
+
+	if command == "grant" then
+		return EconomySystem.grant(player, b :: number, "Debug:Grant")
+	elseif command == "spend" then
+		return EconomySystem.trySpend(player, b :: number, "Debug:Spend")
+	elseif command == "transactions" then
+		return EconomySystem.getRecentTransactions(player)
+	elseif command == "reload" then
+		return { ok = PlayerDataSystem.debugReload(player) }
+	end
+	return { ok = false, err = "unknown command" }
+end
+
+function DebugHooks.install()
+	if not RunService:IsStudio() then
+		return
+	end
+	local existing = ServerStorage:FindFirstChild("MovingEmpireDebug")
+	if existing then
+		existing:Destroy()
+	end
+	local bindable = Instance.new("BindableFunction")
+	bindable.Name = "MovingEmpireDebug"
+	bindable.OnInvoke = handle
+	bindable.Parent = ServerStorage
+	print("[DebugHooks] Studio debug hooks installed at ServerStorage.MovingEmpireDebug")
+end
+
+return DebugHooks
