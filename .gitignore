@@ -22,3 +22,11 @@ DevPackages/
 
 # luau-lsp Roblox type definitions (downloaded, see CLAUDE.md)
 .luau-lsp/
+
+# Blender python caches
+__pycache__/
+
+# Blender preview renders and smoke-test output: re-created by the scripts in assets/blender.
+# The exported GLBs and their manifests stay tracked: they are what was uploaded to Roblox.
+assets/blender/export/**/*.png
+assets/blender/smoke/out/

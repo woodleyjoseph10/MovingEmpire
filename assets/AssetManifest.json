@@ -1,0 +1,764 @@
+{
+  "generated": "2026-12-17",
+  "creator": "user 11787127809 (Open Cloud upload, Model assets)",
+  "studioLibrary": "ServerStorage.AssetLibrary.<Folder>.<ME_Name> (MeshPart, anchored, untinted; imported facing +Z)",
+  "groups": [
+    {
+      "file": "assets/blender/export/vehicles/StarterTruck.glb",
+      "assetId": "131809162155967",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.VehicleBodies",
+      "models": [
+        {
+          "name": "ME_StarterTruck",
+          "triangles": 2632,
+          "sizeStuds": [
+            8.58,
+            9.5,
+            18.0
+          ],
+          "status": "Integrated: VehicleSystem welds it onto every spawned starter truck (Vehicles config body/bodyOffset)"
+        }
+      ]
+    },
+    {
+      "file": "assets/blender/export/vehicles/Fleet.glb",
+      "assetId": "79713666606515",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.Fleet",
+      "models": [
+        {
+          "name": "ME_CargoVan",
+          "triangles": 1744,
+          "sizeStuds": [
+            6.84,
+            7.62,
+            15.03
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_MediumTruck",
+          "triangles": 2952,
+          "sizeStuds": [
+            8.5,
+            10.9,
+            22.0
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_LargeTruck",
+          "triangles": 3684,
+          "sizeStuds": [
+            9.0,
+            12.5,
+            30.0
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        }
+      ]
+    },
+    {
+      "file": "assets/blender/export/furniture/Furniture.glb",
+      "assetId": "97475313404053",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.Furniture",
+      "models": [
+        {
+          "name": "ME_Sofa",
+          "triangles": 608,
+          "sizeStuds": [
+            7.0,
+            3.0,
+            3.0
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Armchair",
+          "triangles": 388,
+          "sizeStuds": [
+            3.4,
+            3.0,
+            3.0
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Bed",
+          "triangles": 476,
+          "sizeStuds": [
+            5.8,
+            3.6,
+            8.0
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Mattress",
+          "triangles": 388,
+          "sizeStuds": [
+            5.04,
+            0.95,
+            7.54
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Dresser",
+          "triangles": 792,
+          "sizeStuds": [
+            4.2,
+            3.65,
+            2.07
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_DiningTable",
+          "triangles": 264,
+          "sizeStuds": [
+            6.0,
+            3.0,
+            3.5
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_DiningChair",
+          "triangles": 396,
+          "sizeStuds": [
+            1.8,
+            3.925,
+            1.8
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Refrigerator",
+          "triangles": 400,
+          "sizeStuds": [
+            3.2,
+            7.0,
+            3.12
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_WashingMachine",
+          "triangles": 516,
+          "sizeStuds": [
+            2.8,
+            3.2,
+            2.89
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Desk",
+          "triangles": 526,
+          "sizeStuds": [
+            5.0,
+            3.0,
+            2.56
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Bookshelf",
+          "triangles": 892,
+          "sizeStuds": [
+            3.2,
+            6.0,
+            1.2
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_TV_Stand",
+          "triangles": 432,
+          "sizeStuds": [
+            5.0,
+            2.0,
+            1.74
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_CoffeeTable",
+          "triangles": 352,
+          "sizeStuds": [
+            4.0,
+            1.5,
+            2.2
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Nightstand",
+          "triangles": 440,
+          "sizeStuds": [
+            1.95,
+            2.21,
+            1.805
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        }
+      ]
+    },
+    {
+      "file": "assets/blender/export/furniture/Equipment.glb",
+      "assetId": "115782547849553",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.Equipment",
+      "models": [
+        {
+          "name": "ME_BoxSmall",
+          "triangles": 124,
+          "sizeStuds": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_BoxMedium",
+          "triangles": 124,
+          "sizeStuds": [
+            2.6,
+            2.6,
+            2.6
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_BoxLarge",
+          "triangles": 124,
+          "sizeStuds": [
+            3.2,
+            3.2,
+            3.2
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_HandTruck",
+          "triangles": 424,
+          "sizeStuds": [
+            2.1,
+            4.39,
+            1.83
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_FurnitureDolly",
+          "triangles": 588,
+          "sizeStuds": [
+            3.0,
+            0.592,
+            2.0
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_MovingBlanket",
+          "triangles": 320,
+          "sizeStuds": [
+            2.98,
+            0.622,
+            1.86
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_LoadingRamp",
+          "triangles": 264,
+          "sizeStuds": [
+            3.0,
+            2.206,
+            6.078
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        }
+      ]
+    },
+    {
+      "file": "assets/blender/export/buildings/Buildings.glb",
+      "assetId": "93547508682458",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.Buildings",
+      "models": [
+        {
+          "name": "ME_ApartmentTower",
+          "triangles": 2900,
+          "sizeStuds": [
+            46.2,
+            107.6,
+            44.3
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_ApartmentMidrise",
+          "triangles": 1580,
+          "sizeStuds": [
+            41.8,
+            57.45,
+            35.4
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_OfficeTower",
+          "triangles": 1970,
+          "sizeStuds": [
+            42.0,
+            160.9,
+            42.0
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_ShopRow",
+          "triangles": 1586,
+          "sizeStuds": [
+            61.4,
+            28.8,
+            30.6
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_Restaurant",
+          "triangles": 842,
+          "sizeStuds": [
+            39.5,
+            24.3,
+            39.0
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_StripMall",
+          "triangles": 1072,
+          "sizeStuds": [
+            81.4,
+            21.1,
+            40.35
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_Warehouse",
+          "triangles": 1562,
+          "sizeStuds": [
+            86.3,
+            33.85,
+            63.632
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_IndustrialShed",
+          "triangles": 1144,
+          "sizeStuds": [
+            51.2,
+            34.0,
+            44.55
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HQ_Office",
+          "triangles": 1470,
+          "sizeStuds": [
+            61.2,
+            49.5,
+            37.6
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HouseSmall_A",
+          "triangles": 690,
+          "sizeStuds": [
+            26.2,
+            20.95,
+            25.835
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HouseSmall_B",
+          "triangles": 690,
+          "sizeStuds": [
+            26.2,
+            20.95,
+            25.835
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HouseMedium_A",
+          "triangles": 1118,
+          "sizeStuds": [
+            34.587,
+            28.776,
+            35.149
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HouseMedium_B",
+          "triangles": 1118,
+          "sizeStuds": [
+            34.587,
+            28.776,
+            35.149
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HouseLarge_A",
+          "triangles": 1820,
+          "sizeStuds": [
+            42.312,
+            32.45,
+            33.957
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_HouseLarge_B",
+          "triangles": 1820,
+          "sizeStuds": [
+            42.312,
+            32.45,
+            33.957
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        }
+      ]
+    },
+    {
+      "file": "assets/blender/export/props/StreetProps.glb",
+      "assetId": "135500419600811",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.StreetProps",
+      "models": [
+        {
+          "name": "ME_StreetLight",
+          "triangles": 192,
+          "sizeStuds": [
+            1.4,
+            16.0,
+            6.8
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_TrafficLight",
+          "triangles": 596,
+          "sizeStuds": [
+            2.0,
+            13.85,
+            2.4
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_StopSign",
+          "triangles": 144,
+          "sizeStuds": [
+            2.7,
+            7.95,
+            0.325
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_StreetNameSign",
+          "triangles": 140,
+          "sizeStuds": [
+            4.2,
+            11.31,
+            4.2
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_TreeRound",
+          "triangles": 496,
+          "sizeStuds": [
+            9.121,
+            13.9,
+            8.1
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_TreePine",
+          "triangles": 108,
+          "sizeStuds": [
+            6.8,
+            16.0,
+            6.8
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_Bush",
+          "triangles": 320,
+          "sizeStuds": [
+            4.1,
+            2.85,
+            2.8
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_FenceSection",
+          "triangles": 234,
+          "sizeStuds": [
+            8.0,
+            3.24,
+            0.4
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_Mailbox",
+          "triangles": 184,
+          "sizeStuds": [
+            1.105,
+            4.95,
+            1.95
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_TrashCan",
+          "triangles": 336,
+          "sizeStuds": [
+            2.24,
+            4.05,
+            2.24
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_Bench",
+          "triangles": 156,
+          "sizeStuds": [
+            6.0,
+            3.5,
+            1.9
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_FireHydrant",
+          "triangles": 276,
+          "sizeStuds": [
+            1.34,
+            2.64,
+            1.25
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_BusStopShelter",
+          "triangles": 252,
+          "sizeStuds": [
+            10.6,
+            11.1,
+            4.85
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        },
+        {
+          "name": "ME_ParkingSign",
+          "triangles": 108,
+          "sizeStuds": [
+            1.6,
+            7.5,
+            0.325
+          ],
+          "status": "Placed: Workspace.City (FurnishInteriors/PopulateCity tools)"
+        }
+      ]
+    },
+    {
+      "file": "assets/blender/export/props/BuildingParts.glb",
+      "assetId": "110496958927920",
+      "uploaded": "2026-12-17, moderation Approved",
+      "studioFolder": "ServerStorage.AssetLibrary.BuildingParts",
+      "models": [
+        {
+          "name": "ME_DoorFront",
+          "triangles": 392,
+          "sizeStuds": [
+            4.0,
+            7.0,
+            0.5
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_DoorInterior",
+          "triangles": 192,
+          "sizeStuds": [
+            4.0,
+            7.0,
+            0.5
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_GarageDoor",
+          "triangles": 312,
+          "sizeStuds": [
+            10.0,
+            8.0,
+            0.5
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_WindowStandard",
+          "triangles": 84,
+          "sizeStuds": [
+            4.0,
+            4.0,
+            0.4
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_WindowWide",
+          "triangles": 108,
+          "sizeStuds": [
+            8.0,
+            4.0,
+            0.4
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_KitchenCounterBase",
+          "triangles": 108,
+          "sizeStuds": [
+            4.0,
+            3.3,
+            2.2
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_KitchenCounterSink",
+          "triangles": 360,
+          "sizeStuds": [
+            4.0,
+            4.22,
+            2.2
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_KitchenUpperCabinet",
+          "triangles": 60,
+          "sizeStuds": [
+            4.0,
+            2.6,
+            1.24
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_Stove",
+          "triangles": 508,
+          "sizeStuds": [
+            3.0,
+            4.0,
+            2.4
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_FloorLamp",
+          "triangles": 188,
+          "sizeStuds": [
+            1.9,
+            6.45,
+            1.9
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_TableLamp",
+          "triangles": 244,
+          "sizeStuds": [
+            1.4,
+            2.05,
+            1.4
+          ],
+          "status": "Imported: in AssetLibrary, not placed yet"
+        },
+        {
+          "name": "ME_CeilingLight",
+          "triangles": 166,
+          "sizeStuds": [
+            2.3,
+            0.59,
+            2.3
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Toilet",
+          "triangles": 324,
+          "sizeStuds": [
+            1.8,
+            2.66,
+            2.67
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_BathroomSink",
+          "triangles": 232,
+          "sizeStuds": [
+            3.1,
+            3.69,
+            1.835
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Bathtub",
+          "triangles": 168,
+          "sizeStuds": [
+            6.0,
+            2.44,
+            3.0
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        },
+        {
+          "name": "ME_Rug",
+          "triangles": 60,
+          "sizeStuds": [
+            6.0,
+            0.12,
+            4.0
+          ],
+          "status": "Placed: decoration in House_05/House_06 Interior (not interactive)"
+        }
+      ]
+    }
+  ],
+  "modelCount": 70
+}

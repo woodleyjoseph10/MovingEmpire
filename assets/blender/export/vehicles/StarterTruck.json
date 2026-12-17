@@ -1,0 +1,43 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_StarterTruck",
+      "triangles": 2632,
+      "size_studs_roblox": [
+        8.58,
+        9.5,
+        18.0
+      ],
+      "min_z": 0.0
+    }
+  ],
+  "origin": "template origin kept: ground under the StarterTruck template centre (not recentred)",
+  "asymmetric_feature": "driver seat, steering wheel and half-lowered driver window on Roblox -X; fuel tank on -X, battery box on +X; cab at Roblox -Z (front), open cargo door at Roblox +Z (rear)",
+  "cargo_floor_top_y": 2.1,
+  "wheel_centres_roblox": [
+    [
+      -3.6,
+      1.5,
+      -6
+    ],
+    [
+      3.6,
+      1.5,
+      -6
+    ],
+    [
+      -3.6,
+      1.5,
+      5.5
+    ],
+    [
+      3.6,
+      1.5,
+      5.5
+    ]
+  ],
+  "wheel_radius": 1.5,
+  "wheel_width": 1.2
+}

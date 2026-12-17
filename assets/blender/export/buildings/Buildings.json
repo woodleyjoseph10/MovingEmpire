@@ -1,0 +1,156 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_ApartmentTower",
+      "triangles": 2900,
+      "size_studs_roblox": [
+        46.2,
+        107.6,
+        44.3
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ApartmentMidrise",
+      "triangles": 1580,
+      "size_studs_roblox": [
+        41.8,
+        57.45,
+        35.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_OfficeTower",
+      "triangles": 1970,
+      "size_studs_roblox": [
+        42.0,
+        160.9,
+        42.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ShopRow",
+      "triangles": 1586,
+      "size_studs_roblox": [
+        61.4,
+        28.8,
+        30.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Restaurant",
+      "triangles": 842,
+      "size_studs_roblox": [
+        39.5,
+        24.3,
+        39.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_StripMall",
+      "triangles": 1072,
+      "size_studs_roblox": [
+        81.4,
+        21.1,
+        40.35
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Warehouse",
+      "triangles": 1562,
+      "size_studs_roblox": [
+        86.3,
+        33.85,
+        63.632
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_IndustrialShed",
+      "triangles": 1144,
+      "size_studs_roblox": [
+        51.2,
+        34.0,
+        44.55
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HQ_Office",
+      "triangles": 1470,
+      "size_studs_roblox": [
+        61.2,
+        49.5,
+        37.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HouseSmall_A",
+      "triangles": 690,
+      "size_studs_roblox": [
+        26.2,
+        20.95,
+        25.835
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HouseSmall_B",
+      "triangles": 690,
+      "size_studs_roblox": [
+        26.2,
+        20.95,
+        25.835
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HouseMedium_A",
+      "triangles": 1118,
+      "size_studs_roblox": [
+        34.587,
+        28.776,
+        35.149
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HouseMedium_B",
+      "triangles": 1118,
+      "size_studs_roblox": [
+        34.587,
+        28.776,
+        35.149
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HouseLarge_A",
+      "triangles": 1820,
+      "size_studs_roblox": [
+        42.312,
+        32.45,
+        33.957
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HouseLarge_B",
+      "triangles": 1820,
+      "size_studs_roblox": [
+        42.312,
+        32.45,
+        33.957
+      ],
+      "min_z": 0.0
+    }
+  ]
+}
