@@ -1,0 +1,865 @@
+{
+  "className": "Model",
+  "children": [
+    {
+      "name": "Chassis",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          6.5,
+          1,
+          16
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0.6,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2,
+          0.2,
+          0.22
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Transparency": 1
+      },
+      "children": [
+        {
+          "name": "Slot1",
+          "className": "Attachment",
+          "properties": {
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  2.5,
+                  -1
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "Slot2",
+          "className": "Attachment",
+          "properties": {
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  2.5,
+                  2.5
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "Slot3",
+          "className": "Attachment",
+          "properties": {
+            "CFrame": {
+              "CFrame": {
+                "position": [
+                  0,
+                  2.5,
+                  6
+                ],
+                "orientation": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Frame",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          7,
+          1,
+          18
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              1.6,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2,
+          0.2,
+          0.22
+        ],
+        "Material": "Metal",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "CabBack",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          7,
+          6,
+          0.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              5.1,
+              -4.25
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.13,
+          0.38,
+          0.75
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "CabRoof",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          7,
+          0.5,
+          5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              8.35,
+              -6.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.13,
+          0.38,
+          0.75
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "CabRight",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          0.4,
+          2,
+          4.5
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              3.3,
+              3.1,
+              -6.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.13,
+          0.38,
+          0.75
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "Windshield",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          7,
+          3.6,
+          0.3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              6.1,
+              -8.85
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.6,
+          0.8,
+          0.95
+        ],
+        "Material": "Glass",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Transparency": 0.55
+      }
+    },
+    {
+      "name": "Hood",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          7,
+          1.8,
+          0.6
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              3.0,
+              -8.7
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.13,
+          0.38,
+          0.75
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "BedLeft",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          0.5,
+          2,
+          13
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -3.25,
+              3.1,
+              2.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "BedRight",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          0.5,
+          2,
+          13
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              3.25,
+              3.1,
+              2.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.92,
+          0.92,
+          0.92
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "HeadlightL",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          1.2,
+          0.6,
+          0.1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -2.4,
+              3.2,
+              -9.05
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1,
+          0.95,
+          0.75
+        ],
+        "Material": "Neon",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "CanQuery": false
+      }
+    },
+    {
+      "name": "HeadlightR",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          1.2,
+          0.6,
+          0.1
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              2.4,
+              3.2,
+              -9.05
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          1,
+          0.95,
+          0.75
+        ],
+        "Material": "Neon",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "CanQuery": false
+      }
+    },
+    {
+      "name": "DriverSeat",
+      "className": "VehicleSeat",
+      "properties": {
+        "Size": [
+          2,
+          1,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -1.5,
+              2.6,
+              -6.3
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2,
+          0.2,
+          0.22
+        ],
+        "Material": "Fabric",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "MaxSpeed": 0,
+        "Torque": 0,
+        "TurnSpeed": 0,
+        "HeadsUpDisplay": false
+      }
+    },
+    {
+      "name": "WheelFL",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          1.2,
+          3,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -3.6,
+              1.5,
+              -6
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.08,
+          0.08,
+          0.08
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false
+      }
+    },
+    {
+      "name": "WheelFR",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          1.2,
+          3,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              3.6,
+              1.5,
+              -6
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.08,
+          0.08,
+          0.08
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false
+      }
+    },
+    {
+      "name": "WheelRL",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          1.2,
+          3,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              -3.6,
+              1.5,
+              5.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.08,
+          0.08,
+          0.08
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false
+      }
+    },
+    {
+      "name": "WheelRR",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          1.2,
+          3,
+          3
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              3.6,
+              1.5,
+              5.5
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.08,
+          0.08,
+          0.08
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "Shape": "Cylinder",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false
+      }
+    }
+  ]
+}

@@ -20,6 +20,9 @@
 
     "ServerStorage": {
       "$className": "ServerStorage",
+      "Templates": {
+        "$path": "assets/Templates"
+      },
       "UnitTest": {
         "$path": "tests"
       }

@@ -5,7 +5,7 @@
 -- also refuses to run outside Studio, so none of this exists on live servers.
 --
 -- Usage (server context): ServerStorage.MovingEmpireDebug:Invoke(command, ...)
---   "status"                     -> per-player readiness, money, settings, backend state
+--   "status"                     -> per-player readiness, money, settings, company, stats, backend
 --   "grant", userId, amount      -> EconomySystem.grant result
 --   "spend", userId, amount      -> EconomySystem.trySpend result
 --   "transactions", userId       -> recent transactions
@@ -40,6 +40,8 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 				ready = PlayerDataSystem.isReady(player),
 				money = if data then data.money else nil,
 				settings = if data then table.clone(data.settings) else nil,
+				company = if data then table.clone(data.company) else nil,
+				stats = if data then table.clone(data.stats) else nil,
 				hasCharacter = player.Character ~= nil,
 			})
 		end
