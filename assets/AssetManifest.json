@@ -25,7 +25,7 @@
       "file": "assets/blender/export/vehicles/Fleet.glb",
       "assetId": "79713666606515",
       "uploaded": "2026-12-17, moderation Approved",
-      "studioFolder": "ServerStorage.AssetLibrary.Fleet",
+      "studioFolder": "ServerStorage.AssetLibrary.VehicleBodies",
       "models": [
         {
           "name": "ME_CargoVan",
@@ -35,7 +35,7 @@
             7.62,
             15.03
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: fleet display at the depot (not drivable). Body ready in AssetLibrary.VehicleBodies; needs a chassis template + Vehicles entry"
         },
         {
           "name": "ME_MediumTruck",
@@ -45,7 +45,7 @@
             10.9,
             22.0
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: fleet display at the depot (not drivable). Body ready in AssetLibrary.VehicleBodies; needs a chassis template + Vehicles entry"
         },
         {
           "name": "ME_LargeTruck",
@@ -55,7 +55,7 @@
             12.5,
             30.0
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: fleet display at the depot (not drivable). Body ready in AssetLibrary.VehicleBodies; needs a chassis template + Vehicles entry"
         }
       ]
     },
@@ -221,7 +221,7 @@
             2.0,
             2.0
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment stacks (decoration, not a pickup)"
         },
         {
           "name": "ME_BoxMedium",
@@ -231,7 +231,7 @@
             2.6,
             2.6
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment stacks (decoration, not a pickup)"
         },
         {
           "name": "ME_BoxLarge",
@@ -241,7 +241,7 @@
             3.2,
             3.2
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment stacks (decoration, not a pickup)"
         },
         {
           "name": "ME_HandTruck",
@@ -251,7 +251,7 @@
             4.39,
             1.83
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment and Aspen House bedroom (decoration)"
         },
         {
           "name": "ME_FurnitureDolly",
@@ -261,7 +261,7 @@
             0.592,
             2.0
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment and Willow Cottage kitchen (decoration)"
         },
         {
           "name": "ME_MovingBlanket",
@@ -271,7 +271,7 @@
             0.622,
             1.86
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment and both job houses (decoration)"
         },
         {
           "name": "ME_LoadingRamp",
@@ -281,7 +281,7 @@
             2.206,
             6.078
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: depot equipment (decoration)"
         }
       ]
     },
@@ -527,7 +527,7 @@
             3.24,
             0.4
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: behind the depot equipment corners"
         },
         {
           "name": "ME_Mailbox",
@@ -605,7 +605,7 @@
             7.0,
             0.5
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: front door of House_05/House_06 (open, non-colliding)"
         },
         {
           "name": "ME_DoorInterior",
@@ -615,7 +615,7 @@
             7.0,
             0.5
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: open interior doors in House_05/House_06 (non-colliding)"
         },
         {
           "name": "ME_GarageDoor",
@@ -635,7 +635,7 @@
             4.0,
             0.4
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: window frames in House_05/House_06 (panes keep collision)"
         },
         {
           "name": "ME_WindowWide",
@@ -645,7 +645,7 @@
             4.0,
             0.4
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: window frames in House_05/House_06 (panes keep collision)"
         },
         {
           "name": "ME_KitchenCounterBase",
@@ -675,7 +675,7 @@
             2.6,
             1.24
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: kitchen wall cabinets in House_05/House_06"
         },
         {
           "name": "ME_Stove",
@@ -705,7 +705,7 @@
             2.05,
             1.4
           ],
-          "status": "Imported: in AssetLibrary, not placed yet"
+          "status": "Placed: nightstands in House_05/House_06"
         },
         {
           "name": "ME_CeilingLight",

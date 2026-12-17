@@ -91,11 +91,43 @@ local HOUSES: { HouseSpec } = {
 			{ "x", 15, 3, 16, INNER_T, {}, "int" }, -- kitchen | bathroom
 		},
 		rooms = {
-			{ name = "LivingRoom", x1 = -16, x2 = 3, z1 = 0, z2 = 14, floor = C.woodLight, material = Enum.Material.WoodPlanks },
-			{ name = "Hallway", x1 = -3, x2 = 3, z1 = 14, z2 = 26, floor = C.woodLight, material = Enum.Material.WoodPlanks },
+			{
+				name = "LivingRoom",
+				x1 = -16,
+				x2 = 3,
+				z1 = 0,
+				z2 = 14,
+				floor = C.woodLight,
+				material = Enum.Material.WoodPlanks,
+			},
+			{
+				name = "Hallway",
+				x1 = -3,
+				x2 = 3,
+				z1 = 14,
+				z2 = 26,
+				floor = C.woodLight,
+				material = Enum.Material.WoodPlanks,
+			},
 			{ name = "Kitchen", x1 = 3, x2 = 16, z1 = 0, z2 = 15, floor = C.tile, material = Enum.Material.Marble },
-			{ name = "Bedroom", x1 = -16, x2 = -3, z1 = 14, z2 = 26, floor = C.carpetSage, material = Enum.Material.Fabric },
-			{ name = "Bathroom", x1 = 3, x2 = 16, z1 = 15, z2 = 26, floor = C.tileBlue, material = Enum.Material.Marble },
+			{
+				name = "Bedroom",
+				x1 = -16,
+				x2 = -3,
+				z1 = 14,
+				z2 = 26,
+				floor = C.carpetSage,
+				material = Enum.Material.Fabric,
+			},
+			{
+				name = "Bathroom",
+				x1 = 3,
+				x2 = 16,
+				z1 = 15,
+				z2 = 26,
+				floor = C.tileBlue,
+				material = Enum.Material.Marble,
+			},
 		},
 		-- Box spots (local x, z): two in the living room, one at the foot of the bed. They sit on
 		-- floor that FurnishInteriors.luau keeps clear.
@@ -127,18 +159,65 @@ local HOUSES: { HouseSpec } = {
 			{ "x", 23, 4, 20, INNER_T, {}, "int" }, -- bathroom | bedroom 2
 		},
 		rooms = {
-			{ name = "LivingRoom", x1 = -20, x2 = 4, z1 = 0, z2 = 16, floor = C.woodWarm, material = Enum.Material.WoodPlanks },
-			{ name = "Hallway", x1 = -4, x2 = 4, z1 = 16, z2 = 32, floor = C.woodWarm, material = Enum.Material.WoodPlanks },
+			{
+				name = "LivingRoom",
+				x1 = -20,
+				x2 = 4,
+				z1 = 0,
+				z2 = 16,
+				floor = C.woodWarm,
+				material = Enum.Material.WoodPlanks,
+			},
+			{
+				name = "Hallway",
+				x1 = -4,
+				x2 = 4,
+				z1 = 16,
+				z2 = 32,
+				floor = C.woodWarm,
+				material = Enum.Material.WoodPlanks,
+			},
 			{ name = "Kitchen", x1 = 4, x2 = 20, z1 = 0, z2 = 16, floor = C.tile, material = Enum.Material.Marble },
-			{ name = "Bedroom", x1 = -20, x2 = -4, z1 = 16, z2 = 32, floor = C.carpetRose, material = Enum.Material.Fabric },
-			{ name = "Bathroom", x1 = 4, x2 = 20, z1 = 16, z2 = 23, floor = C.tileBlue, material = Enum.Material.Marble },
-			{ name = "Bedroom2", x1 = 4, x2 = 20, z1 = 23, z2 = 32, floor = C.carpetSage, material = Enum.Material.Fabric },
+			{
+				name = "Bedroom",
+				x1 = -20,
+				x2 = -4,
+				z1 = 16,
+				z2 = 32,
+				floor = C.carpetRose,
+				material = Enum.Material.Fabric,
+			},
+			{
+				name = "Bathroom",
+				x1 = 4,
+				x2 = 20,
+				z1 = 16,
+				z2 = 23,
+				floor = C.tileBlue,
+				material = Enum.Material.Marble,
+			},
+			{
+				name = "Bedroom2",
+				x1 = 4,
+				x2 = 20,
+				z1 = 23,
+				z2 = 32,
+				floor = C.carpetSage,
+				material = Enum.Material.Fabric,
+			},
 		},
 		spots = { Vector3.new(-6.5, 0, 4), Vector3.new(-17.5, 0, 28.5), Vector3.new(10.5, 0, 25) },
 	},
 }
 
-local function makePart(parent: Instance, name: string, cf: CFrame, size: Vector3, color: Color3, material: Enum.Material?): Part
+local function makePart(
+	parent: Instance,
+	name: string,
+	cf: CFrame,
+	size: Vector3,
+	color: Color3,
+	material: Enum.Material?
+): Part
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Anchored = true
@@ -184,9 +263,25 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 	local W, D = spec.width, spec.depth
 
 	-- Slab, lawn, walkway, porch
-	makePart(shell, "Foundation", at(0, FLOOR_TOP / 2 - 0.15, D / 2), Vector3.new(W + 1, FLOOR_TOP + 0.3, D + 1), C.concrete, Enum.Material.Concrete)
-	makePart(shell, "Lawn", at(0, 0.035, D / 2 - 4), Vector3.new(W + 16, 0.07, D + 26), Color3.fromRGB(120, 178, 84), Enum.Material.Grass).CanCollide = false
-	makePart(shell, "Walkway", at(0, 0.09, -7.25), Vector3.new(5, 0.06, 13.5), C.concrete, Enum.Material.Concrete).CanCollide = false
+	makePart(
+		shell,
+		"Foundation",
+		at(0, FLOOR_TOP / 2 - 0.15, D / 2),
+		Vector3.new(W + 1, FLOOR_TOP + 0.3, D + 1),
+		C.concrete,
+		Enum.Material.Concrete
+	)
+	makePart(
+		shell,
+		"Lawn",
+		at(0, 0.035, D / 2 - 4),
+		Vector3.new(W + 16, 0.07, D + 26),
+		Color3.fromRGB(120, 178, 84),
+		Enum.Material.Grass
+	).CanCollide =
+		false
+	makePart(shell, "Walkway", at(0, 0.09, -7.25), Vector3.new(5, 0.06, 13.5), C.concrete, Enum.Material.Concrete).CanCollide =
+		false
 	makePart(shell, "PorchStep", at(0, 0.2, -1.25), Vector3.new(8, 0.4, 2.5), C.concrete, Enum.Material.Concrete)
 
 	-- Walls
@@ -195,7 +290,15 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 		local color = if kind == "ext" then spec.wallColor else C.innerWall
 		local folder = shell
 		local base = FLOOR_TOP
-		local function piece(name: string, a: number, b: number, y1: number, y2: number, col: Color3, mat: Enum.Material?)
+		local function piece(
+			name: string,
+			a: number,
+			b: number,
+			y1: number,
+			y2: number,
+			col: Color3,
+			mat: Enum.Material?
+		)
 			if b - a < 0.05 or y2 - y1 < 0.05 then
 				return nil
 			end
@@ -222,13 +325,17 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 				local g = piece(`Window{i}_{j}`, o.lo, o.hi, o.bottom, o.top, C.glass, Enum.Material.Glass)
 				if g then
 					g.Transparency = 0.45
-					g.Size = if axis == "x" then Vector3.new(g.Size.X, g.Size.Y, 0.2) else Vector3.new(0.2, g.Size.Y, g.Size.Z)
+					g.Size = if axis == "x"
+						then Vector3.new(g.Size.X, g.Size.Y, 0.2)
+						else Vector3.new(0.2, g.Size.Y, g.Size.Z)
 					g.CastShadow = false
 				end
 				-- sill (sticks out a little on both sides)
 				local sill = piece(`Sill{i}_{j}`, o.lo - 0.3, o.hi + 0.3, o.bottom - 0.25, o.bottom, spec.trimColor)
 				if sill then
-					sill.Size = if axis == "x" then Vector3.new(sill.Size.X, sill.Size.Y, thick + 0.4) else Vector3.new(thick + 0.4, sill.Size.Y, sill.Size.Z)
+					sill.Size = if axis == "x"
+						then Vector3.new(sill.Size.X, sill.Size.Y, thick + 0.4)
+						else Vector3.new(thick + 0.4, sill.Size.Y, sill.Size.Z)
 				end
 			elseif kind == "ext" then
 				-- exterior door: frame trim and the door leaf standing open against the inside wall
@@ -240,16 +347,38 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 	end
 
 	-- Front door leaf, swung open (hinged on the left jamb, inside)
-	local leaf = makePart(shell, "FrontDoor", at(-3.2, FLOOR_TOP + 4.25, 3), Vector3.new(0.3, 8.5, 6), spec.doorColor, Enum.Material.Wood)
+	local leaf = makePart(
+		shell,
+		"FrontDoor",
+		at(-3.2, FLOOR_TOP + 4.25, 3),
+		Vector3.new(0.3, 8.5, 6),
+		spec.doorColor,
+		Enum.Material.Wood
+	)
 	leaf.CanCollide = false
-	makePart(shell, "DoorKnob", at(-3.5, FLOOR_TOP + 4, 5.4), Vector3.new(0.3, 0.4, 0.4), Color3.fromRGB(212, 180, 90), Enum.Material.Metal).CanCollide = false
+	makePart(
+		shell,
+		"DoorKnob",
+		at(-3.5, FLOOR_TOP + 4, 5.4),
+		Vector3.new(0.3, 0.4, 0.4),
+		Color3.fromRGB(212, 180, 90),
+		Enum.Material.Metal
+	).CanCollide =
+		false
 
 	-- Ceiling and gable roof (ridge parallel to the front)
 	local top = FLOOR_TOP + WALL_H
 	makePart(shell, "Ceiling", at(0, top + 0.2, D / 2), Vector3.new(W, 0.4, D), C.innerWall)
 	local rise = spec.roofRise
 	local half = D / 2 + 1.5
-	local front = makePart(shell, "RoofFront", at(0, top + 0.4 + rise / 2, -1.5 + half / 2) , Vector3.new(W + 3, rise, half), spec.roofColor, Enum.Material.Slate)
+	local front = makePart(
+		shell,
+		"RoofFront",
+		at(0, top + 0.4 + rise / 2, -1.5 + half / 2),
+		Vector3.new(W + 3, rise, half),
+		spec.roofColor,
+		Enum.Material.Slate
+	)
 	local wedgeF = Instance.new("WedgePart")
 	wedgeF.Name = "RoofFront"
 	wedgeF.Anchored = true
@@ -264,7 +393,14 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 	wedgeB.CFrame = at(0, top + 0.4 + rise / 2, D + 1.5 - half / 2) * CFrame.Angles(0, math.pi, 0)
 	wedgeB.Parent = shell
 	makePart(shell, "Fascia", at(0, top + 0.3, D / 2), Vector3.new(W + 3, 0.6, D + 3), spec.trimColor)
-	makePart(shell, "Chimney", at(W / 2 - 5, top + rise * 0.6, D * 0.7), Vector3.new(2.5, rise * 1.1, 2.5), Color3.fromRGB(150, 84, 66), Enum.Material.Brick)
+	makePart(
+		shell,
+		"Chimney",
+		at(W / 2 - 5, top + rise * 0.6, D * 0.7),
+		Vector3.new(2.5, rise * 1.1, 2.5),
+		Color3.fromRGB(150, 84, 66),
+		Enum.Material.Brick
+	)
 
 	-- Rooms: floor finish and a ceiling light each
 	for _, r in spec.rooms do
@@ -272,9 +408,23 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 		room.Name = r.name
 		room.Parent = rooms
 		local cx, cz = (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2
-		local fl = makePart(room, "Floor", at(cx, FINISH_TOP - 0.01, cz), Vector3.new(r.x2 - r.x1, 0.02, r.z2 - r.z1), r.floor, r.material)
+		local fl = makePart(
+			room,
+			"Floor",
+			at(cx, FINISH_TOP - 0.01, cz),
+			Vector3.new(r.x2 - r.x1, 0.02, r.z2 - r.z1),
+			r.floor,
+			r.material
+		)
 		fl.CanCollide = false
-		local lamp = makePart(room, "CeilingLight", at(cx, top - 0.1, cz), Vector3.new(2.4, 0.2, 2.4), C.lamp, Enum.Material.Neon)
+		local lamp = makePart(
+			room,
+			"CeilingLight",
+			at(cx, top - 0.1, cz),
+			Vector3.new(2.4, 0.2, 2.4),
+			C.lamp,
+			Enum.Material.Neon
+		)
 		lamp.Shape = Enum.PartType.Cylinder
 		lamp.Size = Vector3.new(0.2, 2.4, 2.4)
 		lamp.CFrame = at(cx, top - 0.1, cz) * CFrame.Angles(0, 0, math.rad(90))

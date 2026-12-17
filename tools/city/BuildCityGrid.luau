@@ -81,7 +81,19 @@ for _, name in { "Roads", "Intersections", "Markings", "Crosswalks", "Sidewalks"
 end
 
 local count = 0
-local function slab(folder: string, name: string, cx: number, cz: number, sx: number, sz: number, top: number, thickness: number, color: Color3, material: Enum.Material, solid: boolean): Part
+local function slab(
+	folder: string,
+	name: string,
+	cx: number,
+	cz: number,
+	sx: number,
+	sz: number,
+	top: number,
+	thickness: number,
+	color: Color3,
+	material: Enum.Material,
+	solid: boolean
+): Part
 	local p = Instance.new("Part")
 	p.Name = name
 	p.Anchored = true
@@ -142,7 +154,19 @@ local function sidewalk(name: string, minX: number, maxX: number, minZ: number, 
 	for i, s in pieces do
 		local sx, sz = s[2] - s[1], s[4] - s[3]
 		if sx > 0.5 and sz > 0.5 then
-			slab("Sidewalks", `{name}_{i}`, (s[1] + s[2]) / 2, (s[3] + s[4]) / 2, sx, sz, Y_WALK_TOP, 0.3, C.sidewalk, Enum.Material.Concrete, true)
+			slab(
+				"Sidewalks",
+				`{name}_{i}`,
+				(s[1] + s[2]) / 2,
+				(s[3] + s[4]) / 2,
+				sx,
+				sz,
+				Y_WALK_TOP,
+				0.3,
+				C.sidewalk,
+				Enum.Material.Concrete,
+				true
+			)
 		end
 	end
 end
@@ -159,13 +183,37 @@ end
 for _, x in AVENUES do
 	for _, z in STREETS do
 		if hasIntersection(x, z) then
-			slab("Intersections", `X_{x}_{z}`, x, z, ROAD_W, ROAD_W, Y_ROAD_TOP, 0.4, C.asphalt, Enum.Material.Asphalt, true)
+			slab(
+				"Intersections",
+				`X_{x}_{z}`,
+				x,
+				z,
+				ROAD_W,
+				ROAD_W,
+				Y_ROAD_TOP,
+				0.4,
+				C.asphalt,
+				Enum.Material.Asphalt,
+				true
+			)
 			-- sidewalk corners
 			for _, dx in { -1, 1 } do
 				for _, dz in { -1, 1 } do
 					local cx, cz = x + dx * (HALF + WALK_W / 2), z + dz * (HALF + WALK_W / 2)
 					if not overlapsGap(cx - 4, cx + 4, cz - 4, cz + 4) then
-						slab("Sidewalks", `Corner_{x}_{z}_{dx}_{dz}`, cx, cz, WALK_W, WALK_W, Y_WALK_TOP, 0.3, C.sidewalk, Enum.Material.Concrete, true)
+						slab(
+							"Sidewalks",
+							`Corner_{x}_{z}_{dx}_{dz}`,
+							cx,
+							cz,
+							WALK_W,
+							WALK_W,
+							Y_WALK_TOP,
+							0.3,
+							C.sidewalk,
+							Enum.Material.Concrete,
+							true
+						)
 					end
 				end
 			end
@@ -184,9 +232,33 @@ local function crosswalk(x: number, z: number, dirX: number, dirZ: number)
 	for i = 1, n do
 		local t = -HALF + (i - 0.5) * pitch
 		if dirX ~= 0 then
-			slab("Crosswalks", `CW_{x}_{z}_{dirX}_{dirZ}_{i}`, cx, z + t, depth, stripeW, Y_MARK_TOP, 0.05, C.paintWhite, Enum.Material.SmoothPlastic, false)
+			slab(
+				"Crosswalks",
+				`CW_{x}_{z}_{dirX}_{dirZ}_{i}`,
+				cx,
+				z + t,
+				depth,
+				stripeW,
+				Y_MARK_TOP,
+				0.05,
+				C.paintWhite,
+				Enum.Material.SmoothPlastic,
+				false
+			)
 		else
-			slab("Crosswalks", `CW_{x}_{z}_{dirX}_{dirZ}_{i}`, x + t, cz, stripeW, depth, Y_MARK_TOP, 0.05, C.paintWhite, Enum.Material.SmoothPlastic, false)
+			slab(
+				"Crosswalks",
+				`CW_{x}_{z}_{dirX}_{dirZ}_{i}`,
+				x + t,
+				cz,
+				stripeW,
+				depth,
+				Y_MARK_TOP,
+				0.05,
+				C.paintWhite,
+				Enum.Material.SmoothPlastic,
+				false
+			)
 		end
 	end
 end
@@ -202,7 +274,19 @@ for _, x in AVENUES do
 			slab("Roads", name, x, (a + b) / 2, ROAD_W, b - a, Y_ROAD_TOP, 0.4, C.asphalt, Enum.Material.Asphalt, true)
 			-- double yellow centre line
 			for _, o in { -0.35, 0.35 } do
-				slab("Markings", `{name}_C{o}`, x + o, (a + b) / 2, 0.3, b - a - 2, Y_MARK_TOP, 0.05, C.paintYellow, Enum.Material.SmoothPlastic, false)
+				slab(
+					"Markings",
+					`{name}_C{o}`,
+					x + o,
+					(a + b) / 2,
+					0.3,
+					b - a - 2,
+					Y_MARK_TOP,
+					0.05,
+					C.paintYellow,
+					Enum.Material.SmoothPlastic,
+					false
+				)
 			end
 			sidewalk(`Walk_{name}_W`, x - HALF - WALK_W, x - HALF, a, b)
 			sidewalk(`Walk_{name}_E`, x + HALF, x + HALF + WALK_W, a, b)
@@ -227,7 +311,19 @@ for _, z in STREETS do
 		local name = `St_{z}_{x1}_{x2}`
 		slab("Roads", name, (a + b) / 2, z, b - a, ROAD_W, Y_ROAD_TOP, 0.4, C.asphalt, Enum.Material.Asphalt, true)
 		for _, o in { -0.35, 0.35 } do
-			slab("Markings", `{name}_C{o}`, (a + b) / 2, z + o, b - a - 2, 0.3, Y_MARK_TOP, 0.05, C.paintYellow, Enum.Material.SmoothPlastic, false)
+			slab(
+				"Markings",
+				`{name}_C{o}`,
+				(a + b) / 2,
+				z + o,
+				b - a - 2,
+				0.3,
+				Y_MARK_TOP,
+				0.05,
+				C.paintYellow,
+				Enum.Material.SmoothPlastic,
+				false
+			)
 		end
 		sidewalk(`Walk_{name}_N`, a, b, z - HALF - WALK_W, z - HALF)
 		sidewalk(`Walk_{name}_S`, a, b, z + HALF, z + HALF + WALK_W)
@@ -238,7 +334,19 @@ for _, z in STREETS do
 end
 
 -- Main Street's southern segment continues north from z = -5 + 12 into the depot yard (z = 10).
-slab("Roads", "MainStreet_DepotApproach", 0, (-5 + HALF + 10) / 2, ROAD_W, 10 - (-5 + HALF), Y_ROAD_TOP, 0.4, C.asphalt, Enum.Material.Asphalt, true)
+slab(
+	"Roads",
+	"MainStreet_DepotApproach",
+	0,
+	(-5 + HALF + 10) / 2,
+	ROAD_W,
+	10 - (-5 + HALF),
+	Y_ROAD_TOP,
+	0.4,
+	C.asphalt,
+	Enum.Material.Asphalt,
+	true
+)
 
 -- 4. District ground plates (block interiors inside the sidewalks) ----------------------------
 local GROUND_COLORS = {
@@ -254,7 +362,19 @@ for i = 1, #AVENUES - 1 do
 		local cx, cz = (x1 + x2) / 2, (z1 + z2) / 2
 		local district = districtAt(cx, cz)
 		local style = GROUND_COLORS[district]
-		local plate = slab("Ground", `Block_{district}_{AVENUES[i]}_{STREETS[j]}`, cx, cz, x2 - x1, z2 - z1, Y_GROUND_TOP, 0.2, style[1], style[2], true)
+		local plate = slab(
+			"Ground",
+			`Block_{district}_{AVENUES[i]}_{STREETS[j]}`,
+			cx,
+			cz,
+			x2 - x1,
+			z2 - z1,
+			Y_GROUND_TOP,
+			0.2,
+			style[1],
+			style[2],
+			true
+		)
 		plate:SetAttribute("District", district)
 	end
 end
@@ -266,7 +386,19 @@ for _, name in { "Block_Industrial_-280_-5", "Block_Downtown_0_-5" } do
 		count -= 1
 	end
 end
-local depotPlate = slab("Ground", "Block_Industrial_DepotHQ", 0, (-5 + HALF + WALK_W + 100 - HALF - WALK_W) / 2, (280 - HALF - WALK_W) * 2, (100 - HALF - WALK_W) - (-5 + HALF + WALK_W), Y_GROUND_TOP, 0.2, C.industrial, Enum.Material.Concrete, true)
+local depotPlate = slab(
+	"Ground",
+	"Block_Industrial_DepotHQ",
+	0,
+	(-5 + HALF + WALK_W + 100 - HALF - WALK_W) / 2,
+	(280 - HALF - WALK_W) * 2,
+	(100 - HALF - WALK_W) - (-5 + HALF + WALK_W),
+	Y_GROUND_TOP,
+	0.2,
+	C.industrial,
+	Enum.Material.Concrete,
+	true
+)
 depotPlate:SetAttribute("District", "Industrial")
 
 -- The baseplate (default.project.json) provides the ground beyond the ring road.

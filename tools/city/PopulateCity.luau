@@ -56,17 +56,26 @@ local function yawToward(dir: Vector3): number
 end
 
 -- Clones a library mesh with its bounding-box bottom on `groundY`, centred at (x, z), front toward yaw.
-local function place(name: string, parent: Instance, x: number, z: number, yaw: number, groundY: number, solid: boolean): MeshPart
+local function place(
+	name: string,
+	parent: Instance,
+	x: number,
+	z: number,
+	yaw: number,
+	groundY: number,
+	solid: boolean
+): MeshPart
 	local m = mesh(name):Clone()
 	m.Anchored = true
 	m.CanTouch = false
 	m.CanCollide = solid
 	m.CanQuery = solid
-	if solid then
-		m.CollisionFidelity = Enum.CollisionFidelity.Box
-	end
 	m.CFrame = CFrame.new(x, groundY + m.Size.Y / 2, z) * CFrame.Angles(0, yaw, 0)
 	m.Parent = parent
+	if solid then
+		-- Must be set after parenting: on an unparented clone the change is silently dropped.
+		m.CollisionFidelity = Enum.CollisionFidelity.Box
+	end
 	counts[name] = (counts[name] or 0) + 1
 	return m
 end
@@ -126,10 +135,26 @@ do
 	-- Fronts face the street at z = -5 (toward -Z).
 	local hq = place("ME_HQ_Office", landmarks, -130, 48, math.pi, GROUND_TOP, true)
 	hq.Name = "MovingEmpireHQ"
-	makeSign(landmarks, "HQSign", CFrame.new(-130, hq.Size.Y + 3, 48 - hq.Size.Z / 2 + 2), Vector3.new(40, 6, 0.6), "MOVING EMPIRE HQ", BRAND_BLUE, WHITE)
+	makeSign(
+		landmarks,
+		"HQSign",
+		CFrame.new(-130, hq.Size.Y + 3, 48 - hq.Size.Z / 2 + 2),
+		Vector3.new(40, 6, 0.6),
+		"MOVING EMPIRE HQ",
+		BRAND_BLUE,
+		WHITE
+	)
 	local storage = place("ME_Warehouse", landmarks, 140, 48, math.pi, GROUND_TOP, true)
 	storage.Name = "VehicleStorage"
-	makeSign(landmarks, "StorageSign", CFrame.new(140, storage.Size.Y + 3, 48 - storage.Size.Z / 2 + 6), Vector3.new(50, 6, 0.6), "FLEET STORAGE & UPGRADES", BRAND_BLUE, WHITE)
+	makeSign(
+		landmarks,
+		"StorageSign",
+		CFrame.new(140, storage.Size.Y + 3, 48 - storage.Size.Z / 2 + 6),
+		Vector3.new(50, 6, 0.6),
+		"FLEET STORAGE & UPGRADES",
+		BRAND_BLUE,
+		WHITE
+	)
 	-- Staff parking west of the HQ: painted bays on the concrete apron.
 	local lot = Instance.new("Folder")
 	lot.Name = "HQParking"
@@ -150,26 +175,132 @@ do
 end
 
 ------------------------------------------------------------------------------------------------
+-- 1b. Fleet display: the three future trucks parked nose-to-street between the depot yard
+--     (x <= 48) and the fleet storage (x >= 97), off the trucks' route to the street.
+--     Display only: they are not drivable (no chassis template yet).
+------------------------------------------------------------------------------------------------
+local depotSkipped: { string } = {}
+do
+	local pad = Instance.new("Part")
+	pad.Name = "FleetDisplayPad"
+	pad.Anchored = true
+	pad.CanCollide = false
+	pad.CanQuery = false
+	pad.CanTouch = false
+	pad.Size = Vector3.new(42, 0.06, 40)
+	pad.CFrame = CFrame.new(73, GROUND_TOP + 0.03, 38)
+	pad.Color = Color3.fromRGB(120, 122, 126)
+	pad.Material = Enum.Material.Concrete
+	local FRONT_Z = 22
+	local trucks: { { name: string, x: number } } = {
+		{ name = "ME_CargoVan", x = 60 },
+		{ name = "ME_MediumTruck", x = 73.5 },
+		{ name = "ME_LargeTruck", x = 87.5 },
+	}
+	for _, truck in trucks do
+		local name, x = truck.name, truck.x
+		local size = mesh(name).Size
+		local z = FRONT_Z + size.Z / 2
+		if isFree(x, z, math.pi, size, 1) then
+			place(name, landmarks, x, z, math.pi, GROUND_TOP, true).Name = `Display_{name}`
+		else
+			table.insert(depotSkipped, name)
+		end
+	end
+	pad.Parent = landmarks -- after the trucks: isFree would count the pad as taken space
+	makeSign(
+		landmarks,
+		"FleetSign",
+		CFrame.new(73, 16, 56),
+		Vector3.new(34, 5, 0.6),
+		"MOVING EMPIRE FLEET",
+		BRAND_BLUE,
+		WHITE
+	)
+end
+
+------------------------------------------------------------------------------------------------
+-- 1c. Depot equipment: moving gear stacked beside the garage (x -30..30, z 66..78), outside
+--     the yard and clear of the return point. Decoration only: not collidable, not pickups.
+------------------------------------------------------------------------------------------------
+do
+	local gear = Instance.new("Folder")
+	gear.Name = "DepotEquipment"
+	gear.Parent = props
+	type Gear = { name: string, x: number, z: number, yaw: number, y: number }
+	local items: { Gear } = {}
+	local function stack(x: number, z: number, yaw: number, names: { string })
+		local y = 0
+		for _, name in names do
+			table.insert(items, { name = name, x = x, z = z, yaw = yaw, y = y })
+			y += mesh(name).Size.Y
+		end
+	end
+	stack(-42, 68, 0, { "ME_BoxLarge", "ME_BoxMedium", "ME_BoxSmall" })
+	stack(-42, 72, 0.2, { "ME_BoxLarge", "ME_BoxLarge" })
+	stack(-45.5, 70, -0.1, { "ME_BoxMedium", "ME_BoxMedium", "ME_BoxSmall" })
+	stack(-36, 70, math.pi, { "ME_LoadingRamp" })
+	stack(-39.5, 76, math.pi, { "ME_HandTruck" })
+	stack(-37, 76, math.pi, { "ME_HandTruck" })
+	stack(36, 68, 0, { "ME_FurnitureDolly", "ME_FurnitureDolly", "ME_FurnitureDolly" })
+	stack(40, 68, 0, { "ME_FurnitureDolly", "ME_MovingBlanket", "ME_MovingBlanket", "ME_MovingBlanket" })
+	stack(38, 74, math.pi / 2, { "ME_BoxLarge", "ME_BoxMedium" })
+	for _, it in items do
+		place(it.name, gear, it.x, it.z, it.yaw, GROUND_TOP + it.y, false)
+	end
+	-- A fence closes off the back of each gear corner.
+	for _, x in { -42, -34, 34, 42 } do
+		place("ME_FenceSection", gear, x, 80.5, math.pi, GROUND_TOP, false)
+	end
+end
+
+------------------------------------------------------------------------------------------------
 -- 2. District rows: each block edge gets buildings facing its street
 ------------------------------------------------------------------------------------------------
 type Catalog = { names: { string }, gap: number, setback: number, mailbox: boolean, tree: boolean }
 local CATALOGS: { [string]: Catalog } = {
 	Residential = {
-		names = { "ME_HouseSmall_A", "ME_HouseMedium_B", "ME_HouseLarge_A", "ME_HouseSmall_B", "ME_HouseMedium_A", "ME_HouseLarge_B" },
+		names = {
+			"ME_HouseSmall_A",
+			"ME_HouseMedium_B",
+			"ME_HouseLarge_A",
+			"ME_HouseSmall_B",
+			"ME_HouseMedium_A",
+			"ME_HouseLarge_B",
+		},
 		gap = 16,
 		setback = 14,
 		mailbox = true,
 		tree = true,
 	},
-	Commercial = { names = { "ME_ShopRow", "ME_Restaurant", "ME_StripMall", "ME_ShopRow", "ME_Restaurant" }, gap = 12, setback = 6, mailbox = false, tree = false },
+	Commercial = {
+		names = { "ME_ShopRow", "ME_Restaurant", "ME_StripMall", "ME_ShopRow", "ME_Restaurant" },
+		gap = 12,
+		setback = 6,
+		mailbox = false,
+		tree = false,
+	},
 	Downtown = {
-		names = { "ME_OfficeTower", "ME_ApartmentMidrise", "ME_ApartmentTower", "ME_ApartmentMidrise", "ME_OfficeTower", "ME_ApartmentTower" },
+		names = {
+			"ME_OfficeTower",
+			"ME_ApartmentMidrise",
+			"ME_ApartmentTower",
+			"ME_ApartmentMidrise",
+			"ME_OfficeTower",
+			"ME_ApartmentTower",
+		},
 		gap = 10,
 		setback = 4,
 		mailbox = false,
 		tree = false,
 	},
-	Industrial = { names = { "ME_Warehouse", "ME_IndustrialShed", "ME_IndustrialShed", "ME_Warehouse" }, gap = 18, setback = 10, mailbox = false, tree = false },
+	Industrial = {
+		names = { "ME_Warehouse", "ME_IndustrialShed", "ME_IndustrialShed", "ME_Warehouse" },
+		gap = 18,
+		setback = 10,
+		mailbox = false,
+		tree = false,
+	},
 }
 
 local function districtOf(x1: number, z1: number): string?
@@ -184,7 +315,9 @@ end
 
 -- Walk one block edge from a to b (along `along`), placing catalog items facing `out`.
 local cursorIndex: { [string]: number } = {}
-local function fillEdge(district: string, a: Vector3, b: Vector3, out: Vector3)
+-- `depth` is the block's extent behind this edge: a building deeper than that (with its setback)
+-- would reach the street on the far side, so that design is skipped on this edge.
+local function fillEdge(district: string, a: Vector3, b: Vector3, out: Vector3, depth: number)
 	local cat = CATALOGS[district]
 	local along = (b - a).Unit
 	local length = (b - a).Magnitude
@@ -198,6 +331,10 @@ local function fillEdge(district: string, a: Vector3, b: Vector3, out: Vector3)
 		local size = mesh(name).Size
 		if cursor + size.X > length - 4 then
 			break
+		end
+		if cat.setback + size.Z > depth - 4 then
+			cursorIndex[district] = i
+			continue
 		end
 		local base = a + along * (cursor + size.X / 2) - out * (cat.setback + size.Z / 2)
 		if isFree(base.X, base.Z, yaw, size, 3) then
@@ -227,10 +364,10 @@ for i = 1, #AVENUES - 1 do
 			local x1, x2 = AVENUES[i] + EDGE, AVENUES[i + 1] - EDGE
 			local z1, z2 = STREETS[j] + EDGE, STREETS[j + 1] - EDGE
 			-- north edge (street at z1, front toward -Z), south (+Z), west (-X), east (+X)
-			fillEdge(district, Vector3.new(x1, 0, z1), Vector3.new(x2, 0, z1), Vector3.new(0, 0, -1))
-			fillEdge(district, Vector3.new(x2, 0, z2), Vector3.new(x1, 0, z2), Vector3.new(0, 0, 1))
-			fillEdge(district, Vector3.new(x1, 0, z2), Vector3.new(x1, 0, z1), Vector3.new(-1, 0, 0))
-			fillEdge(district, Vector3.new(x2, 0, z1), Vector3.new(x2, 0, z2), Vector3.new(1, 0, 0))
+			fillEdge(district, Vector3.new(x1, 0, z1), Vector3.new(x2, 0, z1), Vector3.new(0, 0, -1), z2 - z1)
+			fillEdge(district, Vector3.new(x2, 0, z2), Vector3.new(x1, 0, z2), Vector3.new(0, 0, 1), z2 - z1)
+			fillEdge(district, Vector3.new(x1, 0, z2), Vector3.new(x1, 0, z1), Vector3.new(-1, 0, 0), x2 - x1)
+			fillEdge(district, Vector3.new(x2, 0, z1), Vector3.new(x2, 0, z2), Vector3.new(1, 0, 0), x2 - x1)
 		end
 	end
 	task.wait()
@@ -307,7 +444,9 @@ end
 local function decorateSide(p: Vector3, towardRoad: Vector3, along: Vector3, k: number)
 	-- Main Street (x = 0) does not run through the depot block.
 	local onMainInDepot = math.abs(p.X) < EDGE + 1 and p.Z > -5 and p.Z < 100 and towardRoad.X ~= 0
-	if onMainInDepot or inGap(p.X, p.Z) or nearIntersection(p.X, p.Z) then
+	-- The spacing loops run one step past the last avenue/street; nothing stands beyond the grid.
+	local beyond = math.abs(p.X) > AVENUES[#AVENUES] + EDGE or math.abs(p.Z) > STREETS[#STREETS] + EDGE
+	if beyond or onMainInDepot or inGap(p.X, p.Z) or nearIntersection(p.X, p.Z) then
 		return
 	end
 	local district = districtAt(p.X - towardRoad.X * 10, p.Z - towardRoad.Z * 10)
@@ -354,7 +493,8 @@ end
 
 -- Intersections: traffic lights around the depot and Main Street, stop signs elsewhere, and a
 -- street-name post on one corner of each.
-local SIGNALISED = { ["0|-5"] = true, ["0|-220"] = true, ["-280|-5"] = true, ["280|-5"] = true, ["280|100"] = true, ["0|100"] = true }
+local SIGNALISED =
+	{ ["0|-5"] = true, ["0|-220"] = true, ["-280|-5"] = true, ["280|-5"] = true, ["280|100"] = true, ["0|100"] = true }
 for _, ax in AVENUES do
 	for _, sz in STREETS do
 		if ax == 0 and sz > -5 and sz < 100 then
@@ -368,7 +508,15 @@ for _, ax in AVENUES do
 			end
 			-- face the traffic arriving along the avenue toward this corner
 			local face = Vector3.new(0, 0, c[2])
-			place(if SIGNALISED[key] then "ME_TrafficLight" else "ME_StopSign", props, px, pz, yawToward(face), WALK_TOP, false)
+			place(
+				if SIGNALISED[key] then "ME_TrafficLight" else "ME_StopSign",
+				props,
+				px,
+				pz,
+				yawToward(face),
+				WALK_TOP,
+				false
+			)
 		end
 		local nx, nz = ax + (HALF + 2), sz - (HALF + 2)
 		if not inGap(nx, nz) then
@@ -383,4 +531,7 @@ for name, n in counts do
 	table.insert(lines, `{name}={n}`)
 end
 table.sort(lines)
-return `{#buildings:GetDescendants()} building instances, {#props:GetDescendants()} prop instances\n` .. table.concat(lines, " ")
+local skipped = if #depotSkipped > 0 then `\nnot placed (space taken): {table.concat(depotSkipped, ", ")}` else ""
+return `{#buildings:GetDescendants()} building instances, {#props:GetDescendants()} prop instances\n`
+	.. table.concat(lines, " ")
+	.. skipped

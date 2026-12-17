@@ -7,6 +7,11 @@
 -- front wall on the ground, street side = local -Z. Imported meshes face +Z when unrotated; yaw
 -- turns that front toward (sin yaw, 0, cos yaw). Meshes are bottom-aligned on the floor finish.
 -- Furniture is decoration: anchored, box collision, not interactive.
+--
+-- It also dresses the shell from the same library: window frames replace the plain glass panes,
+-- the front door leaf becomes ME_DoorFront, and interior doorways get an open ME_DoorInterior.
+-- The shell's own panes and leaf stay (hidden) so BuildJobHouses.luau and this script can be
+-- re-run in either order. Doors and frames never collide: the panes keep the windows solid.
 
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -16,81 +21,111 @@ local FINISH_TOP = 0.32
 local CEILING = 12.3
 local N, E, S, W = math.pi, math.pi / 2, 0, -math.pi / 2 -- front toward -Z, +X, +Z, -X
 
-type Item = { string, number, number, number }
+-- y: height of the item's bottom above the floor finish; on: library mesh it rests on (its top).
+type Item = { name: string, x: number, z: number, yaw: number, y: number?, on: string? }
+local function I(name: string, x: number, z: number, yaw: number, y: number?, on: string?): Item
+	return { name = name, x = x, z = z, yaw = yaw, y = y, on = on }
+end
 
-local LAYOUTS: { [string]: { origin: CFrame, items: { Item }, lights: { Vector3 } } } = {
+-- An open interior door: hinge on the floor at (x, z), the leaf running from it toward `dir`
+-- (a unit vector in the house frame) for `width` studs.
+type Door = { x: number, z: number, dir: Vector3, width: number }
+
+local LAYOUTS: { [string]: { origin: CFrame, items: { Item }, doors: { Door } } } = {
 	House_05 = {
 		origin = CFrame.new(-246, 0, -150) * CFrame.Angles(0, math.rad(90), 0),
 		items = {
 			-- living room
-			{ "ME_Sofa", -10, 12.0, N },
-			{ "ME_Rug", -10, 7, S },
-			{ "ME_CoffeeTable", -10, 7, S },
-			{ "ME_TV_Stand", -10, 1.4, S },
-			{ "ME_Armchair", -14, 6, E },
-			{ "ME_FloorLamp", -14.6, 12.4, S },
+			I("ME_Sofa", -10, 12.0, N),
+			I("ME_Rug", -10, 7, S),
+			I("ME_CoffeeTable", -10, 7, S),
+			I("ME_TV_Stand", -10, 1.4, S),
+			I("ME_Armchair", -14, 6, E),
+			I("ME_FloorLamp", -14.6, 12.4, S),
 			-- kitchen: appliance and counter run along the right wall
-			{ "ME_Refrigerator", 14.4, 2.15, W },
-			{ "ME_Stove", 14.3, 5.2, W },
-			{ "ME_KitchenCounterSink", 14.3, 8.7, W },
-			{ "ME_KitchenCounterBase", 14.3, 12.7, W },
-			{ "ME_DiningTable", 8, 8, E },
-			{ "ME_DiningChair", 5.3, 6.6, E },
-			{ "ME_DiningChair", 5.3, 9.4, E },
-			{ "ME_DiningChair", 10.7, 6.6, W },
-			{ "ME_DiningChair", 10.7, 9.4, W },
+			I("ME_Refrigerator", 13.9, 2.15, W),
+			I("ME_Stove", 14.3, 5.2, W),
+			I("ME_KitchenCounterSink", 14.3, 8.7, W),
+			I("ME_KitchenCounterBase", 14.3, 12.7, W),
+			I("ME_DiningTable", 8, 8, E),
+			I("ME_DiningChair", 5.3, 6.6, E),
+			I("ME_DiningChair", 5.3, 9.4, E),
+			I("ME_DiningChair", 10.7, 6.6, W),
+			I("ME_DiningChair", 10.7, 9.4, W),
 			-- bedroom
-			{ "ME_Bed", -9.5, 18.4, S },
-			{ "ME_Nightstand", -13.8, 15.4, S },
-			{ "ME_Dresser", -14.4, 23.3, E },
+			I("ME_Bed", -9.5, 18.4, S),
+			I("ME_Nightstand", -13.8, 15.4, S),
+			I("ME_Dresser", -14.4, 23.3, E),
 			-- bathroom
-			{ "ME_Bathtub", 12.4, 23.9, N },
-			{ "ME_Toilet", 5.2, 24.3, E },
-			{ "ME_BathroomSink", 14.5, 18, W },
+			I("ME_Bathtub", 12.4, 23.9, N),
+			I("ME_Toilet", 5.2, 24.3, E),
+			I("ME_BathroomSink", 14.5, 18, W),
 			-- hallway
-			{ "ME_Bookshelf", 0, 24.8, N },
+			I("ME_Bookshelf", 0, 24.8, N),
+			-- kitchen wall cabinets over the counters; lamp on the nightstand
+			I("ME_KitchenUpperCabinet", 14.88, 8.7, W, 5.8),
+			I("ME_KitchenUpperCabinet", 14.88, 12.7, W, 5.8),
+			I("ME_TableLamp", -13.8, 15.4, S, nil, "ME_Nightstand"),
+			-- moving gear left by the crew: a dolly with a folded blanket in the kitchen corner
+			I("ME_FurnitureDolly", 5, 13.2, E),
+			I("ME_MovingBlanket", 5, 13.2, E, nil, "ME_FurnitureDolly"),
 		},
-		lights = {},
+		doors = {
+			{ x = -2.5, z = 18, dir = Vector3.new(0, 0, -1), width = 4.6 }, -- bedroom, swung into the hallway
+			{ x = 2.5, z = 18, dir = Vector3.new(0, 0, -1), width = 4.3 }, -- bathroom
+		},
 	},
 	House_06 = {
 		origin = CFrame.new(-246, 0, -70) * CFrame.Angles(0, math.rad(90), 0),
 		items = {
 			-- living room
-			{ "ME_Sofa", -13, 14.2, N },
-			{ "ME_Rug", -13, 9.5, S },
-			{ "ME_CoffeeTable", -13, 9.5, S },
-			{ "ME_TV_Stand", -13, 1.4, S },
-			{ "ME_Armchair", -18, 9, E },
-			{ "ME_Armchair", -8, 9, W },
-			{ "ME_FloorLamp", -18.6, 14.6, S },
+			I("ME_Sofa", -13, 14.2, N),
+			I("ME_Rug", -13, 9.5, S),
+			I("ME_CoffeeTable", -13, 9.5, S),
+			I("ME_TV_Stand", -13, 1.4, S),
+			I("ME_Armchair", -18, 9, E),
+			I("ME_Armchair", -8, 9, W),
+			I("ME_FloorLamp", -18.6, 14.6, S),
 			-- kitchen
-			{ "ME_Refrigerator", 18.4, 2.15, W },
-			{ "ME_Stove", 18.3, 5.2, W },
-			{ "ME_KitchenCounterSink", 18.3, 8.7, W },
-			{ "ME_KitchenCounterBase", 18.3, 12.7, W },
-			{ "ME_DiningTable", 10, 8, E },
-			{ "ME_DiningChair", 7.3, 6.6, E },
-			{ "ME_DiningChair", 7.3, 9.4, E },
-			{ "ME_DiningChair", 12.7, 6.6, W },
-			{ "ME_DiningChair", 12.7, 9.4, W },
+			I("ME_Refrigerator", 17.9, 2.15, W),
+			I("ME_Stove", 18.3, 5.2, W),
+			I("ME_KitchenCounterSink", 18.3, 8.7, W),
+			I("ME_KitchenCounterBase", 18.3, 12.7, W),
+			I("ME_DiningTable", 10, 8, E),
+			I("ME_DiningChair", 7.3, 6.6, E),
+			I("ME_DiningChair", 7.3, 9.4, E),
+			I("ME_DiningChair", 12.7, 6.6, W),
+			I("ME_DiningChair", 12.7, 9.4, W),
 			-- bedroom 1
-			{ "ME_Bed", -12, 20.4, S },
-			{ "ME_Nightstand", -16.3, 17.4, S },
-			{ "ME_Nightstand", -7.7, 17.4, S },
-			{ "ME_Dresser", -7, 30.4, N },
+			I("ME_Bed", -12, 20.4, S),
+			I("ME_Nightstand", -16.3, 17.4, S),
+			I("ME_Nightstand", -7.7, 17.4, S),
+			I("ME_Dresser", -7, 30.4, N),
 			-- bathroom
-			{ "ME_Bathtub", 16.4, 21.2, N },
-			{ "ME_Toilet", 9.5, 21.3, N },
-			{ "ME_BathroomSink", 12.5, 17.3, S },
-			{ "ME_WashingMachine", 18.4, 17.8, S },
+			I("ME_Bathtub", 16.4, 21.2, N),
+			I("ME_Toilet", 9.5, 21.3, N),
+			I("ME_BathroomSink", 12.5, 17.3, S),
+			I("ME_WashingMachine", 18.05, 17.8, S),
 			-- bedroom 2 (a home office, mid-move: mattress on the floor)
-			{ "ME_Desk", 8.5, 30.1, N },
-			{ "ME_DiningChair", 8.5, 28.0, S },
-			{ "ME_Mattress", 16, 27.6, S },
+			I("ME_Desk", 8.5, 30.1, N),
+			I("ME_DiningChair", 8.5, 28.0, S),
+			I("ME_Mattress", 16, 27.6, S),
 			-- hallway
-			{ "ME_Bookshelf", 0, 30.8, N },
+			I("ME_Bookshelf", 0, 30.8, N),
+			-- kitchen wall cabinets over the counters; lamps on the nightstands
+			I("ME_KitchenUpperCabinet", 18.88, 8.7, W, 5.8),
+			I("ME_KitchenUpperCabinet", 18.88, 12.7, W, 5.8),
+			I("ME_TableLamp", -16.3, 17.4, S, nil, "ME_Nightstand"),
+			I("ME_TableLamp", -7.7, 17.4, S, nil, "ME_Nightstand"),
+			-- moving gear: a hand truck against the bedroom wall, a blanket on the mattress
+			I("ME_HandTruck", -18.58, 24, E),
+			I("ME_MovingBlanket", 16, 27.6, S, nil, "ME_Mattress"),
 		},
-		lights = {},
+		doors = {
+			{ x = -3.5, z = 20, dir = Vector3.new(0, 0, -1), width = 4.8 }, -- bedroom 1
+			{ x = 3.5, z = 17.5, dir = Vector3.new(0, 0, -1), width = 3.8 }, -- bathroom
+			{ x = 4.4, z = 25.35, dir = Vector3.new(1, 0, 0), width = 4.8 }, -- bedroom 2, swung into the room
+		},
 	},
 }
 
@@ -120,20 +155,87 @@ for houseName, layout in LAYOUTS do
 	interior:ClearAllChildren()
 	local placed, missing = 0, {}
 	for _, item in layout.items do
-		local name, x, z, yaw = item[1], item[2], item[3], item[4]
-		local source = findMesh(name)
-		if source == nil then
-			table.insert(missing, name)
+		local source = findMesh(item.name)
+		local base = if item.on then findMesh(item.on) else nil
+		if source == nil or (item.on and base == nil) then
+			table.insert(missing, item.name)
 			continue
 		end
+		local bottom = FINISH_TOP + (item.y or 0) + (if base then base.Size.Y else 0)
 		local mesh = source:Clone()
 		mesh.Anchored = true
 		mesh.CanTouch = false
 		mesh.CanQuery = false
-		mesh.CollisionFidelity = Enum.CollisionFidelity.Box
-		mesh.CFrame = layout.origin * CFrame.new(x, FINISH_TOP + mesh.Size.Y / 2, z) * CFrame.Angles(0, yaw, 0)
+		mesh.CFrame = layout.origin
+			* CFrame.new(item.x, bottom + mesh.Size.Y / 2, item.z)
+			* CFrame.Angles(0, item.yaw, 0)
 		mesh.Parent = interior
+		mesh.CollisionFidelity = Enum.CollisionFidelity.Box -- after parenting, or it is dropped
 		placed += 1
+	end
+
+	-- Shell dressing (see the header). Window frames: Standard up to 6 studs wide, Wide above.
+	local shell = house:FindFirstChild("Shell")
+	local windowStd, windowWide = findMesh("ME_WindowStandard"), findMesh("ME_WindowWide")
+	local function decor(source: MeshPart, name: string, cf: CFrame, size: Vector3)
+		local m = source:Clone()
+		m.Name = name
+		m.Anchored = true
+		m.CanCollide = false
+		m.CanTouch = false
+		m.CanQuery = false
+		m.CastShadow = false -- daylight still reaches the rooms, as through the panes
+		m.Size = size
+		m.CFrame = cf
+		m.Parent = interior
+		placed += 1
+	end
+	if shell and windowStd and windowWide then
+		for _, pane in shell:GetChildren() do
+			if pane:IsA("BasePart") and pane.Name:match("^Window") then
+				local alongX = pane.Size.X > pane.Size.Z
+				local length = if alongX then pane.Size.X else pane.Size.Z
+				local turn = if alongX then CFrame.identity else CFrame.Angles(0, math.pi / 2, 0)
+				pane.Transparency = 1
+				decor(
+					if length > 6 then windowWide else windowStd,
+					`Frame_{pane.Name}`,
+					pane.CFrame * turn,
+					Vector3.new(length, pane.Size.Y, 0.4)
+				)
+			end
+		end
+	end
+	local frontDoor = findMesh("ME_DoorFront")
+	local leaf = shell and shell:FindFirstChild("FrontDoor")
+	if frontDoor and leaf and leaf:IsA("BasePart") then
+		-- The shell's leaf stands open along local Z; the mesh's width runs along its own X. It is
+		-- a little narrower and starts past the front wall, so it does not clip the wall's end.
+		leaf.Transparency = 1
+		local knob = shell:FindFirstChild("DoorKnob")
+		if knob and knob:IsA("BasePart") then
+			knob.Transparency = 1
+		end
+		decor(
+			frontDoor,
+			"FrontDoor",
+			leaf.CFrame * CFrame.new(0, 0, 0.6) * CFrame.Angles(0, math.pi / 2, 0),
+			Vector3.new(leaf.Size.Z - 1.2, leaf.Size.Y - 0.1, 0.3)
+		)
+	end
+	local innerDoor = findMesh("ME_DoorInterior")
+	if innerDoor then
+		for i, d in layout.doors do
+			local height = 8.3
+			local centre = Vector3.new(d.x, FINISH_TOP + height / 2, d.z) + d.dir * (d.width / 2)
+			local yaw = math.atan2(-d.dir.Z, d.dir.X) -- turns the mesh's X axis onto dir
+			decor(
+				innerDoor,
+				`Door{i}`,
+				layout.origin * CFrame.new(centre) * CFrame.Angles(0, yaw, 0),
+				Vector3.new(d.width, height, 0.3)
+			)
+		end
 	end
 	-- Swap each room's neon disc for the ceiling-light mesh; the PointLight stays on the disc.
 	local lightMesh = findMesh("ME_CeilingLight")
