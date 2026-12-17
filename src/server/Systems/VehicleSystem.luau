@@ -15,6 +15,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local BayOccupancy = require(script.Parent.Parent.Logic.BayOccupancy)
 local Janitor = require(ReplicatedStorage.Shared.Util.Janitor)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
@@ -221,15 +222,21 @@ function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { B
 	if definition == nil then
 		return nil, "no vehicle definition"
 	end
-	local spawnPart: BasePart? = nil
-	for _, candidate in spawns do
-		if occupiedSpawns[candidate] == nil then
-			spawnPart = candidate
-			break
+	-- A bay needs no active truck assigned to it AND nothing physically parked in it (another
+	-- player's truck can be left in a bay whose own truck is gone). Characters never block.
+	local characters: { Instance } = {}
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(characters, player.Character)
 		end
 	end
+	local spawnPart = BayOccupancy.choose(spawns, function(bay: BasePart): boolean
+		return occupiedSpawns[bay] ~= nil
+	end, function(bay: BasePart): boolean
+		return BayOccupancy.isBlocked(bay, characters)
+	end)
 	if spawnPart == nil then
-		return nil, "every depot parking spot is taken"
+		return nil, "every depot parking spot is taken or blocked"
 	end
 	local templates = ServerStorage:FindFirstChild("Templates")
 	local template = templates and templates:FindFirstChild(definition.template)

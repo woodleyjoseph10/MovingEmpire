@@ -6,7 +6,7 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (Phase 0 audit).
+Last updated: Thu Dec 17, 2026 (truck-spawn obstruction fix).
 
 ## Audit baseline (Dec 17)
 
@@ -25,6 +25,19 @@ These were all observed directly in Studio:
 - **Never published:** placeId 0, no Studio API access.
 - **Commits:** branch `development`, 7 commits ahead of `origin/development`, nothing pushed.
 
+## Change log
+
+- **Dec 17, truck-spawn obstruction fix.**
+  - `VehicleSystem.spawnTruck` now skips bays that are physically blocked (`Server/Logic/BayOccupancy.luau`).
+  - 133/133 unit tests pass (7 new) and the five validation commands pass.
+  - Studio Play tests A–D are recorded under 5.4.
+- **Dec 17, environment.**
+  - The Moving Empire Studio window now opens the **published** place (placeId 93134686037234, universe 10789235694), not `MovingEmpire.rbxl`.
+  - Rojo sync into it was confirmed: the new module appeared in that window.
+  - A Play session there logged "Roblox API services available - data will be saved" and the backend was `Access`. The user has not yet confirmed the API setting or the experience's privacy.
+  - The district in that window is unchanged: 74 parts, 1 house, 2 bays.
+  - The local `MovingEmpire.rbxl` was not modified (last saved Dec 17 02:13).
+
 ## 1. Place backup and version control
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
@@ -38,8 +51,8 @@ These were all observed directly in Studio:
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 2.1 | Publish as a new private experience | Not Started | File → Publish to Roblox → **new** experience, privacy Private. Do not publish over Reel Rift or Bunker Boss. | User | `list_roblox_studios` shows Moving Empire with a placeId and `persistedToCloud: true` |
-| 2.2 | Studio Access to API Services | Not Started | Game Settings → Security → enable, for this experience only. | User | Play log no longer says "Roblox API services unavailable" |
+| 2.1 | Publish as a new private experience | In Progress (published as placeId 93134686037234; Private not yet confirmed by the user) | File → Publish to Roblox → **new** experience, privacy Private. Do not publish over Reel Rift or Bunker Boss. | User | `list_roblox_studios` shows Moving Empire with a placeId and `persistedToCloud: true` |
+| 2.2 | Studio Access to API Services | In Progress (Play log on Dec 17 shows API services available, backend `Access`; awaiting user confirmation) | Game Settings → Security → enable, for this experience only. | User | Play log no longer says "Roblox API services unavailable" |
 | 2.3 | Server size | Not Started | Set Max Players to 6 (4 houses, 6 truck bays). | User | Game Settings screenshot |
 | 2.4 | Avatar / genre / devices settings | Not Started | Pick the genre. Enable Computer, Phone, Tablet, Console only after section 7 passes on them. | User | Settings screenshot |
 | 2.5 | Input Action System setting | Not Started | Confirm the G-to-drop action works in a published server. There is a button fallback if the system is missing. | Claude + User | G drop works in a published test |
@@ -48,7 +61,7 @@ These were all observed directly in Studio:
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 3.1 | Profile creation | Blocked (2.1, 2.2) | First join on a fresh test account. | User joins, Claude checks | DebugHooks `status` in Studio (or server log): backend `Access`, money 0, level 1 |
+| 3.1 | Profile creation | In Progress (Dec 17: the Studio owner account loaded through the real store, backend `Access`, money 0; no rejoin or test account yet) | First join on a fresh test account. | User joins, Claude checks | DebugHooks `status` in Studio (or server log): backend `Access`, money 0, level 1 |
 | 3.2 | Money saves | Blocked | Finish one job, leave, rejoin. | User + Claude | Money is $300 after rejoin |
 | 3.3 | XP and statistics save | Blocked | Same session as 3.2. | User + Claude | After rejoin: totalXp 25 and contractsCompleted 1 |
 | 3.4 | Session locking | Blocked | Join the same account from two servers or devices one after the other, while the first session is still open. | User | The second join waits or kicks the first; no money is lost or duplicated |
@@ -74,7 +87,7 @@ These were all observed directly in Studio:
 | 5.1 | Six truck bays | Not Started | `Depot.TruckSpawns` Spot1–Spot6 (see "Expansion spec" below). | Claude | Server log has no District warnings; screenshot |
 | 5.2 | House_02, House_03, House_04 | Not Started | Clone the House_01 layout with the required names (see spec). | Claude | `District.getProperties()` returns 4 |
 | 5.3 | Each house playable solo | Not Started | Force each house by reserving the others, then play the full job. | Claude | Paid job at each house |
-| 5.4 | Bay obstruction | Not Started | A new truck must not spawn into a bay another truck is physically parked in (code change, see spec). | Claude | Test: park A's truck in a free bay, B accepts, B's truck uses a different bay |
+| 5.4 | Bay obstruction | Verified (Studio, 1 player, 2 bays) | Done: before spawning, the bay footprint (10 studs high, starting 0.5 above the floor) is checked for collidable parts; player characters are ignored. Studio Play, Dec 17: **A** no blockers → truck in Spot1, resting at y 0.48 (no false positive). **B** an anchored stand-in truck parked in Spot1 → new truck in Spot2, stand-in untouched. **C** stand-ins in Spot1 and Spot2 → accept refused with "No truck is free right now. Try again in a moment.", house released, no boxes left, stand-ins untouched, offer still available. **D** stand-ins removed → truck in Spot1 again. Recheck with 6 bays after 5.1, and with a real second player's truck in 4.1. | Claude | Recorded above |
 | 5.5 | Destination crowding | Not Started | Up to 4 trucks at Oak Street Home. Decide: keep one shared pad, or add Destination_02 (small code change). | User decides | Decision recorded; 4.1 passes |
 
 ## 6. First-time player experience
