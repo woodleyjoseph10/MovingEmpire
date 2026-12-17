@@ -22,7 +22,7 @@ end
 local function apply(payload: Types.StateSyncPayload)
 	if payload.kind == "Full" then
 		state = payload.state
-		local all: { Types.StateSection } = { "money", "company", "settings" }
+		local all: { Types.StateSection } = { "money", "company", "settings", "contracts" }
 		StateController.Changed:Fire(payload.state, all)
 		return
 	end
@@ -44,6 +44,10 @@ local function apply(payload: Types.StateSyncPayload)
 	if patch.settings ~= nil then
 		current.settings = patch.settings
 		table.insert(changed, "settings" :: Types.StateSection)
+	end
+	if patch.contracts ~= nil then
+		current.contracts = patch.contracts
+		table.insert(changed, "contracts" :: Types.StateSection)
 	end
 	StateController.Changed:Fire(current, changed)
 end

@@ -1,0 +1,76 @@
+--!strict
+-- A world-space marker (always on top) with a label and distance readout.
+
+export type Waypoint = {
+	anchor: Part,
+	label: TextLabel,
+	distance: TextLabel,
+}
+
+local Waypoint = {}
+
+function Waypoint.create(): Waypoint
+	local anchor = Instance.new("Part")
+	anchor.Name = "MovingEmpireWaypoint"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.CanTouch = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.one
+
+	local billboard = Instance.new("BillboardGui")
+	billboard.AlwaysOnTop = true
+	billboard.Size = UDim2.fromOffset(200, 70)
+	billboard.StudsOffsetWorldSpace = Vector3.new(0, 8, 0)
+	billboard.LightInfluence = 0
+	billboard.Parent = anchor
+
+	local arrow = Instance.new("TextLabel")
+	arrow.Size = UDim2.new(1, 0, 0, 30)
+	arrow.Position = UDim2.fromOffset(0, 40)
+	arrow.BackgroundTransparency = 1
+	arrow.Font = Enum.Font.GothamBlack
+	arrow.TextSize = 30
+	arrow.TextColor3 = Color3.fromRGB(255, 210, 80)
+	arrow.TextStrokeTransparency = 0.2
+	arrow.Text = "▼"
+	arrow.Parent = billboard
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, 0, 0, 22)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.GothamBold
+	label.TextSize = 18
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0.2
+	label.Parent = billboard
+
+	local distance = Instance.new("TextLabel")
+	distance.Size = UDim2.new(1, 0, 0, 18)
+	distance.Position = UDim2.fromOffset(0, 22)
+	distance.BackgroundTransparency = 1
+	distance.Font = Enum.Font.GothamMedium
+	distance.TextSize = 15
+	distance.TextColor3 = Color3.fromRGB(230, 230, 230)
+	distance.TextStrokeTransparency = 0.3
+	distance.Parent = billboard
+
+	-- Not parented until shown.
+	return { anchor = anchor, label = label, distance = distance }
+end
+
+function Waypoint.show(waypoint: Waypoint, parent: Instance, position: Vector3, text: string, from: Vector3?)
+	waypoint.anchor.Position = position
+	waypoint.label.Text = text
+	waypoint.distance.Text = if from then `{math.floor((position - from).Magnitude)} studs` else ""
+	if waypoint.anchor.Parent ~= parent then
+		waypoint.anchor.Parent = parent
+	end
+end
+
+function Waypoint.hide(waypoint: Waypoint)
+	waypoint.anchor.Parent = nil
+end
+
+return Waypoint

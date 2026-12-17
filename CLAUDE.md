@@ -8,6 +8,7 @@ Roblox game built with Rojo. Source lives in `src/` and is mapped by `default.pr
 | `src/server`  | `ServerScriptService.Server`                    |
 | `src/client`  | `StarterPlayer.StarterPlayerScripts.Client`     |
 | `tests`       | `ServerStorage.UnitTest`                        |
+| `assets/Templates` | `ServerStorage.Templates` (furniture and vehicle models, `.model.json`) |
 | `ServerPackages` (Wally) | `ServerScriptService.ServerPackages` |
 
 `Players.CharacterAutoLoads` is `false` in the project file: characters spawn only after the player's
@@ -27,6 +28,20 @@ profile has loaded (`SpawnSystem`).
 - `EconomySystem` is the only code that changes money (it holds the single money writer from
   `PlayerDataSystem`). There is no client remote that grants or spends money.
 - Studio-only test hooks: `ServerStorage.MovingEmpireDebug` (see `src/server/Debug/DebugHooks.luau`).
+
+### Gameplay loop (M1)
+
+- The district layout (`Workspace.District`: depot, properties, destinations) is built in the place file,
+  not in Rojo. `*.rbxl` is gitignored, so `MovingEmpire.rbxl` is its only copy: back it up. Code reads it
+  only through `src/server/World/District.luau`, which documents the expected names.
+- `ContractSystem` owns contracts. Clients can only accept an offer or abandon; every later state is
+  derived on the server (`Shared.Logic.ContractLogic`), and payment happens once (`paid` flag) through
+  `EconomySystem`. XP and stats go through `CompanySystem`.
+- `FurnitureSystem` (items, carrying welds), `CargoSystem` (truck slots), `VehicleSystem` (trucks, seat
+  access, network ownership, speed sanity checks), `PropertySystem` and `DeliverySystem` are driven by
+  `InteractionSystem`, the single `FurnitureAction` handler. Clients send ids and slot numbers only,
+  never positions.
+- New furniture types: one entry in `Shared.Config.Furniture` plus a template in `assets/Templates`.
 
 ## Tests
 

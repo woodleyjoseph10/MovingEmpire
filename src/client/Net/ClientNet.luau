@@ -32,6 +32,14 @@ function ClientNet.firePlayerAction(args: Types.PlayerActionArgs)
 	getEvent(Net.Names.PlayerAction):FireServer(args)
 end
 
+function ClientNet.fireContractAction(args: Types.ContractActionArgs)
+	getEvent(Net.Names.ContractAction):FireServer(args)
+end
+
+function ClientNet.fireFurnitureAction(args: Types.FurnitureActionArgs)
+	getEvent(Net.Names.FurnitureAction):FireServer(args)
+end
+
 function ClientNet.onStateSync(handler: (payload: Types.StateSyncPayload) -> ()): RBXScriptConnection
 	return getEvent(Net.Names.StateSync).OnClientEvent:Connect(function(payload: unknown)
 		handler(payload :: Types.StateSyncPayload)
