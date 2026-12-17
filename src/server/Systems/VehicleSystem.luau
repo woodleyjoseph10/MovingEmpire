@@ -216,6 +216,42 @@ local function rig(model: Model, chassis: BasePart)
 	angular.Parent = chassis
 end
 
+-- Optional visual body (see Vehicles config): a mesh from ServerStorage.AssetLibrary.VehicleBodies,
+-- welded to the chassis after rig(). It is massless and never collides, so driving and cargo
+-- physics stay those of the template's parts, which are hidden only once the body is in place.
+-- Without the mesh the template keeps its own look.
+local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.VehicleDefinition)
+	local bodyName = definition.body
+	if bodyName == nil then
+		return
+	end
+	local library = ServerStorage:FindFirstChild("AssetLibrary")
+	local bodies = library and library:FindFirstChild("VehicleBodies")
+	local source = bodies and bodies:FindFirstChild(bodyName)
+	if source == nil or not source:IsA("BasePart") then
+		warn(`[VehicleSystem] body {bodyName} not found; the truck keeps its template parts`)
+		return
+	end
+	local body = source:Clone()
+	body.Name = "Body"
+	body.Anchored = false
+	body.Massless = true
+	body.CanCollide = false
+	body.CanQuery = false
+	body.CanTouch = false
+	body.CFrame = chassis.CFrame * (definition.bodyOffset or CFrame.identity)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = chassis
+	weld.Part1 = body
+	weld.Parent = body
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Transparency = 1
+		end
+	end
+	body.Parent = model
+end
+
 -- Spawns the starter truck for a contract at a free depot spot.
 function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { BasePart }): (Truck?, string?)
 	local definition = Vehicles.get(Vehicles.STARTER_ID)
@@ -279,6 +315,7 @@ function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { B
 	local chassisHeight = chassis.Position.Y - (boxCFrame.Position.Y - boxSize.Y / 2)
 	model:PivotTo(groundCFrame * CFrame.new(0, chassisHeight + 0.05, 0))
 	rig(model, chassis)
+	attachBody(model, chassis, definition)
 	model.Parent = getVehiclesFolder()
 
 	local truck: Truck = {
