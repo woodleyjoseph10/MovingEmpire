@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
 
 export type ProfileData = {
@@ -12,8 +13,11 @@ export type ProfileData = {
 	money: number,
 	company: {
 		name: string,
+		-- Derived from totalXp on every load and every award (Shared.Logic.Progression);
+		-- stored only so the saved profile is readable. Never set it directly.
 		level: number,
-		xp: number,
+		-- Lifetime company XP. Only CompanySystem adds to it; it is never spent.
+		totalXp: number,
 		foundedAt: number,
 	},
 	stats: {
@@ -32,10 +36,9 @@ export type ProfileData = {
 type RawTable = { [unknown]: unknown }
 
 local Schema = {
-	VERSION = 1,
+	VERSION = 2,
 	MAX_MONEY = 1e12,
 	MAX_COMPANY_NAME_LENGTH = 32,
-	MAX_LEVEL = 1000,
 }
 
 function Schema.defaults(): ProfileData
@@ -45,7 +48,7 @@ function Schema.defaults(): ProfileData
 		company = {
 			name = "",
 			level = 1,
-			xp = 0,
+			totalXp = 0,
 			foundedAt = 0,
 		},
 		stats = {
@@ -177,8 +180,13 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 
 	local company = section(data, "company", repairs)
 	fixString(company, "name", defaults.company.name, Schema.MAX_COMPANY_NAME_LENGTH, "company", repairs)
-	fixInteger(company, "level", defaults.company.level, 1, Schema.MAX_LEVEL, "company", repairs)
-	fixInteger(company, "xp", defaults.company.xp, 0, math.huge, "company", repairs)
+	fixInteger(company, "totalXp", 0, 0, Progression.getCurve().MAX_TOTAL_XP, "company", repairs)
+	-- The level always follows total XP (also after a curve change in config).
+	local derivedLevel = Progression.levelFor(company.totalXp :: number)
+	if company.level ~= nil and company.level ~= derivedLevel then
+		table.insert(repairs, `company.level: {tostring(company.level)} -> {derivedLevel} (from totalXp)`)
+	end
+	company.level = derivedLevel
 	fixInteger(company, "foundedAt", defaults.company.foundedAt, 0, math.huge, "company", repairs)
 
 	local stats = section(data, "stats", repairs)

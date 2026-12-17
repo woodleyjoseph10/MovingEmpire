@@ -43,6 +43,14 @@ profile has loaded (`SpawnSystem`).
   never positions.
 - New furniture types: one entry in `Shared.Config.Furniture` plus a template in `assets/Templates`.
 
+### Company progression (M2)
+
+- `company.totalXp` is lifetime XP; the level is always derived from it with `Shared.Logic.Progression`
+  (curve in `Shared.Config.Progression`). Never store or increment a level on its own.
+- `CompanySystem` is the only writer of company XP, level and stats; it fires `LevelUp` once per award.
+- Schema changes that rename or move fields need a step in `Data/Migrations.luau`; `Migrations.apply`
+  migrates a copy and only replaces the profile if every step succeeds.
+
 ## Tests
 
 Unit tests are ModuleScripts in `tests/Cases/` (`<Module>_Test.luau`). Run them in Studio during Play,

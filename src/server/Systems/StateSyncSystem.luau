@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
+local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local Schema = require(ServerScriptService.Server.Data.Schema)
 local ServerNet = require(ServerScriptService.Server.Net.ServerNet)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -54,10 +55,14 @@ function StateSyncSystem.markDirty(player: Player, section: Types.StateSection)
 end
 
 local function companyView(data: ProfileData): Types.CompanyView
+	local progress = Progression.progress(data.company.totalXp)
 	return {
 		name = data.company.name,
-		level = data.company.level,
-		xp = data.company.xp,
+		level = progress.level,
+		totalXp = progress.totalXp,
+		xpIntoLevel = progress.xpIntoLevel,
+		xpForLevel = progress.xpForLevel,
+		isMaxLevel = progress.isMaxLevel,
 	}
 end
 

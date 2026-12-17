@@ -16,14 +16,6 @@ local Signal = require(game:GetService("ReplicatedStorage").Shared.Util.Signal)
 
 type RawTable = { [unknown]: unknown }
 
-local function deepCopy(source: RawTable): RawTable
-	local copy: RawTable = {}
-	for key, value in source do
-		copy[key] = if type(value) == "table" then deepCopy(value :: RawTable) else value
-	end
-	return copy
-end
-
 export type Session = {
 	data: Schema.ProfileData,
 	isActive: () -> boolean,
@@ -84,17 +76,12 @@ function ProfileRepository.load(userId: number, isCancelled: () -> boolean): (Se
 	end
 
 	local raw = (profile.Data :: unknown) :: RawTable
-	-- Migrate a copy: if any step fails, the profile is released exactly as it was loaded,
-	-- never half-migrated.
-	local working = deepCopy(raw)
-	local migrated = Migrations.run(working, Schema.VERSION)
+	-- Migrates a copy: if any step fails, the profile is released exactly as it was loaded,
+	-- never half-migrated. A profile from a newer server version is refused the same way.
+	local migrated = Migrations.apply(raw, Schema.VERSION)
 	if not migrated.ok then
 		profile:EndSession()
 		return nil, migrated.err
-	end
-	table.clear(raw)
-	for key, value in working do
-		raw[key] = value
 	end
 
 	local data, repairs = Schema.normalize(raw)

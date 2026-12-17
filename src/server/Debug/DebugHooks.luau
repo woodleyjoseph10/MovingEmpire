@@ -9,6 +9,7 @@
 --   "grant", userId, amount      -> EconomySystem.grant result
 --   "spend", userId, amount      -> EconomySystem.trySpend result
 --   "transactions", userId       -> recent transactions
+--   "xp", userId, amount         -> CompanySystem.addXp result (same path as a contract award)
 --   "reload", userId             -> release and reload the profile (save/load round trip)
 --   "failLoads", enabled         -> make subsequent profile loads fail
 
@@ -17,6 +18,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
+local CompanySystem = require(ServerScriptService.Server.Systems.CompanySystem)
 local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
@@ -62,6 +64,8 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		return EconomySystem.grant(player, b :: number, "Debug:Grant")
 	elseif command == "spend" then
 		return EconomySystem.trySpend(player, b :: number, "Debug:Spend")
+	elseif command == "xp" then
+		return { ok = CompanySystem.addXp(player, b :: number) }
 	elseif command == "transactions" then
 		return EconomySystem.getRecentTransactions(player)
 	elseif command == "reload" then

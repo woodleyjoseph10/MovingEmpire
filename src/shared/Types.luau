@@ -12,10 +12,16 @@ export type SettingKey = SettingsConfig.SettingKey
 export type Result<T> = { ok: true, value: T } | { ok: false, err: string }
 
 -- What the client is allowed to know about its own company.
+-- Level numbers are computed on the server (Shared.Logic.Progression); the HUD only shows them.
 export type CompanyView = {
 	name: string,
 	level: number,
-	xp: number,
+	-- Lifetime company XP.
+	totalXp: number,
+	-- XP earned toward the next level, and XP that level needs (0 at the maximum level).
+	xpIntoLevel: number,
+	xpForLevel: number,
+	isMaxLevel: boolean,
 }
 
 export type ContractState = ContractLogic.ContractState

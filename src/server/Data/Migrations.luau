@@ -6,14 +6,29 @@
 --   * Steps are for renames, moves, unit changes and removals.
 -- When adding a step, bump Schema.VERSION to match.
 
-local Types = require(game:GetService("ReplicatedStorage").Shared.Types)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
+local Types = require(ReplicatedStorage.Shared.Types)
 
 type Result<T> = Types.Result<T>
 type RawTable = { [unknown]: unknown }
 export type Step = (data: RawTable) -> ()
 
 local STEPS: { [number]: Step } = {
-	-- [1] = function(data) ... end, -- v1 -> v2
+	-- v1 -> v2 (M2): company.xp becomes company.totalXp (lifetime XP, never spent), and the
+	-- level is derived from it. Missing or malformed XP becomes 0. Stats are untouched.
+	[1] = function(data: RawTable)
+		local company = data.company
+		if type(company) ~= "table" then
+			return -- Schema.normalize rebuilds a missing or broken company section
+		end
+		local section = company :: RawTable
+		local totalXp = Progression.sanitizeXp(section.xp)
+		section.totalXp = totalXp
+		section.xp = nil
+		section.level = Progression.levelFor(totalXp)
+	end,
 }
 
 local Migrations = {
@@ -49,6 +64,30 @@ function Migrations.run(data: RawTable, targetVersion: number, steps: { [number]
 	end
 	data.version = current
 	return { ok = true, value = current }
+end
+
+local function deepCopy(source: RawTable): RawTable
+	local copy: RawTable = {}
+	for key, value in source do
+		copy[key] = if type(value) == "table" then deepCopy(value :: RawTable) else value
+	end
+	return copy
+end
+
+-- All-or-nothing migration of a loaded profile: runs the steps on a deep copy and only
+-- replaces the contents of `raw` if every step succeeded. On failure `raw` is left exactly as
+-- it was loaded, so the caller can release the profile without saving a half-migrated one.
+function Migrations.apply(raw: RawTable, targetVersion: number, steps: { [number]: Step }?): Result<number>
+	local working = deepCopy(raw)
+	local result = Migrations.run(working, targetVersion, steps)
+	if not result.ok then
+		return result
+	end
+	table.clear(raw)
+	for key, value in working do
+		raw[key] = value
+	end
+	return result
 end
 
 return Migrations

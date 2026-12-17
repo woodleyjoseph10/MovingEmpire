@@ -78,4 +78,21 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(data.money, 1234)
 		expect.equal(data.settings.musicVolume, 0.1)
 	end)
+
+	-- The stored level always follows total XP, whatever was saved.
+	t.test("derives level from totalXp", function()
+		local data, repairs = Schema.normalize({ version = 2, company = { totalXp = 900, level = 99 } })
+		expect.equal(data.company.level, 5)
+		expect.equal(#repairs, 1)
+		local fresh, freshRepairs = Schema.normalize({ version = 2, company = { totalXp = 60 } })
+		expect.equal(fresh.company.level, 2)
+		expect.equal(#freshRepairs, 0)
+	end)
+
+	-- Malformed total XP is reset or clamped and the level follows.
+	t.test("repairs totalXp", function()
+		expect.equal(Schema.normalize({ company = { totalXp = -5 } }).company.totalXp, 0)
+		expect.equal(Schema.normalize({ company = { totalXp = 0 / 0 } }).company.level, 1)
+		expect.equal(Schema.normalize({ company = { totalXp = 70.6 } }).company.totalXp, 70)
+	end)
 end
