@@ -1,0 +1,15 @@
+# Wally package manifest — https://github.com/UpliftGames/wally
+# No dependencies yet. When the first package is added, run `wally install`
+# and map Packages/ into default.project.json (see CLAUDE.md).
+[package]
+name = "woodleyjoseph10/movingempire"
+version = "0.1.0"
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+private = true
+
+[dependencies]
+
+[server-dependencies]
+
+[dev-dependencies]
