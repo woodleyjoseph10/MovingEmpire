@@ -1,0 +1,86 @@
+--!strict
+-- Tests for the M1 remote parsers in ReplicatedStorage.Shared.Net.Schemas:
+-- ContractAction and FurnitureAction. Contract: each action accepts exactly its own fields
+-- with the right types; ids are bounded strings; slots are whole numbers 1..16.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
+local Schemas = require(ReplicatedStorage.Shared.Net.Schemas)
+
+local GUID = "0F8FAD5B-D9CB-469F-A165-70867728950E"
+
+return function(t: RunUnitTest.TestContext)
+	local expect = t.expect
+
+	local function contractRejects(value: unknown)
+		expect.falsy(Schemas.ContractAction(value).ok)
+	end
+	local function furnitureRejects(value: unknown)
+		expect.falsy(Schemas.FurnitureAction(value).ok)
+	end
+
+	t.test("accept with id", function()
+		local result = Schemas.ContractAction({ action = "Accept", contractId = GUID })
+		expect.truthy(result.ok)
+		if result.ok and result.value.action == "Accept" then
+			expect.equal(result.value.contractId, GUID)
+		end
+	end)
+
+	t.test("abandon without fields", function()
+		expect.truthy(Schemas.ContractAction({ action = "Abandon" }).ok)
+	end)
+
+	-- No client message can complete or advance a contract.
+	t.test("unknown contract actions rejected", function()
+		contractRejects({ action = "Complete", contractId = GUID })
+		contractRejects({ action = "Deliver" })
+		contractRejects({ action = "SetState", contractId = GUID })
+	end)
+
+	t.test("bad contract ids rejected", function()
+		contractRejects({ action = "Accept" })
+		contractRejects({ action = "Accept", contractId = "" })
+		contractRejects({ action = "Accept", contractId = 5 })
+		contractRejects({ action = "Accept", contractId = string.rep("a", 65) })
+		contractRejects({ action = "Abandon", contractId = GUID })
+		contractRejects({ action = "Accept", contractId = GUID, payout = 1e9 })
+		contractRejects("Accept")
+		contractRejects(nil)
+	end)
+
+	t.test("pick up and drop", function()
+		expect.truthy(Schemas.FurnitureAction({ action = "PickUp", itemId = GUID }).ok)
+		expect.truthy(Schemas.FurnitureAction({ action = "Drop" }).ok)
+	end)
+
+	t.test("load and unload", function()
+		expect.truthy(Schemas.FurnitureAction({ action = "Load", truckId = GUID, slot = 1 }).ok)
+		expect.truthy(Schemas.FurnitureAction({ action = "Unload", truckId = GUID, slot = 3 }).ok)
+	end)
+
+	-- Positions are decided by the server; any extra field is refused.
+	t.test("client positions rejected", function()
+		furnitureRejects({ action = "Drop", position = Vector3.zero })
+		furnitureRejects({ action = "PickUp", itemId = GUID, cframe = CFrame.identity })
+		furnitureRejects({ action = "Load", truckId = GUID, slot = 1, itemId = GUID })
+	end)
+
+	t.test("bad slots rejected", function()
+		furnitureRejects({ action = "Load", truckId = GUID, slot = 0 })
+		furnitureRejects({ action = "Load", truckId = GUID, slot = 1.5 })
+		furnitureRejects({ action = "Load", truckId = GUID, slot = 17 })
+		furnitureRejects({ action = "Load", truckId = GUID, slot = 0 / 0 })
+		furnitureRejects({ action = "Load", truckId = GUID, slot = math.huge })
+		furnitureRejects({ action = "Load", truckId = GUID, slot = "1" })
+		furnitureRejects({ action = "Unload", truckId = GUID })
+	end)
+
+	t.test("bad furniture shapes rejected", function()
+		furnitureRejects({ action = "PickUp" })
+		furnitureRejects({ action = "PickUp", itemId = 7 })
+		furnitureRejects({ action = "Teleport", itemId = GUID })
+		furnitureRejects({ GUID })
+		furnitureRejects(nil)
+	end)
+end

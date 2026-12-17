@@ -28,6 +28,18 @@ local DEFINITIONS: { RemoteDefinition } = {
 		rateLimit = { capacity = 10, refillPerSecond = 4 },
 	},
 	{
+		name = RemoteNames.ContractAction,
+		className = "RemoteEvent",
+		direction = "ClientToServer",
+		rateLimit = { capacity = 4, refillPerSecond = 1 },
+	},
+	{
+		name = RemoteNames.FurnitureAction,
+		className = "RemoteEvent",
+		direction = "ClientToServer",
+		rateLimit = { capacity = 8, refillPerSecond = 4 },
+	},
+	{
 		name = RemoteNames.StateSync,
 		className = "RemoteEvent",
 		direction = "ServerToClient",

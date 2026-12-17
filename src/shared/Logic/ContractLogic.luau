@@ -1,0 +1,70 @@
+--!strict
+-- Pure contract rules shared by server (authoritative) and client (display).
+
+local Contracts = require(script.Parent.Parent.Config.Contracts)
+
+export type ContractState = "Offered" | "Accepted" | "Loading" | "InTransit" | "Unloading" | "Completed"
+
+-- What the server observes about an active contract.
+export type Facts = {
+	total: number,
+	loaded: number,
+	delivered: number,
+	truckAtProperty: boolean,
+	truckAtDestination: boolean,
+}
+
+local ORDER: { [ContractState]: number } = {
+	Offered = 1,
+	Accepted = 2,
+	Loading = 3,
+	InTransit = 4,
+	Unloading = 5,
+	Completed = 6,
+}
+
+local ContractLogic = {
+	ORDER = ORDER,
+}
+
+-- Next state for an accepted contract. States only move forward: once a contract is in
+-- transit it does not drop back to Loading if a box is taken off the truck.
+-- Offered is left alone (accepting is an explicit player action) and Completed is final.
+function ContractLogic.nextState(current: ContractState, facts: Facts): ContractState
+	if ORDER[current] == ORDER.Offered or ORDER[current] == ORDER.Completed then
+		return current
+	end
+
+	local candidate: ContractState
+	if facts.total > 0 and facts.delivered >= facts.total then
+		candidate = "Completed"
+	elseif facts.delivered > 0 or (ORDER[current] >= ORDER.InTransit and facts.truckAtDestination) then
+		candidate = "Unloading"
+	elseif facts.total > 0 and facts.loaded >= facts.total and not facts.truckAtProperty then
+		candidate = "InTransit"
+	elseif facts.loaded > 0 then
+		candidate = "Loading"
+	else
+		candidate = "Accepted"
+	end
+
+	if ORDER[candidate] > ORDER[current] then
+		return candidate
+	end
+	return current
+end
+
+function ContractLogic.itemCount(template: Contracts.ContractTemplate): number
+	local count = 0
+	for _, item in template.items do
+		count += item.count
+	end
+	return count
+end
+
+-- Server-side pay for completing a template.
+function ContractLogic.payout(template: Contracts.ContractTemplate): number
+	return template.basePay + template.payPerItem * ContractLogic.itemCount(template)
+end
+
+return ContractLogic

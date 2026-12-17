@@ -1,0 +1,104 @@
+--!strict
+-- Tests for ReplicatedStorage.Shared.Logic.ContractLogic: the contract state machine and pay.
+-- Contract: states only move forward; Offered and Completed are never changed by facts;
+-- Completed needs every item delivered; payout is base + per item.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ContractLogic = require(ReplicatedStorage.Shared.Logic.ContractLogic)
+local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
+
+type Facts = ContractLogic.Facts
+
+local function facts(loaded: number, delivered: number, atProperty: boolean, atDestination: boolean): Facts
+	return {
+		total = 3,
+		loaded = loaded,
+		delivered = delivered,
+		truckAtProperty = atProperty,
+		truckAtDestination = atDestination,
+	}
+end
+
+return function(t: RunUnitTest.TestContext)
+	local expect = t.expect
+	local nextState = ContractLogic.nextState
+
+	-- Accepting is an explicit action: facts never move an Offered contract.
+	t.test("offered is not moved by facts", function()
+		expect.equal(nextState("Offered", facts(3, 3, false, true)), "Offered")
+	end)
+
+	-- Completed is final.
+	t.test("completed is final", function()
+		expect.equal(nextState("Completed", facts(0, 0, true, false)), "Completed")
+	end)
+
+	-- Nothing loaded yet stays Accepted.
+	t.test("accepted with nothing loaded", function()
+		expect.equal(nextState("Accepted", facts(0, 0, true, false)), "Accepted")
+	end)
+
+	-- The first loaded item starts Loading.
+	t.test("first load starts loading", function()
+		expect.equal(nextState("Accepted", facts(1, 0, true, false)), "Loading")
+	end)
+
+	-- All loaded but still parked at the house is still Loading.
+	t.test("all loaded at property stays loading", function()
+		expect.equal(nextState("Loading", facts(3, 0, true, false)), "Loading")
+	end)
+
+	-- All loaded and the truck has left the house: InTransit.
+	t.test("all loaded and away is in transit", function()
+		expect.equal(nextState("Loading", facts(3, 0, false, false)), "InTransit")
+	end)
+
+	-- Leaving with a partial load is not InTransit.
+	t.test("partial load away stays loading", function()
+		expect.equal(nextState("Loading", facts(2, 0, false, false)), "Loading")
+	end)
+
+	-- Arriving at the destination while in transit starts Unloading.
+	t.test("arrival starts unloading", function()
+		expect.equal(nextState("InTransit", facts(3, 0, false, true)), "Unloading")
+	end)
+
+	-- Being in the destination zone before the job is in transit does not skip ahead.
+	t.test("destination before transit does not unload", function()
+		expect.equal(nextState("Loading", facts(1, 0, false, true)), "Loading")
+	end)
+
+	-- States never go backwards: taking a box off in transit stays InTransit.
+	t.test("no regression from in transit", function()
+		expect.equal(nextState("InTransit", facts(2, 0, false, false)), "InTransit")
+	end)
+
+	-- Two of three delivered is still Unloading.
+	t.test("partial delivery is unloading", function()
+		expect.equal(nextState("Unloading", facts(1, 2, false, true)), "Unloading")
+	end)
+
+	-- Every item delivered completes the contract.
+	t.test("all delivered completes", function()
+		expect.equal(nextState("Unloading", facts(0, 3, false, true)), "Completed")
+	end)
+
+	-- A contract with no items can never complete.
+	t.test("empty contract never completes", function()
+		local empty: Facts = {
+			total = 0,
+			loaded = 0,
+			delivered = 0,
+			truckAtProperty = false,
+			truckAtDestination = true,
+		}
+		expect.equal(nextState("Accepted", empty), "Accepted")
+	end)
+
+	-- Starter payout: 150 + 3 * 50.
+	t.test("starter payout", function()
+		expect.equal(ContractLogic.itemCount(Contracts.STARTER), 3)
+		expect.equal(ContractLogic.payout(Contracts.STARTER), 300)
+	end)
+end
