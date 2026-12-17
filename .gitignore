@@ -1,0 +1,16 @@
+# Roblox build artifacts
+*.rbxl
+*.rbxl.lock
+
+# Rojo generated files
+sourcemap.json
+
+# Dependencies
+node_modules/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# IDE temporary files
+.vscode/*.log
