@@ -6,7 +6,7 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (public launch audit; see "Public launch audit" below).
+Last updated: Thu Dec 17, 2026 (store-page verification; see "Store-page verification" under the public launch audit).
 
 ## Public launch audit (Dec 17)
 
@@ -18,7 +18,7 @@ Last updated: Thu Dec 17, 2026 (public launch audit; see "Public launch audit" b
 |---|---|---|
 | Experience and start place | Correct. Universe 10789235694 "[NEW] Moving Empire", owner user 11787127809; root place 93134686037234 | `GET /cloud/v2/universes/10789235694` → `rootPlace` |
 | Latest tested cloud version | **Version 8** (boundary walls and sign fix; RC stability pass) | `GET /assets/v1/assets/93134686037234/versions`: v8 is the newest (12:42:47Z, Approved) |
-| Published version | **Version 6. Version 8 is not published** | Only v6 carries `published: true` |
+| Published version | At audit time: version 6 (only v6 carried `published: true`). **Later the same day, version 8 also shows `published: true`**; see "Store-page verification" | `GET /assets/v1/assets/93134686037234/versions` |
 | Edit place = version 8 | Yes | 116 district parts / 143 descendants, as saved. All 70 scripts have Adler-32 checksums identical to the repo at `de2d151` |
 | Max Players | 6 | Place `serverSize: 6` |
 | 4 houses, 6 bays | Present | Maple, Birch, Cedar, Elm with 3 box spots each; `TruckSpawns` has 6 |
@@ -55,7 +55,7 @@ The evidence is in this checklist. Nothing new was recorded after the RC stabili
 
 ### Blockers for public access
 
-1. **Publish version 8** (user). Players still get version 6, which has no boundary walls and still has collidable signs.
+1. **Publish version 8** (user). Open Cloud now marks version 8 `published: true` (Dec 17, store-page verification). The user should confirm they published it; Claude did not.
 2. **Multiplayer:** run MP-1…MP-8 in Studio with 2 clients, then MP-1, MP-5 and MP-8 in the published place. Public servers hold 6 players, so a multiplayer bug reaches every public player.
 3. **Published-server persistence and session locking:** run P-1…P-7 with a fresh test account.
 4. **Devices:** run 7.2/7.4 (phone and gamepad), or turn off phone, tablet and VR in Creator Hub until they pass. Console is already off.
@@ -82,6 +82,24 @@ The evidence is in this checklist. Nothing new was recorded after the RC stabili
 8. **Visibility:** on launch day, Creator Hub → Moving Empire → **Public**. Then run 9.4–9.7: join while logged out, finish a job, check error reports, and confirm `MovingEmpireDebug` is absent.
 
 Claude does none of steps 1–8 without explicit approval.
+
+### Store-page verification (Dec 17, Open Cloud, read-only)
+
+The user reported saving the name, description and genre in Creator Hub. Read back with `GET /cloud/v2/universes/10789235694`, `GET …/places/93134686037234` and `GET /assets/v1/assets/93134686037234/versions`:
+
+| Setting | Expected | Observed | Result |
+|---|---|---|---|
+| Experience name | "Moving Empire" | "[NEW] Moving Empire" | **Not applied** |
+| Description | Text from `docs/STORE_PAGE.md` | Empty | **Not applied** |
+| Experience `updateTime` | Later than 12:31:22Z | 2026-12-17T12:31:22.982Z (unchanged since the audit) | No experience-level save reached Roblox |
+| Genre / subgenre | Simulation + closest subgenre | Not exposed by the Open Cloud experience API | **Cannot verify here**; check Creator Hub or the store page |
+| Visibility | Private | `PRIVATE` | Verified |
+| Max Players | 6 | `serverSize: 6` | Verified |
+| Published version | 6 (per the user) | **Version 8 now has `published: true`**; version 6 also keeps the flag | **Changed:** version 8 was not flagged at the audit. Claude made no publish or save calls; the user should confirm who published it |
+| Other settings | Unchanged | Voice chat on, `AGE_RATING_13_PLUS`, desktop/phone/tablet/VR on, console off, root place unchanged | Unchanged |
+| Place name | — | Root place display name is also "[NEW] Moving Empire" | Rename it in Creator Hub (Places) too |
+
+**How the flag behaves:** `published: true` stays on every version that was ever published. Earlier, versions 2 and 6 both carried it. So the newest flagged version (now version 8) is most likely the one players get. Confirm it by joining the published place and checking that the boundary walls are there.
 
 ## Audit baseline (Dec 17)
 
@@ -162,7 +180,7 @@ These were all observed directly in Studio:
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 2.1 | Publish as a new private experience | Verified (Dec 17: placeId 93134686037234, universe 10789235694; the user confirmed Private) | Open Cloud shows **version 6 published** (Dec 17). **Publish again** so that version 8 (boundary walls, sign fix) reaches the private release candidate. | User | Open Cloud `published: true` on the version |
+| 2.1 | Publish as a new private experience | Verified (Dec 17: placeId 93134686037234, universe 10789235694; the user confirmed Private) | Dec 17, later: Open Cloud marks **version 8** `published: true` (the newest version with the flag). Version 8 is the tested RC build (boundary walls, sign fix). | User | Open Cloud `published: true` on the version |
 | 2.2 | Studio Access to API Services | Verified (Dec 17: user confirmed; Play log shows "data will be saved", backend `Access`) | — | User | Confirmed |
 | 2.3 | Server size | Verified (Dec 17, Open Cloud) | Max Players 6 (4 houses, 6 truck bays), set by the user. | User | `GET /cloud/v2/universes/10789235694/places/93134686037234` → `serverSize: 6` |
 | 2.4 | Avatar / genre / devices settings | In Progress (Dec 17 audit: desktop, phone, tablet and VR are **on**, console off; genre not checked) | Pick the genre (Simulation; see `docs/STORE_PAGE.md`). Keep only the devices that pass section 7; turn off phone, tablet and VR until then. | User | Settings screenshot |
@@ -331,7 +349,7 @@ accept → correct house reserved → 3 boxes spawned at its BoxSpots → all 3 
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 9.1 | Description | Drafted (Dec 17), not applied | Title, short description, 917-character description and feature list are in `docs/STORE_PAGE.md`; no multiplayer claims. The live description is still empty. | Claude drafts, User applies | Store page shows the text |
+| 9.1 | Description | Drafted (Dec 17), **not applied**: the Open Cloud check after the user's Creator Hub edit still shows an empty description | Title, short description, 917-character description and feature list are in `docs/STORE_PAGE.md`; no multiplayer claims. The live description is still empty. | Claude drafts, User applies | Store page shows the text |
 | 9.2 | Icon (512×512) and thumbnails | Concepts ready (Dec 17), no images yet | One icon and three thumbnail concepts in `docs/STORE_PAGE.md`, built from real Studio screenshots. | Claude drafts, User uploads | Uploaded images |
 | 9.3 | Experience questionnaire / maturity | Not Started (answers prepared) | Answer with the content-based table in `docs/STORE_PAGE.md`. Open Cloud currently shows `AGE_RATING_13_PLUS`; confirm the label after answering. | User | Rating shown |
 | 9.4 | Public access | Not Started (experience is **Private**, Dec 17) | Switch to Public on Dec 21, only after the launch blockers above pass and with the owner's approval. | User | Store page loads logged out |
