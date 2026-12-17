@@ -58,7 +58,7 @@ W/S drive • A/D steer • F get in • Space get out • E pick up / load / un
 Ready to build your moving empire? Press Play and take your first job!
 ```
 
-> **Caveat (finding F-1, Dec 17):** a player alone in a server always gets House_01, because jobs take the first free house by name. Before launch, either fix that (pick a random free house) or reword "Moving jobs at four different houses". See the release checklist, Phase 1.
+> **Caveat (finding F-1, Dec 17):** in the published version 8 a solo player always gets House_01. The code fix (a random free house) is committed but not yet published. Keep "Moving jobs at four different houses" only once a version with the fix is live.
 
 ## Feature list (for the store page, social posts and thumbnails)
 

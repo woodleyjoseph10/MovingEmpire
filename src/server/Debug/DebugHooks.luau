@@ -10,8 +10,9 @@
 --   "spend", userId, amount      -> EconomySystem.trySpend result
 --   "transactions", userId       -> recent transactions
 --   "xp", userId, amount         -> CompanySystem.addXp result (same path as a contract award)
---   "holdProperties", count      -> reserve the first `count` free properties with placeholder
---                                   ids (so the next real job gets a later house); returns the ids
+--   "holdProperties", count      -> reserve `count` free properties (chosen at random, like real
+--                                   jobs) with placeholder ids; returns the ids and house names.
+--                                   Holding all but one forces the next real job onto that one
 --   "releaseProperty", id        -> release a placeholder reservation
 --   "reload", userId             -> release and reload the profile (save/load round trip)
 --   "failLoads", enabled         -> make subsequent profile loads fail

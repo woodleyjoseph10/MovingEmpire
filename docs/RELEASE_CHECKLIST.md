@@ -41,7 +41,18 @@ Last updated: Thu Dec 17, 2026 (Phase 1: published version 8 verification; Phase
 | 9 | XP awarded correctly | Studio: +25 XP per job | **Required:** HUD XP rises by 25 (125 → 150 unless the owner has played since) |
 | 10 | No unexpected errors | **Verified (Studio)**: 133/133 unit tests, 0 error messages besides the tests' own expected ones; validation 5/5 | **Required:** F9 Developer Console → Server and Client tabs: no red errors during the run, and **no `[DebugHooks]` line** (it must not install live) |
 
-### Finding F-1 (Dec 17): solo players always get House_01
+### Finding F-1 (Dec 17): solo players always get House_01 — fixed in code, not yet published
+
+**Fix (option a, owner-approved):** `Server/Logic/HouseReservations.luau` now picks uniformly at random among free houses, and `PropertySystem` uses it. The reservation and release lifecycle, attributes, rewards and payments are unchanged.
+
+**Evidence:**
+- 142/142 unit tests pass (9 new in `HouseReservations_Test`).
+- Studio Play, through the real `PropertySystem` with placeholder holds (no profiles touched): 40 single reservations landed on House_01 7×, House_02 9×, House_03 13× and House_04 11×. A request for 5 houses gave 4 distinct houses. Attributes were set and cleared every time.
+
+**Still needed:**
+- A Studio gameplay check with real jobs on houses 2–4.
+- Publishing a new version: the published version 8 still has the old first-free behaviour.
+
 
 - **Cause:** `PropertySystem.reserve` takes the first free house in name order (`District.getProperties` sorts by name). A player alone in a server is therefore always sent to Maple House; houses 2–4 are used only when other jobs already hold the earlier houses.
 - **Not a crash or data risk.** It does affect the store description: "Moving jobs at four different houses" is true per server, but a solo player never sees the other three.

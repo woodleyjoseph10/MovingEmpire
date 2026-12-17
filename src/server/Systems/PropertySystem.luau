@@ -9,28 +9,37 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local District = require(ServerScriptService.Server.World.District)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
+local HouseReservations = require(script.Parent.Parent.Logic.HouseReservations)
 
 type Property = District.Property
 
--- property name -> contract id
-local reservations: { [string]: string } = {}
+-- property name -> contract id, with a random choice among free houses
+local book = HouseReservations.new()
 
 local PropertySystem = {}
 
 function PropertySystem.hasFreeProperty(): boolean
 	for _, property in District.getProperties() do
-		if reservations[property.name] == nil then
+		if HouseReservations.isFree(book, property.name) then
 			return true
 		end
 	end
 	return false
 end
 
--- Reserves the first free property for `contractId` and marks who is working there.
+-- Reserves a random free property for `contractId` and marks who is working there.
 function PropertySystem.reserve(contractId: string, ownerUserId: number): Property?
-	for _, property in District.getProperties() do
-		if reservations[property.name] == nil then
-			reservations[property.name] = contractId
+	local properties = District.getProperties()
+	local names: { string } = {}
+	for _, property in properties do
+		table.insert(names, property.name)
+	end
+	local name = HouseReservations.reserve(book, names, contractId)
+	if name == nil then
+		return nil
+	end
+	for _, property in properties do
+		if property.name == name then
 			property.model:SetAttribute("ActiveContractId", contractId)
 			property.model:SetAttribute("ActiveOwnerUserId", ownerUserId)
 			return property
@@ -40,9 +49,12 @@ function PropertySystem.reserve(contractId: string, ownerUserId: number): Proper
 end
 
 function PropertySystem.release(contractId: string)
+	local released = HouseReservations.release(book, contractId)
+	if #released == 0 then
+		return
+	end
 	for _, property in District.getProperties() do
-		if reservations[property.name] == contractId then
-			reservations[property.name] = nil
+		if table.find(released, property.name) then
 			property.model:SetAttribute("ActiveContractId", nil)
 			property.model:SetAttribute("ActiveOwnerUserId", nil)
 		end
