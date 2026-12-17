@@ -6,7 +6,82 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (RC stability pass: map boundary walls, non-collidable house signs, multiplayer and persistence test plans).
+Last updated: Thu Dec 17, 2026 (public launch audit; see "Public launch audit" below).
+
+## Public launch audit (Dec 17)
+
+**Recommendation: NO-GO for public access** until the blockers below are closed. The game is stable for private testing.
+
+### Live build (Open Cloud and Studio, read-only)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Experience and start place | Correct. Universe 10789235694 "[NEW] Moving Empire", owner user 11787127809; root place 93134686037234 | `GET /cloud/v2/universes/10789235694` → `rootPlace` |
+| Latest tested cloud version | **Version 8** (boundary walls and sign fix; RC stability pass) | `GET /assets/v1/assets/93134686037234/versions`: v8 is the newest (12:42:47Z, Approved) |
+| Published version | **Version 6. Version 8 is not published** | Only v6 carries `published: true` |
+| Edit place = version 8 | Yes | 116 district parts / 143 descendants, as saved. All 70 scripts have Adler-32 checksums identical to the repo at `de2d151` |
+| Max Players | 6 | Place `serverSize: 6` |
+| 4 houses, 6 bays | Present | Maple, Birch, Cedar, Elm with 3 box spots each; `TruckSpawns` has 6 |
+| Boundary walls, signs | Present | 4 visible, collidable, anchored walls; all house `Sign`/`SignPost` have `CanCollide = false` |
+| Debug and test objects | None in Workspace; no runtime attributes | `DebugHooks` installs only when `RunService:IsStudio()`; `UnitTest` runs only when required. Both are server-only |
+| Leftover tool object | `ServerStorage.__Rojo_SessionLock` (ObjectValue left by the Rojo plugin after the Studio crash) | Server-only and invisible to clients; harmless. Left in place to avoid an untested place change. The game code never reads it |
+| Visibility | **Private** | Universe `visibility: PRIVATE` |
+| Age rating | **13+** shown | Universe `ageRating: AGE_RATING_13_PLUS` (see 9.3) |
+| Devices | Desktop, phone, tablet and **VR on**; console off | Universe flags. Phone, tablet and VR are untested |
+| Voice chat | **On** | Universe `voiceChatEnabled: true` |
+| Store metadata | Name "[NEW] Moving Empire", **empty description** | Universe and place `description: ""` |
+
+### Gameplay and technical audit
+
+The evidence is in this checklist. Nothing new was recorded after the RC stability pass, so items without evidence stay open.
+
+| Area | Status | Evidence |
+|---|---|---|
+| Contract accept and complete | Verified (Studio, 1 player) | 5.3, RC pass |
+| Box pickup, carry, load, unload | Verified (Studio, 1 player) | 5.3, RC pass |
+| Truck spawning, driving, parking | Verified (Studio, 1 player) | 5.1, 5.4, RC pass |
+| Cargo stays loaded while driving | Verified (Studio) | RC pass: wall impact and long drives |
+| Payment and XP | Verified (Studio, real store) | One ledger entry per job (3.5) |
+| House reservation and release | Verified (Studio, 1 player with placeholder holds) | 5.3 |
+| Multiple simultaneous contracts | **Not run** | 4.1, MP-1 |
+| Ownership and permission checks | **Not run with two players** | 4.2, 4.3, MP-3, MP-4. Code review only |
+| Disconnect cleanup | Verified for 1 player; **shared-session case not run** | Regressions; 4.4, MP-8 |
+| DataStore persistence | Verified in Studio (owner account); **published-server plan P-1…P-7 not run** | 3.1–3.3 |
+| Session locking | **Not run** | 3.4, P-6 |
+| Mobile and gamepad | **Not run** | 7.2–7.5 |
+| First-time onboarding | **Partial.** Step-by-step objective text and a waypoint guide every step. No welcome card (6.1) and no fresh-tester run (6.4) | 6.x |
+| Unit tests | 133/133 (Dec 17, after the audit) | Play server, backend `Access` |
+| Validation commands | 5/5 pass | Dec 17 |
+
+### Blockers for public access
+
+1. **Publish version 8** (user). Players still get version 6, which has no boundary walls and still has collidable signs.
+2. **Multiplayer:** run MP-1…MP-8 in Studio with 2 clients, then MP-1, MP-5 and MP-8 in the published place. Public servers hold 6 players, so a multiplayer bug reaches every public player.
+3. **Published-server persistence and session locking:** run P-1…P-7 with a fresh test account.
+4. **Devices:** run 7.2/7.4 (phone and gamepad), or turn off phone, tablet and VR in Creator Hub until they pass. Console is already off.
+5. **Questionnaire and age rating:** complete the questionnaire (9.3) and confirm the resulting rating.
+
+**Not blocking, but recommended before launch:**
+- a fresh-tester run (6.4);
+- the store description, icon and thumbnails (`docs/STORE_PAGE.md`);
+- deciding on voice chat;
+- removing `[NEW]` from the title.
+
+### Exact steps to go public (user; only after the blockers pass)
+
+1. **Publish:** in Studio (Moving Empire window), File → Publish to Roblox. Confirm in Open Cloud, or ask Claude to check, that the newest version shows `published: true`.
+2. **Basic info:** Creator Hub → Creations → Moving Empire → Configure → Basic Info.
+   - Name "Moving Empire".
+   - Paste the description from `docs/STORE_PAGE.md`.
+   - Genre Simulation, plus a subgenre.
+3. **Icon and thumbnails:** Configure → Places/Thumbnails → upload the icon (512 × 512) and at least 3 thumbnails.
+4. **Devices:** Configure → Basic Info (Devices) → keep only the devices that passed section 7.
+5. **Communication:** decide whether voice chat stays on.
+6. **Questionnaire:** Configure → Questionnaire → answer with the table in `docs/STORE_PAGE.md` → check the resulting maturity label.
+7. **Server size:** Configure → Places → Moving Empire → Max Players is already 6; just confirm.
+8. **Visibility:** on launch day, Creator Hub → Moving Empire → **Public**. Then run 9.4–9.7: join while logged out, finish a job, check error reports, and confirm `MovingEmpireDebug` is absent.
+
+Claude does none of steps 1–8 without explicit approval.
 
 ## Audit baseline (Dec 17)
 
@@ -90,7 +165,7 @@ These were all observed directly in Studio:
 | 2.1 | Publish as a new private experience | Verified (Dec 17: placeId 93134686037234, universe 10789235694; the user confirmed Private) | Open Cloud shows **version 6 published** (Dec 17). **Publish again** so that version 8 (boundary walls, sign fix) reaches the private release candidate. | User | Open Cloud `published: true` on the version |
 | 2.2 | Studio Access to API Services | Verified (Dec 17: user confirmed; Play log shows "data will be saved", backend `Access`) | — | User | Confirmed |
 | 2.3 | Server size | Verified (Dec 17, Open Cloud) | Max Players 6 (4 houses, 6 truck bays), set by the user. | User | `GET /cloud/v2/universes/10789235694/places/93134686037234` → `serverSize: 6` |
-| 2.4 | Avatar / genre / devices settings | Not Started | Pick the genre. Enable Computer, Phone, Tablet, Console only after section 7 passes on them. | User | Settings screenshot |
+| 2.4 | Avatar / genre / devices settings | In Progress (Dec 17 audit: desktop, phone, tablet and VR are **on**, console off; genre not checked) | Pick the genre (Simulation; see `docs/STORE_PAGE.md`). Keep only the devices that pass section 7; turn off phone, tablet and VR until then. | User | Settings screenshot |
 | 2.5 | Input Action System setting | Not Started | Confirm the G-to-drop action works in a published server. There is a button fallback if the system is missing. | Claude + User | G drop works in a published test |
 
 ## 3. Real DataStore persistence (published private place, test accounts only)
@@ -256,10 +331,10 @@ accept → correct house reserved → 3 boxes spawned at its BoxSpots → all 3 
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 9.1 | Description | Not Started | Draft; no unverified features. | Claude | Text in `docs/` |
-| 9.2 | Icon (512×512) and thumbnails | Not Started | Concepts and Studio screenshots. | Claude drafts, User uploads | Uploaded images |
-| 9.3 | Experience questionnaire / maturity | Not Started | Complete the questionnaire. | User | Rating shown |
-| 9.4 | Public access | Not Started | Switch to Public on Dec 21. | User | Store page loads logged out |
+| 9.1 | Description | Drafted (Dec 17), not applied | Title, short description, 917-character description and feature list are in `docs/STORE_PAGE.md`; no multiplayer claims. The live description is still empty. | Claude drafts, User applies | Store page shows the text |
+| 9.2 | Icon (512×512) and thumbnails | Concepts ready (Dec 17), no images yet | One icon and three thumbnail concepts in `docs/STORE_PAGE.md`, built from real Studio screenshots. | Claude drafts, User uploads | Uploaded images |
+| 9.3 | Experience questionnaire / maturity | Not Started (answers prepared) | Answer with the content-based table in `docs/STORE_PAGE.md`. Open Cloud currently shows `AGE_RATING_13_PLUS`; confirm the label after answering. | User | Rating shown |
+| 9.4 | Public access | Not Started (experience is **Private**, Dec 17) | Switch to Public on Dec 21, only after the launch blockers above pass and with the owner's approval. | User | Store page loads logged out |
 | 9.5 | Public join and finished job | Not Started | Join the public server and finish a job. | User + Claude | Screenshot; server log has no errors |
 | 9.6 | Server errors | Not Started | Developer Console / Error Report clean after the public test. | User | Screenshot |
 | 9.7 | Studio-only hooks absent | Not Started | `MovingEmpireDebug` must not exist in live servers (it refuses outside Studio). | Claude | Live server check |
