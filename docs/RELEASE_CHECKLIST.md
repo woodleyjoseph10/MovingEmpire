@@ -6,7 +6,7 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (truck-spawn obstruction fix).
+Last updated: Thu Dec 17, 2026 (district expansion: 4 houses, 6 truck bays).
 
 ## Audit baseline (Dec 17)
 
@@ -27,6 +27,20 @@ These were all observed directly in Studio:
 
 ## Change log
 
+- **Dec 17, district expansion (place change, cloud place 93134686037234).**
+  - **Recovery point:** before any district change, cloud **version 4** was saved with the note "Pre-expansion - 1 House, 2 Truck Bays - December 17, 2026". Open Cloud confirmed `assets/93134686037234/versions/4` (created 2026-12-17T07:50:21Z, moderation Approved). By the user's decision, Roblox version history replaces local `.rbxl` backups.
+  - **Houses:** House_02 "Birch House" (46, −110), House_03 "Cedar House" (−46, −170) and House_04 "Elm House" (46, −170) were added, cloned from House_01.
+    - Each has 16 parts, a `Zone` (72 × 50) and `BoxSpots` Spot1–Spot3.
+    - The only attribute is `DisplayName`.
+    - Zones do not overlap each other or the destination.
+    - No collidable geometry sits on any box spot.
+  - **Yard and bays:** the yard was widened from 80 to 96 studs. Bays Spot1–Spot6 (10 × 21) sit at x = −37.5, −22.5, −7.5, 7.5, 22.5, 37.5 and z = 40; the existing two were moved.
+  - **Saved expansion:** cloud **version 6** was saved with the note "District Expansion - 4 Houses, 6 Truck Bays - December 17, 2026". Roblox reported the note as truncated.
+    - Open Cloud confirmed `assets/93134686037234/versions/6` (created 2026-12-17T08:06:25Z, moderation Approved).
+    - Version 5 (08:02:23Z) was not made by Claude; it is probably a Team Create autosave.
+    - **Saving does not publish.** The published version is still **version 2**, so players do not see the expansion until the user publishes.
+  - **Code:** `DebugHooks` gained the Studio-only commands `holdProperties` and `releaseProperty`. They reserve houses under placeholder ids so that a test job lands on a chosen house. No gameplay code changed.
+  - **Tests:** 133/133 unit tests pass (run twice in Play on the cloud place) and the five validation commands pass. Play results are recorded under 3.x and 5.x.
 - **Dec 17, truck-spawn obstruction fix.**
   - `VehicleSystem.spawnTruck` now skips bays that are physically blocked (`Server/Logic/BayOccupancy.luau`).
   - 133/133 unit tests pass (7 new) and the five validation commands pass.
@@ -42,18 +56,18 @@ These were all observed directly in Studio:
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 1.1 | Durable copy of `MovingEmpire.rbxl` | Not Started | Copy the place file outside the repo and outside temp folders (cloud drive or external disk). The only copy today is in a temp scratchpad, which can be cleared. | User | Path of the copy, plus its size and date (171 KB or newer) |
-| 1.2 | Backup before every place edit | Not Started | Before each Studio save that changes `Workspace.District`, copy the file to `backups/MovingEmpire_<date>_<step>.rbxl` in the durable location. | Claude (asks the user for the location) | Backup file listed before each edit is reported |
-| 1.3 | Cloud version history | Blocked (needs 2.1) | After the private publish, confirm Roblox keeps place versions (Asset Manager / Version History). | User | Screenshot or version number |
+| 1.1 | Durable copy of `MovingEmpire.rbxl` | Superseded (user decision, Dec 17) | The cloud place is now the working copy; 1.3 is the recovery mechanism. The local `MovingEmpire.rbxl` was left untouched. | User | — |
+| 1.2 | Recovery point before every place edit | Verified (Dec 17) | Before a change to `Workspace.District`, save a labelled cloud version and confirm it through Open Cloud. | Claude | Version 4 (pre-expansion), confirmed before any district change |
+| 1.3 | Cloud version history | Verified (Dec 17) | Versions are listed with `GET /assets/v1/assets/93134686037234/versions`. | Claude | Versions 2 (published), 4 (pre-expansion) and 6 (expansion) |
 | 1.4 | Code committed and reviewed | In Progress | Commit each release change on `development` after the validations and the review. Do not push. | Claude | `git log`, clean `git status` |
 
 ## 2. Private publishing and Roblox configuration
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 2.1 | Publish as a new private experience | In Progress (published as placeId 93134686037234; Private not yet confirmed by the user) | File → Publish to Roblox → **new** experience, privacy Private. Do not publish over Reel Rift or Bunker Boss. | User | `list_roblox_studios` shows Moving Empire with a placeId and `persistedToCloud: true` |
-| 2.2 | Studio Access to API Services | In Progress (Play log on Dec 17 shows API services available, backend `Access`; awaiting user confirmation) | Game Settings → Security → enable, for this experience only. | User | Play log no longer says "Roblox API services unavailable" |
-| 2.3 | Server size | Not Started | Set Max Players to 6 (4 houses, 6 truck bays). | User | Game Settings screenshot |
+| 2.1 | Publish as a new private experience | Verified (Dec 17: placeId 93134686037234, universe 10789235694; the user confirmed Private) | The published version is 2. **Publish again** so that the expansion (version 6) reaches the private release candidate. | User | Studio lists the cloud place; user confirmation |
+| 2.2 | Studio Access to API Services | Verified (Dec 17: user confirmed; Play log shows "data will be saved", backend `Access`) | — | User | Confirmed |
+| 2.3 | Server size | Not Started (**user action**) | Game Settings → Places → Configure Place → Max Players 6 (4 houses, 6 truck bays). Claude cannot change or check this setting. | User | User confirmation or screenshot |
 | 2.4 | Avatar / genre / devices settings | Not Started | Pick the genre. Enable Computer, Phone, Tablet, Console only after section 7 passes on them. | User | Settings screenshot |
 | 2.5 | Input Action System setting | Not Started | Confirm the G-to-drop action works in a published server. There is a button fallback if the system is missing. | Claude + User | G drop works in a published test |
 
@@ -61,11 +75,11 @@ These were all observed directly in Studio:
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 3.1 | Profile creation | In Progress (Dec 17: the Studio owner account loaded through the real store, backend `Access`, money 0; no rejoin or test account yet) | First join on a fresh test account. | User joins, Claude checks | DebugHooks `status` in Studio (or server log): backend `Access`, money 0, level 1 |
-| 3.2 | Money saves | Blocked | Finish one job, leave, rejoin. | User + Claude | Money is $300 after rejoin |
-| 3.3 | XP and statistics save | Blocked | Same session as 3.2. | User + Claude | After rejoin: totalXp 25 and contractsCompleted 1 |
+| 3.1 | Profile creation | In Progress (Dec 17: the owner account's profile was created and loaded through the real store, backend `Access`; no fresh test account yet) | First join on a fresh test account. | User joins, Claude checks | DebugHooks `status`: backend `Access`, money 0, level 1 |
+| 3.2 | Money saves | Verified in Studio (real store, owner account); published server not yet | Dec 17: 4 jobs paid $1,200. A kick was followed by Play stop and Play start; the profile then reloaded with money 1200. `foundedAt` was unchanged, so the profile was not reset. During the session one autosave got a transient DataStore 502 (`UpdateAsync`, Roblox-side). ProfileStore retried and the later save succeeded. Repeat in a published server. | User + Claude | Money after rejoin matches |
+| 3.3 | XP and statistics save | Verified in Studio (real store, owner account); published server not yet | Same reload: totalXp 100 (Level 2), contractsCompleted 4, lifetimeEarnings 1200. | User + Claude | Values after rejoin match |
 | 3.4 | Session locking | Blocked | Join the same account from two servers or devices one after the other, while the first session is still open. | User | The second join waits or kicks the first; no money is lost or duplicated |
-| 3.5 | Duplicate payment prevention | Verified in Studio (mock store) | Repeat in a published server: replay a completed job's actions. | Claude | One ledger entry per job (`transactions`) |
+| 3.5 | Duplicate payment prevention | Verified in Studio (mock store; Dec 17 real store: 4 jobs → exactly 4 `contract:StarterMove` ledger entries of $300, and abandons paid nothing) | Repeat in a published server: replay a completed job's actions. | Claude | One ledger entry per job (`transactions`) |
 | 3.6 | Profile load failure | Verified in Studio (fault injection), not in a published server | A failed load must keep the player out of gameplay with a clear kick message. | Claude | Kick message observed |
 | 3.7 | Migration v1→v2 | Not Started | No real v1 profiles exist yet. Confirm a fresh profile saves as version 2. | Claude | Saved profile `version = 2` |
 
@@ -83,12 +97,41 @@ These were all observed directly in Studio:
 
 | # | Item | Status | Action / test | Owner | Evidence for Verified |
 |---|---|---|---|---|---|
-| 5.0 | Prerequisites | Blocked | 1.1 done and 2.1 done (confirmed by the user). | User | User confirmation |
-| 5.1 | Six truck bays | Not Started | `Depot.TruckSpawns` Spot1–Spot6 (see "Expansion spec" below). | Claude | Server log has no District warnings; screenshot |
-| 5.2 | House_02, House_03, House_04 | Not Started | Clone the House_01 layout with the required names (see spec). | Claude | `District.getProperties()` returns 4 |
-| 5.3 | Each house playable solo | Not Started | Force each house by reserving the others, then play the full job. | Claude | Paid job at each house |
+| 5.0 | Prerequisites | Verified (Dec 17) | Cloud recovery point (version 4), Private and API access confirmed by the user. | User | User confirmation |
+| 5.1 | Six truck bays | Verified (Studio, 1 player) | Spot1–Spot6 are in the place (cloud version 6). Bay sweep, Dec 17: stand-in blocks (collidable, anchored, Play only) were placed in the first *k* bays, then a job was accepted and abandoned. Results: k = 0 → Spot1, 1 → Spot2, 2 → Spot3, 3 → Spot4, 4 → Spot5, 5 → Spot6. With k = 6, the accept was refused with "No truck is free right now. Try again in a moment.", no house was reserved and no boxes or truck were left. No stand-in was moved or deleted at any step. | Claude | Recorded here; screenshot `depot_six_bays` |
+| 5.2 | House_02, House_03, House_04 | Verified (Edit, Dec 17) | The district has 4 houses (16 parts each), each with `Zone`, `BoxSpots` Spot1–Spot3 and `DisplayName`. There are no runtime attributes in the saved place and no District warnings at server start. | Claude | Edit-mode inspection before the version 6 save |
+| 5.3 | Each house playable solo | Verified (Studio, 1 player, real store) | Placeholder reservations (`holdProperties`) forced each job onto the chosen house. All 11 steps passed at every house; see "Per-house results" below. | Claude | Recorded below |
 | 5.4 | Bay obstruction | Verified (Studio, 1 player, 2 bays) | Done: before spawning, the bay footprint (10 studs high, starting 0.5 above the floor) is checked for collidable parts; player characters are ignored. Studio Play, Dec 17: **A** no blockers → truck in Spot1, resting at y 0.48 (no false positive). **B** an anchored stand-in truck parked in Spot1 → new truck in Spot2, stand-in untouched. **C** stand-ins in Spot1 and Spot2 → accept refused with "No truck is free right now. Try again in a moment.", house released, no boxes left, stand-ins untouched, offer still available. **D** stand-ins removed → truck in Spot1 again. Recheck with 6 bays after 5.1, and with a real second player's truck in 4.1. | Claude | Recorded above |
-| 5.5 | Destination crowding | Not Started | Up to 4 trucks at Oak Street Home. Decide: keep one shared pad, or add Destination_02 (small code change). | User decides | Decision recorded; 4.1 passes |
+| 5.5 | Destination crowding | Decided: keep one shared destination for launch; **crowding untested** | Up to 4 trucks at Oak Street Home. Test it in the multiplayer session (4.1). Add Destination_02 only if that test shows a problem. | User decided; Claude tests in 4.1 | 4.1 passes with several trucks at the pad |
+
+### Per-house results (Studio Play, Dec 17, 1 player, real DataStore)
+
+Every house passed all 11 steps:
+accept → correct house reserved → 3 boxes spawned at its BoxSpots → all 3 picked up → all 3 loaded → drove to Oak Street Home → unloaded and delivered → +$300 and +25 XP → exactly one new ledger entry → house released after cleanup → house reserved again by a later accept.
+
+| House | Truck bay | Money after | Total XP | Ledger entries | Reserved again |
+|---|---|---|---|---|---|
+| House_01 Maple | Spot1 | $300 | 25 | 1 | Yes (bay sweep, k = 0) |
+| House_02 Birch | Spot1 | $600 | 50 | 2 | Yes (placeholder hold) |
+| House_03 Cedar | Spot1 | $900 | 75 | 3 | Yes (placeholder hold) |
+| House_04 Elm | Spot1 | $1,200 | 100 (Level 2) | 4 | Yes (accept while 01–03 held) |
+
+### Regressions (Studio Play, Dec 17)
+
+- **Starter loop:** House_01 played start to finish. Pass.
+- **Repeat jobs:** 4 consecutive jobs, each followed by a new offer. Pass.
+- **Abandon:** with the two-tap confirm; repeated 6 times in the bay sweep. Each time the truck and boxes were removed, the house was released and nothing was paid. Pass.
+- **Disconnect while carrying a box:** Kick while carrying. Within 5 s there were 0 trucks, 0 boxes and no reserved house. Pass.
+- **Payment and XP:** $300 and 25 XP per job; Level 2 reached at 60 XP. Pass.
+- **No duplicate payment:** 4 jobs gave 4 ledger entries. Pass.
+- **Persistence:** see 3.2 and 3.3. Pass in Studio.
+
+### Findings (Dec 17)
+
+- **No map-edge barrier.** The baseplate ends at z = −256, about 24 studs south of the cross street. A truck driven off the edge is reset to its bay by the fall check. Its cargo stays loaded and the job continues. Players can still fall off on foot. Consider an invisible wall or a wider ground plane before launch.
+- **House signs are collidable beside the road.** All four signs sit at x = ±16, 4 studs outside the main road edge (x ±12), and run parallel to it. A truck that drifted off the road at about 35 studs/s hit the House_02 sign. The speed sanity check then reset the truck twice to its last good position: harmless, but jarring. Consider making the signs non-collidable.
+- **Fall reset ignores bay occupancy.** The reset teleports to the truck's own bay without an occupancy check. With several players a fallen truck could land on another truck. This needs a multiplayer test (4.x).
+- **Abandon needs two taps** ("Tap again to abandon"). This is by design; it is noted here for testers.
 
 ## 6. First-time player experience
 
@@ -165,6 +208,6 @@ Each house is a **Model** under `Workspace.District.Properties`. Required parts:
 - **Reservations:** each house is reserved under its own name (`reservations[name] = contractId`). `reserve` and `release` run on the single server thread, so two accepts cannot take the same house.
 - **Truck bays:** each bay is held in `occupiedSpawns` until the truck despawns. With 6 bays and 4 houses there is always a free bay record.
 - **Ownership:** client prompts, the vehicle controller and the server checks all key on `OwnerUserId` or the contract id, so other players' boxes and trucks are ignored.
-- **Bay obstruction (fix needed, small):** a free bay *record* can still be physically blocked by another player's truck parked there. Add an overlap check (`GetPartBoundsInBox` against `Workspace.Vehicles`) in `VehicleSystem.spawnTruck`.
+- **Bay obstruction (fixed in e1b0089):** a free bay *record* could still be physically blocked by another player's truck parked there. `VehicleSystem.spawnTruck` now checks the bay footprint (`Logic/BayOccupancy.luau`); verified with 6 bays under 5.1.
 - **Shared destination:** every job uses `destinations[1]`. Four trucks fit on the 40 × 40 pad, but box drops can collide. If 4.1 shows crowding, add Destination_02 and pick the destination with the fewest active jobs (about 10 lines in `ContractSystem.accept`).
 - **Offer availability** only checks for a free house. That is fine while bays (6) outnumber houses (4).

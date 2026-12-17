@@ -10,6 +10,9 @@
 --   "spend", userId, amount      -> EconomySystem.trySpend result
 --   "transactions", userId       -> recent transactions
 --   "xp", userId, amount         -> CompanySystem.addXp result (same path as a contract award)
+--   "holdProperties", count      -> reserve the first `count` free properties with placeholder
+--                                   ids (so the next real job gets a later house); returns the ids
+--   "releaseProperty", id        -> release a placeholder reservation
 --   "reload", userId             -> release and reload the profile (save/load round trip)
 --   "failLoads", enabled         -> make subsequent profile loads fail
 
@@ -22,6 +25,7 @@ local CompanySystem = require(ServerScriptService.Server.Systems.CompanySystem)
 local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
+local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
 
 local DebugHooks = {}
 
@@ -48,6 +52,25 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 			})
 		end
 		return { backend = ProfileRepository.getBackendState(), players = players }
+	end
+
+	if command == "holdProperties" then
+		local held: { { id: string, property: string } } = {}
+		local count = if type(a) == "number" then math.clamp(math.floor(a), 0, 16) else 0
+		for index = 1, count do
+			local id = `debug-hold-{index}-{os.clock()}`
+			local property = PropertySystem.reserve(id, 0)
+			if property == nil then
+				break
+			end
+			table.insert(held, { id = id, property = property.name })
+		end
+		return { ok = true, held = held }
+	elseif command == "releaseProperty" then
+		if type(a) == "string" then
+			PropertySystem.release(a)
+		end
+		return { ok = true }
 	end
 
 	if command == "failLoads" then
