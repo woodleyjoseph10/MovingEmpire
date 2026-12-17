@@ -58,6 +58,8 @@ W/S drive • A/D steer • F get in • Space get out • E pick up / load / un
 Ready to build your moving empire? Press Play and take your first job!
 ```
 
+> **Caveat (finding F-1, Dec 17):** a player alone in a server always gets House_01, because jobs take the first free house by name. Before launch, either fix that (pick a random free house) or reword "Moving jobs at four different houses". See the release checklist, Phase 1.
+
 ## Feature list (for the store page, social posts and thumbnails)
 
 - **Moving jobs:** accept a job, see the house and the payout, finish it for cash and XP. Abandon a job any time.

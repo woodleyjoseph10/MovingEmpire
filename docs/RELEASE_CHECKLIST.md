@@ -6,7 +6,81 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (store-page verification; see "Store-page verification" under the public launch audit).
+Last updated: Thu Dec 17, 2026 (Phase 1: published version 8 verification; Phase 2 procedure prepared).
+
+## Phase 1 — published version 8 verification (Dec 17)
+
+**Experience stays PRIVATE. Public-release readiness is not declared.**
+
+### Published build (Open Cloud, read-only)
+
+| Check | Result | Evidence |
+|---|---|---|
+| Experience and start place | Correct: universe 10789235694, root place 93134686037234, owner user 11787127809 | `GET /cloud/v2/universes/10789235694` → `rootPlace` |
+| Latest published version | **Version 8**: the newest version flagged `published: true`. The owner reports publishing it from Studio | `GET /assets/v1/assets/93134686037234/versions` |
+| Version 9 | Saved 14:31:56Z, **not published**, not made by Claude (probably the owner's Studio save or a Team Create autosave around the publish) | Same call |
+| Is version 9 content the same as 8? | Yes for everything checked. The Edit place it came from has the same district (116 parts / 143 descendants, same houses, bays and walls) and the same Adler-32 checksums for all 70 scripts as at the version 8 audit. The saved file itself cannot be downloaded with the granted scopes | Studio Edit inspection |
+| Max Players | 6 | Place `serverSize: 6` |
+| Visibility | Private | Universe `visibility: PRIVATE` |
+| Name / description | Still "[NEW] Moving Empire" / empty (see Store-page verification) | Universe `displayName`, `description` |
+
+### Phase 1 checks
+
+"Claude" checks were run on the version 8 content in Studio, with no live server and no real profile changes. "Owner" checks need the owner's own Roblox client in the published private server, because DebugHooks are absent in live servers.
+
+| # | Check | Claude (tools) | Owner (live client) |
+|---|---|---|---|
+| 1 | Four houses present | **Verified**: Maple, Birch, Cedar, Elm, each with `Zone`, 3 `BoxSpots`, `DisplayName` | Look at the four signs from the main road |
+| 2 | Six truck bays present | **Verified**: Spot1–Spot6 at x −37.5…37.5, z 40 | Optional: look at the yard |
+| 3 | Four visible concrete walls | **Verified**: `WallNorth/South/East/West`, Concrete, transparency 0, collidable, anchored, 12 high, inner faces at ±252 | Confirm the walls are visible at the map edges |
+| 4 | Truck cannot cross the walls | **Verified (Studio physics)**: a welded truck body at 64 studs/s stopped at every wall (max \|x\|,\|z\| 243.9, no climbing). The player-driven truck also stopped at 40 studs/s (RC stability pass) | **Required:** drive into the south wall at full speed. The truck stops; it is not teleported back to the depot |
+| 5 | House signs non-collidable | **Verified**: `Sign`/`SignPost` `CanCollide = false` on all 4 houses; truck bodies passed through both sign lines | **Required:** drive through one sign. No stop and no teleport |
+| 6 | All four houses accessible | **Verified (Studio)**: `PathfindingService` finds a walking path from the main road to 3/3 box spots at every house. Per-house deliveries passed on version 6 (the sign change only removed obstacles) | **Limited:** a player alone in a server always gets **House_01** (see finding F-1). The owner can visit houses 2–4 but cannot get jobs there solo. The per-house job check moves to Phase 2 |
+| 7 | Complete delivery | Studio, version 8 content: passed (RC stability pass) | **Required:** accept → load 3 boxes → drive → deliver |
+| 8 | Payment exactly once | Studio: one `contract:StarterMove` ledger entry of +300 per job (RC stability pass) | **Required:** the HUD money rises by exactly $300, once. The owner was at $1,500 after the last Studio run, so expect $1,800 unless the owner has played since |
+| 9 | XP awarded correctly | Studio: +25 XP per job | **Required:** HUD XP rises by 25 (125 → 150 unless the owner has played since) |
+| 10 | No unexpected errors | **Verified (Studio)**: 133/133 unit tests, 0 error messages besides the tests' own expected ones; validation 5/5 | **Required:** F9 Developer Console → Server and Client tabs: no red errors during the run, and **no `[DebugHooks]` line** (it must not install live) |
+
+### Finding F-1 (Dec 17): solo players always get House_01
+
+- **Cause:** `PropertySystem.reserve` takes the first free house in name order (`District.getProperties` sorts by name). A player alone in a server is therefore always sent to Maple House; houses 2–4 are used only when other jobs already hold the earlier houses.
+- **Not a crash or data risk.** It does affect the store description: "Moving jobs at four different houses" is true per server, but a solo player never sees the other three.
+- **Options (owner decides; scope is frozen, so nothing changed):**
+  - (a) A small change so `reserve` picks a random free house. About 5 lines plus a unit test; needs a re-test and a new published version.
+  - (b) Reword the description, for example "Moving jobs across four houses on Maple Street".
+
+### Phase 1 owner run (live, private server)
+
+1. Join the published experience from the Roblox app (not Studio). Note the HUD money and XP before starting.
+2. **Walls and signs:** from the depot, look at the walls and signs. Drive through one house sign, then drive into the south wall (z ≈ −252, past the cross street) at full speed. Pass: no stop at the sign; a stop at the wall; no teleport.
+3. **Delivery:** accept the job, pick up and load all 3 boxes at Maple House, drive to Oak Street Home, unload and put each box down.
+4. **Money and XP:** the money rises by $300 once and the XP by 25. Wait about 10 s and confirm neither rises again.
+5. **Errors:** open F9 and check the Server and Client logs for red errors and for any `[DebugHooks]` line.
+6. **Saving:** leave, rejoin, and confirm the money and XP from step 4.
+7. Send Claude the results, or screenshots of the HUD and F9 logs, to record here.
+
+## Phase 2 — two-player procedure (prepared, not run)
+
+- **When:** only when a real second player is available. That is a second Roblox account on another device, or Studio Test → Clients and Servers with 2 players.
+- **Players:** A is the owner; B is the second account.
+- **Data:** Studio local test players (−1, −2) have their own profiles and never touch real ones. In the published place, B's profile is created on first join; A's profile only changes through normal play.
+- **Reading state:**
+  - In Studio, Claude reads the server state with `MovingEmpireDebug` (`status`, `transactions`) and the attributes `OwnerUserId`, `ContractId`, `ItemState`, `ActiveOwnerUserId` and `ActiveContractId`.
+  - In the published place, the players report what they see on screen and in F9.
+- **Order:** run in Studio first (2 clients); then repeat 2-1, 2-5 and 2-8 in the published place.
+
+| # | Test | Steps | Pass when |
+|---|---|---|---|
+| 2-1 | Simultaneous contracts | A and B accept within 5 s of each other. Both finish. | Two trucks in different bays (Spot1, Spot2) and two different houses (House_01, House_02). Each is paid $300 and 25 XP **once**. New offers appear for both. |
+| 2-2 | House reservation conflicts | A accepts (House_01). B accepts (House_02). A abandons (two taps). B continues. A accepts again. | B never gets House_01 while A holds it. A's abandon clears only House_01. A's new job takes House_01 again; B is unaffected throughout. Bonus: this exercises houses 2–4 (F-1). |
+| 2-3 | Box ownership | B walks to A's boxes. In Studio, also fire B's `FurnitureAction` pickup, load and drop with A's item id from B's client. | B sees no prompts on A's boxes. Every forced action is refused, and A's boxes keep their owner, state and position. |
+| 2-4 | Truck ownership | B uses Drive on A's truck, tries A's seat, and tries to load B's box into A's truck. | B is refused or ejected ("That's not your truck."). Nothing of B's ends up in A's truck, and A can still drive. |
+| 2-5 | Shared destination | Both trucks park on the Oak Street Home pad and unload at the same time. | Both fit. Each box counts only for its own job; both finish and are paid once. Record any blocking or physics trouble. |
+| 2-6 | Dropped-box overlap | A and B put a box down (G) on the same spot, then each picks theirs up. | No boxes are flung. Each player can only pick up their own box, and the delivered counts are correct. |
+| 2-7 | Truck reset interactions | (a) Studio only: B parks on Spot1 (A's bay). The server moves A's truck below y −50 to trigger the fall reset. (b) A and B drive into each other at about 30 studs/s. | (a) Record the result. The fall reset ignores bay occupancy, so overlap or flinging is a known risk; if it happens, it is a launch-blocking bug. A's cargo stays loaded. (b) No reset unless a truck really jumps, and both trucks are still drivable. |
+| 2-8 | Disconnect during another player's job | A has a job with boxes loaded; B also has a job. A leaves (closes the client). B finishes. | Within 5 s A's truck and boxes are gone, House_01 is free and A's bay is free. B finishes and is paid once. A rejoins with the money A had before the abandoned job. |
+
+**Record for each test:** date, place (Studio or published), pass/fail, and the evidence (debug output or screenshots). A test is Verified only with that evidence.
 
 ## Public launch audit (Dec 17)
 
@@ -55,7 +129,7 @@ The evidence is in this checklist. Nothing new was recorded after the RC stabili
 
 ### Blockers for public access
 
-1. **Publish version 8** (user). Open Cloud now marks version 8 `published: true` (Dec 17, store-page verification). The user should confirm they published it; Claude did not.
+1. ~~Publish version 8~~ **Done** (the owner published it; Open Cloud confirms version 8 as the newest published version). Live owner checks remain (Phase 1).
 2. **Multiplayer:** run MP-1…MP-8 in Studio with 2 clients, then MP-1, MP-5 and MP-8 in the published place. Public servers hold 6 players, so a multiplayer bug reaches every public player.
 3. **Published-server persistence and session locking:** run P-1…P-7 with a fresh test account.
 4. **Devices:** run 7.2/7.4 (phone and gamepad), or turn off phone, tablet and VR in Creator Hub until they pass. Console is already off.
