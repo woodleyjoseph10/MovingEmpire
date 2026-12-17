@@ -1,6 +1,5 @@
 # Wally package manifest — https://github.com/UpliftGames/wally
-# No dependencies yet. When the first package is added, run `wally install`
-# and map Packages/ into default.project.json (see CLAUDE.md).
+# Run `wally install` after changing dependencies; commit wally.lock.
 [package]
 name = "woodleyjoseph10/movingempire"
 version = "0.1.0"
@@ -11,5 +10,6 @@ private = true
 [dependencies]
 
 [server-dependencies]
+ProfileStore = "lm-loleris/profilestore@1.0.3"
 
 [dev-dependencies]
