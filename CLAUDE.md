@@ -7,6 +7,31 @@ Roblox game built with Rojo. Source lives in `src/` and is mapped by `default.pr
 | `src/shared`  | `ReplicatedStorage.Shared`                      |
 | `src/server`  | `ServerScriptService.Server`                    |
 | `src/client`  | `StarterPlayer.StarterPlayerScripts.Client`     |
+| `tests`       | `ServerStorage.UnitTest`                        |
+| `ServerPackages` (Wally) | `ServerScriptService.ServerPackages` |
+
+`Players.CharacterAutoLoads` is `false` in the project file: characters spawn only after the player's
+profile has loaded (`SpawnSystem`).
+
+## Architecture
+
+- One server `Script` (`src/server/init.server.luau`) and one client `LocalScript`
+  (`src/client/init.client.luau`). Everything else is a ModuleScript.
+- The bootstraps load every module in `src/server/Systems/` and `src/client/Controllers/` in two phases:
+  `init()` (synchronous wiring, for all modules) then `start()` (each in its own thread).
+- Remotes are defined once in `src/shared/Net/` (names, definitions, argument parsers) and created only by
+  `src/server/Net/ServerNet.luau`. Every client -> server handler goes through `ServerNet.onEvent`, which
+  checks the argument count, rate-limits, and parses with `Shared.Net.Schemas` before the handler runs.
+- Persistence goes through `src/server/Data/ProfileRepository.luau` only (wraps ProfileStore).
+  Profile shape, defaults and repair: `Data/Schema.luau`; versioned migrations: `Data/Migrations.luau`.
+- `EconomySystem` is the only code that changes money (it holds the single money writer from
+  `PlayerDataSystem`). There is no client remote that grants or spends money.
+- Studio-only test hooks: `ServerStorage.MovingEmpireDebug` (see `src/server/Debug/DebugHooks.luau`).
+
+## Tests
+
+Unit tests are ModuleScripts in `tests/Cases/` (`<Module>_Test.luau`). Run them in Studio during Play,
+on the server: `require(game.ServerStorage.UnitTest.RunUnitTest)()`; results print to Output.
 
 ## Toolchain
 
@@ -26,10 +51,10 @@ Run from the repo root. Each command is one line, so it works in PowerShell and 
 
 ```powershell
 rojo build default.project.json -o build.rbxl
-stylua --check src
-selene src
+stylua --check src tests
+selene src tests
 rojo sourcemap default.project.json -o sourcemap.json
-luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=.luau-lsp/globalTypes.d.luau --settings=.vscode/settings.json src
+luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=.luau-lsp/globalTypes.d.luau --settings=.vscode/settings.json src tests
 ```
 
 - The build goes to `build.rbxl` (gitignored) so it never overwrites `MovingEmpire.rbxl`, which may hold Studio work.
@@ -55,13 +80,12 @@ tag in the URL and download it again.
 
 ## Wally
 
-`wally.toml` has no dependencies yet, so `Packages/` is not mapped in `default.project.json`.
-When adding the first package:
+Server dependencies: `ProfileStore` (`lm-loleris/profilestore`), mapped as `ServerScriptService.ServerPackages`.
+Run `wally install` after cloning or changing `wally.toml`; commit `wally.lock`. `Packages/` and
+`ServerPackages/` are gitignored.
 
-1. Add it under `[dependencies]` (shared) or `[server-dependencies]`.
-2. Run `wally install`. Commit `wally.lock`; `Packages/` is gitignored.
-3. Add `"Packages": { "$path": "Packages" }` under `ReplicatedStorage` (and `ServerPackages` under
-   `ServerScriptService` if used) in `default.project.json`.
+When adding the first shared package, add `"Packages": { "$path": "Packages" }` under `ReplicatedStorage`
+in `default.project.json`.
 
 ## Scope rules
 

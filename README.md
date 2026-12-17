@@ -37,7 +37,7 @@ Run every command from the repository root.
    curl.exe -sSL -o .luau-lsp/globalTypes.d.luau https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau
    ```
 
-5. Install Wally packages. There are none yet, so this only confirms Wally works:
+5. Install Wally packages (ProfileStore, used for saving player data):
 
    ```powershell
    wally install
@@ -53,11 +53,11 @@ Run every command from the repository root.
    ```
 
    ```powershell
-   stylua --check src
+   stylua --check src tests
    ```
 
    ```powershell
-   selene src
+   selene src tests
    ```
 
    ```powershell
@@ -65,7 +65,7 @@ Run every command from the repository root.
    ```
 
    ```powershell
-   luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=.luau-lsp/globalTypes.d.luau --settings=.vscode/settings.json src
+   luau-lsp analyze --platform=roblox --sourcemap=sourcemap.json --definitions=@roblox=.luau-lsp/globalTypes.d.luau --settings=.vscode/settings.json src tests
    ```
 
    All five should finish without errors. `build.rbxl`, `sourcemap.json` and `.luau-lsp/` are gitignored.
