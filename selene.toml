@@ -1,0 +1,11 @@
+# Selene configuration — https://kampfkarren.github.io/selene/
+# The "roblox" standard library is generated/cached by Selene on first run.
+std = "roblox"
+
+# Wally packages are third-party code; do not lint them.
+exclude = ["Packages/**", "ServerPackages/**", "DevPackages/**"]
+
+[lints]
+# Report shadowing and unused variables as warnings, not errors (explicit here so the choice is visible).
+shadowing = "warn"
+unused_variable = "warn"

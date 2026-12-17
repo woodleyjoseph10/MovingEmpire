@@ -14,3 +14,11 @@ Thumbs.db
 
 # IDE temporary files
 .vscode/*.log
+
+# Wally packages (restored with `wally install`)
+Packages/
+ServerPackages/
+DevPackages/
+
+# luau-lsp Roblox type definitions (downloaded, see CLAUDE.md)
+.luau-lsp/
