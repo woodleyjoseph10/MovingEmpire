@@ -44,4 +44,26 @@ function BayOccupancy.choose<T>(bays: { T }, isReserved: (T) -> boolean, isBlock
 	return nil
 end
 
+-- Where a truck that fell out of the world is put back. Its own bay if nothing stands in it;
+-- otherwise the first clear bay no other truck has reserved; otherwise any clear bay (its
+-- truck is away). Only if every bay is blocked does it fall back to its own bay, so the truck
+-- is never lost. `isBlocked` must ignore the falling truck itself.
+function BayOccupancy.chooseLanding<T>(own: T, bays: { T }, isReserved: (T) -> boolean, isBlocked: (T) -> boolean): T
+	if not isBlocked(own) then
+		return own
+	end
+	local free = BayOccupancy.choose(bays, function(bay: T): boolean
+		return bay == own or isReserved(bay)
+	end, isBlocked)
+	if free ~= nil then
+		return free
+	end
+	for _, bay in bays do
+		if bay ~= own and not isBlocked(bay) then
+			return bay
+		end
+	end
+	return own
+end
+
 return BayOccupancy

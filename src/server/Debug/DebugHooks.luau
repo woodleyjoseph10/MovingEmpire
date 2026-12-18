@@ -16,6 +16,9 @@
 --   "releaseProperty", id        -> release a placeholder reservation
 --   "reload", userId             -> release and reload the profile (save/load round trip)
 --   "failLoads", enabled         -> make subsequent profile loads fail
+--   "snapshot"                   -> read-only job state for multiplayer tests (WorldProbe):
+--                                   contracts, houses, trucks, cargo, items, invariant
+--                                   violations, per-player money/XP/ledger, error counts
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -27,6 +30,7 @@ local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
 local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
+local WorldProbe = require(script.Parent.WorldProbe)
 
 local DebugHooks = {}
 
@@ -53,6 +57,10 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 			})
 		end
 		return { backend = ProfileRepository.getBackendState(), players = players }
+	end
+
+	if command == "snapshot" then
+		return WorldProbe.snapshot()
 	end
 
 	if command == "holdProperties" then
@@ -110,6 +118,7 @@ function DebugHooks.install()
 	bindable.Name = "MovingEmpireDebug"
 	bindable.OnInvoke = handle
 	bindable.Parent = ServerStorage
+	WorldProbe.watchLogs()
 	print("[DebugHooks] Studio debug hooks installed at ServerStorage.MovingEmpireDebug")
 end
 

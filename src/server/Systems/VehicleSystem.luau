@@ -46,6 +46,8 @@ local FALL_LIMIT_Y = -50
 
 local trucks: { [string]: Truck } = {}
 local occupiedSpawns: { [BasePart]: string } = {}
+-- The depot bays trucks spawn in (from the last spawnTruck call); fall resets land in one.
+local knownBays: { BasePart } = {}
 local vehiclesFolder: Folder? = nil
 
 local VehicleSystem = {
@@ -72,6 +74,15 @@ end
 
 function VehicleSystem.get(id: string): Truck?
 	return trucks[id]
+end
+
+-- Every spawned truck (read-only use: Studio test probe).
+function VehicleSystem.listAll(): { Truck }
+	local result: { Truck } = {}
+	for _, truck in trucks do
+		table.insert(result, truck)
+	end
+	return result
 end
 
 function VehicleSystem.getSpeed(truck: Truck): number
@@ -266,6 +277,7 @@ function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { B
 			table.insert(characters, player.Character)
 		end
 	end
+	knownBays = spawns
 	local spawnPart = BayOccupancy.choose(spawns, function(bay: BasePart): boolean
 		return occupiedSpawns[bay] ~= nil
 	end, function(bay: BasePart): boolean
@@ -358,6 +370,22 @@ function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { B
 	return truck, nil
 end
 
+-- True if the humanoid really sits in a seat. After the server ejects a character from a seat
+-- it may not use (another player's truck, or its own while carrying), Humanoid.SeatPart can
+-- keep pointing at that seat although the seat no longer lists the humanoid as occupant; that
+-- stale value must not lock the player out of their own truck.
+local function isSeated(humanoid: Humanoid): boolean
+	local part = humanoid.SeatPart
+	if part == nil then
+		return false
+	elseif part:IsA("VehicleSeat") then
+		return part.Occupant == humanoid
+	elseif part:IsA("Seat") then
+		return part.Occupant == humanoid
+	end
+	return true
+end
+
 -- Seats `player` as the driver if they may drive this truck.
 function VehicleSystem.requestSeat(truck: Truck, player: Player)
 	if trucks[truck.id] ~= truck or truck.seat.Occupant ~= nil then
@@ -365,7 +393,7 @@ function VehicleSystem.requestSeat(truck: Truck, player: Player)
 	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if humanoid == nil or humanoid.Health <= 0 or humanoid.SeatPart ~= nil then
+	if humanoid == nil or humanoid.Health <= 0 or isSeated(humanoid) then
 		return
 	end
 	if not VehicleSystem.canDrive(player, truck) or player:GetAttribute("CarryingItemId") ~= nil then
@@ -405,6 +433,23 @@ local function resetTruck(truck: Truck, cframe: CFrame, reason: string)
 	task.delay(RESET_HOLD_SECONDS, releaseHold, truck)
 end
 
+-- Where a truck that fell out of the world goes: its own bay, or another clear bay when
+-- something (another player's truck) is parked in it, so trucks are never stacked.
+local function landingFor(truck: Truck): CFrame
+	local ignore: { Instance } = { truck.model }
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(ignore, player.Character)
+		end
+	end
+	local bay = BayOccupancy.chooseLanding(truck.spawnPart, knownBays, function(candidate: BasePart): boolean
+		return occupiedSpawns[candidate] ~= nil
+	end, function(candidate: BasePart): boolean
+		return BayOccupancy.isBlocked(candidate, ignore)
+	end)
+	return bay.CFrame * CFrame.new(0, 4, 0)
+end
+
 local function sanityCheck(dt: number)
 	for _, truck in trucks do
 		if os.clock() < truck.heldUntil then
@@ -414,7 +459,7 @@ local function sanityCheck(dt: number)
 		local maxSpeed = truck.definition.maxSpeed * SPEED_TOLERANCE + 5
 		local moved = (cframe.Position - truck.lastGoodCFrame.Position).Magnitude
 		if cframe.Position.Y < FALL_LIMIT_Y then
-			resetTruck(truck, truck.spawnPart.CFrame * CFrame.new(0, 4, 0), "fell out of the world")
+			resetTruck(truck, landingFor(truck), "fell out of the world")
 		elseif VehicleSystem.getSpeed(truck) > maxSpeed or moved > maxSpeed * dt + 5 then
 			resetTruck(truck, truck.lastGoodCFrame, "moved faster than the truck can drive")
 		else

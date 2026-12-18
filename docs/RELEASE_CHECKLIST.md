@@ -6,7 +6,7 @@ Statuses: **Not Started**, **In Progress**, **Blocked**, **Verified**.
 An item is **Verified** only with the evidence listed, gathered in Studio Play or a published server.
 Unit tests alone never verify an item.
 
-Last updated: Thu Dec 17, 2026 (Phase 1: published version 8 verification; Phase 2 procedure prepared).
+Last updated: Thu Dec 17, 2026 (Phase 1: published version 8 verification; Phase 2 run in Studio, 2-1 to 2-8 PASS after fixes D-1 to D-3 and W-1 to W-3).
 
 ## Phase 1 — published version 8 verification (Dec 17)
 
@@ -70,7 +70,7 @@ Last updated: Thu Dec 17, 2026 (Phase 1: published version 8 verification; Phase
 6. **Saving:** leave, rejoin, and confirm the money and XP from step 4.
 7. Send Claude the results, or screenshots of the HUD and F9 logs, to record here.
 
-## Phase 2 — two-player procedure (prepared, not run)
+## Phase 2 — two-player procedure (run Dec 17 in Studio; results below)
 
 - **When:** only when a real second player is available. That is a second Roblox account on another device, or Studio Test → Clients and Servers with 2 players.
 - **Players:** A is the owner; B is the second account.
@@ -92,6 +92,38 @@ Last updated: Thu Dec 17, 2026 (Phase 1: published version 8 verification; Phase
 | 2-8 | Disconnect during another player's job | A has a job with boxes loaded; B also has a job. A leaves (closes the client). B finishes. | Within 5 s A's truck and boxes are gone, House_01 is free and A's bay is free. B finishes and is paid once. A rejoins with the money A had before the abandoned job. |
 
 **Record for each test:** date, place (Studio or published), pass/fail, and the evidence (debug output or screenshots). A test is Verified only with that evidence.
+
+**Attempt, Dec 17 (Studio Local Server): BLOCKED, nothing run.** The local server started normally ("[Server] started 14 systems", no errors) but no test player joined in about 150 s. Claude's Studio tools could reach only the server; the client DataModel answered "Target is not reachable", and the client windows were not listed. The payout runs (Willow Cottage and an original house) and tests 2-1 to 2-8 are all still open. Next try: start the session with 2 players, wait until both client windows show a character, then hand over.
+
+### Phase 2 results, Dec 17 (Studio Local Server, 2 players, test profiles −1/−2)
+
+Driven through the real client → server remotes and prompts (test driver `tools/mptest/ClientDriver.luau`); server state checked with `MovingEmpireDebug` `snapshot` (`WorldProbe` + `WorldInvariants`). No profile edits, grants or forced state. Test shortcuts: characters were repositioned on their own client (no server change), and the fall in 2-7a was triggered by the driver's client moving its own truck below y −50.
+
+| # | Result | Evidence |
+|---|---|---|
+| Payouts | **PASS** | Session 1, by hand: Player1 (Birch House) and Player2 (Willow Cottage) each $0 → $300, 25 XP, one `contract:StarterMove` entry. |
+| 2-1 | **PASS** | Separate houses, trucks and boxes; profiles independent. |
+| 2-2 | **PASS** | While Player1 held House_02, Player2 did 5 abandon/accept cycles and never got it; every abandon released everything and paid nothing; a forged offer id and a second accept were refused. |
+| 2-3 | **PASS** | Cross pickups refused ("That isn't yours to move."), from far away and from 2 studs. |
+| Invalid cargo | **PASS** | Refused: load with empty hands, slot 4, slots 0/1.5 (schema), full slot, other player's truck, second pickup, drop-off of a box that never came off the truck. |
+| 2-4 | **PASS** (rerun after D-1) | Player1 refused by the Drive prompt and by touch-sitting on Player2's seat; then F on its own truck seated it. Player2 drove its own truck; network owner of each truck = its driver. |
+| 2-5 | **PASS** (after W-1, W-2) | Both trucks drove out of the depot to Oak Street Home and parked in the zone together. Player1's unload from Player2's truck was refused. Each delivered 3 boxes: $300 → $600, 25 → 50 XP, exactly one ledger entry each. Afterwards 0 trucks, 0 boxes, 0 houses held, 0 violations. |
+| 2-6 | **PASS** (rerun after D-3) | Two boxes dropped at the same spot at the same server time landed 2.13 studs apart (boxes are 2 studs), with no overlapping parts; cross pickups refused both ways. |
+| 2-7a | **PASS** (rerun after D-2) | Player2's truck parked on Spot1; Player1's truck fell and was reset to Spot3 (clear, unclaimed), upright, cargo still loaded; Player2's truck did not move. |
+| 2-7b | **PASS** | Impacts at 27 studs/s (Player2 seated) and 28 studs/s (unoccupied, held by the server's zero-velocity Drive): Player2's truck moved ≤ 0.1 stud, both stayed upright, no speed reset, cargo intact; both trucks drove afterwards. |
+| 2-8 | **PASS** | Player1 InTransit with 3 boxes loaded (House_01, Spot1); Player2 Loading with 2 of 3 loaded (House_03, Spot2). Player1 kicked: within 1.08 s its contract, truck and 3 boxes were gone, House_01's reservation attributes cleared and Spot1 clear; Player2's contract, truck, slots, boxes and house unchanged; 0 violations. Player2 then finished: $600 → $900, 50 → 75 XP (level 2), exactly one new ledger entry. Afterwards 0 trucks, 0 boxes, 0 houses held. Player1's saved profile after the kick was not checked (its client closed). |
+
+Unit tests 164/164 (rerun after 2-8); validation commands 5/5. Server log: only the expected unit-test messages, the fall-reset warning, and two errors from Claude's own malformed debug commands.
+
+**Defects found and fixed (local, not committed):**
+- **D-1** `VehicleSystem.requestSeat`: a refused seat left a stale `Humanoid.SeatPart`, which then blocked the Drive prompt on the player's own truck. Only a seat whose `Occupant` is the humanoid counts now.
+- **D-2** fall reset ignored bay occupancy and dropped a truck onto another one. `BayOccupancy.chooseLanding`: own bay if clear, else a clear unclaimed bay.
+- **D-3** dropped boxes could interpenetrate. `InteractionSystem.dropCFrame` skips spots that overlap another box.
+- **W-1** trucks could not leave the depot (yard 0.0–0.03 vs street 0.1). Invisible `DepotYardApron` at road height (x −50..50, z 7..60); truck spawns raised to 0.2.
+- **W-2** every ground plate (lawns, driveways, lots, the yard sides) sits at 0.03, so a truck that left the road could never climb back. Invisible `GroundCollision` floors at road height over every plate.
+- **W-3** the sidewalk is deliberately left out at the drop-off entrance (`SIDEWALK_GAPS`), leaving an 8-stud trench at baseplate height (0.0) between the street and the lot. A slowly approaching truck dipped its nose in and stuck at the zone edge (2-8). Invisible road-height floor over each sidewalk gap.
+- **V-1 (open, launch risk)** the truck's flat, frictionless box chassis settles about 0.05 into the ground under its own weight, and the server holds pitch and roll steady, so it catches on the edge of any adjacent collision part even when both are flush at 0.1. Seen in the W-2/W-3 review drives: stuck at the avenue → sidewalk seam outside House_02 (forward re-entry) and at the drop-off gap floor's end seam (reversing). The world fixes remove real height steps but cannot remove seams. Prototype on one Studio test truck (no code): four frictionless, massless 1.2-stud ball skids under the chassis corners (0.15 below it) freed the stuck truck and drove the driveway → lawn U-turn → road exit cleanly. Not implemented.
+- W-1, W-2 and W-3 are in `tools/city/BuildCityGrid.luau` and applied to the edit place; the edit place is not yet saved to the cloud.
 
 ## Public launch audit (Dec 17)
 

@@ -77,6 +77,15 @@ function ContractSystem.getById(id: string): Contract?
 	return byId[id]
 end
 
+-- Every active contract (read-only use: Studio test probe).
+function ContractSystem.listActive(): { Contract }
+	local result: { Contract } = {}
+	for _, contract in byId do
+		table.insert(result, contract)
+	end
+	return result
+end
+
 -- Offer availability depends on other players' jobs, so refresh everyone's offer view.
 local function markOffersDirty()
 	for player in offers do

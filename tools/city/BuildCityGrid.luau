@@ -73,7 +73,7 @@ end
 local grid = Instance.new("Folder")
 grid.Name = "Grid"
 local folders: { [string]: Folder } = {}
-for _, name in { "Roads", "Intersections", "Markings", "Crosswalks", "Sidewalks", "Ground" } do
+for _, name in { "Roads", "Intersections", "Markings", "Crosswalks", "Sidewalks", "Ground", "GroundCollision" } do
 	local f = Instance.new("Folder")
 	f.Name = name
 	f.Parent = grid
@@ -348,6 +348,27 @@ slab(
 	true
 )
 
+-- Collision-only apron under the depot yard, flush with the road from the street edge (z = 7)
+-- to the back of the yard (z = 60), and wide enough (x -50..50) to meet the sidewalks on both
+-- sides. Without it the yard floor is the ground plate (top 0.03, from z = 15) and the
+-- baseplate (0.0) in front of it, and the truck's frictionless chassis stops dead at the
+-- street's 0.1 edge: trucks could not leave the depot. Invisible, because District.Depot.Yard
+-- already draws the yard at the same height.
+local apron = slab(
+	"Roads",
+	"DepotYardApron",
+	0,
+	(-5 + HALF + 60) / 2,
+	(HALF + WALK_W + 30) * 2,
+	60 - (-5 + HALF),
+	Y_ROAD_TOP,
+	0.4,
+	C.asphalt,
+	Enum.Material.Asphalt,
+	true
+)
+apron.Transparency = 1
+
 -- 4. District ground plates (block interiors inside the sidewalks) ----------------------------
 local GROUND_COLORS = {
 	Residential = { C.grass, Enum.Material.Grass },
@@ -400,6 +421,47 @@ local depotPlate = slab(
 	true
 )
 depotPlate:SetAttribute("District", "Industrial")
+
+-- Collision floors at road height over every ground plate. The plates stay at Y_GROUND_TOP so
+-- lawns, driveways and pads drawn just above them stay visible, but a truck that leaves the road
+-- would drop 0.07 onto a plate and could never climb back over the sidewalk's edge (the chassis
+-- stops dead at any lip). These invisible floors keep every block drivable both ways.
+for _, plate in folders.Ground:GetChildren() do
+	if plate:IsA("BasePart") then
+		local floor = slab(
+			"GroundCollision",
+			`{plate.Name}_Floor`,
+			plate.Position.X,
+			plate.Position.Z,
+			plate.Size.X,
+			plate.Size.Z,
+			Y_ROAD_TOP,
+			0.2,
+			plate.Color,
+			plate.Material,
+			true
+		)
+		floor.Transparency = 1
+	end
+end
+-- The same over each sidewalk gap: the gap is left open so the entrance reads as a driveway, but
+-- its floor would be the baseplate (0.0), a trench a slow truck dips into and cannot leave.
+for i, g in SIDEWALK_GAPS do
+	local floor = slab(
+		"GroundCollision",
+		`SidewalkGap_{i}_Floor`,
+		(g.minX + g.maxX) / 2,
+		(g.minZ + g.maxZ) / 2,
+		g.maxX - g.minX,
+		g.maxZ - g.minZ,
+		Y_ROAD_TOP,
+		0.2,
+		C.asphalt,
+		Enum.Material.Asphalt,
+		true
+	)
+	floor.Transparency = 1
+end
 
 -- The baseplate (default.project.json) provides the ground beyond the ring road.
 

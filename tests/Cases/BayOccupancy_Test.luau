@@ -25,6 +25,30 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(BayOccupancy.choose(bays, set({}), set({})), "Spot1")
 	end)
 
+	-- Fall reset (2-7): a truck returns to its own bay when that bay is clear, even though the
+	-- bay is reserved (by the truck itself).
+	t.test("landing: own clear bay", function()
+		expect.equal(BayOccupancy.chooseLanding("Spot2", bays, set({ "Spot2" }), set({})), "Spot2")
+	end)
+
+	-- Another player's truck parked in the bay: land in the first clear bay nobody reserved.
+	t.test("landing: own bay blocked, unreserved clear bay chosen", function()
+		local chosen = BayOccupancy.chooseLanding("Spot1", bays, set({ "Spot1", "Spot2" }), set({ "Spot1" }))
+		expect.equal(chosen, "Spot3")
+	end)
+
+	-- Every other bay is reserved (their trucks are out): a clear reserved bay beats stacking.
+	t.test("landing: only reserved bays are clear", function()
+		local chosen = BayOccupancy.chooseLanding("Spot1", bays, set({ "Spot1", "Spot2", "Spot3" }), set({ "Spot1" }))
+		expect.equal(chosen, "Spot2")
+	end)
+
+	-- Nothing is clear: fall back to the truck's own bay rather than losing the truck.
+	t.test("landing: every bay blocked falls back to own bay", function()
+		local chosen = BayOccupancy.chooseLanding("Spot3", bays, set({}), set({ "Spot1", "Spot2", "Spot3" }))
+		expect.equal(chosen, "Spot3")
+	end)
+
 	-- A bay with a truck physically parked in it is skipped even though nothing reserves it.
 	t.test("blocked bay is skipped", function()
 		expect.equal(BayOccupancy.choose(bays, set({}), set({ "Spot1" })), "Spot2")

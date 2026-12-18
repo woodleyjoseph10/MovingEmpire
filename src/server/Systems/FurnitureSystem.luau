@@ -105,6 +105,15 @@ function FurnitureSystem.getCarried(player: Player): Item?
 	return carrying[player]
 end
 
+-- Every spawned item (read-only use: Studio test probe).
+function FurnitureSystem.listAll(): { Item }
+	local result: { Item } = {}
+	for _, item in items do
+		table.insert(result, item)
+	end
+	return result
+end
+
 function FurnitureSystem.forContract(contractId: string): { Item }
 	local result: { Item } = {}
 	for _, item in items do

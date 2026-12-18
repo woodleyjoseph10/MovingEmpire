@@ -108,6 +108,28 @@ local function groundAt(spot: Vector3, params: RaycastParams): Vector3?
 	return result.Position
 end
 
+-- True if `item` resting at `cframe` would sit inside another item. The ground probe only
+-- looks under the centre, so two players dropping boxes on the same spot could otherwise
+-- leave them interpenetrating.
+local function overlapsOtherItem(item: Item, cframe: CFrame): boolean
+	local furniture = Workspace:FindFirstChild("Furniture")
+	if furniture == nil then
+		return false
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { furniture }
+	params.MaxParts = 8
+	-- Slightly smaller than the box, so resting side by side does not count.
+	local size = item.root.Size * 0.9
+	for _, part in Workspace:GetPartBoundsInBox(cframe, size, params) do
+		if not part:IsDescendantOf(item.model) then
+			return true
+		end
+	end
+	return false
+end
+
 -- Finds where a dropped item would rest: clear ground near the player.
 local function dropCFrame(player: Player, item: Item): CFrame?
 	local root = rootOf(player)
@@ -136,7 +158,10 @@ local function dropCFrame(player: Player, item: Item): CFrame?
 		local ground = groundAt(spot, params)
 		if ground then
 			local position = ground + Vector3.new(0, item.definition.restHeight, 0)
-			return CFrame.lookAt(position, position + forward)
+			local cframe = CFrame.lookAt(position, position + forward)
+			if not overlapsOtherItem(item, cframe) then
+				return cframe
+			end
 		end
 	end
 	return nil
