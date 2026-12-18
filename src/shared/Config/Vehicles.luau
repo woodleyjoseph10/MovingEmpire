@@ -41,8 +41,9 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		coastDeceleration = 8,
 		turnRate = 1.1,
 		-- ME_StarterTruck (Blender, assets/blender/vehicles): 9.5 tall, origin at its centre,
-		-- imported facing +Z. Chassis centre is 0.6 above the ground, so the mesh centre sits
-		-- 4.75 - 0.6 above the chassis, turned to face the template's -Z front.
+		-- imported facing +Z. On the skids (VehicleSystem) the chassis centre rests about 0.6
+		-- above the road surface (road top 0.1, chassis centre ~0.71 measured), so the mesh
+		-- centre sits 4.75 - 0.6 above the chassis, turned to face the template's -Z front.
 		body = "ME_StarterTruck",
 		bodyOffset = STARTER_BODY_OFFSET,
 		order = 1,

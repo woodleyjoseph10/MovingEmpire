@@ -45,6 +45,14 @@ local SPEED_TOLERANCE = 1.6
 -- physics updates cannot move the truck back (which would trigger another reset).
 local RESET_HOLD_SECONDS = 1
 local FALL_LIMIT_Y = -50
+-- Ball skids under the chassis corners (V-1). The flat chassis settles a few hundredths of a
+-- stud into the ground under its weight, and pitch and roll are held steady, so its edge caught
+-- on the seam between any two ground parts, even flush ones. The skids hold the chassis
+-- SKID_DROP above the ground and their curved faces ride over seams and small steps.
+local SKID_DIAMETER = 1.2
+local SKID_DROP = 0.15
+local SKID_INSET_X = 0.65
+local SKID_INSET_Z = 0.8
 -- Generated cargo grid for trucks whose template lacks enough Slot attachments, in the
 -- template's own (unscaled) coordinates: 2 columns x 5 rows on the bed, then a second layer.
 local GRID_COLUMNS = { -1.4, 1.4 }
@@ -190,6 +198,29 @@ local function onOccupantChanged(truck: Truck)
 	setDriver(truck, player)
 end
 
+-- Adds the four frictionless, massless ball skids (see SKID_DIAMETER). Called on the template
+-- clone before placement, so the spawn height already includes them; rig() welds them and
+-- attachBody() hides them with the other template parts.
+local function addSkids(model: Model, chassis: BasePart)
+	local half = chassis.Size / 2
+	local radius = SKID_DIAMETER / 2
+	local y = -half.Y - SKID_DROP + radius
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			local skid = Instance.new("Part")
+			skid.Name = "Skid"
+			skid.Shape = Enum.PartType.Ball
+			skid.Size = Vector3.one * SKID_DIAMETER
+			skid.CFrame = chassis.CFrame * CFrame.new(sx * (half.X - SKID_INSET_X), y, sz * (half.Z - SKID_INSET_Z))
+			skid.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1)
+			skid.Massless = true
+			skid.CanTouch = false
+			skid.CastShadow = false
+			skid.Parent = model
+		end
+	end
+end
+
 -- Cargo slot attachments on the chassis: the template's Slot1..N when it has enough,
 -- otherwise a generated grid (template slots are replaced so indices stay contiguous).
 local function buildSlots(chassis: BasePart, count: number): { Attachment }?
@@ -244,7 +275,9 @@ local function rig(model: Model, chassis: BasePart)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
-			mass += part:GetMass()
+			if not part.Massless then
+				mass += part:GetMass()
+			end
 			if part ~= chassis then
 				local weld = Instance.new("WeldConstraint")
 				weld.Part0 = chassis
@@ -389,6 +422,7 @@ function VehicleSystem.spawnTruck(
 	-- Place on the spot (spot part's bottom face = ground) before unanchoring.
 	-- The template is authored upright, so its bounding box bottom is the ground contact.
 	local groundCFrame = spawnPart.CFrame * CFrame.new(0, -spawnPart.Size.Y / 2, 0)
+	addSkids(model, chassis)
 	if definition.scale ~= 1 then
 		model:ScaleTo(definition.scale)
 	end
