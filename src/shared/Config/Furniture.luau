@@ -11,6 +11,9 @@ export type FurnitureDefinition = {
 	carryOffset: CFrame,
 	-- Half the item's height, used to rest it on the ground or a cargo slot.
 	restHeight: number,
+	-- Optional visual mesh: a part in ServerStorage.AssetLibrary.Equipment welded over the
+	-- template's Root, which stays as the (hidden) physics part. Other template parts stay visible.
+	mesh: string?,
 }
 
 local DEFINITIONS: { [string]: FurnitureDefinition } = {
@@ -20,6 +23,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		template = "CardboardBox",
 		carryOffset = CFrame.new(0, 0.3, -2.2),
 		restHeight = 1,
+		mesh = "ME_BoxSmall",
 	},
 	-- Box-sized variants for commercial and premium jobs (same size and handling as a box).
 	OfficeCrate = {
@@ -35,6 +39,8 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		template = "FragileBox",
 		carryOffset = CFrame.new(0, 0.3, -2.2),
 		restHeight = 1,
+		-- Keeps its red tape on top of the box mesh.
+		mesh = "ME_BoxSmall",
 	},
 }
 

@@ -1,0 +1,341 @@
+--!strict
+-- The people of a job (M5): the customer who is moving, and up to three of the owner's hired
+-- crew (from the real roster). They appear at the pickup when a job is accepted, react as it
+-- progresses, move to the drop-off with the truck and cheer when it is done. Visual only: they
+-- never collide, block prompts or change the contract. Talk to a customer with its T prompt.
+-- It also builds the rig templates the client-side pedestrians are cloned from
+-- (ReplicatedStorage.PedestrianRigs; see PedestrianController).
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local ContractSystem = require(script.Parent.ContractSystem)
+local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
+local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Npc = require(script.Parent.Parent.World.Npc)
+local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
+
+type Contract = ContractSystem.Contract
+
+type Cast = {
+	contract: Contract,
+	customer: Npc.Npc?,
+	crew: { Npc.Npc },
+	context: Dialogue.Context,
+	greeted: boolean,
+	-- At the drop-off (moved there when the truck left).
+	moved: boolean,
+	ended: boolean,
+}
+
+local MAX_CREW = 3
+local PEDESTRIAN_RIGS = 6
+local GREET_DISTANCE = 28
+local LINE_SECONDS = 6
+local CHECK_INTERVAL = 0.5
+
+-- Crew uniform (style guide): navy sleeves and trousers, a vest in the role's colour, navy cap.
+local NAVY = Color3.fromRGB(30, 50, 95)
+local ROLE_COLORS: { [string]: Color3 } = {
+	Mover = Color3.fromRGB(90, 200, 120),
+	Packer = Color3.fromRGB(255, 140, 30),
+	Driver = Color3.fromRGB(70, 150, 255),
+	Dispatcher = Color3.fromRGB(255, 200, 60),
+}
+
+-- Customers wear soft pastels.
+local PASTELS = {
+	Color3.fromRGB(255, 170, 170),
+	Color3.fromRGB(170, 210, 255),
+	Color3.fromRGB(190, 240, 190),
+	Color3.fromRGB(255, 225, 150),
+	Color3.fromRGB(215, 190, 255),
+}
+
+local ITEM_NOUNS: { [string]: string } = {
+	CardboardBox = "box",
+	OfficeCrate = "crate",
+	FragileBox = "fragile box",
+}
+
+local casts: { [string]: Cast } = {}
+
+local JobNpcSystem = {}
+
+local function flat(vector: Vector3): Vector3
+	return Vector3.new(vector.X, 0, vector.Z)
+end
+
+-- Where the cast stands: at a walk-in house, beside its front walkway facing the street (the
+-- item spots are indoors); at a curbside site, beside the item spots on the side away from the truck.
+local function pickupSpots(contract: Contract): (Vector3, Vector3)
+	local property = contract.property
+	local shell = property.model:FindFirstChild("Shell")
+	local walkway = shell and shell:FindFirstChild("Walkway")
+	if walkway and walkway:IsA("BasePart") then
+		-- A house's front faces its local -Z (BuildJobHouses.luau), so LookVector points at the street.
+		local spot = (walkway.CFrame * CFrame.new(-4, 0, 0)).Position
+		return spot, spot + walkway.CFrame.LookVector * 20
+	end
+	local centre = Vector3.zero
+	for _, spot in property.boxSpots do
+		centre += spot.Position
+	end
+	centre = if #property.boxSpots > 0 then centre / #property.boxSpots else property.zone.Position
+	local away = flat(centre - property.zone.Position)
+	if away.Magnitude < 0.5 then
+		away = flat(property.zone.CFrame.LookVector)
+	end
+	return centre + away.Unit * 4, property.zone.Position
+end
+
+-- At the drop-off: on the pad, near its edge on the house side.
+local function dropOffSpots(contract: Contract): (Vector3, Vector3)
+	local marker = contract.destination.marker
+	local toward = flat(contract.destination.model:GetPivot().Position - marker.Position)
+	if toward.Magnitude < 0.5 then
+		toward = flat(marker.CFrame.LookVector)
+	end
+	-- The marker is a small centre part; the zone is the pad's footprint.
+	local zone = contract.destination.zone
+	local reach = math.max(math.min(zone.Size.X, zone.Size.Z) / 2 - 4, 0)
+	return marker.Position + toward.Unit * reach, marker.Position
+end
+
+local function placeCast(cast: Cast, spot: Vector3, faceTo: Vector3)
+	local side = flat(faceTo - spot)
+	side = if side.Magnitude > 0.1 then side.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
+	if cast.customer then
+		Npc.place(cast.customer, spot, faceTo)
+	end
+	for index, member in cast.crew do
+		-- Crew line up beside the customer, alternating sides.
+		local offset = side * (3 * math.ceil(index / 2)) * (if index % 2 == 1 then 1 else -1)
+		Npc.place(member, spot + offset, faceTo + offset)
+	end
+end
+
+local function boxMesh(): BasePart?
+	local library = ServerStorage:FindFirstChild("AssetLibrary")
+	local equipment = library and library:FindFirstChild("Equipment")
+	local mesh = equipment and equipment:FindFirstChild("ME_BoxSmall")
+	return if mesh and mesh:IsA("BasePart") then mesh else nil
+end
+
+local function contextFor(contract: Contract, seed: number): Dialogue.Context
+	local main = contract.template.items[1]
+	local noun = if main then ITEM_NOUNS[main.furnitureId] else nil
+	if noun == nil and main then
+		local definition = Furniture.get(main.furnitureId)
+		noun = if definition then string.lower(definition.displayName) else nil
+	end
+	return {
+		customerName = Dialogue.pickName(seed),
+		itemCount = contract.total,
+		destinationName = contract.destination.displayName,
+		itemNoun = noun or "item",
+	}
+end
+
+local function say(cast: Cast, text: string?)
+	if text and cast.customer then
+		Npc.say(cast.customer, text, LINE_SECONDS)
+	end
+end
+
+local function destroyCast(cast: Cast)
+	cast.ended = true
+	if cast.customer then
+		cast.customer.model:Destroy()
+	end
+	for _, member in cast.crew do
+		member.model:Destroy()
+	end
+	table.clear(cast.crew)
+end
+
+local function addTalkPrompt(cast: Cast, customer: Npc.Npc)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Talk"
+	prompt.ActionText = "Talk"
+	prompt.ObjectText = cast.context.customerName
+	-- T, not E: E picks up the items the customer stands beside.
+	prompt.KeyboardKeyCode = Enum.KeyCode.T
+	prompt.GamepadKeyCode = Enum.KeyCode.DPadUp
+	prompt.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = customer.root
+	prompt.Triggered:Connect(function(player: Player)
+		if cast.ended then
+			return
+		end
+		say(cast, Dialogue.talk(cast.contract.state, cast.context))
+		Npc.gesture(customer, "wave")
+		if player == cast.contract.owner then
+			cast.greeted = true
+			Npc.setMarker(customer, false)
+		end
+	end)
+end
+
+local function spawnCast(contract: Contract)
+	local seed = (contract.owner.UserId * 7919 + os.time()) % 100000
+	local cast: Cast = {
+		contract = contract,
+		customer = nil,
+		crew = {},
+		context = contextFor(contract, seed),
+		greeted = false,
+		moved = false,
+		ended = false,
+	}
+	casts[contract.id] = cast
+
+	local customer = Npc.create(cast.context.customerName, {
+		skin = Npc.SKIN_TONES[seed % #Npc.SKIN_TONES + 1],
+		shirt = PASTELS[seed % #PASTELS + 1],
+		pants = Color3.fromRGB(70, 80, 110),
+	})
+	local data = PlayerDataSystem.getData(contract.owner)
+	local crew: { Npc.Npc } = {}
+	if data then
+		for index, employee in data.employees do
+			if index > MAX_CREW then
+				break
+			end
+			local roleColor = ROLE_COLORS[employee.role] or ROLE_COLORS.Mover
+			local member = Npc.create(employee.name, {
+				skin = Npc.SKIN_TONES[(seed + index) % #Npc.SKIN_TONES + 1],
+				shirt = roleColor,
+				sleeves = NAVY,
+				pants = NAVY,
+				cap = NAVY,
+			}, employee.role, roleColor)
+			if member then
+				table.insert(crew, member)
+			end
+		end
+	end
+	-- The rigs load asynchronously; the job may have ended meanwhile.
+	if contract.ended or casts[contract.id] ~= cast then
+		cast.customer = customer
+		cast.crew = crew
+		destroyCast(cast)
+		return
+	end
+	cast.customer = customer
+	cast.crew = crew
+	local spot, faceTo = pickupSpots(contract)
+	placeCast(cast, spot, faceTo)
+	if customer then
+		Npc.setMarker(customer, true)
+		addTalkPrompt(cast, customer)
+	end
+	local box = boxMesh()
+	for index, member in crew do
+		-- Packers and every other crew member hold a box, ready to load.
+		if box and index % 2 == 1 then
+			Npc.carry(member, box)
+		end
+	end
+end
+
+local function onStateChanged(contract: Contract, old: string)
+	if old == "Offered" then
+		task.spawn(spawnCast, contract)
+		return
+	end
+	local cast = casts[contract.id]
+	if cast == nil or cast.ended then
+		return
+	end
+	local state = contract.state
+	say(cast, Dialogue.reaction(state, cast.context))
+	if state == "InTransit" and not cast.moved then
+		cast.moved = true
+		for _, member in cast.crew do
+			Npc.carry(member, nil)
+		end
+		local spot, faceTo = dropOffSpots(contract)
+		placeCast(cast, spot, faceTo)
+	elseif state == "Completed" then
+		for _, member in cast.crew do
+			Npc.carry(member, nil)
+			Npc.gesture(member, "cheer")
+		end
+		if cast.customer then
+			Npc.setMarker(cast.customer, false)
+			Npc.gesture(cast.customer, "cheer")
+		end
+	elseif state == "Unloading" and cast.customer then
+		Npc.gesture(cast.customer, "point")
+	end
+end
+
+-- Greets the owner the first time they walk up to the customer.
+local function greetNearby()
+	for _, cast in casts do
+		local customer = cast.customer
+		if cast.greeted or cast.ended or customer == nil then
+			continue
+		end
+		local character = cast.contract.owner.Character
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") and (root.Position - customer.root.Position).Magnitude <= GREET_DISTANCE then
+			cast.greeted = true
+			say(cast, Dialogue.greeting(cast.context))
+			Npc.gesture(customer, "wave")
+		end
+	end
+end
+
+function JobNpcSystem.init()
+	ContractSystem.StateChanged:Connect(onStateChanged)
+	ContractSystem.Ended:Connect(function(contract: Contract)
+		local cast = casts[contract.id]
+		if cast then
+			casts[contract.id] = nil
+			destroyCast(cast)
+		end
+	end)
+end
+
+-- Muted everyday outfits for pedestrians (style guide: they must not outshine job NPCs).
+local PEDESTRIAN_SHIRTS = {
+	Color3.fromRGB(120, 140, 160),
+	Color3.fromRGB(160, 120, 110),
+	Color3.fromRGB(110, 140, 115),
+	Color3.fromRGB(175, 160, 130),
+	Color3.fromRGB(135, 120, 160),
+	Color3.fromRGB(200, 200, 205),
+}
+
+local function buildPedestrianRigs()
+	local rigs = Instance.new("Folder")
+	rigs.Name = "PedestrianRigs"
+	for index = 1, PEDESTRIAN_RIGS do
+		local npc = Npc.create(`Pedestrian{index}`, {
+			skin = Npc.SKIN_TONES[(index - 1) % #Npc.SKIN_TONES + 1],
+			shirt = PEDESTRIAN_SHIRTS[index],
+			pants = if index % 2 == 0 then Color3.fromRGB(60, 65, 80) else Color3.fromRGB(95, 85, 75),
+		})
+		if npc then
+			npc.bubble:Destroy()
+			npc.marker:Destroy()
+			npc.model.Parent = rigs
+		end
+	end
+	rigs.Parent = ReplicatedStorage
+end
+
+function JobNpcSystem.start()
+	task.spawn(buildPedestrianRigs)
+	while true do
+		task.wait(CHECK_INTERVAL)
+		greetNearby()
+	end
+end
+
+return JobNpcSystem

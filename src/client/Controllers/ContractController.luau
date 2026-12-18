@@ -16,6 +16,7 @@ local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Waypoint = require(script.Parent.Parent.UI.Waypoint)
+local Widgets = require(script.Parent.Parent.UI.Widgets)
 
 local REFRESH_SECONDS = 0.25
 local NEAR_PROPERTY_DISTANCE = 70
@@ -188,6 +189,8 @@ function ContractController.start()
 				setHighlight(nil)
 			end
 			panel.progress.Text = Objective.progressText(active)
+			panel.progressBar.Visible = true
+			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
 			panel.reward.Text = if active.wages > 0 or active.bonusPay > 0
 				then `Reward: ${active.payout} (base ${active.grossPay} + ${active.bonusPay} - ${active.wages} wages) · {active.xp} XP`
 				else `Reward: ${active.payout} · {active.xp} XP`
@@ -196,7 +199,7 @@ function ContractController.start()
 				panel.actionButton.Visible = false
 			else
 				panel.actionButton.Visible = true
-				panel.actionButton.BackgroundColor3 = Color3.fromRGB(120, 45, 45)
+				Widgets.recolor(panel.actionButton, Widgets.COLORS.danger)
 				panel.actionButton.Text = if os.clock() < abandonArmedUntil
 					then "Tap again to abandon"
 					else "Abandon job"
@@ -227,6 +230,7 @@ function ContractController.start()
 			panel.hint.Visible = firstJob
 			panel.hint.Text = "Your truck waits at the depot. You'll be guided step by step."
 			panel.progress.Visible = false
+			panel.progressBar.Visible = false
 			panel.reward.Visible = false
 			panel.dropButton.Visible = false
 			panel.actionButton.Visible = false

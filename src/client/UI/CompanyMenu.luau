@@ -19,6 +19,14 @@ local CompanyMenu = {
 	TABS = { "Overview", "Fleet", "Crew", "Equipment", "Districts" } :: { TabName },
 }
 
+local TAB_ICONS: { [TabName]: string } = {
+	Overview = "📊",
+	Fleet = "🚚",
+	Crew = "👷",
+	Equipment = "🧰",
+	Districts = "🗺️",
+}
+
 function CompanyMenu.create(parent: Instance): CompanyMenu
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "CompanyMenu"
@@ -32,10 +40,8 @@ function CompanyMenu.create(parent: Instance): CompanyMenu
 	window.AnchorPoint = Vector2.new(0.5, 0.5)
 	window.Position = UDim2.fromScale(0.5, 0.52)
 	window.Size = UDim2.fromScale(0.94, 0.84)
-	window.BackgroundColor3 = Widgets.COLORS.panel
-	window.BackgroundTransparency = 0
 	window.Parent = gui
-	Widgets.corner(window, 12)
+	Widgets.panel(window, 16)
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(780, 580)
 	limit.MinSize = Vector2.new(300, 260)
@@ -51,14 +57,14 @@ function CompanyMenu.create(parent: Instance): CompanyMenu
 	local title = Instance.new("TextLabel")
 	title.Size = UDim2.new(1, -50, 1, 0)
 	title.BackgroundTransparency = 1
-	title.Font = Enum.Font.GothamBlack
-	title.TextSize = 24
+	title.FontFace = Widgets.FONTS.display
+	title.TextSize = 28
 	title.TextXAlignment = Enum.TextXAlignment.Left
 	title.TextColor3 = Widgets.COLORS.text
-	title.Text = "Company HQ"
+	title.Text = "🏢  Company HQ"
 	title.Parent = header
 
-	local closeButton = Widgets.button(header, "X", Widgets.COLORS.danger, 40, 36)
+	local closeButton = Widgets.button(header, "✕", Widgets.COLORS.danger, 40, 36)
 	closeButton.Name = "Close"
 	closeButton.AnchorPoint = Vector2.new(1, 0)
 	closeButton.Position = UDim2.fromScale(1, 0)
@@ -73,7 +79,7 @@ function CompanyMenu.create(parent: Instance): CompanyMenu
 
 	local tabs: { [TabName]: TextButton } = {}
 	for index, name in CompanyMenu.TABS do
-		local tab = Widgets.button(tabBar, name, Widgets.COLORS.tab)
+		local tab = Widgets.button(tabBar, `{TAB_ICONS[name]} {name}`, Widgets.COLORS.tab)
 		tab.Name = name
 		tab.LayoutOrder = index
 		tab.Size = UDim2.new(1 / #CompanyMenu.TABS, -6, 1, 0)

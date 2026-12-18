@@ -102,4 +102,12 @@ return function(t: RunUnitTest.TestContext)
 			Objective.describe(view("Unloading", 3), { carrying = true, driving = false, truckNearProperty = false })
 		expect.equal(unloading.step, Objective.STEPS)
 	end)
+
+	t.test("progress fraction counts moved and delivered items", function()
+		expect.equal(Objective.progressFraction(view("Accepted", 0)), 0)
+		expect.equal(Objective.progressFraction(view("InTransit", 3)), 0.5)
+		local done = view("Completed", 3)
+		done.delivered = 3
+		expect.equal(Objective.progressFraction(done), 1)
+	end)
 end

@@ -77,6 +77,20 @@ profile has loaded (`SpawnSystem`).
 - New job type: one template in `Shared.Config.Contracts` (district, level, items); sites come from the district.
 - Solo Play in Studio uses the owner's real account and profile: run gameplay tests on Local Server players.
 
+### Visual identity and NPCs (M5)
+
+- Look and budgets: `docs/STYLE_GUIDE.md`. UI colours, fonts and components come from `client/UI/Widgets.luau` only.
+- `LightingSystem` sets the lighting at server start (values live in source, not only in the place file).
+- `JobNpcSystem` casts each job's customer and up to three crew from the owner's real roster (`World/Npc.luau`
+  rigs: anchored, non-colliding, no queries). Lines come from `Shared.Logic.Dialogue`; talk is the T prompt (E is
+  for items). It also builds `ReplicatedStorage.PedestrianRigs`, which `PedestrianController` clones client-side
+  (at most `Shared.Config.Pedestrians.MAX`) onto the sidewalk runs found by `tools/city/ScanPedestrianRuns.luau`.
+  Re-run that scan when the city or a job zone moves.
+- Fleet trucks use their own `AssetLibrary.VehicleBodies` mesh with `bodyScale`; boxes weld a mesh from
+  `AssetLibrary.Equipment` over their template Root (`Furniture` config `mesh`).
+- House_01–06 are built by `tools/city/BuildJobHouses.luau` + `FurnishInteriors.luau`; the starter houses keep their
+  original Zone and Driveway parts (`keep`).
+
 ## Tests
 
 Unit tests are ModuleScripts in `tests/Cases/` (`<Module>_Test.luau`). Run them in Studio during Play,

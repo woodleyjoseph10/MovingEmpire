@@ -35,6 +35,9 @@ type HouseSpec = {
 	walls: { { any } },
 	rooms: { Room },
 	spots: { Vector3 },
+	-- Parts of the existing model carried over unchanged (the starter houses keep their Zone and
+	-- Driveway, so truck parking and reservations stay exactly as before).
+	keep: { string }?,
 }
 
 local C = {
@@ -240,7 +243,15 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 
 	local existing = properties:FindFirstChild(spec.name)
 	local keptInterior: Instance? = nil
+	local kept: { [string]: BasePart } = {}
 	if existing then
+		for _, keepName in spec.keep or {} do
+			local part = existing:FindFirstChild(keepName)
+			if part and part:IsA("BasePart") then
+				part.Parent = nil
+				kept[keepName] = part
+			end
+		end
 		local interior = existing:FindFirstChild("Interior")
 		if interior then
 			interior.Parent = nil
@@ -440,10 +451,16 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 	end
 
 	-- Contract parts
-	local zone = makePart(model, "Zone", at(0, 8, (D + 2 - 40) / 2), Vector3.new(W + 20, 16, D + 42), C.white)
-	zone.Transparency = 1
-	zone.CanCollide = false
-	zone.CanQuery = false
+	for _, part in kept do
+		part.Parent = model
+	end
+	local zone = kept.Zone
+	if zone == nil then
+		zone = makePart(model, "Zone", at(0, 8, (D + 2 - 40) / 2), Vector3.new(W + 20, 16, D + 42), C.white)
+		zone.Transparency = 1
+		zone.CanCollide = false
+		zone.CanQuery = false
+	end
 	local spots = Instance.new("Folder")
 	spots.Name = "BoxSpots"
 	spots.Parent = model
@@ -480,6 +497,115 @@ local function buildHouse(spec: HouseSpec, properties: Instance)
 	model.PrimaryPart = zone
 	model.Parent = properties
 end
+
+-- The four starter houses (M5): walk-in versions of the original box houses, on the same lots
+-- with the same Zone and Driveway. 22 x 24: a living room at the front (the box spots, clear of
+-- the doorway), a bedroom and a kitchen behind it. Furnished by FurnishInteriors.luau.
+local function starterHouse(
+	name: string,
+	displayName: string,
+	pos: Vector3,
+	yaw: number,
+	wallColor: Color3,
+	roofColor: Color3,
+	doorColor: Color3
+): HouseSpec
+	return {
+		name = name,
+		displayName = displayName,
+		pos = pos,
+		yaw = yaw,
+		width = 22,
+		depth = 24,
+		wallColor = wallColor,
+		trimColor = C.white,
+		roofColor = roofColor,
+		doorColor = doorColor,
+		roofRise = 6,
+		walls = {
+			{ "x", 0, -11, 11, WALL_T, { win(-9, -5), door(-3, 3), win(5, 9) }, "ext" },
+			{ "x", 24, -11, 11, WALL_T, { win(-8, -4), win(4, 7) }, "ext" },
+			{ "z", -11, 0, 24, WALL_T, { win(3, 9), win(16, 21) }, "ext" },
+			{ "z", 11, 0, 24, WALL_T, { win(3, 9), highWin(19, 22) }, "ext" },
+			{ "x", 13, -11, 11, INNER_T, { door(-2, 1.5), door(6, 9.5) }, "int" },
+			{ "z", 2, 13, 24, INNER_T, {}, "int" },
+		},
+		rooms = {
+			{
+				name = "LivingRoom",
+				x1 = -11,
+				x2 = 11,
+				z1 = 0,
+				z2 = 13,
+				floor = C.woodLight,
+				material = Enum.Material.WoodPlanks,
+			},
+			{
+				name = "Bedroom",
+				x1 = -11,
+				x2 = 2,
+				z1 = 13,
+				z2 = 24,
+				floor = C.carpetRose,
+				material = Enum.Material.Fabric,
+			},
+			{ name = "Kitchen", x1 = 2, x2 = 11, z1 = 13, z2 = 24, floor = C.tile, material = Enum.Material.Marble },
+		},
+		spots = { Vector3.new(6, 0, 4), Vector3.new(6, 0, 8), Vector3.new(9.3, 0, 6) },
+		keep = { "Zone", "Driveway" },
+	}
+end
+
+-- Fronts face the street between the two rows (x = 0): yaw -90 faces world +X, 90 faces -X.
+local WEST, EAST = math.rad(-90), math.rad(90)
+table.insert(
+	HOUSES,
+	starterHouse(
+		"House_01",
+		"Maple House",
+		Vector3.new(-58, 0, -110),
+		WEST,
+		Color3.fromRGB(244, 226, 170),
+		Color3.fromRGB(150, 60, 50),
+		Color3.fromRGB(40, 110, 150)
+	)
+)
+table.insert(
+	HOUSES,
+	starterHouse(
+		"House_02",
+		"Birch House",
+		Vector3.new(58, 0, -110),
+		EAST,
+		Color3.fromRGB(190, 214, 235),
+		Color3.fromRGB(95, 120, 150),
+		Color3.fromRGB(200, 70, 60)
+	)
+)
+table.insert(
+	HOUSES,
+	starterHouse(
+		"House_03",
+		"Cedar House",
+		Vector3.new(-58, 0, -170),
+		WEST,
+		Color3.fromRGB(200, 222, 190),
+		Color3.fromRGB(120, 85, 60),
+		Color3.fromRGB(230, 170, 60)
+	)
+)
+table.insert(
+	HOUSES,
+	starterHouse(
+		"House_04",
+		"Elm House",
+		Vector3.new(58, 0, -170),
+		EAST,
+		Color3.fromRGB(242, 204, 186),
+		Color3.fromRGB(80, 110, 75),
+		Color3.fromRGB(60, 90, 140)
+	)
+)
 
 local properties = Workspace.District.Properties
 for _, spec in HOUSES do

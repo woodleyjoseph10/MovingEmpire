@@ -112,4 +112,12 @@ function Objective.progressText(view: Types.ContractView): string
 	return `Loaded {view.loaded}/{view.total}   ·   Delivered {view.delivered}/{view.total}`
 end
 
+-- How far the job has come, in [0, 1]: an item counts half once moved, fully once delivered.
+function Objective.progressFraction(view: Types.ContractView): number
+	if view.total <= 0 then
+		return 0
+	end
+	return math.clamp((view.collected + view.delivered) / (2 * view.total), 0, 1)
+end
+
 return Objective

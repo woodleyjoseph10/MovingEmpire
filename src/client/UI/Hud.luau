@@ -1,8 +1,12 @@
 --!strict
 -- Builds the HUD ScreenGui (plain Instances, no UI framework). Returns handles the HUD
--- controller updates; this module holds no state.
+-- controller updates; this module holds no state. Look: docs/STYLE_GUIDE.md.
+--
+-- Top-right column: cash, company card (level badge, name, XP), current goal. The Company
+-- button sits left of the cash. Toasts drop in at the top centre; level-ups take the centre.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Widgets)
@@ -10,6 +14,8 @@ local Widgets = require(script.Parent.Widgets)
 export type Hud = {
 	gui: ScreenGui,
 	moneyLabel: TextLabel,
+	companyNameLabel: TextLabel,
+	levelBadge: TextLabel,
 	levelLabel: TextLabel,
 	xpLabel: TextLabel,
 	xpFill: Frame,
@@ -29,14 +35,46 @@ export type Hud = {
 	toastList: Frame,
 }
 
-local XP_FILL_COLOR = Color3.fromRGB(240, 190, 70)
+local COLORS = Widgets.COLORS
+local FONTS = Widgets.FONTS
+local XP_FILL_COLOR = COLORS.gold
+local COLUMN_WIDTH = 260
 
-local Hud = {}
+local Hud = {
+	-- "+$300" rises from START to END, left of the company card.
+	MONEY_POP_START = UDim2.new(1, -(COLUMN_WIDTH + 28), 0, 96),
+	MONEY_POP_END = UDim2.new(1, -(COLUMN_WIDTH + 28), 0, 78),
+}
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
+local function text(
+	parent: Instance,
+	name: string,
+	font: Font,
+	size: number,
+	color: Color3,
+	align: Enum.TextXAlignment?
+): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.BackgroundTransparency = 1
+	l.FontFace = font
+	l.TextSize = size
+	l.TextColor3 = color
+	l.TextXAlignment = align or Enum.TextXAlignment.Left
+	l.Text = ""
+	l.Parent = parent
+	return l
+end
+
+local function column(gui: ScreenGui, name: string, y: number, height: number): Frame
+	local f = Instance.new("Frame")
+	f.Name = name
+	f.AnchorPoint = Vector2.new(1, 0)
+	f.Position = UDim2.new(1, -16, 0, y)
+	f.Size = UDim2.fromOffset(COLUMN_WIDTH, height)
+	f.Parent = gui
+	Widgets.panel(f)
+	return f
 end
 
 function Hud.create(parent: Instance): Hud
@@ -46,248 +84,146 @@ function Hud.create(parent: Instance): Hud
 	gui.IgnoreGuiInset = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-	local moneyFrame = Instance.new("Frame")
-	moneyFrame.Name = "Money"
-	moneyFrame.AnchorPoint = Vector2.new(1, 0)
-	moneyFrame.Position = UDim2.new(1, -16, 0, 16)
-	moneyFrame.Size = UDim2.fromOffset(220, 48)
-	moneyFrame.BackgroundColor3 = Color3.fromRGB(24, 32, 28)
-	moneyFrame.BackgroundTransparency = 0.15
-	moneyFrame.Parent = gui
-	corner(moneyFrame, 10)
-
-	local padding = Instance.new("UIPadding")
-	padding.PaddingLeft = UDim.new(0, 14)
-	padding.PaddingRight = UDim.new(0, 14)
-	padding.Parent = moneyFrame
-
-	local moneyLabel = Instance.new("TextLabel")
-	moneyLabel.Name = "Amount"
-	moneyLabel.Size = UDim2.fromScale(1, 1)
-	moneyLabel.BackgroundTransparency = 1
-	moneyLabel.Font = Enum.Font.GothamBold
+	-- Cash.
+	local moneyFrame = column(gui, "Money", 16, 52)
+	Widgets.padding(moneyFrame, 0, 14)
+	local cashIcon = text(moneyFrame, "Icon", FONTS.display, 26, COLORS.money)
+	cashIcon.Size = UDim2.new(0, 34, 1, 0)
+	cashIcon.Text = "💵"
+	local moneyLabel = text(moneyFrame, "Amount", FONTS.display, 30, COLORS.money, Enum.TextXAlignment.Right)
+	moneyLabel.Position = UDim2.fromOffset(36, 0)
+	moneyLabel.Size = UDim2.new(1, -36, 1, 0)
 	moneyLabel.TextScaled = true
-	moneyLabel.TextColor3 = Color3.fromRGB(120, 230, 140)
-	moneyLabel.TextXAlignment = Enum.TextXAlignment.Right
 	moneyLabel.Text = "Loading…"
-	moneyLabel.Parent = moneyFrame
-
 	local sizeLimit = Instance.new("UITextSizeConstraint")
-	sizeLimit.MaxTextSize = 28
+	sizeLimit.MaxTextSize = 30
 	sizeLimit.Parent = moneyLabel
+	Widgets.stroke(moneyLabel, Color3.fromRGB(10, 40, 20), 1.5, 0.3).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
-	-- Company level and XP progress, under the money display.
-	local companyFrame = Instance.new("Frame")
-	companyFrame.Name = "Company"
-	companyFrame.AnchorPoint = Vector2.new(1, 0)
-	companyFrame.Position = UDim2.new(1, -16, 0, 72)
-	companyFrame.Size = UDim2.fromOffset(220, 68)
-	companyFrame.BackgroundColor3 = Color3.fromRGB(24, 32, 28)
-	companyFrame.BackgroundTransparency = 0.15
-	companyFrame.Parent = gui
-	corner(companyFrame, 10)
+	-- Company card: level badge, company name, XP bar, next unlock.
+	local companyFrame = column(gui, "Company", 76, 90)
+	local badge =
+		text(companyFrame, "LevelBadge", FONTS.display, 22, Color3.fromRGB(60, 36, 0), Enum.TextXAlignment.Center)
+	badge.Position = UDim2.fromOffset(12, 12)
+	badge.Size = UDim2.fromOffset(44, 44)
+	badge.BackgroundTransparency = 0
+	badge.BackgroundColor3 = COLORS.gold
+	badge.Text = "1"
+	Widgets.corner(badge, 22)
+	Widgets.stroke(badge, Color3.fromRGB(150, 95, 0), 2)
+	Widgets.shade(badge, 0.25)
 
-	local levelLabel = Instance.new("TextLabel")
-	levelLabel.Name = "Level"
-	levelLabel.Position = UDim2.fromOffset(14, 6)
-	levelLabel.Size = UDim2.new(0.5, -14, 0, 20)
-	levelLabel.BackgroundTransparency = 1
-	levelLabel.Font = Enum.Font.GothamBold
-	levelLabel.TextSize = 17
-	levelLabel.TextColor3 = Color3.new(1, 1, 1)
-	levelLabel.TextXAlignment = Enum.TextXAlignment.Left
+	local companyNameLabel = text(companyFrame, "CompanyName", FONTS.display, 17, COLORS.text)
+	companyNameLabel.Position = UDim2.fromOffset(66, 10)
+	companyNameLabel.Size = UDim2.new(1, -78, 0, 22)
+	companyNameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	companyNameLabel.Text = "Moving Empire"
+
+	local levelLabel = text(companyFrame, "Level", FONTS.bold, 13, COLORS.gold)
+	levelLabel.Position = UDim2.fromOffset(66, 32)
+	levelLabel.Size = UDim2.new(0.5, -40, 0, 16)
 	levelLabel.Text = "Level 1"
-	levelLabel.Parent = companyFrame
 
-	local xpLabel = Instance.new("TextLabel")
-	xpLabel.Name = "Xp"
+	local xpLabel = text(companyFrame, "Xp", FONTS.bold, 12, COLORS.muted, Enum.TextXAlignment.Right)
 	xpLabel.AnchorPoint = Vector2.new(1, 0)
-	xpLabel.Position = UDim2.new(1, -14, 0, 6)
-	xpLabel.Size = UDim2.new(0.5, 0, 0, 20)
-	xpLabel.BackgroundTransparency = 1
-	xpLabel.Font = Enum.Font.GothamMedium
-	xpLabel.TextSize = 14
-	xpLabel.TextColor3 = Color3.fromRGB(210, 215, 210)
-	xpLabel.TextXAlignment = Enum.TextXAlignment.Right
-	xpLabel.Text = ""
-	xpLabel.Parent = companyFrame
+	xpLabel.Position = UDim2.new(1, -12, 0, 32)
+	xpLabel.Size = UDim2.new(0.5, 0, 0, 16)
 
-	local xpTrack = Instance.new("Frame")
+	local xpTrack, xpFill = Widgets.bar(companyFrame, 10, XP_FILL_COLOR)
 	xpTrack.Name = "XpBar"
-	xpTrack.Position = UDim2.fromOffset(14, 32)
-	xpTrack.Size = UDim2.new(1, -28, 0, 8)
-	xpTrack.BackgroundColor3 = Color3.fromRGB(60, 70, 64)
-	xpTrack.Parent = companyFrame
-	corner(xpTrack, 4)
+	xpTrack.Position = UDim2.fromOffset(66, 50)
+	xpTrack.Size = UDim2.new(1, -78, 0, 10)
 
-	local xpFill = Instance.new("Frame")
-	xpFill.Name = "Fill"
-	xpFill.Size = UDim2.fromScale(0, 1)
-	xpFill.BackgroundColor3 = XP_FILL_COLOR
-	xpFill.Parent = xpTrack
-	corner(xpFill, 4)
-
-	local nextLabel = Instance.new("TextLabel")
-	nextLabel.Name = "NextUnlock"
-	nextLabel.Position = UDim2.fromOffset(14, 44)
-	nextLabel.Size = UDim2.new(1, -28, 0, 18)
-	nextLabel.BackgroundTransparency = 1
-	nextLabel.Font = Enum.Font.GothamMedium
-	nextLabel.TextSize = 12
-	nextLabel.TextScaled = false
+	local nextLabel = text(companyFrame, "NextUnlock", FONTS.body, 12, COLORS.muted)
+	nextLabel.Position = UDim2.fromOffset(12, 66)
+	nextLabel.Size = UDim2.new(1, -24, 0, 16)
 	nextLabel.TextTruncate = Enum.TextTruncate.AtEnd
-	nextLabel.TextColor3 = Color3.fromRGB(255, 225, 140)
-	nextLabel.TextXAlignment = Enum.TextXAlignment.Left
-	nextLabel.Text = ""
-	nextLabel.Parent = companyFrame
 
-	-- Current goal, under the company panel.
-	local goalFrame = Instance.new("Frame")
-	goalFrame.Name = "Goal"
-	goalFrame.AnchorPoint = Vector2.new(1, 0)
-	goalFrame.Position = UDim2.new(1, -16, 0, 148)
-	goalFrame.Size = UDim2.fromOffset(220, 0)
+	-- Current goal.
+	local goalFrame = column(gui, "Goal", 176, 0)
 	goalFrame.AutomaticSize = Enum.AutomaticSize.Y
-	goalFrame.BackgroundColor3 = Color3.fromRGB(24, 32, 28)
-	goalFrame.BackgroundTransparency = 0.15
 	goalFrame.Visible = false
-	goalFrame.Parent = gui
-	corner(goalFrame, 10)
-	local goalPadding = Instance.new("UIPadding")
-	goalPadding.PaddingTop = UDim.new(0, 8)
-	goalPadding.PaddingBottom = UDim.new(0, 10)
-	goalPadding.PaddingLeft = UDim.new(0, 14)
-	goalPadding.PaddingRight = UDim.new(0, 14)
-	goalPadding.Parent = goalFrame
-	local goalLayout = Instance.new("UIListLayout")
-	goalLayout.Padding = UDim.new(0, 4)
-	goalLayout.SortOrder = Enum.SortOrder.LayoutOrder
-	goalLayout.Parent = goalFrame
+	Widgets.padding(goalFrame, 10, 12)
+	Widgets.list(goalFrame, 5)
+	local heading = Widgets.label(goalFrame, "🎯  GOAL", 12, true, COLORS.accent)
+	heading.Name = "Heading"
+	heading.LayoutOrder = 1
+	local goalText = Widgets.label(goalFrame, "", 14, true)
+	goalText.Name = "Text"
+	goalText.LayoutOrder = 2
+	local _, goalFill = Widgets.bar(goalFrame, 8, COLORS.money, 3)
+	local goalReward = Widgets.label(goalFrame, "", 12, true, COLORS.money)
+	goalReward.Name = "Reward"
+	goalReward.LayoutOrder = 4
 
-	local function goalLine(name: string, order: number, size: number, color: Color3, font: Enum.Font): TextLabel
-		local l = Instance.new("TextLabel")
-		l.Name = name
-		l.LayoutOrder = order
-		l.Size = UDim2.new(1, 0, 0, size + 2)
-		l.AutomaticSize = Enum.AutomaticSize.Y
-		l.BackgroundTransparency = 1
-		l.Font = font
-		l.TextSize = size
-		l.TextWrapped = true
-		l.TextColor3 = color
-		l.TextXAlignment = Enum.TextXAlignment.Left
-		l.Text = ""
-		l.Parent = goalFrame
-		return l
-	end
-	goalLine("Heading", 1, 12, Color3.fromRGB(180, 188, 182), Enum.Font.GothamBold).Text = "GOAL"
-	local goalText = goalLine("Text", 2, 14, Color3.new(1, 1, 1), Enum.Font.GothamBold)
-	local goalTrack = Instance.new("Frame")
-	goalTrack.Name = "Bar"
-	goalTrack.LayoutOrder = 3
-	goalTrack.Size = UDim2.new(1, 0, 0, 6)
-	goalTrack.BackgroundColor3 = Color3.fromRGB(60, 70, 64)
-	goalTrack.Parent = goalFrame
-	corner(goalTrack, 3)
-	local goalFill = Instance.new("Frame")
-	goalFill.Name = "Fill"
-	goalFill.Size = UDim2.fromScale(0, 1)
-	goalFill.BackgroundColor3 = Color3.fromRGB(120, 230, 140)
-	goalFill.Parent = goalTrack
-	corner(goalFill, 3)
-	local goalReward = goalLine("Reward", 4, 12, Color3.fromRGB(120, 230, 140), Enum.Font.GothamMedium)
-
-	local companyButton = Instance.new("TextButton")
+	-- Company menu button, left of the cash.
+	local companyButton = Widgets.button(gui, "🏢  Company", COLORS.action, 150, 52)
 	companyButton.Name = "CompanyButton"
 	companyButton.AnchorPoint = Vector2.new(1, 0)
-	companyButton.Position = UDim2.new(1, -248, 0, 16)
-	companyButton.Size = UDim2.fromOffset(130, 48)
-	companyButton.BackgroundColor3 = Color3.fromRGB(45, 95, 150)
-	companyButton.Font = Enum.Font.GothamBold
-	companyButton.TextSize = 16
-	companyButton.TextColor3 = Color3.new(1, 1, 1)
-	companyButton.Text = "Company [C]"
-	companyButton.Parent = gui
-	corner(companyButton, 10)
-
-	local levelBanner = Instance.new("TextLabel")
-	levelBanner.Name = "LevelBanner"
-	levelBanner.AnchorPoint = Vector2.new(0.5, 0.5)
-	levelBanner.Position = UDim2.fromScale(0.5, 0.24)
-	levelBanner.Size = UDim2.new(0.9, 0, 0, 70)
-	levelBanner.BackgroundTransparency = 1
-	levelBanner.Font = Enum.Font.GothamBlack
-	levelBanner.TextScaled = true
-	levelBanner.TextColor3 = Color3.fromRGB(255, 225, 120)
-	levelBanner.TextStrokeColor3 = Color3.fromRGB(40, 30, 0)
-	levelBanner.TextStrokeTransparency = 0.2
-	levelBanner.Text = ""
-	levelBanner.Visible = false
-	levelBanner.Parent = gui
-	local bannerLimit = Instance.new("UITextSizeConstraint")
-	bannerLimit.MaxTextSize = 60
-	bannerLimit.Parent = levelBanner
-
-	local levelBannerDetail = Instance.new("TextLabel")
-	levelBannerDetail.Name = "LevelBannerDetail"
-	levelBannerDetail.AnchorPoint = Vector2.new(0.5, 0)
-	levelBannerDetail.Position = UDim2.new(0.5, 0, 0.24, 40)
-	levelBannerDetail.Size = UDim2.new(0.9, 0, 0, 30)
-	levelBannerDetail.BackgroundTransparency = 1
-	levelBannerDetail.Font = Enum.Font.GothamBold
-	levelBannerDetail.TextSize = 20
-	levelBannerDetail.TextWrapped = true
-	levelBannerDetail.TextColor3 = Color3.new(1, 1, 1)
-	levelBannerDetail.TextStrokeTransparency = 0.3
-	levelBannerDetail.Text = ""
-	levelBannerDetail.Visible = false
-	levelBannerDetail.Parent = gui
-
-	local toastList = Instance.new("Frame")
-	toastList.Name = "Toasts"
-	toastList.AnchorPoint = Vector2.new(0.5, 0)
-	toastList.Position = UDim2.new(0.5, 0, 0, 16)
-	toastList.Size = UDim2.fromOffset(420, 300)
-	toastList.BackgroundTransparency = 1
-	toastList.Parent = gui
-
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 8)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = toastList
-
-	-- "+$300" that floats up left of the level panel (the right column is full) when money comes in.
-	local moneyPop = Instance.new("TextLabel")
-	moneyPop.Name = "MoneyPop"
-	moneyPop.AnchorPoint = Vector2.new(1, 0)
-	moneyPop.Position = UDim2.new(1, -244, 0, 90)
-	moneyPop.Size = UDim2.fromOffset(220, 30)
-	moneyPop.BackgroundTransparency = 1
-	moneyPop.Font = Enum.Font.GothamBlack
-	moneyPop.TextSize = 26
-	moneyPop.TextColor3 = Color3.fromRGB(120, 230, 140)
-	moneyPop.TextStrokeTransparency = 0.3
-	moneyPop.TextXAlignment = Enum.TextXAlignment.Right
-	moneyPop.TextTransparency = 1
-	moneyPop.TextStrokeColor3 = Color3.fromRGB(10, 30, 15)
-	moneyPop.ZIndex = 5
-	moneyPop.Text = ""
-	moneyPop.Parent = gui
+	companyButton.Position = UDim2.new(1, -(COLUMN_WIDTH + 28), 0, 16)
+	companyButton.TextSize = 18
 
 	-- Draws the eye to the Company button while the current goal is bought there.
 	local companyStroke = Instance.new("UIStroke")
 	companyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	companyStroke.Color = Color3.fromRGB(255, 225, 120)
-	companyStroke.Thickness = 3
+	companyStroke.Color = COLORS.gold
+	companyStroke.Thickness = 4
 	companyStroke.Enabled = false
 	companyStroke.Parent = companyButton
+
+	-- Level-up banner (centre).
+	local levelBanner = text(gui, "LevelBanner", FONTS.display, 60, COLORS.gold, Enum.TextXAlignment.Center)
+	levelBanner.AnchorPoint = Vector2.new(0.5, 0.5)
+	levelBanner.Position = UDim2.fromScale(0.5, 0.24)
+	levelBanner.Size = UDim2.new(0.9, 0, 0, 70)
+	levelBanner.TextScaled = true
+	levelBanner.TextStrokeColor3 = Color3.fromRGB(70, 35, 0)
+	levelBanner.TextStrokeTransparency = 0
+	levelBanner.Visible = false
+	local bannerLimit = Instance.new("UITextSizeConstraint")
+	bannerLimit.MaxTextSize = 64
+	bannerLimit.Parent = levelBanner
+	local bannerGradient = Instance.new("UIGradient")
+	bannerGradient.Rotation = 90
+	bannerGradient.Color = ColorSequence.new(Color3.fromRGB(255, 245, 170), Color3.fromRGB(255, 170, 40))
+	bannerGradient.Parent = levelBanner
+
+	local levelBannerDetail = text(gui, "LevelBannerDetail", FONTS.heavy, 20, COLORS.text, Enum.TextXAlignment.Center)
+	levelBannerDetail.AnchorPoint = Vector2.new(0.5, 0)
+	levelBannerDetail.Position = UDim2.new(0.5, 0, 0.24, 42)
+	levelBannerDetail.Size = UDim2.new(0.9, 0, 0, 30)
+	levelBannerDetail.TextWrapped = true
+	levelBannerDetail.TextStrokeTransparency = 0.3
+	levelBannerDetail.Visible = false
+
+	-- Toasts.
+	local toastList = Instance.new("Frame")
+	toastList.Name = "Toasts"
+	toastList.AnchorPoint = Vector2.new(0.5, 0)
+	toastList.Position = UDim2.new(0.5, 0, 0, 16)
+	toastList.Size = UDim2.fromOffset(440, 300)
+	toastList.BackgroundTransparency = 1
+	toastList.Parent = gui
+	local layout = Widgets.list(toastList, 8)
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+	-- "+$300" that floats up left of the company card when money comes in.
+	local moneyPop = text(gui, "MoneyPop", FONTS.display, 28, COLORS.money, Enum.TextXAlignment.Right)
+	moneyPop.AnchorPoint = Vector2.new(1, 0)
+	moneyPop.Position = Hud.MONEY_POP_START
+	moneyPop.Size = UDim2.fromOffset(220, 30)
+	moneyPop.TextStrokeTransparency = 0.2
+	moneyPop.TextStrokeColor3 = Color3.fromRGB(10, 40, 20)
+	moneyPop.TextTransparency = 1
+	moneyPop.ZIndex = 5
 
 	Widgets.autoScale(gui)
 	gui.Parent = parent
 	return {
 		gui = gui,
 		moneyLabel = moneyLabel,
+		companyNameLabel = companyNameLabel,
+		levelBadge = badge,
 		levelLabel = levelLabel,
 		xpLabel = xpLabel,
 		xpFill = xpFill,
@@ -305,33 +241,47 @@ function Hud.create(parent: Instance): Hud
 	}
 end
 
-local TOAST_COLORS = {
-	Info = Color3.fromRGB(40, 60, 90),
-	Success = Color3.fromRGB(30, 90, 50),
-	Error = Color3.fromRGB(120, 35, 35),
+local TOAST_STYLE = {
+	Info = { color = COLORS.action, icon = "ℹ️" },
+	Success = { color = COLORS.money, icon = "✅" },
+	Error = { color = COLORS.danger, icon = "⚠️" },
 }
 
-function Hud.createToast(hud: Hud, kind: "Info" | "Success" | "Error", text: string, order: number): Frame
+function Hud.createToast(hud: Hud, kind: "Info" | "Success" | "Error", message: string, order: number): Frame
+	local style = TOAST_STYLE[kind]
 	local toast = Instance.new("Frame")
 	toast.Name = "Toast"
 	toast.LayoutOrder = order
-	toast.Size = UDim2.fromOffset(420, 40)
-	toast.BackgroundColor3 = TOAST_COLORS[kind]
-	toast.BackgroundTransparency = 0.1
-	corner(toast, 8)
+	toast.Size = UDim2.fromOffset(440, 0)
+	toast.AutomaticSize = Enum.AutomaticSize.Y
+	Widgets.panel(toast, 10)
+	local accentBar = Instance.new("Frame")
+	accentBar.Name = "Accent"
+	accentBar.Size = UDim2.new(0, 5, 1, 0)
+	accentBar.BackgroundColor3 = style.color
+	accentBar.Parent = toast
+	Widgets.corner(accentBar, 3)
 
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.new(1, -20, 1, 0)
-	label.Position = UDim2.fromOffset(10, 0)
-	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamMedium
-	label.TextSize = 16
+	local icon = text(toast, "Icon", FONTS.display, 18, COLORS.text, Enum.TextXAlignment.Center)
+	icon.Position = UDim2.fromOffset(10, 0)
+	icon.Size = UDim2.new(0, 26, 1, 0)
+	icon.Text = style.icon
+
+	local label = text(toast, "Text", FONTS.bold, 16, COLORS.text)
+	label.Position = UDim2.fromOffset(40, 0)
+	label.Size = UDim2.new(1, -52, 0, 0)
+	label.AutomaticSize = Enum.AutomaticSize.Y
 	label.TextWrapped = true
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.Text = text
-	label.Parent = toast
+	label.Text = message
+	Widgets.padding(label, 9, 0)
 
 	toast.Parent = hud.toastList
+	-- Drop in: slide down a little while fading in.
+	local scale = Instance.new("UIScale")
+	scale.Scale = 0.9
+	scale.Parent = toast
+	TweenService:Create(scale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+		:Play()
 	return toast
 end
 

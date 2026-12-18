@@ -54,10 +54,10 @@ function HudController.start()
 		popToken += 1
 		local token = popToken
 		hud.moneyPop.Text = `+{Hud.formatMoney(gained)}`
-		hud.moneyPop.Position = UDim2.new(1, -244, 0, 90)
+		hud.moneyPop.Position = Hud.MONEY_POP_START
 		hud.moneyPop.TextTransparency = 0
 		hud.moneyPop.TextStrokeTransparency = 0.3
-		TweenService:Create(hud.moneyPop, TweenInfo.new(1.6), { Position = UDim2.new(1, -244, 0, 74) }):Play()
+		TweenService:Create(hud.moneyPop, TweenInfo.new(1.6), { Position = Hud.MONEY_POP_END }):Play()
 		task.delay(1.2, function()
 			if token == popToken then
 				TweenService:Create(hud.moneyPop, TweenInfo.new(0.5), {
@@ -145,6 +145,8 @@ function HudController.start()
 		end
 		local company = state.company
 		hud.levelLabel.Text = Hud.formatLevel(company)
+		hud.levelBadge.Text = tostring(company.level)
+		hud.companyNameLabel.Text = company.name
 		hud.xpLabel.Text = Hud.formatXp(company)
 		local nextUnlock = Business.nextUnlock(company.level)
 		hud.nextLabel.Text = if nextUnlock
@@ -159,7 +161,7 @@ function HudController.start()
 			hud.levelLabel.TextColor3 = LEVEL_UP_COLOR
 			local flash = TweenService:Create(hud.xpFill, TweenInfo.new(0.8), { BackgroundColor3 = Hud.XP_FILL_COLOR })
 			flash:Play()
-			TweenService:Create(hud.levelLabel, TweenInfo.new(1.2), { TextColor3 = Color3.new(1, 1, 1) }):Play()
+			TweenService:Create(hud.levelLabel, TweenInfo.new(1.2), { TextColor3 = Hud.XP_FILL_COLOR }):Play()
 			flash.Completed:Once(function()
 				TweenService:Create(hud.xpFill, BAR_TWEEN, { Size = fill }):Play()
 			end)

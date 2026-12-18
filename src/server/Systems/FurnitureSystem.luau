@@ -125,6 +125,27 @@ function FurnitureSystem.forContract(contractId: string): { Item }
 	return result
 end
 
+-- Welds the definition's mesh over the root and hides the root; without the mesh the template shows.
+local function attachMesh(model: Model, root: BasePart, meshName: string?)
+	local library = ServerStorage:FindFirstChild("AssetLibrary")
+	local equipment = library and library:FindFirstChild("Equipment")
+	local source = if meshName and equipment then equipment:FindFirstChild(meshName) else nil
+	if source == nil or not source:IsA("BasePart") then
+		return
+	end
+	local mesh = source:Clone()
+	mesh.Name = "Mesh"
+	mesh.Size = root.Size
+	mesh.CFrame = root.CFrame
+	mesh.Anchored = root.Anchored
+	mesh.Massless = true
+	mesh.CanCollide = false
+	mesh.CanQuery = false
+	mesh.CanTouch = false
+	mesh.Parent = model
+	root.Transparency = 1
+end
+
 -- Spawns an item resting at `cframe` (the centre of the template's "Root" part). Returns nil if the definition or
 -- template is missing.
 function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: string, ownerUserId: number): Item?
@@ -149,6 +170,7 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 		return nil
 	end
 	model.PrimaryPart = root
+	attachMesh(model, root, definition.mesh)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and part ~= root then
 			local weld = Instance.new("WeldConstraint")

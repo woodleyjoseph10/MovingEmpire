@@ -340,7 +340,7 @@ local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.
 	body.CanQuery = false
 	body.CanTouch = false
 	local offset = definition.bodyOffset or CFrame.identity
-	body.Size *= scale
+	body.Size *= scale * (definition.bodyScale or 1)
 	body.CFrame = chassis.CFrame * (offset - offset.Position + offset.Position * scale)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = chassis

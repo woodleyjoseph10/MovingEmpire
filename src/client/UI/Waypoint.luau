@@ -30,9 +30,9 @@ function Waypoint.create(): Waypoint
 	arrow.Size = UDim2.new(1, 0, 0, 30)
 	arrow.Position = UDim2.fromOffset(0, 40)
 	arrow.BackgroundTransparency = 1
-	arrow.Font = Enum.Font.GothamBlack
+	arrow.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
 	arrow.TextSize = 30
-	arrow.TextColor3 = Color3.fromRGB(255, 210, 80)
+	arrow.TextColor3 = Color3.fromRGB(255, 200, 60)
 	arrow.TextStrokeTransparency = 0.2
 	arrow.Text = "▼"
 	arrow.Parent = billboard
@@ -40,7 +40,7 @@ function Waypoint.create(): Waypoint
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.new(1, 0, 0, 22)
 	label.BackgroundTransparency = 1
-	label.Font = Enum.Font.GothamBold
+	label.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
 	label.TextSize = 18
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.2
@@ -50,7 +50,7 @@ function Waypoint.create(): Waypoint
 	distance.Size = UDim2.new(1, 0, 0, 18)
 	distance.Position = UDim2.fromOffset(0, 22)
 	distance.BackgroundTransparency = 1
-	distance.Font = Enum.Font.GothamMedium
+	distance.FontFace = Font.fromEnum(Enum.Font.BuilderSansBold)
 	distance.TextSize = 15
 	distance.TextColor3 = Color3.fromRGB(230, 230, 230)
 	distance.TextStrokeTransparency = 0.3

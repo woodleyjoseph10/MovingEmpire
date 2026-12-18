@@ -68,12 +68,16 @@ local function statusButton(row: Frame, text: string, color: Color3, onClick: ((
 end
 
 local function heading(content: Instance, text: string, order: number)
-	local l = Widgets.label(content, text, 18, true, COLORS.gold)
+	local l = Widgets.title(content, text, 22, COLORS.gold)
 	l.LayoutOrder = order
 end
 
 local function line(card: Instance, text: string, order: number, size: number?, color: Color3?, bold: boolean?)
 	local l = Widgets.label(card, text, size or 13, bold, color or COLORS.muted)
+	if bold and (size or 13) >= 16 then
+		-- Card titles use the display font.
+		l.FontFace = Widgets.FONTS.display
+	end
 	l.LayoutOrder = order
 end
 
@@ -205,7 +209,7 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		)
 		local row = buttonRow(card, 4)
 		if isOwned and business.selectedVehicle == vehicle.id then
-			statusButton(row, "Selected", COLORS.disabled, nil)
+			statusButton(row, "✔ Selected", COLORS.positive, nil)
 		elseif isOwned then
 			statusButton(row, "Select", COLORS.action, function()
 				send("SelectVehicle", vehicle.id)
@@ -323,7 +327,7 @@ local function renderEquipment(content: ScrollingFrame, state: Types.PlayerState
 		line(card, item.description, 2, 13, COLORS.gold)
 		local row = buttonRow(card, 3)
 		if owned[item.id] then
-			statusButton(row, "Owned", COLORS.disabled, nil)
+			statusButton(row, "✔ Owned", COLORS.positive, nil)
 		elseif locked then
 			statusButton(row, `Level {item.requiredLevel}`, COLORS.disabled, nil)
 		else
@@ -390,7 +394,7 @@ function CompanyController.render()
 		return
 	end
 	for name, tab in current.tabs do
-		tab.BackgroundColor3 = if name == currentTab then COLORS.tabActive else COLORS.tab
+		Widgets.recolor(tab, if name == currentTab then COLORS.tabActive else COLORS.tab)
 	end
 	local position = current.content.CanvasPosition
 	Widgets.clear(current.content)
@@ -407,6 +411,7 @@ function CompanyController.setOpen(open: boolean)
 	end
 	current.gui.Enabled = open
 	if open then
+		Widgets.popIn(current.window)
 		CompanyController.render()
 	end
 end

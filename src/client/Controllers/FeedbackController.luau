@@ -10,6 +10,7 @@ local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Widgets = require(script.Parent.Parent.UI.Widgets)
 
 local FeedbackController = {}
 
@@ -77,11 +78,43 @@ local function celebrate()
 	end)
 end
 
+-- A short burst around the character that marks an action: a dust puff when an item goes into
+-- the truck, green sparkles when one lands on the drop-off pad.
+local function burst(color: Color3, count: number, speed: number)
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(color)
+	emitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 0) })
+	emitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(1, 1) })
+	emitter.Lifetime = NumberRange.new(0.5, 0.9)
+	emitter.Speed = NumberRange.new(speed * 0.6, speed)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Drag = 4
+	emitter.LightEmission = 0.3
+	emitter.Enabled = false
+	emitter.Parent = root
+	emitter:Emit(count)
+	task.delay(1.5, function()
+		emitter:Destroy()
+	end)
+end
+
 function FeedbackController.start()
 	local pickup = Sfx.create("Pickup", Sounds.BoxPickup, 0.8)
 	local place = Sfx.create("Place", Sounds.BoxPlace, 0.8)
 	local delivered = Sfx.create("Delivered", Sounds.Delivered, 0.7)
 	local payment = Sfx.create("Payment", Sounds.Payment, 0.8)
+	local click = Sfx.create("UiClick", Sounds.UiClick, 0.5)
+	Widgets.setClickHandler(function()
+		Sfx.play(click)
+	end)
+	-- Quiet neighbourhood bed under everything (follows the SFX volume setting).
+	local ambience = Sfx.create("Ambience", Sounds.Ambience, 0.25, true)
+	Sfx.play(ambience)
 
 	local previous: Types.ContractView? = nil
 
@@ -108,10 +141,12 @@ function FeedbackController.start()
 				then "Truck loaded! Time to drive."
 				else `Loaded {current.loaded}/{current.total}`
 			showBanner(text, Color3.fromRGB(200, 225, 255))
+			burst(Color3.fromRGB(235, 225, 205), 14, 8)
 		end
 		if current.delivered > before.delivered and current.state ~= "Completed" then
 			Sfx.play(delivered)
 			showBanner(`Delivered {current.delivered}/{current.total}`, Color3.fromRGB(255, 225, 140))
+			burst(Color3.fromRGB(120, 230, 140), 20, 10)
 		end
 		if current.state == "Completed" and before.state ~= "Completed" then
 			Sfx.play(delivered)

@@ -24,18 +24,19 @@ local function makeCard(gui: ScreenGui, heading: string, headingColor: Color3): 
 	frame.Position = UDim2.fromScale(0.5, 0.5)
 	frame.Size = UDim2.fromOffset(440, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.BackgroundColor3 = COLORS.panel
-	frame.BackgroundTransparency = 0.05
 	frame.Parent = gui
-	Widgets.corner(frame, 14)
+	Widgets.panel(frame, 16)
 	Widgets.padding(frame, 18, 22)
 	Widgets.list(frame, 10)
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = headingColor
-	stroke.Thickness = 2
-	stroke.Parent = frame
+	local stroke = frame:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = headingColor
+		stroke.Thickness = 3
+		stroke.Transparency = 0
+	end
 	local title = Widgets.label(frame, heading, 26, true, headingColor)
-	title.Font = Enum.Font.GothamBlack
+	title.FontFace = Widgets.FONTS.display
+	title.TextSize = 30
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.LayoutOrder = 1
 	return frame

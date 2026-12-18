@@ -129,6 +129,42 @@ local LAYOUTS: { [string]: { origin: CFrame, items: { Item }, doors: { Door } } 
 	},
 }
 
+-- The starter houses (BuildJobHouses.luau starterHouse, 22 x 24): one layout for all four, in
+-- each house's own frame. The right half of the living room stays clear for the job's boxes.
+local function starterLayout(pos: Vector3, yaw: number): { origin: CFrame, items: { Item }, doors: { Door } }
+	return {
+		origin = CFrame.new(pos) * CFrame.Angles(0, yaw, 0),
+		items = {
+			-- living room
+			I("ME_TV_Stand", -7, 1.35, S),
+			I("ME_Sofa", -7, 11.2, N),
+			I("ME_Rug", -7, 6.5, S),
+			I("ME_CoffeeTable", -7, 6.5, S),
+			I("ME_FloorLamp", -10, 3.2, S),
+			-- moving day: packed boxes in the corner and a hand truck between the doorways
+			I("ME_BoxMedium", 9.2, 1.9, S),
+			I("ME_BoxSmall", 9.2, 1.9, S, nil, "ME_BoxMedium"),
+			I("ME_HandTruck", 3.8, 11.7, N),
+			-- kitchen
+			I("ME_Refrigerator", 8.9, 21.95, N),
+			I("ME_Stove", 5.4, 22.3, N),
+			I("ME_DiningTable", 6.4, 17, S),
+			I("ME_DiningChair", 4.6, 19.5, N),
+			I("ME_DiningChair", 8.2, 19.5, N),
+			-- bedroom
+			I("ME_Bed", -6.5, 19.5, N),
+			I("ME_Nightstand", -1.5, 22.5, N),
+			I("ME_TableLamp", -1.5, 22.5, N, nil, "ME_Nightstand"),
+			I("ME_Dresser", -7.6, 14.4, S),
+		},
+		doors = {},
+	}
+end
+LAYOUTS.House_01 = starterLayout(Vector3.new(-58, 0, -110), math.rad(-90))
+LAYOUTS.House_02 = starterLayout(Vector3.new(58, 0, -110), math.rad(90))
+LAYOUTS.House_03 = starterLayout(Vector3.new(-58, 0, -170), math.rad(-90))
+LAYOUTS.House_04 = starterLayout(Vector3.new(58, 0, -170), math.rad(90))
+
 local library = ServerStorage:FindFirstChild("AssetLibrary")
 assert(library, "ServerStorage.AssetLibrary is missing")
 

@@ -18,6 +18,10 @@ local Sounds = {
 	Delivered = "rbxassetid://99465753537158",
 	-- "Cash Register Ding"
 	Payment = "rbxassetid://18264787819",
+	-- "ui-simple-button-click" by AmbientSorcery
+	UiClick = "rbxassetid://88442833509532",
+	-- "Neighborhood Quiet Suburbs Happy Birds 1 (SFX)" by ProSoundEffects, 115 s loop
+	Ambience = "rbxassetid://9117064941",
 }
 
 return Sounds

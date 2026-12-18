@@ -29,6 +29,9 @@ export type VehicleDefinition = {
 	-- placed at chassis.CFrame * bodyOffset. The template's parts stay as the physics body.
 	body: string?,
 	bodyOffset: CFrame?,
+	-- Uniform size factor for the body mesh before `scale` (default 1): fits a fleet mesh to the
+	-- template's length so its wheels stay round.
+	bodyScale: number?,
 	-- Fleet (M3): shop order, price, company level needed to buy, and a one-line pitch.
 	order: number,
 	price: number,
@@ -39,6 +42,18 @@ export type VehicleDefinition = {
 }
 
 local STARTER_BODY_OFFSET = CFrame.new(0, 4.15, 0) * CFrame.Angles(0, math.pi, 0)
+
+-- Fleet meshes (assets/blender/vehicles/Fleet.py) rest their wheels on the road like the starter
+-- body: the mesh centre sits half its fitted height, minus the 0.6 skid clearance, above the chassis.
+local function fleetBody(height: number, fit: number): CFrame
+	return CFrame.new(0, height * fit / 2 - 0.6, 0) * CFrame.Angles(0, math.pi, 0)
+end
+
+-- Mesh heights (AssetManifest.json) and fit factors: the van and box truck match the template's
+-- 18-stud length; the long truck is fitted a little longer so the bigger tiers look bigger.
+local VAN_FIT = 18 / 15.03
+local MEDIUM_FIT = 18 / 22
+local LARGE_FIT = 0.68
 
 local DEFINITIONS: { [string]: VehicleDefinition } = {
 	StarterTruck = {
@@ -91,8 +106,9 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 4.5,
 		cameraDistance = 22,
 		enginePitch = 0.94,
-		body = "ME_StarterTruck",
-		bodyOffset = STARTER_BODY_OFFSET,
+		body = "ME_CargoVan",
+		bodyOffset = fleetBody(7.62, VAN_FIT),
+		bodyScale = VAN_FIT,
 		order = 2,
 		price = 1500,
 		requiredLevel = 2,
@@ -117,8 +133,9 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 3.5,
 		cameraDistance = 26,
 		enginePitch = 0.86,
-		body = "ME_StarterTruck",
-		bodyOffset = STARTER_BODY_OFFSET,
+		body = "ME_MediumTruck",
+		bodyOffset = fleetBody(10.9, MEDIUM_FIT),
+		bodyScale = MEDIUM_FIT,
 		order = 3,
 		price = 3500,
 		requiredLevel = 3,
@@ -143,8 +160,9 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 2.8,
 		cameraDistance = 30,
 		enginePitch = 0.78,
-		body = "ME_StarterTruck",
-		bodyOffset = STARTER_BODY_OFFSET,
+		body = "ME_LargeTruck",
+		bodyOffset = fleetBody(12.5, LARGE_FIT),
+		bodyScale = LARGE_FIT,
 		order = 4,
 		price = 9500,
 		requiredLevel = 6,
@@ -169,8 +187,9 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 2.3,
 		cameraDistance = 34,
 		enginePitch = 0.7,
-		body = "ME_StarterTruck",
-		bodyOffset = STARTER_BODY_OFFSET,
+		body = "ME_LargeTruck",
+		bodyOffset = fleetBody(12.5, LARGE_FIT),
+		bodyScale = LARGE_FIT,
 		order = 5,
 		price = 24000,
 		requiredLevel = 9,

@@ -78,6 +78,8 @@ local districtReady = false
 local ContractSystem = {
 	-- (contract, oldState) after every state change.
 	StateChanged = Signal.new() :: Signal.Signal<Contract, ContractState>,
+	-- (contract) once, when everything the contract spawned has been removed.
+	Ended = Signal.new() :: Signal.Signal<Contract>,
 }
 
 function ContractSystem.getActive(player: Player): Contract?
@@ -248,6 +250,7 @@ local function teardown(contract: Contract, returnPlayer: boolean)
 	CargoSystem.clear(contract.truck.id)
 	VehicleSystem.despawnTruck(contract.truck.id)
 	PropertySystem.release(contract.id)
+	ContractSystem.Ended:Fire(contract)
 	if owner.Parent ~= nil then
 		if returnPlayer then
 			sendToDepot(owner)

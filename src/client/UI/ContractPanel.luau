@@ -1,10 +1,11 @@
 --!strict
 -- Builds the contract panel (left side of the screen): the job board when no job is active,
--- otherwise the job title, objective, progress counts, the Abandon button and the Drop button.
--- Holds no state beyond the last board it drew.
+-- otherwise the job title, objective, progress, the Abandon button and the Drop button.
+-- Holds no state beyond the last board it drew. Look: docs/STYLE_GUIDE.md.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Widgets)
 
@@ -18,6 +19,9 @@ export type ContractPanel = {
 	-- How-to line for the current step (first job only).
 	hint: TextLabel,
 	progress: TextLabel,
+	-- Job progress bar (items loaded and delivered); hidden with `progress`.
+	progressBar: Frame,
+	progressFill: Frame,
 	reward: TextLabel,
 	actionButton: TextButton,
 	dropButton: TextButton,
@@ -27,51 +31,72 @@ export type ContractPanel = {
 	boardSignature: string,
 }
 
+local COLORS = Widgets.COLORS
+local FONTS = Widgets.FONTS
+
 local ContractPanel = {}
 
-local function corner(parent: Instance, radius: number)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
+-- Cargo icons per furniture id (style guide icon set).
+local CARGO_ICONS: { [string]: string } = {
+	CardboardBox = "📦",
+	OfficeCrate = "🗄️",
+	FragileBox = "🥚",
+}
+
+local TIER_COLORS: { [string]: Color3 } = {
+	Residential = Color3.fromRGB(90, 200, 120),
+	Professional = Color3.fromRGB(70, 150, 255),
+	Commercial = Color3.fromRGB(255, 140, 30),
+	Premium = Color3.fromRGB(200, 120, 255),
+}
+
+-- Difficulty 1..5 from the cargo: more items is harder, fragile items add one.
+function ContractPanel.difficulty(templateId: string): number
+	local template = Contracts.get(templateId)
+	if template == nil then
+		return 1
+	end
+	local items, fragile = 0, false
+	for _, item in template.items do
+		items += item.count
+		fragile = fragile or item.furnitureId == "FragileBox"
+	end
+	local stars = if items <= 3 then 1 elseif items <= 5 then 2 elseif items <= 8 then 3 else 4
+	return math.min(stars + (if fragile then 1 else 0), 5)
 end
 
-local function label(
-	name: string,
-	parent: Instance,
-	order: number,
-	height: number,
-	size: number,
-	bold: boolean
-): TextLabel
+-- "📦 ×3  🗄️ ×4" for the job's cargo.
+function ContractPanel.cargoText(templateId: string): string
+	local template = Contracts.get(templateId)
+	if template == nil then
+		return ""
+	end
+	local parts: { string } = {}
+	for _, item in template.items do
+		table.insert(parts, `{CARGO_ICONS[item.furnitureId] or "📦"} ×{item.count}`)
+	end
+	return table.concat(parts, "  ")
+end
+
+function ContractPanel.stars(count: number): string
+	return string.rep("★", count) .. string.rep("☆", 5 - count)
+end
+
+local function label(name: string, parent: Instance, order: number, size: number, font: Font): TextLabel
 	local text = Instance.new("TextLabel")
 	text.Name = name
 	text.LayoutOrder = order
-	text.Size = UDim2.new(1, 0, 0, height)
+	text.Size = UDim2.new(1, 0, 0, size + 4)
 	text.AutomaticSize = Enum.AutomaticSize.Y
 	text.BackgroundTransparency = 1
-	text.Font = if bold then Enum.Font.GothamBold else Enum.Font.GothamMedium
+	text.FontFace = font
 	text.TextSize = size
 	text.TextWrapped = true
 	text.TextXAlignment = Enum.TextXAlignment.Left
-	text.TextColor3 = Color3.new(1, 1, 1)
+	text.TextColor3 = COLORS.text
 	text.Text = ""
 	text.Parent = parent
 	return text
-end
-
-local function button(name: string, parent: Instance, color: Color3): TextButton
-	local b = Instance.new("TextButton")
-	b.Name = name
-	b.Size = UDim2.new(1, 0, 0, 40)
-	b.BackgroundColor3 = color
-	b.AutoButtonColor = true
-	b.Font = Enum.Font.GothamBold
-	b.TextSize = 18
-	b.TextColor3 = Color3.new(1, 1, 1)
-	b.Text = ""
-	b.Parent = parent
-	corner(b, 8)
-	return b
 end
 
 function ContractPanel.create(parent: Instance): ContractPanel
@@ -84,66 +109,58 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	frame.Name = "Panel"
 	frame.AnchorPoint = Vector2.new(0, 0.5)
 	frame.Position = UDim2.new(0, 16, 0.45, 0)
-	frame.Size = UDim2.fromOffset(300, 0)
+	frame.Size = UDim2.fromOffset(320, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.BackgroundColor3 = Color3.fromRGB(24, 32, 28)
-	frame.BackgroundTransparency = 0.15
 	frame.Parent = gui
-	corner(frame, 10)
+	Widgets.panel(frame)
+	Widgets.padding(frame, 14, 14)
+	Widgets.list(frame, 7)
 
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop = UDim.new(0, 12)
-	padding.PaddingBottom = UDim.new(0, 12)
-	padding.PaddingLeft = UDim.new(0, 14)
-	padding.PaddingRight = UDim.new(0, 14)
-	padding.Parent = frame
-
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 6)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = frame
-
-	local step = label("Step", frame, 1, 14, 12, true)
-	step.TextColor3 = Widgets.COLORS.muted
+	local step = label("Step", frame, 1, 12, FONTS.heavy)
+	step.TextColor3 = COLORS.accent
 	step.Visible = false
-	local title = label("Title", frame, 2, 24, 20, true)
-	local objective = label("Objective", frame, 3, 20, 17, true)
-	objective.TextColor3 = Color3.fromRGB(255, 225, 140)
-	local hint = label("Hint", frame, 4, 18, 14, false)
-	hint.TextColor3 = Color3.fromRGB(200, 225, 255)
+	local title = label("Title", frame, 2, 24, FONTS.display)
+	local objective = label("Objective", frame, 3, 17, FONTS.heavy)
+	objective.TextColor3 = COLORS.gold
+	local hint = label("Hint", frame, 4, 14, FONTS.body)
+	hint.TextColor3 = Color3.fromRGB(190, 215, 255)
 	hint.Visible = false
-	local progress = label("Progress", frame, 5, 20, 15, false)
-	local reward = label("Reward", frame, 6, 18, 15, false)
-	reward.TextColor3 = Color3.fromRGB(120, 230, 140)
+	local progress = label("Progress", frame, 5, 14, FONTS.bold)
+	progress.TextColor3 = COLORS.muted
+	local progressBar, progressFill = Widgets.bar(frame, 10, COLORS.money, 6)
+	progressBar.Name = "ProgressBar"
+	local reward = label("Reward", frame, 7, 15, FONTS.heavy)
+	reward.TextColor3 = COLORS.money
 
-	local actionButton = button("Action", frame, Color3.fromRGB(40, 120, 70))
-	actionButton.LayoutOrder = 7
+	local actionButton = Widgets.button(frame, "", COLORS.danger, nil, 42)
+	actionButton.Name = "Action"
+	actionButton.LayoutOrder = 8
 
-	local board = Widgets.scroll(frame, UDim2.new(1, 0, 0, 300))
+	local board = Widgets.scroll(frame, UDim2.new(1, 0, 0, 330))
 	board.Name = "Board"
-	board.LayoutOrder = 8
+	board.LayoutOrder = 9
 	board.Visible = false
 
 	-- Drop sits bottom-centre so it is easy to reach on touch screens.
-	local dropButton = button("Drop", gui, Color3.fromRGB(150, 95, 40))
+	local dropButton = Widgets.button(gui, "Put down  [G]", COLORS.accent, 220, 54)
+	dropButton.Name = "Drop"
 	dropButton.AnchorPoint = Vector2.new(0.5, 1)
 	dropButton.Position = UDim2.new(0.5, 0, 1, -110)
-	dropButton.Size = UDim2.fromOffset(200, 48)
-	dropButton.Text = "Put down  [G]"
+	dropButton.TextSize = 20
 	dropButton.Visible = false
 
 	local banner = Instance.new("TextLabel")
 	banner.Name = "Banner"
 	banner.AnchorPoint = Vector2.new(0.5, 0.5)
 	banner.Position = UDim2.fromScale(0.5, 0.3)
-	banner.Size = UDim2.fromOffset(600, 80)
+	banner.Size = UDim2.fromOffset(700, 80)
 	banner.BackgroundTransparency = 1
-	banner.Font = Enum.Font.GothamBlack
-	banner.TextSize = 48
-	banner.TextColor3 = Color3.fromRGB(120, 230, 140)
-	banner.TextStrokeTransparency = 0.3
+	banner.FontFace = FONTS.display
+	banner.TextSize = 52
+	banner.TextColor3 = COLORS.money
+	banner.TextStrokeTransparency = 0
 	banner.TextTransparency = 1
-	banner.TextStrokeColor3 = Color3.fromRGB(10, 30, 15)
+	banner.TextStrokeColor3 = Color3.fromRGB(8, 40, 18)
 	banner.Text = ""
 	banner.Parent = gui
 
@@ -157,6 +174,8 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		objective = objective,
 		hint = hint,
 		progress = progress,
+		progressBar = progressBar,
+		progressFill = progressFill,
 		reward = reward,
 		actionButton = actionButton,
 		dropButton = dropButton,
@@ -196,34 +215,61 @@ function ContractPanel.renderBoard(
 	Widgets.clear(panel.board)
 	for index, offer in offers do
 		local locked = offer.locked
-		local card = Widgets.card(panel.board, index, if locked then Widgets.COLORS.rowLocked else nil)
+		local card = Widgets.card(panel.board, index, if locked then COLORS.rowLocked else nil)
 		card.Name = offer.templateId
 		if offer.templateId == highlightTemplate and not locked then
-			local stroke = Instance.new("UIStroke")
-			stroke.Color = Widgets.COLORS.gold
-			stroke.Thickness = 2
-			stroke.Parent = card
-			local start = Widgets.label(card, "★ START HERE", 12, true, Widgets.COLORS.gold)
+			local stroke = card:FindFirstChildOfClass("UIStroke")
+			if stroke then
+				stroke.Color = COLORS.gold
+				stroke.Thickness = 3
+				stroke.Transparency = 0
+			end
+			local start = Widgets.label(card, "★ START HERE", 12, true, COLORS.gold)
+			start.FontFace = FONTS.heavy
 			start.LayoutOrder = 0
 		end
-		local title = Widgets.label(card, offer.title, 16, true, if locked then Widgets.COLORS.muted else nil)
-		title.LayoutOrder = 1
-		local where = Widgets.label(card, `{offer.tier} · {offer.districtName}`, 12, false, Widgets.COLORS.gold)
-		where.LayoutOrder = 2
-		local pay = Widgets.label(card, ContractPanel.payText(offer), 13, false, Widgets.COLORS.money)
-		pay.LayoutOrder = 3
+
+		-- Title and pay on one line.
+		local head = Instance.new("Frame")
+		head.Name = "Head"
+		head.LayoutOrder = 1
+		head.Size = UDim2.new(1, 0, 0, 24)
+		head.BackgroundTransparency = 1
+		head.Parent = card
+		local title = Widgets.title(head, offer.title, 18, if locked then COLORS.muted else nil)
+		title.Size = UDim2.fromScale(0.62, 1)
+		title.AutomaticSize = Enum.AutomaticSize.None
+		title.TextTruncate = Enum.TextTruncate.AtEnd
+		local payText = `{Widgets.money(offer.basePay)}{if offer.payPerStud > 0 then "+" else ""}`
+		local pay = Widgets.title(head, payText, 18, if locked then COLORS.muted else COLORS.money)
+		pay.AnchorPoint = Vector2.new(1, 0)
+		pay.Position = UDim2.fromScale(1, 0)
+		pay.Size = UDim2.fromScale(0.38, 1)
+		pay.AutomaticSize = Enum.AutomaticSize.None
+		pay.TextXAlignment = Enum.TextXAlignment.Right
+
+		local chips = Widgets.chipRow(card, 2)
+		local function tone(color: Color3): Color3
+			return if locked then COLORS.disabled else color
+		end
+		local stars = ContractPanel.stars(ContractPanel.difficulty(offer.templateId))
+		Widgets.chip(chips, stars, tone(TIER_COLORS[offer.tier] or COLORS.action), 1)
+		Widgets.chip(chips, `🗺️ {offer.districtName}`, tone(COLORS.action), 2)
+		Widgets.chip(chips, ContractPanel.cargoText(offer.templateId), tone(COLORS.accent), 3)
+		Widgets.chip(chips, `⭐ {offer.xp} XP`, tone(COLORS.gold), 4)
+
 		if locked then
-			local reason = Widgets.label(card, `🔒 {locked}`, 12, false, Widgets.COLORS.muted)
+			local reason = Widgets.label(card, `🔒 {locked}`, 13, true, COLORS.muted)
 			reason.LayoutOrder = 4
 		else
-			local description = Widgets.label(card, offer.description, 12, false, Widgets.COLORS.muted)
+			local description = Widgets.label(card, offer.description, 13, false, COLORS.muted)
 			description.LayoutOrder = 4
 			local accept = Widgets.button(
 				card,
 				if offer.available then "Accept job" else "All sites busy, please wait",
-				if offer.available then Widgets.COLORS.accept else Widgets.COLORS.disabled,
+				if offer.available then COLORS.accept else COLORS.disabled,
 				nil,
-				32
+				36
 			)
 			accept.Name = "Accept"
 			accept.LayoutOrder = 5

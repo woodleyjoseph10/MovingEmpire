@@ -1,0 +1,333 @@
+--!strict
+-- Builds the job NPCs (customers and crew): an anchored, non-colliding R15 rig with a speech
+-- bubble, an optional nameplate, cap and "!" marker, and the default Roblox R15 animations.
+-- NPCs never collide, block raycasts or take part in physics, so they cannot get in the way of
+-- trucks, items or prompts. Look: docs/STYLE_GUIDE.md (Characters).
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry"
+
+export type Npc = {
+	model: Model,
+	root: BasePart,
+	head: BasePart,
+	humanoid: Humanoid,
+	bubble: BillboardGui,
+	bubbleText: TextLabel,
+	marker: BillboardGui,
+	tracks: { [AnimationName]: AnimationTrack },
+	-- Bumped by every say(); a bubble hides only if no newer line replaced it.
+	sayToken: number,
+	prop: BasePart?,
+}
+
+export type Look = {
+	skin: Color3,
+	shirt: Color3,
+	-- Arms; defaults to the shirt colour (crew wear a vest over a navy shirt).
+	sleeves: Color3?,
+	pants: Color3,
+	-- Crew cap colour; nil = no cap.
+	cap: Color3?,
+}
+
+-- Default R15 animations (the ids in every character's Animate script). "carry" is the
+-- arms-forward tool hold, used with a box welded to the hands.
+local ANIMATION_IDS: { [AnimationName]: string } = {
+	idle = "rbxassetid://507766388",
+	wave = "rbxassetid://507770239",
+	cheer = "rbxassetid://507770677",
+	point = "rbxassetid://507770453",
+	carry = "rbxassetid://507768375",
+}
+
+local LOOPED: { [AnimationName]: boolean } = { idle = true, carry = true }
+
+local BUBBLE_DISTANCE = 70
+local NAMEPLATE_DISTANCE = 45
+
+local Npc = {}
+
+Npc.SKIN_TONES = {
+	Color3.fromRGB(255, 220, 177),
+	Color3.fromRGB(234, 192, 134),
+	Color3.fromRGB(198, 134, 66),
+	Color3.fromRGB(141, 85, 36),
+	Color3.fromRGB(95, 60, 40),
+}
+
+local function folder(): Folder
+	local existing = Workspace:FindFirstChild("JobNpcs")
+	if existing and existing:IsA("Folder") then
+		return existing
+	end
+	local created = Instance.new("Folder")
+	created.Name = "JobNpcs"
+	created.Parent = Workspace
+	return created
+end
+
+local function billboard(parent: BasePart, name: string, size: UDim2, offset: Vector3, distance: number): BillboardGui
+	local gui = Instance.new("BillboardGui")
+	gui.Name = name
+	gui.Size = size
+	gui.StudsOffsetWorldSpace = offset
+	gui.MaxDistance = distance
+	gui.LightInfluence = 0
+	gui.ResetOnSpawn = false
+	gui.Parent = parent
+	return gui
+end
+
+local function addCap(head: BasePart, color: Color3, model: Model)
+	local crown = Instance.new("Part")
+	crown.Name = "Cap"
+	crown.Shape = Enum.PartType.Cylinder
+	crown.Size = Vector3.new(0.45, head.Size.X * 1.02, head.Size.Z * 1.02)
+	crown.Color = color
+	crown.Material = Enum.Material.SmoothPlastic
+	crown.CFrame = head.CFrame * CFrame.new(0, head.Size.Y * 0.42, 0) * CFrame.Angles(0, 0, math.rad(90))
+	local brim = Instance.new("Part")
+	brim.Name = "CapBrim"
+	brim.Size = Vector3.new(head.Size.X * 0.9, 0.12, 0.6)
+	brim.Color = color
+	brim.Material = Enum.Material.SmoothPlastic
+	brim.CFrame = head.CFrame * CFrame.new(0, head.Size.Y * 0.28, -head.Size.Z / 2 - 0.2)
+	for _, part in { crown, brim } do
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = head
+		weld.Part1 = part
+		weld.Parent = part
+		part.Parent = model
+	end
+end
+
+-- Builds an NPC (yields while the rig loads). `title` adds a nameplate line under the name.
+function Npc.create(name: string, look: Look, title: string?, titleColor: Color3?): Npc?
+	local description = Instance.new("HumanoidDescription")
+	description.HeadColor = look.skin
+	description.TorsoColor = look.shirt
+	description.LeftArmColor = look.sleeves or look.shirt
+	description.RightArmColor = look.sleeves or look.shirt
+	description.LeftLegColor = look.pants
+	description.RightLegColor = look.pants
+	local ok, result = pcall(function(): Model
+		return Players:CreateHumanoidModelFromDescriptionAsync(description, Enum.HumanoidRigType.R15)
+	end)
+	if not ok then
+		warn(`[Npc] could not build {name}: {result}`)
+		return nil
+	end
+	local model = result :: Model
+	model.Name = name
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	local head = model:FindFirstChild("Head")
+	if humanoid == nil or root == nil or not root:IsA("BasePart") or head == nil or not head:IsA("BasePart") then
+		model:Destroy()
+		return nil
+	end
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.BreakJointsOnDeath = false
+	humanoid.RequiresNeck = false
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.CanCollide = false
+			part.CanQuery = false
+			part.CanTouch = false
+			part.Massless = true
+		end
+	end
+	root.Anchored = true
+	if look.cap then
+		addCap(head, look.cap, model)
+	end
+
+	local bubble = billboard(head, "Bubble", UDim2.fromOffset(260, 70), Vector3.new(0, 2.4, 0), BUBBLE_DISTANCE)
+	bubble.Enabled = false
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint = Vector2.new(0.5, 1)
+	frame.Position = UDim2.fromScale(0.5, 1)
+	frame.Size = UDim2.fromOffset(0, 0)
+	frame.AutomaticSize = Enum.AutomaticSize.XY
+	frame.BackgroundColor3 = Color3.new(1, 1, 1)
+	frame.Parent = bubble
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 12)
+	corner.Parent = frame
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(30, 79, 160)
+	stroke.Thickness = 2
+	stroke.Parent = frame
+	local padding = Instance.new("UIPadding")
+	padding.PaddingLeft = UDim.new(0, 10)
+	padding.PaddingRight = UDim.new(0, 10)
+	padding.PaddingTop = UDim.new(0, 6)
+	padding.PaddingBottom = UDim.new(0, 6)
+	padding.Parent = frame
+	local text = Instance.new("TextLabel")
+	text.BackgroundTransparency = 1
+	text.Size = UDim2.fromOffset(0, 0)
+	text.AutomaticSize = Enum.AutomaticSize.XY
+	text.FontFace = Font.fromEnum(Enum.Font.BuilderSansBold)
+	text.TextSize = 17
+	text.TextColor3 = Color3.fromRGB(18, 28, 52)
+	text.TextWrapped = true
+	text.Parent = frame
+	local limit = Instance.new("UISizeConstraint")
+	limit.MaxSize = Vector2.new(240, 200)
+	limit.Parent = text
+
+	local marker = billboard(head, "Marker", UDim2.fromOffset(40, 46), Vector3.new(0, 3.2, 0), BUBBLE_DISTANCE * 2)
+	marker.AlwaysOnTop = true
+	marker.Enabled = false
+	local mark = Instance.new("TextLabel")
+	mark.Size = UDim2.fromScale(1, 1)
+	mark.BackgroundTransparency = 1
+	mark.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
+	mark.TextScaled = true
+	mark.Text = "!"
+	mark.TextColor3 = Color3.fromRGB(255, 200, 60)
+	mark.TextStrokeTransparency = 0
+	mark.TextStrokeColor3 = Color3.fromRGB(80, 50, 0)
+	mark.Parent = marker
+
+	if title then
+		local plate =
+			billboard(head, "Nameplate", UDim2.fromOffset(160, 36), Vector3.new(0, 1.6, 0), NAMEPLATE_DISTANCE)
+		local nameLabel = Instance.new("TextLabel")
+		nameLabel.Size = UDim2.fromScale(1, 0.55)
+		nameLabel.BackgroundTransparency = 1
+		nameLabel.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
+		nameLabel.TextScaled = true
+		nameLabel.Text = name
+		nameLabel.TextColor3 = Color3.new(1, 1, 1)
+		nameLabel.TextStrokeTransparency = 0.3
+		nameLabel.Parent = plate
+		local titleLabel = Instance.new("TextLabel")
+		titleLabel.Position = UDim2.fromScale(0, 0.55)
+		titleLabel.Size = UDim2.fromScale(1, 0.45)
+		titleLabel.BackgroundTransparency = 1
+		titleLabel.FontFace = Font.fromEnum(Enum.Font.BuilderSansExtraBold)
+		titleLabel.TextScaled = true
+		titleLabel.Text = title
+		titleLabel.TextColor3 = titleColor or Color3.fromRGB(255, 200, 60)
+		titleLabel.TextStrokeTransparency = 0.3
+		titleLabel.Parent = plate
+	end
+
+	-- Animations load only on a rig that is in the DataModel.
+	model.Parent = folder()
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local tracks = {} :: { [AnimationName]: AnimationTrack }
+	for animationName, id in ANIMATION_IDS do
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local track = animator:LoadAnimation(animation)
+		track.Looped = LOOPED[animationName] == true
+		track.Priority = if animationName == "idle"
+			then Enum.AnimationPriority.Idle
+			elseif animationName == "carry" then Enum.AnimationPriority.Movement
+			else Enum.AnimationPriority.Action
+		tracks[animationName] = track
+	end
+
+	tracks.idle:Play()
+	return {
+		model = model,
+		root = root,
+		head = head,
+		humanoid = humanoid,
+		bubble = bubble,
+		bubbleText = text,
+		marker = marker,
+		tracks = tracks,
+		sayToken = 0,
+		prop = nil,
+	}
+end
+
+local groundParams = RaycastParams.new()
+groundParams.RespectCanCollide = true
+
+-- Stands the NPC on the ground below `position`, facing `lookAt`.
+function Npc.place(npc: Npc, position: Vector3, lookAt: Vector3)
+	groundParams.FilterDescendantsInstances = { folder() }
+	local hit = Workspace:Raycast(position + Vector3.new(0, 12, 0), Vector3.new(0, -40, 0), groundParams)
+	local ground = if hit then hit.Position else position
+	local height = npc.humanoid.HipHeight + npc.root.Size.Y / 2
+	local feet = ground + Vector3.new(0, height, 0)
+	local facing = Vector3.new(lookAt.X, feet.Y, lookAt.Z)
+	if (facing - feet).Magnitude < 0.1 then
+		facing = feet + Vector3.new(0, 0, -1)
+	end
+	npc.model:PivotTo(CFrame.lookAt(feet, facing))
+end
+
+function Npc.say(npc: Npc, text: string, seconds: number)
+	npc.sayToken += 1
+	local token = npc.sayToken
+	npc.bubbleText.Text = text
+	npc.bubble.Enabled = true
+	task.delay(seconds, function()
+		if npc.sayToken == token and npc.model.Parent ~= nil then
+			npc.bubble.Enabled = false
+		end
+	end)
+end
+
+-- Plays a one-shot gesture over the idle loop.
+function Npc.gesture(npc: Npc, animationName: AnimationName)
+	local track = npc.tracks[animationName]
+	if track then
+		track:Play(0.2)
+	end
+end
+
+-- Holds `prop` (a part, cloned) in front of the chest with the carry pose; nil puts it away.
+function Npc.carry(npc: Npc, prop: BasePart?)
+	if npc.prop then
+		npc.prop:Destroy()
+		npc.prop = nil
+	end
+	if prop == nil then
+		npc.tracks.carry:Stop(0.2)
+		return
+	end
+	local held = prop:Clone()
+	held.Anchored = false
+	held.CanCollide = false
+	held.CanQuery = false
+	held.CanTouch = false
+	held.Massless = true
+	held.Size = prop.Size * 0.8
+	held.CFrame = npc.root.CFrame * CFrame.new(0, 0.3, -1.4)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = npc.root
+	weld.Part1 = held
+	weld.Parent = held
+	held.Parent = npc.model
+	npc.prop = held
+	npc.tracks.carry:Play(0.2)
+end
+
+-- Bobs the "!" marker so it reads as "talk to me".
+function Npc.setMarker(npc: Npc, visible: boolean)
+	npc.marker.Enabled = visible
+	if visible then
+		local tween = TweenService:Create(
+			npc.marker,
+			TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ StudsOffsetWorldSpace = Vector3.new(0, 3.7, 0) }
+		)
+		tween:Play()
+	end
+end
+
+return Npc
