@@ -1,6 +1,7 @@
 --!strict
 -- Pure: turns the player's contract view plus a little local context into the objective
--- line and the waypoint target. Display only; the server decides the real state.
+-- line, a how-to hint for the player's input device, the step number and the waypoint target.
+-- Display only; the server decides the real state.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,49 +14,102 @@ export type Context = {
 	driving: boolean,
 	-- Own truck is parked within reach of the property.
 	truckNearProperty: boolean,
+	-- Device the hints are written for (keyboard when nil).
+	input: Enum.PreferredInput?,
 }
 
 export type Objective = {
 	text: string,
 	target: Target?,
+	-- One short "how to" line for the current step.
+	hint: string,
+	-- 1..STEPS: get in the truck, drive there, load, deliver run, unload, done.
+	step: number,
 }
 
-local Objective = {}
+local Objective = {
+	STEPS = 5,
+}
+
+type Keys = { interact: string, drop: string, exit: string, drive: string }
+
+local KEYS: { [Enum.PreferredInput]: Keys } = {
+	[Enum.PreferredInput.KeyboardAndMouse] = {
+		interact = "press E",
+		drop = "press G",
+		exit = "press Space",
+		drive = "press F",
+	},
+	[Enum.PreferredInput.Gamepad] = { interact = "press X", drop = "press B", exit = "press A", drive = "press Y" },
+	[Enum.PreferredInput.Touch] = {
+		interact = "tap the prompt",
+		drop = "tap Put down",
+		exit = "tap Jump",
+		drive = "tap Drive",
+	},
+}
+
+local function keysFor(input: Enum.PreferredInput?): Keys
+	return (input and KEYS[input]) or KEYS[Enum.PreferredInput.KeyboardAndMouse]
+end
+
+local function make(text: string, target: Target?, hint: string, step: number): Objective
+	return { text = text, target = target, hint = hint, step = step }
+end
 
 function Objective.describe(view: Types.ContractView, context: Context): Objective
+	local keys = keysFor(context.input)
 	local state = view.state
 	if state == "Completed" then
-		return { text = `Job complete! Earned ${view.payout}.`, target = nil }
-	end
-	if state == "InTransit" then
-		return { text = `Drive to {view.destinationName}.`, target = "destination" }
+		return make(`Job complete! Earned ${view.payout}.`, nil, "Nice work! Your next job is on the Job Board.", 5)
 	end
 	if state == "Unloading" then
 		if context.carrying then
-			return { text = "Put the box down in the drop-off zone.", target = "destination" }
+			return make(
+				"Put the item down on the drop-off pad.",
+				"destination",
+				`Stand on the glowing pad and {keys.drop}.`,
+				5
+			)
 		elseif context.driving then
-			return { text = "Park in the drop-off zone and get out to unload.", target = "destination" }
+			return make("Park on the drop-off pad and get out.", "destination", `Stop, then {keys.exit}.`, 5)
 		end
-		return { text = "Unload the boxes from your truck.", target = "truck" }
+		return make("Unload an item from your truck.", "truck", `Walk to the back of the truck and {keys.interact}.`, 5)
 	end
-	-- Accepted / Loading
-	if view.loaded >= view.total then
-		return { text = `Drive to {view.destinationName}.`, target = "destination" }
+	if state == "InTransit" or view.loaded >= view.total then
+		if context.driving then
+			return make(`Drive to {view.destinationName}.`, "destination", "Follow the yellow marker.", 4)
+		end
+		return make("Get back in your truck.", "truck", `Walk to the driver's door and {keys.drive}.`, 4)
 	end
+	-- Accepted / Loading, with items still to load.
 	if not context.truckNearProperty then
 		if context.driving then
-			return { text = `Drive to {view.propertyName}.`, target = "property" }
+			return make(`Drive to {view.propertyName}.`, "property", "Follow the yellow marker.", 2)
 		end
-		return { text = "Get in your truck at the depot.", target = "truck" }
+		return make("Get in your truck at the depot.", "truck", `Walk to the driver's door and {keys.drive}.`, 1)
+	end
+	if context.driving then
+		return make("Park here and get out to load.", "property", `Stop near the house, then {keys.exit}.`, 3)
 	end
 	if context.carrying then
-		return { text = "Load the box into your truck.", target = "truck" }
+		return make(
+			"Load it into your truck.",
+			"truck",
+			`Walk to the back of the truck and {keys.interact} at a cargo slot.`,
+			3
+		)
 	end
-	return { text = "Carry the boxes to your truck.", target = "property" }
+	return make(
+		`Pick up an item at {view.propertyName}.`,
+		"property",
+		`Walk up to a glowing item and {keys.interact}.`,
+		3
+	)
 end
 
 function Objective.progressText(view: Types.ContractView): string
-	return `Collected {view.collected}/{view.total}   Loaded {view.loaded}/{view.total}   Delivered {view.delivered}/{view.total}`
+	return `Loaded {view.loaded}/{view.total}   ·   Delivered {view.delivered}/{view.total}`
 end
 
 return Objective

@@ -316,11 +316,7 @@ function ContractSystem.refresh(contract: Contract)
 		if new == "InTransit" then
 			NotificationSystem.notify(contract.owner, "Info", `Drive to {contract.destination.displayName}.`)
 		elseif new == "Unloading" and old == "InTransit" then
-			NotificationSystem.notify(
-				contract.owner,
-				"Info",
-				"You've arrived! Unload the boxes into the drop-off zone."
-			)
+			NotificationSystem.notify(contract.owner, "Info", "You've arrived! Carry each item onto the drop-off pad.")
 		end
 		if new == "Completed" then
 			complete(contract)

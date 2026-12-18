@@ -20,6 +20,26 @@ Widgets.COLORS = {
 	tabActive = Color3.fromRGB(70, 140, 95),
 }
 
+-- Shrinks an offset-sized ScreenGui on short screens (phones) so panels fit; full size from
+-- AUTO_SCALE_HEIGHT pixels tall up.
+local AUTO_SCALE_HEIGHT = 800
+local AUTO_SCALE_MIN = 0.6
+
+function Widgets.autoScale(gui: ScreenGui): UIScale
+	local scale = Instance.new("UIScale")
+	scale.Parent = gui
+	local camera = workspace.CurrentCamera
+	local function update()
+		local height = if camera then camera.ViewportSize.Y else AUTO_SCALE_HEIGHT
+		scale.Scale = math.clamp(height / AUTO_SCALE_HEIGHT, AUTO_SCALE_MIN, 1)
+	end
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
+	end
+	update()
+	return scale
+end
+
 function Widgets.corner(parent: Instance, radius: number): UICorner
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, radius)

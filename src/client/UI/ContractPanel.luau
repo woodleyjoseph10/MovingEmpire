@@ -11,8 +11,12 @@ local Widgets = require(script.Parent.Widgets)
 export type ContractPanel = {
 	gui: ScreenGui,
 	frame: Frame,
+	-- "STEP 2 OF 5" during the first job (hidden otherwise).
+	step: TextLabel,
 	title: TextLabel,
 	objective: TextLabel,
+	-- How-to line for the current step (first job only).
+	hint: TextLabel,
 	progress: TextLabel,
 	reward: TextLabel,
 	actionButton: TextButton,
@@ -99,19 +103,25 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
 
-	local title = label("Title", frame, 1, 24, 20, true)
-	local objective = label("Objective", frame, 2, 20, 16, false)
+	local step = label("Step", frame, 1, 14, 12, true)
+	step.TextColor3 = Widgets.COLORS.muted
+	step.Visible = false
+	local title = label("Title", frame, 2, 24, 20, true)
+	local objective = label("Objective", frame, 3, 20, 17, true)
 	objective.TextColor3 = Color3.fromRGB(255, 225, 140)
-	local progress = label("Progress", frame, 3, 20, 15, false)
-	local reward = label("Reward", frame, 4, 18, 15, false)
+	local hint = label("Hint", frame, 4, 18, 14, false)
+	hint.TextColor3 = Color3.fromRGB(200, 225, 255)
+	hint.Visible = false
+	local progress = label("Progress", frame, 5, 20, 15, false)
+	local reward = label("Reward", frame, 6, 18, 15, false)
 	reward.TextColor3 = Color3.fromRGB(120, 230, 140)
 
 	local actionButton = button("Action", frame, Color3.fromRGB(40, 120, 70))
-	actionButton.LayoutOrder = 5
+	actionButton.LayoutOrder = 7
 
 	local board = Widgets.scroll(frame, UDim2.new(1, 0, 0, 300))
 	board.Name = "Board"
-	board.LayoutOrder = 6
+	board.LayoutOrder = 8
 	board.Visible = false
 
 	-- Drop sits bottom-centre so it is easy to reach on touch screens.
@@ -137,12 +147,15 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	banner.Text = ""
 	banner.Parent = gui
 
+	Widgets.autoScale(gui)
 	gui.Parent = parent
 	return {
 		gui = gui,
 		frame = frame,
+		step = step,
 		title = title,
 		objective = objective,
+		hint = hint,
 		progress = progress,
 		reward = reward,
 		actionButton = actionButton,
@@ -153,8 +166,8 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	}
 end
 
-local function offerSignature(offers: { Types.ContractOfferView }): string
-	local parts: { string } = {}
+local function offerSignature(offers: { Types.ContractOfferView }, highlightTemplate: string?): string
+	local parts: { string } = { highlightTemplate or "" }
 	for _, offer in offers do
 		table.insert(parts, `{offer.id}|{offer.locked or ""}|{offer.available}`)
 	end
@@ -168,8 +181,14 @@ function ContractPanel.payText(offer: Types.ContractOfferView): string
 end
 
 -- Rebuilds the job board rows when the offers changed. `onAccept` gets the offer id.
-function ContractPanel.renderBoard(panel: ContractPanel, offers: { Types.ContractOfferView }, onAccept: (string) -> ())
-	local signature = offerSignature(offers)
+-- `highlightTemplate` marks one job as the place to start (new players).
+function ContractPanel.renderBoard(
+	panel: ContractPanel,
+	offers: { Types.ContractOfferView },
+	onAccept: (string) -> (),
+	highlightTemplate: string?
+)
+	local signature = offerSignature(offers, highlightTemplate)
 	if signature == panel.boardSignature then
 		return
 	end
@@ -179,6 +198,14 @@ function ContractPanel.renderBoard(panel: ContractPanel, offers: { Types.Contrac
 		local locked = offer.locked
 		local card = Widgets.card(panel.board, index, if locked then Widgets.COLORS.rowLocked else nil)
 		card.Name = offer.templateId
+		if offer.templateId == highlightTemplate and not locked then
+			local stroke = Instance.new("UIStroke")
+			stroke.Color = Widgets.COLORS.gold
+			stroke.Thickness = 2
+			stroke.Parent = card
+			local start = Widgets.label(card, "★ START HERE", 12, true, Widgets.COLORS.gold)
+			start.LayoutOrder = 0
+		end
 		local title = Widgets.label(card, offer.title, 16, true, if locked then Widgets.COLORS.muted else nil)
 		title.LayoutOrder = 1
 		local where = Widgets.label(card, `{offer.tier} · {offer.districtName}`, 12, false, Widgets.COLORS.gold)

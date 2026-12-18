@@ -5,11 +5,14 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
+local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Objective = require(script.Parent.Parent.UI.Objective)
+local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Waypoint = require(script.Parent.Parent.UI.Waypoint)
@@ -42,8 +45,35 @@ local function isDrivingTruck(truck: Model?): boolean
 	end
 	local character = localPlayer.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local seat = humanoid and humanoid.SeatPart
-	return seat ~= nil and seat:IsA("VehicleSeat") and seat:IsDescendantOf(truck)
+	if humanoid == nil then
+		return false
+	end
+	local seat = humanoid.SeatPart
+	return seat ~= nil and seat:IsA("VehicleSeat") and seat:IsDescendantOf(truck) and Seating.isSeated(humanoid)
+end
+
+-- The local player's closest item still waiting at the job site.
+local function nearestItem(near: Vector3): Model?
+	local folder = Workspace:FindFirstChild("Furniture")
+	if folder == nil then
+		return nil
+	end
+	local best: Model? = nil
+	local bestDistance = math.huge
+	for _, model in folder:GetChildren() do
+		local state = model:GetAttribute("ItemState")
+		if
+			model:IsA("Model")
+			and model:GetAttribute("OwnerUserId") == localPlayer.UserId
+			and (state == "AtProperty" or state == "Dropped")
+		then
+			local distance = (model:GetPivot().Position - near).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = model, distance
+			end
+		end
+	end
+	return best
 end
 
 local function rootPosition(): Vector3?
@@ -96,10 +126,33 @@ function ContractController.start()
 		return if state then state.contracts else nil
 	end
 
+	-- One outline on the next thing to use (an item to pick up, or the truck).
+	local highlight = Instance.new("Highlight")
+	highlight.Name = "MovingEmpireTarget"
+	highlight.FillColor = Color3.fromRGB(255, 210, 80)
+	highlight.FillTransparency = 0.7
+	highlight.OutlineColor = Color3.fromRGB(255, 225, 120)
+	highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+	highlight.Parent = playerGui
+
+	local function setHighlight(target: Instance?)
+		if highlight.Adornee ~= target then
+			highlight.Adornee = target
+		end
+		highlight.Enabled = target ~= nil
+	end
+
 	local function render()
 		local view = contracts()
 		local active = view and view.active
 		local offers = if view then view.offers else {}
+		local state = StateController.get()
+		local firstJob = state ~= nil and state.company.contractsCompleted == 0
+		local input = UserInputService.PreferredInput
+		panel.dropButton.Text = if input == Enum.PreferredInput.KeyboardAndMouse
+			then "Put down  [G]"
+			elseif input == Enum.PreferredInput.Gamepad then "Put down  [B]"
+			else "Put down"
 
 		if active then
 			local truck = ContractController.findTruck(active.truckId)
@@ -111,6 +164,7 @@ function ContractController.start()
 				carrying = active.carrying,
 				driving = driving,
 				truckNearProperty = nearProperty,
+				input = input,
 			})
 
 			panel.frame.Visible = true
@@ -119,6 +173,20 @@ function ContractController.start()
 			panel.reward.Visible = true
 			panel.title.Text = active.title
 			panel.objective.Text = objective.text
+			-- Step count and how-to line only while learning (the first job).
+			local guiding = firstJob and active.state ~= "Completed"
+			panel.step.Visible = guiding
+			panel.step.Text = `FIRST JOB · STEP {objective.step} OF {Objective.STEPS}`
+			panel.hint.Visible = guiding
+			panel.hint.Text = objective.hint
+
+			if objective.target == "truck" and not driving then
+				setHighlight(truck)
+			elseif objective.target == "property" and not driving and nearProperty and not active.carrying then
+				setHighlight(nearestItem(active.propertyPosition))
+			else
+				setHighlight(nil)
+			end
 			panel.progress.Text = Objective.progressText(active)
 			panel.reward.Text = if active.wages > 0 or active.bonusPay > 0
 				then `Reward: ${active.payout} (base ${active.grossPay} + ${active.bonusPay} - ${active.wages} wages) · {active.xp} XP`
@@ -152,7 +220,12 @@ function ContractController.start()
 		elseif #offers > 0 then
 			panel.frame.Visible = true
 			panel.title.Text = "Job Board"
-			panel.objective.Text = "Pick a job. Bigger jobs unlock as your company grows."
+			panel.objective.Text = if firstJob
+				then "Take your first job: accept the Starter Move."
+				else "Pick a job. Bigger jobs unlock as your company grows."
+			panel.step.Visible = false
+			panel.hint.Visible = firstJob
+			panel.hint.Text = "Your truck waits at the depot. You'll be guided step by step."
 			panel.progress.Visible = false
 			panel.reward.Visible = false
 			panel.dropButton.Visible = false
@@ -160,12 +233,14 @@ function ContractController.start()
 			panel.board.Visible = true
 			ContractPanel.renderBoard(panel, offers, function(offerId: string)
 				ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
-			end)
+			end, if firstJob then Contracts.STARTER.id else nil)
 			Waypoint.hide(waypoint)
+			setHighlight(nil)
 		else
 			panel.frame.Visible = false
 			panel.dropButton.Visible = false
 			Waypoint.hide(waypoint)
+			setHighlight(nil)
 		end
 	end
 

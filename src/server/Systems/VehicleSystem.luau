@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local BayOccupancy = require(script.Parent.Parent.Logic.BayOccupancy)
 local Janitor = require(ReplicatedStorage.Shared.Util.Janitor)
+local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
@@ -474,22 +475,6 @@ function VehicleSystem.spawnTruck(
 	return truck, nil
 end
 
--- True if the humanoid really sits in a seat. After the server ejects a character from a seat
--- it may not use (another player's truck, or its own while carrying), Humanoid.SeatPart can
--- keep pointing at that seat although the seat no longer lists the humanoid as occupant; that
--- stale value must not lock the player out of their own truck.
-local function isSeated(humanoid: Humanoid): boolean
-	local part = humanoid.SeatPart
-	if part == nil then
-		return false
-	elseif part:IsA("VehicleSeat") then
-		return part.Occupant == humanoid
-	elseif part:IsA("Seat") then
-		return part.Occupant == humanoid
-	end
-	return true
-end
-
 -- Seats `player` as the driver if they may drive this truck.
 function VehicleSystem.requestSeat(truck: Truck, player: Player)
 	if trucks[truck.id] ~= truck or truck.seat.Occupant ~= nil then
@@ -497,7 +482,7 @@ function VehicleSystem.requestSeat(truck: Truck, player: Player)
 	end
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if humanoid == nil or humanoid.Health <= 0 or isSeated(humanoid) then
+	if humanoid == nil or humanoid.Health <= 0 or Seating.isSeated(humanoid) then
 		return
 	end
 	if not VehicleSystem.canDrive(player, truck) or player:GetAttribute("CarryingItemId") ~= nil then

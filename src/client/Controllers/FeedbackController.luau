@@ -45,6 +45,38 @@ local function showBanner(text: string, color: Color3)
 	end)
 end
 
+-- A one-shot burst of gold and green confetti around the player's character.
+local CONFETTI_COLORS = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 215, 90)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 230, 140)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
+})
+
+local function celebrate()
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Name = "JobConfetti"
+	emitter.Color = CONFETTI_COLORS
+	emitter.Size = NumberSequence.new(0.35)
+	emitter.Lifetime = NumberRange.new(1.2, 2)
+	emitter.Speed = NumberRange.new(14, 24)
+	emitter.SpreadAngle = Vector2.new(60, 60)
+	emitter.Rotation = NumberRange.new(0, 360)
+	emitter.RotSpeed = NumberRange.new(-200, 200)
+	emitter.Acceleration = Vector3.new(0, -25, 0)
+	emitter.EmissionDirection = Enum.NormalId.Top
+	emitter.Enabled = false
+	emitter.Parent = root
+	emitter:Emit(60)
+	task.delay(3, function()
+		emitter:Destroy()
+	end)
+end
+
 function FeedbackController.start()
 	local pickup = Sfx.create("Pickup", Sounds.BoxPickup, 0.8)
 	local place = Sfx.create("Place", Sounds.BoxPlace, 0.8)
@@ -71,6 +103,12 @@ function FeedbackController.start()
 		elseif before.carrying and not current.carrying then
 			Sfx.play(place)
 		end
+		if current.loaded > before.loaded and current.state ~= "Unloading" then
+			local text = if current.loaded >= current.total
+				then "Truck loaded! Time to drive."
+				else `Loaded {current.loaded}/{current.total}`
+			showBanner(text, Color3.fromRGB(200, 225, 255))
+		end
 		if current.delivered > before.delivered and current.state ~= "Completed" then
 			Sfx.play(delivered)
 			showBanner(`Delivered {current.delivered}/{current.total}`, Color3.fromRGB(255, 225, 140))
@@ -78,7 +116,26 @@ function FeedbackController.start()
 		if current.state == "Completed" and before.state ~= "Completed" then
 			Sfx.play(delivered)
 			Sfx.play(payment)
-			showBanner(`Job complete! +${current.payout}`, Color3.fromRGB(120, 230, 140))
+			showBanner(`Job complete! +${current.payout} · +{current.xp} XP`, Color3.fromRGB(120, 230, 140))
+			celebrate()
+		end
+	end)
+
+	-- Level-ups and goal rewards get a chime (the HUD shows the banner and the toast).
+	local shownLevel: number? = nil
+	local shownGoals: number? = nil
+	StateController.Changed:Connect(function(state, sections)
+		if table.find(sections, "company" :: Types.StateSection) then
+			if shownLevel and state.company.level > shownLevel then
+				Sfx.play(delivered)
+			end
+			shownLevel = state.company.level
+		end
+		if table.find(sections, "business" :: Types.StateSection) then
+			if shownGoals and state.business.objectivesDone > shownGoals then
+				Sfx.play(payment)
+			end
+			shownGoals = state.business.objectivesDone
 		end
 	end)
 	local state = StateController.get()

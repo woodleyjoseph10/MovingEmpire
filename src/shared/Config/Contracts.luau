@@ -84,7 +84,7 @@ local TEMPLATES: { ContractTemplate } = {
 	{
 		id = "ShopRelocation",
 		title = "Shop Relocation",
-		description = "6 stock crates from a storefront.",
+		description = "4 stock crates and 2 boxes from a storefront.",
 		order = 4,
 		tier = "Commercial",
 		district = "Commercial",

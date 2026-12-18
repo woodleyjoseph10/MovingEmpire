@@ -65,6 +65,41 @@ return function(t: RunUnitTest.TestContext)
 	end)
 
 	t.test("progress text", function()
-		expect.equal(Objective.progressText(view("Loading", 2)), "Collected 2/3   Loaded 2/3   Delivered 0/3")
+		expect.equal(Objective.progressText(view("Loading", 2)), "Loaded 2/3   ·   Delivered 0/3")
+	end)
+
+	t.test("still seated at the house: park and get out", function()
+		local o = Objective.describe(view("Loading", 1), { carrying = false, driving = true, truckNearProperty = true })
+		expect.equal(o.step, 3)
+		expect.equal(o.text, "Park here and get out to load.")
+	end)
+
+	t.test("loaded but on foot: back to the truck, not the destination", function()
+		local o =
+			Objective.describe(view("InTransit", 3), { carrying = false, driving = false, truckNearProperty = false })
+		expect.equal(o.target, "truck")
+		expect.equal(o.step, 4)
+	end)
+
+	t.test("hints follow the input device", function()
+		local keyboard =
+			Objective.describe(view("Loading", 0), { carrying = false, driving = false, truckNearProperty = true })
+		expect.truthy(string.find(keyboard.hint, "press E", 1, true) ~= nil)
+		local touch = Objective.describe(view("Loading", 0), {
+			carrying = false,
+			driving = false,
+			truckNearProperty = true,
+			input = Enum.PreferredInput.Touch,
+		})
+		expect.truthy(string.find(touch.hint, "tap the prompt", 1, true) ~= nil)
+	end)
+
+	t.test("steps run 1 to STEPS", function()
+		local first =
+			Objective.describe(view("Accepted", 0), { carrying = false, driving = false, truckNearProperty = false })
+		expect.equal(first.step, 1)
+		local unloading =
+			Objective.describe(view("Unloading", 3), { carrying = true, driving = false, truckNearProperty = false })
+		expect.equal(unloading.step, Objective.STEPS)
 	end)
 end

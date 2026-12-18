@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Types = require(ReplicatedStorage.Shared.Types)
+local Widgets = require(script.Parent.Widgets)
 
 export type Hud = {
 	gui: ScreenGui,
@@ -20,6 +21,8 @@ export type Hud = {
 	goalReward: TextLabel,
 	goalFill: Frame,
 	companyButton: TextButton,
+	companyStroke: UIStroke,
+	moneyPop: TextLabel,
 	-- Big centre banner for level-ups.
 	levelBanner: TextLabel,
 	levelBannerDetail: TextLabel,
@@ -254,6 +257,33 @@ function Hud.create(parent: Instance): Hud
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = toastList
 
+	-- "+$300" that floats up left of the level panel (the right column is full) when money comes in.
+	local moneyPop = Instance.new("TextLabel")
+	moneyPop.Name = "MoneyPop"
+	moneyPop.AnchorPoint = Vector2.new(1, 0)
+	moneyPop.Position = UDim2.new(1, -244, 0, 90)
+	moneyPop.Size = UDim2.fromOffset(220, 30)
+	moneyPop.BackgroundTransparency = 1
+	moneyPop.Font = Enum.Font.GothamBlack
+	moneyPop.TextSize = 26
+	moneyPop.TextColor3 = Color3.fromRGB(120, 230, 140)
+	moneyPop.TextStrokeTransparency = 0.3
+	moneyPop.TextXAlignment = Enum.TextXAlignment.Right
+	moneyPop.TextTransparency = 1
+	moneyPop.TextStrokeColor3 = Color3.fromRGB(10, 30, 15)
+	moneyPop.ZIndex = 5
+	moneyPop.Text = ""
+	moneyPop.Parent = gui
+
+	-- Draws the eye to the Company button while the current goal is bought there.
+	local companyStroke = Instance.new("UIStroke")
+	companyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	companyStroke.Color = Color3.fromRGB(255, 225, 120)
+	companyStroke.Thickness = 3
+	companyStroke.Enabled = false
+	companyStroke.Parent = companyButton
+
+	Widgets.autoScale(gui)
 	gui.Parent = parent
 	return {
 		gui = gui,
@@ -267,6 +297,8 @@ function Hud.create(parent: Instance): Hud
 		goalReward = goalReward,
 		goalFill = goalFill,
 		companyButton = companyButton,
+		companyStroke = companyStroke,
+		moneyPop = moneyPop,
 		levelBanner = levelBanner,
 		levelBannerDetail = levelBannerDetail,
 		toastList = toastList,

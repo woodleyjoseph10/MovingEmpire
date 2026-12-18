@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local Hud = require(script.Parent.Parent.UI.Hud)
+local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -19,6 +20,14 @@ local BANNER_SECONDS = 4
 local BAR_TWEEN = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local LEVEL_UP_COLOR = Color3.fromRGB(255, 240, 150)
 
+-- Goal kinds completed by buying something in the Company menu.
+local COMPANY_GOAL_KINDS: { [string]: boolean } = {
+	vehicles = true,
+	equipment = true,
+	employees = true,
+	district = true,
+}
+
 local TOAST_SECONDS = 4
 local MAX_TOASTS = 4
 
@@ -28,9 +37,54 @@ function HudController.start()
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 	local hud = Hud.create(playerGui)
 
+	local shownMoney: number? = nil
+	local popToken = 0
 	local function renderMoney()
 		local state = StateController.get()
 		hud.moneyLabel.Text = if state then Hud.formatMoney(state.money) else "Loading…"
+		if state == nil then
+			return
+		end
+		local gained = if shownMoney then state.money - shownMoney else 0
+		shownMoney = state.money
+		if gained <= 0 then
+			return
+		end
+		-- Income: "+$300" floats up beside the HUD.
+		popToken += 1
+		local token = popToken
+		hud.moneyPop.Text = `+{Hud.formatMoney(gained)}`
+		hud.moneyPop.Position = UDim2.new(1, -244, 0, 90)
+		hud.moneyPop.TextTransparency = 0
+		hud.moneyPop.TextStrokeTransparency = 0.3
+		TweenService:Create(hud.moneyPop, TweenInfo.new(1.6), { Position = UDim2.new(1, -244, 0, 74) }):Play()
+		task.delay(1.2, function()
+			if token == popToken then
+				TweenService:Create(hud.moneyPop, TweenInfo.new(0.5), {
+					TextTransparency = 1,
+					TextStrokeTransparency = 1,
+				}):Play()
+			end
+		end)
+	end
+
+	-- Goals met in the Company menu (buy equipment, trucks, crew, permits) light up its button.
+	local pulse = TweenService:Create(
+		hud.companyStroke,
+		TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+		{ Transparency = 0.8 }
+	)
+	local function setCompanyPulse(on: boolean)
+		if on == hud.companyStroke.Enabled then
+			return
+		end
+		hud.companyStroke.Enabled = on
+		if on then
+			hud.companyStroke.Transparency = 0
+			pulse:Play()
+		else
+			pulse:Cancel()
+		end
 	end
 
 	local bannerToken = 0
@@ -66,6 +120,8 @@ function HudController.start()
 	local function renderGoal()
 		local state = StateController.get()
 		local objective = state and state.business.objective
+		local definition = objective and Objectives.get(objective.id)
+		setCompanyPulse(definition ~= nil and COMPANY_GOAL_KINDS[definition.kind] == true)
 		if objective == nil then
 			hud.goalFrame.Visible = state ~= nil
 			hud.goalText.Text = "Every goal complete. Keep growing your empire!"

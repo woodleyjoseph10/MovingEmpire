@@ -15,6 +15,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
 export type ItemState = "AtProperty" | "Carried" | "Dropped" | "Loaded" | "Delivered"
@@ -249,7 +250,7 @@ function FurnitureSystem.beginCarry(player: Player, item: Item): (boolean, strin
 	if root == nil or humanoid == nil or humanoid.Health <= 0 then
 		return false, "no character"
 	end
-	if humanoid.SeatPart ~= nil then
+	if Seating.isSeated(humanoid) then
 		return false, "cannot carry while seated"
 	end
 

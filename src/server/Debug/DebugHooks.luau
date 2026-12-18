@@ -15,6 +15,8 @@
 --                                   Holding all but one forces the next real job onto that one
 --   "releaseProperty", id        -> release a placeholder reservation
 --   "reload", userId             -> release and reload the profile (save/load round trip)
+--   "resetProfile", userId       -> Local Server test players only: money 0 and a brand-new
+--                                   company (level, stats, fleet, crew, permits, goals)
 --   "failLoads", enabled         -> make subsequent profile loads fail
 --   "testTruck", userId, vehicleId -> spawns that fleet truck for the player at a depot bay with
 --                                   no contract, ownership change or reward (handling tests);
@@ -35,6 +37,7 @@ local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
 local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
+local Schema = require(ServerScriptService.Server.Data.Schema)
 local VehicleSystem = require(ServerScriptService.Server.Systems.VehicleSystem)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local WorldProbe = require(script.Parent.WorldProbe)
@@ -127,6 +130,31 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		return if truck then { ok = true, truckId = truck.id } else { ok = false, err = err }
 	elseif command == "reload" then
 		return { ok = PlayerDataSystem.debugReload(player) }
+	elseif command == "resetProfile" then
+		-- Local Server test players only (negative ids): back to a brand-new company.
+		if player.UserId >= 0 then
+			return { ok = false, err = "resetProfile is for Local Server test players only" }
+		end
+		local balance = EconomySystem.getBalance(player) or 0
+		if balance > 0 then
+			EconomySystem.trySpend(player, balance, "Debug:Reset")
+		end
+		local fresh = Schema.defaults()
+		PlayerDataSystem.update(player, "company", function(data)
+			data.company = fresh.company
+			data.stats = fresh.stats
+			data.fleet = fresh.fleet
+			data.equipment = fresh.equipment
+			data.employees = fresh.employees
+			data.districts = fresh.districts
+			data.objectives = fresh.objectives
+			data.tutorial = fresh.tutorial
+		end)
+		local alsoChanged: { PlayerDataSystem.WritableSection } = { "stats", "fleet", "employees", "objectives" }
+		for _, section in alsoChanged do
+			PlayerDataSystem.update(player, section, function() end)
+		end
+		return { ok = true }
 	end
 	return { ok = false, err = "unknown command" }
 end
