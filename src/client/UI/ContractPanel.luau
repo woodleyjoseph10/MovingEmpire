@@ -1,6 +1,12 @@
 --!strict
--- Builds the contract panel (left side of the screen): job title, objective, progress
--- counts, the Accept/Abandon button and the Drop button. Holds no state.
+-- Builds the contract panel (left side of the screen): the job board when no job is active,
+-- otherwise the job title, objective, progress counts, the Abandon button and the Drop button.
+-- Holds no state beyond the last board it drew.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Types = require(ReplicatedStorage.Shared.Types)
+local Widgets = require(script.Parent.Widgets)
 
 export type ContractPanel = {
 	gui: ScreenGui,
@@ -12,6 +18,9 @@ export type ContractPanel = {
 	actionButton: TextButton,
 	dropButton: TextButton,
 	banner: TextLabel,
+	-- Job board (offers), shown instead of the job details when no job is active.
+	board: ScrollingFrame,
+	boardSignature: string,
 }
 
 local ContractPanel = {}
@@ -71,7 +80,7 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	frame.Name = "Panel"
 	frame.AnchorPoint = Vector2.new(0, 0.5)
 	frame.Position = UDim2.new(0, 16, 0.45, 0)
-	frame.Size = UDim2.fromOffset(280, 0)
+	frame.Size = UDim2.fromOffset(300, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.BackgroundColor3 = Color3.fromRGB(24, 32, 28)
 	frame.BackgroundTransparency = 0.15
@@ -99,6 +108,11 @@ function ContractPanel.create(parent: Instance): ContractPanel
 
 	local actionButton = button("Action", frame, Color3.fromRGB(40, 120, 70))
 	actionButton.LayoutOrder = 5
+
+	local board = Widgets.scroll(frame, UDim2.new(1, 0, 0, 300))
+	board.Name = "Board"
+	board.LayoutOrder = 6
+	board.Visible = false
 
 	-- Drop sits bottom-centre so it is easy to reach on touch screens.
 	local dropButton = button("Drop", gui, Color3.fromRGB(150, 95, 40))
@@ -134,7 +148,65 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		actionButton = actionButton,
 		dropButton = dropButton,
 		banner = banner,
+		board = board,
+		boardSignature = "",
 	}
+end
+
+local function offerSignature(offers: { Types.ContractOfferView }): string
+	local parts: { string } = {}
+	for _, offer in offers do
+		table.insert(parts, `{offer.id}|{offer.locked or ""}|{offer.available}`)
+	end
+	return table.concat(parts, ";")
+end
+
+-- Pay shown on the board: base pay, plus "+" when distance adds to it.
+function ContractPanel.payText(offer: Types.ContractOfferView): string
+	local suffix = if offer.payPerStud > 0 then "+" else ""
+	return `{Widgets.money(offer.basePay)}{suffix} · {offer.xp} XP · {offer.total} items`
+end
+
+-- Rebuilds the job board rows when the offers changed. `onAccept` gets the offer id.
+function ContractPanel.renderBoard(panel: ContractPanel, offers: { Types.ContractOfferView }, onAccept: (string) -> ())
+	local signature = offerSignature(offers)
+	if signature == panel.boardSignature then
+		return
+	end
+	panel.boardSignature = signature
+	Widgets.clear(panel.board)
+	for index, offer in offers do
+		local locked = offer.locked
+		local card = Widgets.card(panel.board, index, if locked then Widgets.COLORS.rowLocked else nil)
+		card.Name = offer.templateId
+		local title = Widgets.label(card, offer.title, 16, true, if locked then Widgets.COLORS.muted else nil)
+		title.LayoutOrder = 1
+		local where = Widgets.label(card, `{offer.tier} · {offer.districtName}`, 12, false, Widgets.COLORS.gold)
+		where.LayoutOrder = 2
+		local pay = Widgets.label(card, ContractPanel.payText(offer), 13, false, Widgets.COLORS.money)
+		pay.LayoutOrder = 3
+		if locked then
+			local reason = Widgets.label(card, `🔒 {locked}`, 12, false, Widgets.COLORS.muted)
+			reason.LayoutOrder = 4
+		else
+			local description = Widgets.label(card, offer.description, 12, false, Widgets.COLORS.muted)
+			description.LayoutOrder = 4
+			local accept = Widgets.button(
+				card,
+				if offer.available then "Accept job" else "All sites busy, please wait",
+				if offer.available then Widgets.COLORS.accept else Widgets.COLORS.disabled,
+				nil,
+				32
+			)
+			accept.Name = "Accept"
+			accept.LayoutOrder = 5
+			accept.Activated:Connect(function()
+				if offer.available then
+					onAccept(offer.id)
+				end
+			end)
+		end
+	end
 end
 
 return ContractPanel

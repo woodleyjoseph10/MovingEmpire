@@ -30,6 +30,8 @@ return function(t: RunUnitTest.TestContext)
 			xpIntoLevel = into,
 			xpForLevel = need,
 			isMaxLevel = isMax,
+			contractsCompleted = 0,
+			lifetimeEarnings = 0,
 		}
 	end
 

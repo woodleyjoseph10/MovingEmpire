@@ -1,0 +1,100 @@
+{
+  "className": "Model",
+  "children": [
+    {
+      "name": "Root",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          2,
+          2,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.2,
+          0.38,
+          0.62
+        ],
+        "Material": "Plastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "Lid",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          2.02,
+          0.15,
+          2.02
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              1.0,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.9,
+          0.9,
+          0.9
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false
+      }
+    }
+  ]
+}

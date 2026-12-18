@@ -17,7 +17,16 @@ local Types = require(ReplicatedStorage.Shared.Types)
 type ProfileData = Schema.ProfileData
 
 -- Sections other systems may change through update(). "money" is deliberately absent.
-export type WritableSection = "company" | "stats" | "tutorial" | "settings"
+export type WritableSection =
+	"company"
+	| "stats"
+	| "tutorial"
+	| "settings"
+	| "fleet"
+	| "equipment"
+	| "employees"
+	| "districts"
+	| "objectives"
 
 export type MoneyWriter = (player: Player, newBalance: number) -> boolean
 

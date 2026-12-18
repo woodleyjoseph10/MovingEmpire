@@ -121,6 +121,35 @@ function Schemas.ContractAction(value: unknown): Result<Types.ContractActionArgs
 	return { ok = false, err = "unknown action" }
 end
 
+local COMPANY_ACTION_KEYS: { [string]: true } = { action = true, id = true }
+local COMPANY_ACTIONS: { [string]: Types.CompanyActionKind } = {
+	BuyVehicle = "BuyVehicle",
+	SelectVehicle = "SelectVehicle",
+	BuyEquipment = "BuyEquipment",
+	Hire = "Hire",
+	Train = "Train",
+	Fire = "Fire",
+	UnlockDistrict = "UnlockDistrict",
+}
+
+-- Only the shape is checked here; BusinessSystem decides whether the id names something the
+-- player may buy, select or manage.
+function Schemas.CompanyAction(value: unknown): Result<Types.CompanyActionArgs>
+	local t, err = Schemas.exactTable(value, COMPANY_ACTION_KEYS)
+	if t == nil then
+		return { ok = false, err = err or "invalid" }
+	end
+	local action = if type(t.action) == "string" then COMPANY_ACTIONS[t.action :: string] else nil
+	if action == nil then
+		return { ok = false, err = "unknown action" }
+	end
+	if not Schemas.isId(t.id) then
+		return { ok = false, err = "invalid id" }
+	end
+	local args: Types.CompanyActionArgs = { action = action, id = t.id :: string }
+	return { ok = true, value = args }
+end
+
 local FURNITURE_ACTION_KEYS: { [string]: true } = { action = true, itemId = true, truckId = true, slot = true }
 
 function Schemas.FurnitureAction(value: unknown): Result<Types.FurnitureActionArgs>

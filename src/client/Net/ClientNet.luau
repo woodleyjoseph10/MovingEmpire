@@ -36,6 +36,10 @@ function ClientNet.fireContractAction(args: Types.ContractActionArgs)
 	getEvent(Net.Names.ContractAction):FireServer(args)
 end
 
+function ClientNet.fireCompanyAction(args: Types.CompanyActionArgs)
+	getEvent(Net.Names.CompanyAction):FireServer(args)
+end
+
 function ClientNet.fireFurnitureAction(args: Types.FurnitureActionArgs)
 	getEvent(Net.Names.FurnitureAction):FireServer(args)
 end

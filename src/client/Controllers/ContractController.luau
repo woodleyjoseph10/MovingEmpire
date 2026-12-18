@@ -99,7 +99,7 @@ function ContractController.start()
 	local function render()
 		local view = contracts()
 		local active = view and view.active
-		local offer = view and view.offer
+		local offers = if view then view.offers else {}
 
 		if active then
 			local truck = ContractController.findTruck(active.truckId)
@@ -114,10 +114,15 @@ function ContractController.start()
 			})
 
 			panel.frame.Visible = true
+			panel.board.Visible = false
+			panel.progress.Visible = true
+			panel.reward.Visible = true
 			panel.title.Text = active.title
 			panel.objective.Text = objective.text
 			panel.progress.Text = Objective.progressText(active)
-			panel.reward.Text = `Reward: ${active.payout} · {active.xp} XP`
+			panel.reward.Text = if active.wages > 0 or active.bonusPay > 0
+				then `Reward: ${active.payout} (base ${active.grossPay} + ${active.bonusPay} - ${active.wages} wages) · {active.xp} XP`
+				else `Reward: ${active.payout} · {active.xp} XP`
 			panel.dropButton.Visible = active.carrying
 			if active.state == "Completed" then
 				panel.actionButton.Visible = false
@@ -144,18 +149,18 @@ function ContractController.start()
 			else
 				Waypoint.hide(waypoint)
 			end
-		elseif offer then
+		elseif #offers > 0 then
 			panel.frame.Visible = true
-			panel.title.Text = `New job: {offer.title}`
-			panel.objective.Text = `Move {offer.total} boxes to a new home.`
-			panel.progress.Text = ""
-			panel.reward.Text = `Reward: ${offer.payout} · {offer.xp} XP`
+			panel.title.Text = "Job Board"
+			panel.objective.Text = "Pick a job. Bigger jobs unlock as your company grows."
+			panel.progress.Visible = false
+			panel.reward.Visible = false
 			panel.dropButton.Visible = false
-			panel.actionButton.Visible = true
-			panel.actionButton.BackgroundColor3 = if offer.available
-				then Color3.fromRGB(40, 120, 70)
-				else Color3.fromRGB(80, 80, 80)
-			panel.actionButton.Text = if offer.available then "Accept job" else "All houses busy, please wait"
+			panel.actionButton.Visible = false
+			panel.board.Visible = true
+			ContractPanel.renderBoard(panel, offers, function(offerId: string)
+				ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
+			end)
 			Waypoint.hide(waypoint)
 		else
 			panel.frame.Visible = false
@@ -182,10 +187,6 @@ function ContractController.start()
 			end
 			render()
 			return
-		end
-		local offer = view.offer
-		if offer and offer.available then
-			ClientNet.fireContractAction({ action = "Accept", contractId = offer.id })
 		end
 	end)
 

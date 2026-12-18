@@ -22,8 +22,10 @@ type ProfileData = Schema.ProfileData
 local dirty: { [Player]: { [Types.StateSection]: true } } = {}
 
 export type ContractsProvider = (player: Player) -> Types.ContractsView
+export type BusinessProvider = (player: Player, data: ProfileData) -> Types.BusinessView
 
 local contractsProvider: ContractsProvider? = nil
+local businessProvider: BusinessProvider? = nil
 
 local StateSyncSystem = {}
 
@@ -32,7 +34,19 @@ local function contractsView(player: Player): Types.ContractsView
 	if provider then
 		return provider(player)
 	end
-	return {}
+	return { offers = {} }
+end
+
+local function businessView(player: Player, data: ProfileData): Types.BusinessView
+	local provider = businessProvider
+	assert(provider, "[StateSyncSystem] business provider not set")
+	return provider(player, data)
+end
+
+-- Registers the function that builds a player's business section. Call once, from init().
+function StateSyncSystem.setBusinessProvider(provider: BusinessProvider)
+	assert(businessProvider == nil, "business provider already set")
+	businessProvider = provider
 end
 
 -- Registers the function that builds a player's contracts section. Call once, from init().
@@ -63,15 +77,22 @@ local function companyView(data: ProfileData): Types.CompanyView
 		xpIntoLevel = progress.xpIntoLevel,
 		xpForLevel = progress.xpForLevel,
 		isMaxLevel = progress.isMaxLevel,
+		contractsCompleted = data.stats.contractsCompleted,
+		lifetimeEarnings = data.stats.lifetimeEarnings,
 	}
 end
 
-function StateSyncSystem.buildView(data: ProfileData, contracts: Types.ContractsView): Types.PlayerStateView
+function StateSyncSystem.buildView(
+	data: ProfileData,
+	contracts: Types.ContractsView,
+	business: Types.BusinessView
+): Types.PlayerStateView
 	return {
 		money = data.money,
 		company = companyView(data),
 		settings = table.clone(data.settings),
 		contracts = contracts,
+		business = business,
 	}
 end
 
@@ -79,7 +100,10 @@ local function sendFull(player: Player)
 	local data = PlayerDataSystem.getData(player)
 	if data then
 		dirty[player] = nil
-		ServerNet.sendState(player, { kind = "Full", state = StateSyncSystem.buildView(data, contractsView(player)) })
+		ServerNet.sendState(player, {
+			kind = "Full",
+			state = StateSyncSystem.buildView(data, contractsView(player), businessView(player, data)),
+		})
 	end
 end
 
@@ -105,15 +129,26 @@ local function flush()
 			if sections.contracts then
 				patch.contracts = contractsView(player)
 			end
+			if sections.business then
+				patch.business = businessView(player, data)
+			end
 			ServerNet.sendState(player, { kind = "Patch", patch = patch })
 		end
 	end
 end
 
-local VISIBLE_SECTIONS: { [string]: Types.StateSection } = {
-	money = "money",
-	company = "company",
-	settings = "settings",
+-- Which client sections a change to a saved section affects. Unlock states, goal progress
+-- and the job board depend on level, stats and everything the company owns.
+local VISIBLE_SECTIONS: { [string]: { Types.StateSection } } = {
+	money = { "money" },
+	company = { "company", "business", "contracts" },
+	settings = { "settings" },
+	stats = { "company", "business" },
+	fleet = { "business", "contracts" },
+	equipment = { "business", "contracts" },
+	employees = { "business", "contracts" },
+	districts = { "business", "contracts" },
+	objectives = { "business" },
 }
 
 function StateSyncSystem.init()
@@ -123,7 +158,9 @@ function StateSyncSystem.init()
 		if visible == nil then
 			return -- server-only section, nothing to send
 		end
-		StateSyncSystem.markDirty(player, visible)
+		for _, name in visible do
+			StateSyncSystem.markDirty(player, name)
+		end
 	end)
 	PlayerDataSystem.PlayerReleasing:Connect(function(player: Player)
 		dirty[player] = nil

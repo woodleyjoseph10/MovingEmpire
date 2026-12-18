@@ -3,7 +3,7 @@
 -- Net/init.luau, a parser in Net/Schemas.luau (client -> server only), and typed wrappers in
 -- ServerNet / ClientNet.
 
-export type ClientToServerEvent = "PlayerAction" | "ContractAction" | "FurnitureAction"
+export type ClientToServerEvent = "PlayerAction" | "ContractAction" | "FurnitureAction" | "CompanyAction"
 export type ServerToClientEvent = "StateSync" | "Notify"
 export type RemoteName = ClientToServerEvent | ServerToClientEvent
 
@@ -11,6 +11,7 @@ local RemoteNames = {
 	PlayerAction = "PlayerAction" :: "PlayerAction",
 	ContractAction = "ContractAction" :: "ContractAction",
 	FurnitureAction = "FurnitureAction" :: "FurnitureAction",
+	CompanyAction = "CompanyAction" :: "CompanyAction",
 	StateSync = "StateSync" :: "StateSync",
 	Notify = "Notify" :: "Notify",
 }

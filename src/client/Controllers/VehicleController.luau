@@ -35,7 +35,19 @@ local function beginSession(seat: VehicleSeat): Session?
 		return nil
 	end
 	local vehicleId = model:GetAttribute("VehicleId")
-	local config = if type(vehicleId) == "string" then Vehicles.get(vehicleId) else nil
+	local baseConfig = if type(vehicleId) == "string" then Vehicles.get(vehicleId) else nil
+	-- Company speed bonuses (set by the server, which also checks speeds against them).
+	local multiplier = model:GetAttribute("SpeedMultiplier")
+	local config: Vehicles.VehicleDefinition? = nil
+	if baseConfig then
+		local scaled = table.clone(baseConfig)
+		if type(multiplier) == "number" and multiplier >= 1 and multiplier <= 2 then
+			scaled.maxSpeed *= multiplier
+			scaled.reverseSpeed *= multiplier
+			scaled.acceleration *= multiplier
+		end
+		config = scaled
+	end
 	local chassis = model:FindFirstChild("Chassis")
 	local drive = chassis and chassis:FindFirstChild("Drive")
 	local steer = chassis and chassis:FindFirstChild("Steer")

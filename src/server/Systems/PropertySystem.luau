@@ -18,21 +18,25 @@ local book = HouseReservations.new()
 
 local PropertySystem = {}
 
-function PropertySystem.hasFreeProperty(): boolean
+-- True when a property in `district` (any district if nil) is free.
+function PropertySystem.hasFreeProperty(district: string?): boolean
 	for _, property in District.getProperties() do
-		if HouseReservations.isFree(book, property.name) then
+		if (district == nil or property.district == district) and HouseReservations.isFree(book, property.name) then
 			return true
 		end
 	end
 	return false
 end
 
--- Reserves a random free property for `contractId` and marks who is working there.
-function PropertySystem.reserve(contractId: string, ownerUserId: number): Property?
+-- Reserves a random free property in `district` (any district if nil) for `contractId` and
+-- marks who is working there.
+function PropertySystem.reserve(contractId: string, ownerUserId: number, district: string?): Property?
 	local properties = District.getProperties()
 	local names: { string } = {}
 	for _, property in properties do
-		table.insert(names, property.name)
+		if district == nil or property.district == district then
+			table.insert(names, property.name)
+		end
 	end
 	local name = HouseReservations.reserve(book, names, contractId)
 	if name == nil then
@@ -61,7 +65,8 @@ function PropertySystem.release(contractId: string)
 	end
 end
 
--- Spawns the template's items on the property's spots. Returns the item ids, or nil if the
+-- Spawns the template's items on the property's spots, stacking them up to
+-- Contracts.MAX_STACK high once every spot holds one. Returns the item ids, or nil if the
 -- property cannot hold them (everything spawned so far is removed again).
 function PropertySystem.spawnItems(
 	property: Property,
@@ -70,18 +75,26 @@ function PropertySystem.spawnItems(
 	ownerUserId: number
 ): { string }?
 	local ids: { string } = {}
-	local spotIndex = 1
+	local spots = property.boxSpots
+	local placed = 0
+	-- Height of each spot's stack so far.
+	local stackHeight: { [number]: number } = {}
 	for _, entry in template.items do
 		local definition = Furniture.get(entry.furnitureId)
 		for _ = 1, entry.count do
-			local spot = property.boxSpots[spotIndex]
-			if definition == nil or spot == nil then
+			local spotIndex = placed % math.max(1, #spots) + 1
+			local layer = placed // math.max(1, #spots)
+			local spot = spots[spotIndex]
+			if definition == nil or spot == nil or layer >= Contracts.MAX_STACK then
 				FurnitureSystem.destroyContract(contractId)
 				warn(`[PropertySystem] {property.name} cannot hold contract items`)
 				return nil
 			end
-			-- Spot parts mark the floor; the item rests on top of them.
-			local floor = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2, 0)
+			-- Spot parts mark the floor; the item rests on top of them (or of the stack).
+			local base = stackHeight[spotIndex] or 0
+			local floor = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2 + base, 0)
+			stackHeight[spotIndex] = base + definition.restHeight * 2
+			placed += 1
 			local item = FurnitureSystem.spawn(
 				entry.furnitureId,
 				floor * CFrame.new(0, definition.restHeight, 0),
@@ -93,7 +106,6 @@ function PropertySystem.spawnItems(
 				return nil
 			end
 			table.insert(ids, item.id)
-			spotIndex += 1
 		end
 	end
 	return ids

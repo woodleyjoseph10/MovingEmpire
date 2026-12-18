@@ -5,8 +5,14 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
+local Employees = require(ReplicatedStorage.Shared.Config.Employees)
+local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 export type ProfileData = {
 	version: number,
@@ -24,7 +30,23 @@ export type ProfileData = {
 		contractsCompleted: number,
 		contractsFailed: number,
 		lifetimeEarnings: number,
+		-- Completed contracts per template id (M3).
+		contractsByTemplate: { [string]: number },
 	},
+	-- M3 business sections. All additive: normalize() fills them for older profiles.
+	fleet: {
+		-- Vehicle ids owned (the starter truck always is).
+		owned: { [string]: boolean },
+		-- The truck spawned for the next contract; always an owned id.
+		selected: string,
+	},
+	-- Equipment ids owned.
+	equipment: { [string]: boolean },
+	employees: { Bonuses.EmployeeRecord },
+	-- Districts whose permit was bought.
+	districts: { [string]: boolean },
+	-- Goal ids completed (and paid).
+	objectives: { [string]: boolean },
 	tutorial: {
 		step: number,
 		completed: boolean,
@@ -55,7 +77,16 @@ function Schema.defaults(): ProfileData
 			contractsCompleted = 0,
 			contractsFailed = 0,
 			lifetimeEarnings = 0,
+			contractsByTemplate = {},
 		},
+		fleet = {
+			owned = { [Vehicles.STARTER_ID] = true },
+			selected = Vehicles.STARTER_ID,
+		},
+		equipment = {},
+		employees = {},
+		districts = {},
+		objectives = {},
 		tutorial = {
 			step = 1,
 			completed = false,
@@ -153,6 +184,73 @@ local function fixString(
 	end
 end
 
+-- Keeps only `[knownId] = true` entries of an id -> boolean set.
+local function fixIdSet(t: RawTable, key: string, isKnown: (string) -> boolean, path: string, repairs: { string })
+	local value = t[key]
+	if value == nil then
+		t[key] = {}
+		return
+	end
+	if type(value) ~= "table" then
+		t[key] = {}
+		table.insert(repairs, `{path}.{key}: not a table, reset`)
+		return
+	end
+	local set = value :: RawTable
+	for id, flag in set do
+		if type(id) ~= "string" or not isKnown(id :: string) or flag ~= true then
+			set[id] = nil
+			table.insert(repairs, `{path}.{key}: dropped {tostring(id)}`)
+		end
+	end
+end
+
+local function fixEmployees(t: RawTable, repairs: { string })
+	local value = t.employees
+	if value == nil then
+		t.employees = {}
+		return
+	end
+	if type(value) ~= "table" then
+		t.employees = {}
+		table.insert(repairs, "employees: not a table, reset")
+		return
+	end
+	local kept: { Bonuses.EmployeeRecord } = {}
+	local seen: { [string]: boolean } = {}
+	for _, raw in value :: RawTable do
+		local entry = if type(raw) == "table" then raw :: RawTable else nil
+		local id = entry and entry.id
+		local role = entry and entry.role
+		local name = entry and entry.name
+		local skill = entry and entry.skill
+		if
+			entry
+			and type(id) == "string"
+			and #(id :: string) > 0
+			and #(id :: string) <= 64
+			and not seen[id :: string]
+			and type(role) == "string"
+			and Employees.getRole(role :: string) ~= nil
+			and #kept < Employees.MAX_ROSTER
+		then
+			seen[id :: string] = true
+			local fixedSkill = if isFiniteNumber(skill)
+				then math.clamp(math.floor(skill :: number), 1, Employees.MAX_SKILL)
+				else 1
+			table.insert(kept, {
+				id = id :: string,
+				role = role :: string,
+				name = if type(name) == "string" then string.sub(name :: string, 1, 32) else "Employee",
+				skill = fixedSkill,
+			})
+		else
+			table.insert(repairs, "employees: dropped an invalid entry")
+		end
+	end
+	t.employees = kept
+end
+
 local function section(t: RawTable, key: string, repairs: { string }): RawTable
 	local value = t[key]
 	if type(value) ~= "table" then
@@ -193,6 +291,40 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 	fixInteger(stats, "contractsCompleted", 0, 0, math.huge, "stats", repairs)
 	fixInteger(stats, "contractsFailed", 0, 0, math.huge, "stats", repairs)
 	fixInteger(stats, "lifetimeEarnings", 0, 0, math.huge, "stats", repairs)
+	local byTemplate = section(stats, "contractsByTemplate", repairs)
+	for id, count in byTemplate do
+		if type(id) ~= "string" or not isFiniteNumber(count) or (count :: number) < 0 then
+			byTemplate[id] = nil
+			table.insert(repairs, `stats.contractsByTemplate: dropped {tostring(id)}`)
+		else
+			byTemplate[id] = math.floor(count :: number)
+		end
+	end
+
+	local fleet = section(data, "fleet", repairs)
+	fixIdSet(fleet, "owned", function(id: string): boolean
+		return Vehicles.get(id) ~= nil
+	end, "fleet", repairs)
+	local owned = fleet.owned :: RawTable
+	owned[Vehicles.STARTER_ID] = true
+	local selected = fleet.selected
+	if type(selected) ~= "string" or owned[selected] ~= true then
+		if selected ~= nil then
+			table.insert(repairs, `fleet.selected: {tostring(selected)} -> {Vehicles.STARTER_ID}`)
+		end
+		fleet.selected = Vehicles.STARTER_ID
+	end
+
+	fixIdSet(data, "equipment", function(id: string): boolean
+		return Equipment.get(id) ~= nil
+	end, "", repairs)
+	fixEmployees(data, repairs)
+	fixIdSet(data, "districts", function(id: string): boolean
+		return Districts.get(id) ~= nil
+	end, "", repairs)
+	fixIdSet(data, "objectives", function(id: string): boolean
+		return Objectives.get(id) ~= nil
+	end, "", repairs)
 
 	local tutorial = section(data, "tutorial", repairs)
 	fixInteger(tutorial, "step", defaults.tutorial.step, 1, 1000, "tutorial", repairs)

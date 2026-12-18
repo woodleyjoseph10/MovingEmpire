@@ -66,6 +66,17 @@ profile has loaded (`SpawnSystem`).
 - Schema changes that rename or move fields need a step in `Data/Migrations.luau`; `Migrations.apply`
   migrates a copy and only replaces the profile if every step succeeds.
 
+### Business progression (M3)
+
+- Design, balance tables and limitations: `docs/M3_PROGRESSION.md`.
+- Catalogs (trucks, equipment, roles, districts, job templates, goals) live in `Shared/Config/` only;
+  purchase and unlock rules in `Shared.Logic.Business`, bonuses in `Shared.Logic.Bonuses`.
+- `BusinessSystem` owns the `CompanyAction` remote and every purchase (spend via `EconomySystem.trySpend`,
+  then write; refund on a failed write). `ObjectiveSystem` pays goal rewards once. `PerksSystem` sets carry
+  WalkSpeed. `JobSiteSystem` builds the non-residential job sites from source at startup.
+- New job type: one template in `Shared.Config.Contracts` (district, level, items); sites come from the district.
+- Solo Play in Studio uses the owner's real account and profile: run gameplay tests on Local Server players.
+
 ## Tests
 
 Unit tests are ModuleScripts in `tests/Cases/` (`<Module>_Test.luau`). Run them in Studio during Play,

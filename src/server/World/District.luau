@@ -8,19 +8,24 @@
 --       TruckSpawns (Folder of Parts; each part's CFrame is a parking spot, facing -Z)
 --       ReturnPoint (Part; where players go after a completed job)
 --     Properties
---       <Model> (attribute DisplayName)
+--       <Model> (attributes DisplayName, optional District: Shared.Config.Districts id)
 --         Zone (Part; the house and its driveway)
 --         BoxSpots (Folder of Parts; where contract items spawn)
 --     Destinations
---       <Model> (attribute DisplayName)
+--       <Model> (attributes DisplayName, optional District)
 --         Zone (Part; where the truck parks and boxes are dropped off)
 --         Marker (Part; waypoint position)
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
+
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 
 export type Property = {
 	name: string,
 	displayName: string,
+	-- Shared.Config.Districts id.
+	district: string,
 	model: Model,
 	zone: BasePart,
 	boxSpots: { BasePart },
@@ -29,6 +34,7 @@ export type Property = {
 export type Destination = {
 	name: string,
 	displayName: string,
+	district: string,
 	model: Model,
 	zone: BasePart,
 	marker: BasePart,
@@ -46,6 +52,16 @@ local function childPart(parent: Instance, name: string): BasePart?
 		return child
 	end
 	return nil
+end
+
+-- A site's district: its District attribute, then Districts.PROPERTY_DISTRICTS, then the
+-- default district.
+local function districtOf(model: Model): string
+	local attribute = model:GetAttribute("District")
+	if type(attribute) == "string" and Districts.get(attribute) ~= nil then
+		return attribute
+	end
+	return Districts.PROPERTY_DISTRICTS[model.Name] or Districts.DEFAULT_ID
 end
 
 local function sortedParts(container: Instance?): { BasePart }
@@ -79,6 +95,7 @@ function District.getProperties(): { Property }
 				table.insert(result, {
 					name = model.Name,
 					displayName = if type(displayName) == "string" then displayName else model.Name,
+					district = districtOf(model),
 					model = model,
 					zone = zone,
 					boxSpots = spots,
@@ -110,6 +127,7 @@ function District.getDestinations(): { Destination }
 				table.insert(result, {
 					name = model.Name,
 					displayName = if type(displayName) == "string" then displayName else model.Name,
+					district = districtOf(model),
 					model = model,
 					zone = zone,
 					marker = marker,

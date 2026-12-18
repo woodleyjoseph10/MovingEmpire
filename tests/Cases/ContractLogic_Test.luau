@@ -101,4 +101,24 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(ContractLogic.itemCount(Contracts.STARTER), 3)
 		expect.equal(ContractLogic.payout(Contracts.STARTER), 300)
 	end)
+
+	-- Distance pay: payPerStud per stud, rounded; starter pays nothing for distance.
+	t.test("distance pay", function()
+		local neighborhood = Contracts.get("NeighborhoodMove")
+		assert(neighborhood, "template exists")
+		expect.equal(ContractLogic.payout(Contracts.STARTER, 500), 300)
+		local base = ContractLogic.payout(neighborhood)
+		expect.equal(ContractLogic.payout(neighborhood, 250), base + math.floor(250 * neighborhood.payPerStud + 0.5))
+		expect.equal(ContractLogic.payout(neighborhood, -40), base)
+	end)
+
+	-- Every template has a unique id and is listed in board order.
+	t.test("template list", function()
+		local list = Contracts.list()
+		expect.equal(list[1].id, Contracts.STARTER.id)
+		for index = 2, #list do
+			expect.truthy(list[index].order > list[index - 1].order)
+			expect.truthy(Contracts.get(list[index].id) == list[index])
+		end
+	end)
 end

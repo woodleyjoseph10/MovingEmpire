@@ -11,17 +11,22 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
+local Business = require(ReplicatedStorage.Shared.Logic.Business)
+local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
 local CompanySystem = require(script.Parent.CompanySystem)
 local ContractLogic = require(ReplicatedStorage.Shared.Logic.ContractLogic)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local DeliverySystem = require(script.Parent.DeliverySystem)
 local District = require(ServerScriptService.Server.World.District)
+local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local EconomySystem = require(script.Parent.EconomySystem)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
+local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local PropertySystem = require(script.Parent.PropertySystem)
 local Schemas = require(ReplicatedStorage.Shared.Net.Schemas)
 local ServerNet = require(ServerScriptService.Server.Net.ServerNet)
@@ -39,7 +44,12 @@ export type Contract = {
 	template: Contracts.ContractTemplate,
 	state: ContractState,
 	total: number,
+	-- Net pay on completion (base + bonus - wages) and XP, fixed when the job is accepted.
 	payout: number,
+	xp: number,
+	grossPay: number,
+	bonusPay: number,
+	wages: number,
 	property: District.Property,
 	destination: District.Destination,
 	truck: VehicleSystem.Truck,
@@ -61,7 +71,8 @@ local RETURN_DISTANCE = 60
 
 local active: { [Player]: Contract } = {}
 local byId: { [string]: Contract } = {}
-local offers: { [Player]: Offer } = {}
+-- One offer per template on each player's job board.
+local offers: { [Player]: { Offer } } = {}
 local districtReady = false
 
 local ContractSystem = {
@@ -94,11 +105,40 @@ local function markOffersDirty()
 end
 
 local function makeOffer(player: Player)
-	offers[player] = {
-		id = HttpService:GenerateGUID(false),
-		template = Contracts.STARTER,
-	}
+	local board: { Offer } = {}
+	for _, template in Contracts.list() do
+		table.insert(board, { id = HttpService:GenerateGUID(false), template = template })
+	end
+	offers[player] = board
 	StateSyncSystem.markDirty(player, "contracts")
+end
+
+-- Where a template's items are delivered.
+local function destinationDistrictOf(template: Contracts.ContractTemplate): string
+	return template.destinationDistrict or template.district
+end
+
+local function destinationsFor(template: Contracts.ContractTemplate): { District.Destination }
+	local wanted = destinationDistrictOf(template)
+	local result: { District.Destination } = {}
+	for _, destination in District.getDestinations() do
+		if destination.district == wanted then
+			table.insert(result, destination)
+		end
+	end
+	return result
+end
+
+-- What the player's company could bring to a job right now.
+local function contractFacts(player: Player): Business.ContractFacts
+	local data = PlayerDataSystem.getData(player)
+	local level = if data then Progression.levelFor(data.company.totalXp) else 1
+	local bonuses = BusinessSystem.getBonuses(player)
+	return {
+		level = level,
+		districts = BusinessSystem.getOpenDistricts(player),
+		slots = Business.truckSlots(BusinessSystem.getSelectedVehicle(player), bonuses.extraSlots),
+	}
 end
 
 local function countItems(contract: Contract): (number, number, number)
@@ -117,16 +157,20 @@ local function countItems(contract: Contract): (number, number, number)
 end
 
 function ContractSystem.buildView(player: Player): Types.ContractsView
-	local view: Types.ContractsView = {}
+	local view: Types.ContractsView = { offers = {} }
 	local contract = active[player]
 	if contract then
 		local collected, loaded, delivered = countItems(contract)
 		view.active = {
 			id = contract.id,
 			title = contract.template.title,
+			templateId = contract.template.id,
 			state = contract.state,
 			payout = contract.payout,
-			xp = contract.template.xp,
+			xp = contract.xp,
+			grossPay = contract.grossPay,
+			bonusPay = contract.bonusPay,
+			wages = contract.wages,
 			total = contract.total,
 			collected = collected,
 			loaded = loaded,
@@ -139,16 +183,31 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 			truckId = contract.truck.id,
 		}
 	end
-	local offer = offers[player]
-	if offer and contract == nil then
-		view.offer = {
-			id = offer.id,
-			title = offer.template.title,
-			payout = ContractLogic.payout(offer.template),
-			xp = offer.template.xp,
-			total = ContractLogic.itemCount(offer.template),
-			available = districtReady and PropertySystem.hasFreeProperty(),
-		}
+	local board = offers[player]
+	if board and contract == nil then
+		local facts = contractFacts(player)
+		for _, offer in board do
+			local template = offer.template
+			local check = Business.checkContract(facts, template)
+			local district = Districts.get(template.district)
+			table.insert(view.offers, {
+				id = offer.id,
+				templateId = template.id,
+				title = template.title,
+				description = template.description,
+				tier = template.tier,
+				districtName = if district then district.displayName else template.district,
+				basePay = ContractLogic.payout(template),
+				payPerStud = template.payPerStud,
+				xp = template.xp,
+				total = ContractLogic.itemCount(template),
+				requiredLevel = template.requiredLevel,
+				locked = if check.ok then nil else check.err,
+				available = districtReady and PropertySystem.hasFreeProperty(template.district) and #destinationsFor(
+					template
+				) > 0,
+			})
+		end
 	end
 	return view
 end
@@ -204,14 +263,27 @@ local function complete(contract: Contract)
 	end
 	contract.paid = true -- before any money moves: a second call can never pay again
 	local owner = contract.owner
-	local result = EconomySystem.grant(owner, contract.payout, `contract:{contract.template.id}`)
+	local result: Types.Result<number> = if contract.payout > 0
+		then EconomySystem.grant(owner, contract.payout, `contract:{contract.template.id}`)
+		else { ok = true, value = EconomySystem.getBalance(owner) or 0 }
 	if result.ok then
-		CompanySystem.addXp(owner, contract.template.xp)
-		CompanySystem.recordContractCompleted(owner, contract.payout)
+		CompanySystem.addXp(owner, contract.xp)
+		CompanySystem.recordContractCompleted(owner, contract.payout, contract.template.id)
+		local details = ""
+		if contract.bonusPay > 0 or contract.wages > 0 then
+			details = ` (base ${contract.grossPay}`
+			if contract.bonusPay > 0 then
+				details ..= `, bonus +${contract.bonusPay}`
+			end
+			if contract.wages > 0 then
+				details ..= `, crew wages -${contract.wages}`
+			end
+			details ..= ")"
+		end
 		NotificationSystem.notify(
 			owner,
 			"Success",
-			`Job complete! +${contract.payout} and +{contract.template.xp} XP. Heading back to the depot.`
+			`Job complete! +${contract.payout}{details} and +{contract.xp} XP. Heading back to the depot.`
 		)
 	else
 		warn(`[ContractSystem] payout failed for {owner.UserId}: {result.err}`)
@@ -270,8 +342,13 @@ local function accept(player: Player, offerId: string)
 		NotificationSystem.notify(player, "Error", "Finish or abandon your current job first.")
 		return
 	end
-	local offer = offers[player]
-	if offer == nil or offer.id ~= offerId then
+	local offer: Offer? = nil
+	for _, candidate in offers[player] or {} do
+		if candidate.id == offerId then
+			offer = candidate
+		end
+	end
+	if offer == nil then
 		NotificationSystem.notify(player, "Error", "That job is no longer available.")
 		return
 	end
@@ -279,27 +356,43 @@ local function accept(player: Player, offerId: string)
 		NotificationSystem.notify(player, "Error", "Jobs are unavailable on this server.")
 		return
 	end
-	local destinations = District.getDestinations()
-	local destination = destinations[1]
-	if destination == nil then
-		NotificationSystem.notify(player, "Error", "Jobs are unavailable on this server.")
+	local template = offer.template
+	-- Re-checked here: the board's lock state is only a display.
+	local check = Business.checkContract(contractFacts(player), template)
+	if not check.ok then
+		NotificationSystem.notify(player, "Error", check.err)
 		return
 	end
+	local destinations = destinationsFor(template)
+	if #destinations == 0 then
+		NotificationSystem.notify(player, "Error", "There is no drop-off for this job on this server.")
+		return
+	end
+	-- The starter job always goes to the first drop-off (the one the tutorial flow expects).
+	local destination = if template.id == Contracts.STARTER.id
+		then destinations[1]
+		else destinations[math.random(1, #destinations)]
 
 	local id = HttpService:GenerateGUID(false)
-	local property = PropertySystem.reserve(id, player.UserId)
+	local property = PropertySystem.reserve(id, player.UserId, template.district)
 	if property == nil then
-		NotificationSystem.notify(player, "Error", "Every house is busy right now. Try again in a moment.")
+		NotificationSystem.notify(player, "Error", "Every job site for this job is busy. Try again in a moment.")
 		return
 	end
-	local truck, truckErr = VehicleSystem.spawnTruck(player, id, District.getTruckSpawns())
+	local bonuses = BusinessSystem.getBonuses(player)
+	local vehicleId = BusinessSystem.getSelectedVehicle(player)
+	local truck, truckErr = VehicleSystem.spawnTruck(player, id, District.getTruckSpawns(), {
+		vehicleId = vehicleId,
+		slots = Business.truckSlots(vehicleId, bonuses.extraSlots),
+		speedMultiplier = Bonuses.truckSpeedMultiplier(bonuses),
+	})
 	if truck == nil then
 		PropertySystem.release(id)
 		warn(`[ContractSystem] truck spawn failed: {truckErr}`)
 		NotificationSystem.notify(player, "Error", "No truck is free right now. Try again in a moment.")
 		return
 	end
-	local itemIds = PropertySystem.spawnItems(property, offer.template, id, player.UserId)
+	local itemIds = PropertySystem.spawnItems(property, template, id, player.UserId)
 	if itemIds == nil then
 		VehicleSystem.despawnTruck(truck.id)
 		PropertySystem.release(id)
@@ -307,13 +400,20 @@ local function accept(player: Player, offerId: string)
 		return
 	end
 
+	local offset = property.zone.Position - destination.marker.Position
+	local distance = Vector2.new(offset.X, offset.Z).Magnitude
+	local pay = Bonuses.applyPay(ContractLogic.payout(template, distance), bonuses)
 	local contract: Contract = {
 		id = id,
 		owner = player,
-		template = offer.template,
+		template = template,
 		state = "Accepted",
 		total = #itemIds,
-		payout = ContractLogic.payout(offer.template),
+		payout = pay.net,
+		xp = Bonuses.applyXp(template.xp, bonuses),
+		grossPay = pay.gross,
+		bonusPay = pay.bonus,
+		wages = pay.wages,
 		property = property,
 		destination = destination,
 		truck = truck,
@@ -330,7 +430,7 @@ local function accept(player: Player, offerId: string)
 	NotificationSystem.notify(
 		player,
 		"Info",
-		`Job accepted! Your truck is at the depot. Collect {contract.total} boxes from {property.displayName}.`
+		`Job accepted! Your {truck.definition.displayName} is at the depot. Collect {contract.total} items from {property.displayName}.`
 	)
 end
 
@@ -348,6 +448,9 @@ end
 
 function ContractSystem.init()
 	StateSyncSystem.setContractsProvider(ContractSystem.buildView)
+	BusinessSystem.setActiveJobCheck(function(player: Player): boolean
+		return active[player] ~= nil
+	end)
 
 	ServerNet.onEvent(
 		Net.Names.ContractAction,

@@ -14,9 +14,13 @@ return function(t: RunUnitTest.TestContext)
 		return {
 			id = "c",
 			title = "Starter Move",
+			templateId = "StarterMove",
 			state = state,
 			payout = 300,
 			xp = 25,
+			grossPay = 300,
+			bonusPay = 0,
+			wages = 0,
 			total = 3,
 			collected = loaded,
 			loaded = loaded,

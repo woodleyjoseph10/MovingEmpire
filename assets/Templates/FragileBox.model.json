@@ -1,0 +1,100 @@
+{
+  "className": "Model",
+  "children": [
+    {
+      "name": "Root",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          2,
+          2,
+          2
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.92,
+          0.9,
+          0.85
+        ],
+        "Material": "Cardboard",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth"
+      }
+    },
+    {
+      "name": "Tape",
+      "className": "Part",
+      "properties": {
+        "Size": [
+          0.6,
+          0.05,
+          2.02
+        ],
+        "CFrame": {
+          "CFrame": {
+            "position": [
+              0,
+              1.0,
+              0
+            ],
+            "orientation": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        },
+        "Color": [
+          0.85,
+          0.15,
+          0.15
+        ],
+        "Material": "SmoothPlastic",
+        "Anchored": true,
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CanCollide": false,
+        "CanQuery": false,
+        "CanTouch": false
+      }
+    }
+  ]
+}

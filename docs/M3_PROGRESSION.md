@@ -1,0 +1,77 @@
+# Milestone 3: Company progression, fleet, crew and expansion
+
+## The loop
+
+Jobs pay money and XP. XP raises the company level (`Shared.Logic.Progression`, unchanged
+curve: L2 at 60 XP, L3 210, L4 460, L6 ~1,300, L9 ~3,300, L12 ~6,100). Levels unlock trucks,
+equipment, roles and district permits. Money buys them. Bigger trucks and permits open better
+job tiers, which pay more per minute. A goal chain (20 goals) always shows the next thing to aim
+for and pays a reward when met.
+
+## Systems (server-authoritative)
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Catalogs | `Shared/Config/{Vehicles,Equipment,Employees,Districts,Contracts,Objectives}` | Tuning lives here only. |
+| Rules | `Shared/Logic/Business` | Purchase/unlock/contract gates. Used by the server before money moves, and by the UI for display only. |
+| Bonuses | `Shared/Logic/Bonuses` | Equipment + roster. Caps: pay +100%, XP +100%, truck speed +30%, +2 slots. |
+| Goals | `Shared/Logic/ObjectiveLogic` | First uncompleted goal is current. |
+| Purchases | `Server/Systems/BusinessSystem` | Owns `CompanyAction` (BuyVehicle, SelectVehicle, BuyEquipment, Hire, Train, Fire, UnlockDistrict). Spend through `EconomySystem.trySpend`, then write; refund through `grant` if the write fails. |
+| Goals | `Server/Systems/ObjectiveSystem` | Marks a goal done *before* paying it, so each goal pays once. |
+| Carry speed | `Server/Systems/PerksSystem` | The server sets WalkSpeed: 12 while carrying × (1 + carry bonus), capped at 19; 16 otherwise. |
+| Job sites | `Server/Systems/JobSiteSystem` | Builds 10 curbside sites in source at startup and labels every site with its district. |
+| Jobs | `Server/Systems/ContractSystem` | One offer per template. Accept re-checks level, district and truck slots. Pay, bonus, wages and XP are fixed at accept and paid once on completion. |
+| Trucks | `Server/Systems/VehicleSystem` | Spawns the selected truck with its scale, generated cargo grid (2×5 per layer, 2 layers) and speed multiplier. The sanity check uses the same multiplier. |
+
+Profile: additive sections `fleet`, `equipment`, `employees`, `districts`, `objectives`, and
+`stats.contractsByTemplate`. `Schema.normalize` fills and repairs them (unknown ids dropped, the
+starter truck is always owned, the selection must be owned, the roster is capped at 8 and skill
+is clamped). No migration step is needed (additive).
+
+## Balance (first pass)
+
+| Tier | Job | Level | Items | Base pay (+distance) | XP |
+| --- | --- | --- | --- | --- | --- |
+| Residential | Starter Move | 1 | 3 | $300 | 25 |
+| Residential | Neighborhood Move | 2 | 3 | $350 + $0.4/stud | 35 |
+| Professional | Family Move | 3 | 5 | $600 + $0.5/stud | 60 |
+| Commercial | Shop Relocation (Commercial) | 4 | 6 | $870 + $0.5/stud | 90 |
+| Commercial | Office Move (Downtown) | 6 | 8 | $1,240 + $0.6/stud | 140 |
+| Commercial | Warehouse Haul (Industrial) | 9 | 10 | $1,700 + $0.6/stud | 210 |
+| Premium | Estate Move (Premium Estates) | 12 | 9 | $2,460 + $0.8/stud | 320 |
+
+| Truck | Level | Price | Slots | Top speed | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Starter Truck | 1 | free | 3 | 40 | |
+| City Van | 2 | $1,500 | 4 | 50 | Fast and agile; 5 slots with Cargo Straps, so it can take Family Moves. |
+| Box Truck | 3 | $3,500 | 6 | 38 | Scale 1.1 |
+| Large Mover | 6 | $9,500 | 10 | 36 | Scale 1.2 |
+| Heavy Hauler | 9 | $24,000 | 14 | 34 | Scale 1.3; two layers |
+
+Districts (permit): Commercial L4 $2,500, Downtown L6 $6,000, Industrial L9 $12,000,
+Premium Estates L12 $20,000. Roster size: 1 at L2, 2 at L4, 3 at L6, 4 at L9, 5 at L12. Wages are
+paid out of each job, per skill point. A Mover costs $20 per skill and adds +10% pay per skill,
+so a crew costs money on starter jobs and pays for itself on bigger ones.
+
+Each purchase was priced at roughly 4–10 jobs of the tier where it unlocks. Goal rewards cover
+the gaps (the first five goals pay $1,050).
+
+## Job sites
+
+Commercial: Market Row Shops, Corner Bakery → Harbor Storefront. Downtown: City Tower Offices,
+Harbor Offices → Tech Hub Campus. Industrial: North Warehouse, Freight Yard → Logistics Center.
+Residential: a second drop-off, Pine Street Apartments. Premium Estates: the two interior houses
+(House_05/06) → Residential drop-offs. Each new site is a painted loading bay over the near lane
+and sidewalk, in the district colour. Zones and item spots were checked clear of buildings and
+props in Studio (`GetPartBoundsInBox`, ground at 0.1).
+
+## Known limitations
+
+- Employees give server-calculated bonuses only; there are no NPC workers yet. The roster
+  (`employees` records with role and skill) is the extension point for crews and autonomous
+  workers.
+- Jobs are single-trip: a job needs a truck with a slot for every item.
+- Items stack up to 3 high on a site's spots. Picking up a lower item lowers the ones above.
+- Bigger trucks reuse the starter mesh at a larger scale; there are no unique models yet.
+- Durability is not modelled.
+- Job sites in the new districts are curbside zones, not new buildings.

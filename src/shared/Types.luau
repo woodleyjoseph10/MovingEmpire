@@ -2,6 +2,7 @@
 -- Types that cross the client/server boundary. Server-only types (the saved profile) live in
 -- ServerScriptService.Server.Data.Schema; the client only ever sees the *View types below.
 
+local Bonuses = require(script.Parent.Logic.Bonuses)
 local ContractLogic = require(script.Parent.Logic.ContractLogic)
 local SettingsConfig = require(script.Parent.Config.Settings)
 
@@ -22,6 +23,8 @@ export type CompanyView = {
 	xpIntoLevel: number,
 	xpForLevel: number,
 	isMaxLevel: boolean,
+	contractsCompleted: number,
+	lifetimeEarnings: number,
 }
 
 export type ContractState = ContractLogic.ContractState
@@ -30,9 +33,15 @@ export type ContractState = ContractLogic.ContractState
 export type ContractView = {
 	id: string,
 	title: string,
+	templateId: string,
 	state: ContractState,
+	-- What the job pays on completion (after bonuses and wages) and its XP (after bonuses).
 	payout: number,
 	xp: number,
+	-- Breakdown of payout: base pay, equipment/employee bonus, crew wages.
+	grossPay: number,
+	bonusPay: number,
+	wages: number,
 	total: number,
 	-- Items moved from where they started (carried, loaded, dropped or delivered).
 	collected: number,
@@ -46,20 +55,55 @@ export type ContractView = {
 	truckId: string,
 }
 
--- A contract the player can accept.
+-- A job on the board. Every template is listed; `locked` explains why one can't be taken.
 export type ContractOfferView = {
 	id: string,
+	templateId: string,
 	title: string,
-	payout: number,
+	description: string,
+	tier: string,
+	districtName: string,
+	-- Pay before distance, bonuses and wages; distance adds up to payPerStud per stud.
+	basePay: number,
+	payPerStud: number,
 	xp: number,
 	total: number,
-	-- False when no property is free (another player is using it).
+	requiredLevel: number,
+	-- Player-facing reason the job can't be accepted (level, district, truck size), or nil.
+	locked: string?,
+	-- False when every job site for it is busy (other players are using them).
 	available: boolean,
 }
 
 export type ContractsView = {
 	active: ContractView?,
-	offer: ContractOfferView?,
+	offers: { ContractOfferView },
+}
+
+export type EmployeeView = Bonuses.EmployeeRecord
+
+export type ObjectiveView = {
+	id: string,
+	text: string,
+	progress: number,
+	goal: number,
+	rewardMoney: number,
+	rewardXp: number,
+}
+
+-- Fleet, equipment, crew, districts and goals. Catalogs (prices, stats, requirements) come
+-- from the shared configs; this is only what the player owns.
+export type BusinessView = {
+	ownedVehicles: { string },
+	selectedVehicle: string,
+	equipment: { string },
+	employees: { EmployeeView },
+	employeeCapacity: number,
+	districts: { string },
+	bonuses: Bonuses.Totals,
+	objective: ObjectiveView?,
+	objectivesDone: number,
+	objectivesTotal: number,
 }
 
 export type PlayerStateView = {
@@ -67,16 +111,18 @@ export type PlayerStateView = {
 	company: CompanyView,
 	settings: Settings,
 	contracts: ContractsView,
+	business: BusinessView,
 }
 
 -- Top-level sections of PlayerStateView that can be patched independently.
-export type StateSection = "money" | "company" | "settings" | "contracts"
+export type StateSection = "money" | "company" | "settings" | "contracts" | "business"
 
 export type PlayerStatePatch = {
 	money: number?,
 	company: CompanyView?,
 	settings: Settings?,
 	contracts: ContractsView?,
+	business: BusinessView?,
 }
 
 -- Server -> client: StateSync
@@ -113,6 +159,22 @@ export type ContractActionArgs =
 	| {
 		action: "Abandon",
 	}
+
+-- Client -> server: CompanyAction. `id` names a catalog entry (vehicle, equipment, role or
+-- district id) or, for Train/Fire, an employee id. The server checks everything else.
+export type CompanyActionKind =
+	"BuyVehicle"
+	| "SelectVehicle"
+	| "BuyEquipment"
+	| "Hire"
+	| "Train"
+	| "Fire"
+	| "UnlockDistrict"
+
+export type CompanyActionArgs = {
+	action: CompanyActionKind,
+	id: string,
+}
 
 -- Client -> server: FurnitureAction. The client names *what* to act on (ids, slot index);
 -- every position is decided by the server.

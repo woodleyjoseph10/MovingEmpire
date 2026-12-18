@@ -83,4 +83,25 @@ return function(t: RunUnitTest.TestContext)
 		furnitureRejects({ GUID })
 		furnitureRejects(nil)
 	end)
+
+	-- CompanyAction: exactly { action, id } with a known action and a bounded string id.
+	t.test("company action parsing", function()
+		local ok = Schemas.CompanyAction({ action = "BuyVehicle", id = "BoxTruck" })
+		expect.truthy(ok.ok)
+		if ok.ok then
+			expect.equal(ok.value.action, "BuyVehicle")
+			expect.equal(ok.value.id, "BoxTruck")
+		end
+		for _, action in { "SelectVehicle", "BuyEquipment", "Hire", "Train", "Fire", "UnlockDistrict" } do
+			expect.truthy(Schemas.CompanyAction({ action = action, id = GUID }).ok)
+		end
+		expect.falsy(Schemas.CompanyAction({ action = "GrantMoney", id = "x" }).ok)
+		expect.falsy(Schemas.CompanyAction({ action = "BuyVehicle" }).ok)
+		expect.falsy(Schemas.CompanyAction({ action = "BuyVehicle", id = "" }).ok)
+		expect.falsy(Schemas.CompanyAction({ action = "BuyVehicle", id = string.rep("a", 65) }).ok)
+		expect.falsy(Schemas.CompanyAction({ action = "BuyVehicle", id = 5 }).ok)
+		expect.falsy(Schemas.CompanyAction({ action = "BuyVehicle", id = "BoxTruck", price = 0 }).ok)
+		expect.falsy(Schemas.CompanyAction("BuyVehicle").ok)
+		expect.falsy(Schemas.CompanyAction(nil).ok)
+	end)
 end

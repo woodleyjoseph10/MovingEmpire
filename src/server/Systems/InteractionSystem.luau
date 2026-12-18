@@ -52,6 +52,22 @@ local function workingContract(player: Player): ContractSystem.Contract?
 	return contract
 end
 
+-- Items of a job can start stacked on a spot (PropertySystem). When one is picked up, the
+-- items resting above it in the same stack move down to fill the gap.
+local function settleStack(contractId: string, removedAt: Vector3, height: number)
+	for _, other in FurnitureSystem.forContract(contractId) do
+		local rest = other.restCFrame.Position
+		if
+			other.state == "AtProperty"
+			and other.holder == nil
+			and rest.Y > removedAt.Y + 0.1
+			and Vector2.new(rest.X - removedAt.X, rest.Z - removedAt.Z).Magnitude < 0.5
+		then
+			FurnitureSystem.restAt(other, other.restCFrame - Vector3.new(0, height, 0), "AtProperty")
+		end
+	end
+end
+
 local function pickUp(player: Player, itemId: string)
 	local contract = workingContract(player)
 	local item = FurnitureSystem.get(itemId)
@@ -72,9 +88,15 @@ local function pickUp(player: Player, itemId: string)
 		deny(player, "Get closer to pick that up.")
 		return
 	end
+	local below = item.restCFrame.Position
+	local wasAtProperty = item.state == "AtProperty"
 	local ok, err = FurnitureSystem.beginCarry(player, item)
 	if not ok then
 		deny(player, `Can't pick that up: {err}.`)
+		return
+	end
+	if wasAtProperty then
+		settleStack(contract.id, below, item.definition.restHeight * 2)
 	end
 end
 

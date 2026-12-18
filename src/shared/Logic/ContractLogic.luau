@@ -62,9 +62,12 @@ function ContractLogic.itemCount(template: Contracts.ContractTemplate): number
 	return count
 end
 
--- Server-side pay for completing a template.
-function ContractLogic.payout(template: Contracts.ContractTemplate): number
-	return template.basePay + template.payPerItem * ContractLogic.itemCount(template)
+-- Base pay for completing a template whose pickup and drop-off are `distance` studs apart
+-- (before equipment and employee bonuses). Distance defaults to 0.
+function ContractLogic.payout(template: Contracts.ContractTemplate, distance: number?): number
+	local studs = math.max(0, distance or 0)
+	local travel = math.floor(template.payPerStud * studs + 0.5)
+	return template.basePay + template.payPerItem * ContractLogic.itemCount(template) + travel
 end
 
 return ContractLogic

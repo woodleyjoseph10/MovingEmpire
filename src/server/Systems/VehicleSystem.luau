@@ -23,6 +23,8 @@ local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 export type Truck = {
 	id: string,
 	definition: Vehicles.VehicleDefinition,
+	-- Top speed / acceleration multiplier from company bonuses (1 = the definition's numbers).
+	speedMultiplier: number,
 	ownerUserId: number,
 	contractId: string,
 	model: Model,
@@ -43,6 +45,11 @@ local SPEED_TOLERANCE = 1.6
 -- physics updates cannot move the truck back (which would trigger another reset).
 local RESET_HOLD_SECONDS = 1
 local FALL_LIMIT_Y = -50
+-- Generated cargo grid for trucks whose template lacks enough Slot attachments, in the
+-- template's own (unscaled) coordinates: 2 columns x 5 rows on the bed, then a second layer.
+local GRID_COLUMNS = { -1.4, 1.4 }
+local GRID_ROWS = { -2.6, 0, 2.6, 5.2, 7.8 }
+local GRID_LAYERS = { 2.5, 4.55 }
 
 local trucks: { [string]: Truck } = {}
 local occupiedSpawns: { [BasePart]: string } = {}
@@ -183,6 +190,54 @@ local function onOccupantChanged(truck: Truck)
 	setDriver(truck, player)
 end
 
+-- Cargo slot attachments on the chassis: the template's Slot1..N when it has enough,
+-- otherwise a generated grid (template slots are replaced so indices stay contiguous).
+local function buildSlots(chassis: BasePart, count: number): { Attachment }?
+	local slots: { Attachment } = {}
+	local fromTemplate = true
+	for index = 1, count do
+		local slot = chassis:FindFirstChild(`Slot{index}`)
+		if slot == nil or not slot:IsA("Attachment") then
+			fromTemplate = false
+			break
+		end
+		table.insert(slots, slot)
+	end
+	if not fromTemplate then
+		table.clear(slots)
+		for _, child in chassis:GetChildren() do
+			if child:IsA("Attachment") and string.match(child.Name, "^Slot%d+$") then
+				child:Destroy()
+			end
+		end
+		local index = 0
+		for _, y in GRID_LAYERS do
+			for _, z in GRID_ROWS do
+				for _, x in GRID_COLUMNS do
+					index += 1
+					if index > count then
+						break
+					end
+					local slot = Instance.new("Attachment")
+					slot.Name = `Slot{index}`
+					-- Slot positions are relative to the chassis centre (template chassis y = 0.6).
+					slot.Position = Vector3.new(x, y, z)
+					slot.Parent = chassis
+					table.insert(slots, slot)
+				end
+			end
+		end
+		if #slots < count then
+			return nil
+		end
+	end
+	for index, slot in slots do
+		slot:SetAttribute("SlotIndex", index)
+		slot:SetAttribute("ItemId", "")
+	end
+	return slots
+end
+
 -- Welds every part to the chassis and adds the drive constraints (server targets = 0).
 local function rig(model: Model, chassis: BasePart)
 	local mass = 0
@@ -231,7 +286,7 @@ end
 -- welded to the chassis after rig(). It is massless and never collides, so driving and cargo
 -- physics stay those of the template's parts, which are hidden only once the body is in place.
 -- Without the mesh the template keeps its own look.
-local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.VehicleDefinition)
+local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.VehicleDefinition, scale: number)
 	local bodyName = definition.body
 	if bodyName == nil then
 		return
@@ -250,7 +305,9 @@ local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.
 	body.CanCollide = false
 	body.CanQuery = false
 	body.CanTouch = false
-	body.CFrame = chassis.CFrame * (definition.bodyOffset or CFrame.identity)
+	local offset = definition.bodyOffset or CFrame.identity
+	body.Size *= scale
+	body.CFrame = chassis.CFrame * (offset - offset.Position + offset.Position * scale)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = chassis
 	weld.Part1 = body
@@ -263,12 +320,26 @@ local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.
 	body.Parent = model
 end
 
--- Spawns the starter truck for a contract at a free depot spot.
-function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { BasePart }): (Truck?, string?)
-	local definition = Vehicles.get(Vehicles.STARTER_ID)
+export type SpawnOptions = {
+	vehicleId: string,
+	-- Total cargo slots (the definition's plus company extras), at most Vehicles.MAX_SLOTS.
+	slots: number,
+	speedMultiplier: number,
+}
+
+-- Spawns the owner's chosen truck for a contract at a free depot spot.
+function VehicleSystem.spawnTruck(
+	owner: Player,
+	contractId: string,
+	spawns: { BasePart },
+	options: SpawnOptions
+): (Truck?, string?)
+	local definition = Vehicles.get(options.vehicleId)
 	if definition == nil then
-		return nil, "no vehicle definition"
+		return nil, `no vehicle definition {options.vehicleId}`
 	end
+	local slotCount = math.clamp(math.floor(options.slots), 1, Vehicles.MAX_SLOTS)
+	local speedMultiplier = math.clamp(options.speedMultiplier, 1, 2)
 	-- A bay needs no active truck assigned to it AND nothing physically parked in it (another
 	-- player's truck can be left in a bay whose own truck is gone). Characters never block.
 	local characters: { Instance } = {}
@@ -299,16 +370,10 @@ function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { B
 		model:Destroy()
 		return nil, "truck template needs a Chassis part and a VehicleSeat"
 	end
-	local slots: { Attachment } = {}
-	for index = 1, definition.cargoSlots do
-		local slot = chassis:FindFirstChild(`Slot{index}`)
-		if slot == nil or not slot:IsA("Attachment") then
-			model:Destroy()
-			return nil, `truck template is missing Chassis.Slot{index}`
-		end
-		slot:SetAttribute("SlotIndex", index)
-		slot:SetAttribute("ItemId", "")
-		table.insert(slots, slot)
+	local slots = buildSlots(chassis, slotCount)
+	if slots == nil then
+		model:Destroy()
+		return nil, `truck template cannot hold {slotCount} cargo slots`
 	end
 
 	local id = HttpService:GenerateGUID(false)
@@ -319,20 +384,25 @@ function VehicleSystem.spawnTruck(owner: Player, contractId: string, spawns: { B
 	model:SetAttribute("OwnerUserId", owner.UserId)
 	model:SetAttribute("ContractId", contractId)
 	model:SetAttribute("VehicleId", definition.id)
+	model:SetAttribute("SpeedMultiplier", speedMultiplier)
 
 	-- Place on the spot (spot part's bottom face = ground) before unanchoring.
 	-- The template is authored upright, so its bounding box bottom is the ground contact.
 	local groundCFrame = spawnPart.CFrame * CFrame.new(0, -spawnPart.Size.Y / 2, 0)
+	if definition.scale ~= 1 then
+		model:ScaleTo(definition.scale)
+	end
 	local boxCFrame, boxSize = model:GetBoundingBox()
 	local chassisHeight = chassis.Position.Y - (boxCFrame.Position.Y - boxSize.Y / 2)
 	model:PivotTo(groundCFrame * CFrame.new(0, chassisHeight + 0.05, 0))
 	rig(model, chassis)
-	attachBody(model, chassis, definition)
+	attachBody(model, chassis, definition, definition.scale)
 	model.Parent = getVehiclesFolder()
 
 	local truck: Truck = {
 		id = id,
 		definition = definition,
+		speedMultiplier = speedMultiplier,
 		ownerUserId = owner.UserId,
 		contractId = contractId,
 		model = model,
@@ -456,7 +526,7 @@ local function sanityCheck(dt: number)
 			continue
 		end
 		local cframe = truck.chassis.CFrame
-		local maxSpeed = truck.definition.maxSpeed * SPEED_TOLERANCE + 5
+		local maxSpeed = truck.definition.maxSpeed * truck.speedMultiplier * SPEED_TOLERANCE + 5
 		local moved = (cframe.Position - truck.lastGoodCFrame.Position).Magnitude
 		if cframe.Position.Y < FALL_LIMIT_Y then
 			resetTruck(truck, landingFor(truck), "fell out of the world")

@@ -21,6 +21,21 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		carryOffset = CFrame.new(0, 0.3, -2.2),
 		restHeight = 1,
 	},
+	-- Box-sized variants for commercial and premium jobs (same size and handling as a box).
+	OfficeCrate = {
+		id = "OfficeCrate",
+		displayName = "Office Crate",
+		template = "OfficeCrate",
+		carryOffset = CFrame.new(0, 0.3, -2.2),
+		restHeight = 1,
+	},
+	FragileBox = {
+		id = "FragileBox",
+		displayName = "Fragile Box",
+		template = "FragileBox",
+		carryOffset = CFrame.new(0, 0.3, -2.2),
+		restHeight = 1,
+	},
 }
 
 local Furniture = {

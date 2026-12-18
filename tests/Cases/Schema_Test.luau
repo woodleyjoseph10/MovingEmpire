@@ -95,4 +95,63 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(Schema.normalize({ company = { totalXp = 0 / 0 } }).company.level, 1)
 		expect.equal(Schema.normalize({ company = { totalXp = 70.6 } }).company.totalXp, 70)
 	end)
+
+	-- M3 sections: a fresh profile owns and has selected only the starter truck.
+	t.test("fleet defaults", function()
+		local data = Schema.normalize({})
+		expect.deepEqual(data.fleet.owned, { StarterTruck = true })
+		expect.equal(data.fleet.selected, "StarterTruck")
+		expect.deepEqual(data.employees, {})
+		expect.deepEqual(data.districts, {})
+	end)
+
+	-- Unknown ids are dropped, the starter is always owned, selection must be owned.
+	t.test("repairs fleet", function()
+		local data, repairs = Schema.normalize({
+			fleet = { owned = { BoxTruck = true, Rocket = true }, selected = "LargeMover" },
+		})
+		expect.deepEqual(data.fleet.owned, { BoxTruck = true, StarterTruck = true })
+		expect.equal(data.fleet.selected, "StarterTruck")
+		expect.truthy(#repairs >= 2)
+	end)
+
+	-- Equipment, districts and goals keep only known ids set to true.
+	t.test("repairs id sets", function()
+		local data = Schema.normalize({
+			equipment = { Dolly = true, Jetpack = true, HandTruck = 1 },
+			districts = { Commercial = true, Moon = true },
+			objectives = { FirstJob = true, Nope = true },
+		})
+		expect.deepEqual(data.equipment, { Dolly = true })
+		expect.deepEqual(data.districts, { Commercial = true })
+		expect.deepEqual(data.objectives, { FirstJob = true })
+	end)
+
+	-- Employees: invalid entries dropped, duplicates removed, skill clamped, roster capped.
+	t.test("repairs employees", function()
+		local roster: { unknown } = {
+			{ id = "a", role = "Mover", name = "Alex", skill = 7 },
+			{ id = "a", role = "Mover", name = "Dup", skill = 1 },
+			{ id = "b", role = "Wizard", name = "Merlin", skill = 1 },
+			"junk",
+			{ id = "c", role = "Driver", skill = 0 / 0 },
+		}
+		for index = 1, 20 do
+			table.insert(roster, { id = `x{index}`, role = "Packer", name = "P", skill = 1 })
+		end
+		local data = Schema.normalize({ employees = roster })
+		expect.equal(#data.employees, 8)
+		expect.equal(data.employees[1].skill, 3)
+		expect.equal(data.employees[2].id, "c")
+		expect.equal(data.employees[2].skill, 1)
+		expect.equal(data.employees[2].name, "Employee")
+	end)
+
+	-- Per-template stats keep only non-negative whole counts.
+	t.test("repairs contract counts", function()
+		local data = Schema.normalize({
+			stats = { contractsByTemplate = { StarterMove = 3.7, FamilyMove = -1, [5] = 2 } },
+		})
+		expect.deepEqual(data.stats.contractsByTemplate, { StarterMove = 3 })
+	end)
 end

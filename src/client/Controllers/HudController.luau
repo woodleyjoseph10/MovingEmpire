@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
+local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local StateController = require(script.Parent.StateController)
@@ -12,6 +13,8 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local MONEY: Types.StateSection = "money"
 local COMPANY: Types.StateSection = "company"
+local BUSINESS: Types.StateSection = "business"
+local BANNER_SECONDS = 4
 
 local BAR_TWEEN = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local LEVEL_UP_COLOR = Color3.fromRGB(255, 240, 150)
@@ -30,6 +33,54 @@ function HudController.start()
 		hud.moneyLabel.Text = if state then Hud.formatMoney(state.money) else "Loading…"
 	end
 
+	local bannerToken = 0
+	local function showLevelBanner(oldLevel: number, newLevel: number)
+		local unlocked: { string } = {}
+		for level = oldLevel + 1, newLevel do
+			for _, name in Business.unlocksAt(level) do
+				table.insert(unlocked, name)
+			end
+		end
+		bannerToken += 1
+		local token = bannerToken
+		hud.levelBanner.Text = `COMPANY LEVEL {newLevel}!`
+		hud.levelBannerDetail.Text = if #unlocked > 0 then "Unlocked: " .. table.concat(unlocked, ", ") else ""
+		hud.levelBanner.TextTransparency = 0
+		hud.levelBanner.Visible = true
+		hud.levelBannerDetail.Visible = #unlocked > 0
+		task.delay(BANNER_SECONDS, function()
+			if token ~= bannerToken then
+				return
+			end
+			local fade = TweenService:Create(hud.levelBanner, TweenInfo.new(0.6), { TextTransparency = 1 })
+			fade:Play()
+			fade.Completed:Once(function()
+				if token == bannerToken then
+					hud.levelBanner.Visible = false
+					hud.levelBannerDetail.Visible = false
+				end
+			end)
+		end)
+	end
+
+	local function renderGoal()
+		local state = StateController.get()
+		local objective = state and state.business.objective
+		if objective == nil then
+			hud.goalFrame.Visible = state ~= nil
+			hud.goalText.Text = "Every goal complete. Keep growing your empire!"
+			hud.goalReward.Text = ""
+			hud.goalFill.Size = UDim2.fromScale(1, 1)
+			return
+		end
+		hud.goalFrame.Visible = true
+		hud.goalText.Text = `{objective.text} ({objective.progress}/{objective.goal})`
+		local xp = if objective.rewardXp > 0 then ` + {objective.rewardXp} XP` else ""
+		hud.goalReward.Text = `Reward: {Hud.formatMoney(objective.rewardMoney)}{xp}`
+		local fraction = if objective.goal > 0 then math.clamp(objective.progress / objective.goal, 0, 1) else 0
+		TweenService:Create(hud.goalFill, BAR_TWEEN, { Size = UDim2.fromScale(fraction, 1) }):Play()
+	end
+
 	local shownLevel: number? = nil
 	local function renderCompany()
 		local state = StateController.get()
@@ -39,8 +90,13 @@ function HudController.start()
 		local company = state.company
 		hud.levelLabel.Text = Hud.formatLevel(company)
 		hud.xpLabel.Text = Hud.formatXp(company)
+		local nextUnlock = Business.nextUnlock(company.level)
+		hud.nextLabel.Text = if nextUnlock
+			then `Lv {nextUnlock.level}: {table.concat(nextUnlock.names, ", ")}`
+			else "Everything unlocked"
 		local fill = UDim2.fromScale(Hud.xpFraction(company), 1)
 		if shownLevel ~= nil and company.level > shownLevel then
+			showLevelBanner(shownLevel, company.level)
 			-- Level up (the server also sends a toast): flash the bar and the label.
 			hud.xpFill.Size = UDim2.fromScale(1, 1)
 			hud.xpFill.BackgroundColor3 = LEVEL_UP_COLOR
@@ -66,9 +122,13 @@ function HudController.start()
 		if table.find(sections, COMPANY) then
 			renderCompany()
 		end
+		if table.find(sections, BUSINESS) then
+			renderGoal()
+		end
 	end)
 	renderMoney()
 	renderCompany()
+	renderGoal()
 
 	local toastCount = 0
 	local toasts: { Frame } = {}
