@@ -16,20 +16,27 @@
 --   "releaseProperty", id        -> release a placeholder reservation
 --   "reload", userId             -> release and reload the profile (save/load round trip)
 --   "failLoads", enabled         -> make subsequent profile loads fail
+--   "testTruck", userId, vehicleId -> spawns that fleet truck for the player at a depot bay with
+--                                   no contract, ownership change or reward (handling tests);
+--                                   returns its truck id. Remove it with "removeTruck", truckId
 --   "snapshot"                   -> read-only job state for multiplayer tests (WorldProbe):
 --                                   contracts, houses, trucks, cargo, items, invariant
 --                                   violations, per-player money/XP/ledger, error counts
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local CompanySystem = require(ServerScriptService.Server.Systems.CompanySystem)
+local District = require(ServerScriptService.Server.World.District)
 local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
 local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
+local VehicleSystem = require(ServerScriptService.Server.Systems.VehicleSystem)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local WorldProbe = require(script.Parent.WorldProbe)
 
 local DebugHooks = {}
@@ -82,6 +89,13 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		return { ok = true }
 	end
 
+	if command == "removeTruck" then
+		if type(a) == "string" then
+			VehicleSystem.despawnTruck(a)
+		end
+		return { ok = true }
+	end
+
 	if command == "failLoads" then
 		ProfileRepository.setSimulatedLoadFailure(a == true)
 		return { ok = true }
@@ -100,6 +114,17 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		return { ok = CompanySystem.addXp(player, b :: number) }
 	elseif command == "transactions" then
 		return EconomySystem.getRecentTransactions(player)
+	elseif command == "testTruck" then
+		local definition = if type(b) == "string" then Vehicles.get(b) else nil
+		if definition == nil then
+			return { ok = false, err = "unknown vehicle" }
+		end
+		local truck, err = VehicleSystem.spawnTruck(player, `debug-test-{os.clock()}`, District.getTruckSpawns(), {
+			vehicleId = definition.id,
+			slots = definition.cargoSlots,
+			speedMultiplier = 1,
+		})
+		return if truck then { ok = true, truckId = truck.id } else { ok = false, err = err }
 	elseif command == "reload" then
 		return { ok = PlayerDataSystem.debugReload(player) }
 	end

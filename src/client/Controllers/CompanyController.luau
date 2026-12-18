@@ -198,10 +198,7 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		local slots = Business.truckSlots(vehicle.id, business.bonuses.extraSlots)
 		line(
 			card,
-			`Cargo {slots} · Top speed {vehicle.maxSpeed} · Acceleration {vehicle.acceleration} · Handling {string.format(
-				"%.2f",
-				vehicle.turnRate
-			)}`,
+			`Cargo {slots} · Top speed {vehicle.maxSpeed} · Acceleration {vehicle.acceleration} · Brakes {vehicle.braking} · Turning radius {vehicle.turnRadius}`,
 			3,
 			13,
 			COLORS.gold

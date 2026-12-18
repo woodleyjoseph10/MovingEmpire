@@ -62,6 +62,11 @@ function Sfx.stop(entry: Player)
 	entry.audio:Stop()
 end
 
+-- Scales one player's volume (0..1 of its base volume) without losing the volume setting.
+function Sfx.setLevel(entry: Player, level: number)
+	entry.audio.Volume = entry.baseVolume * math.clamp(level, 0, 1) * masterVolume
+end
+
 function Sfx.setMasterVolume(volume: number)
 	masterVolume = math.clamp(volume, 0, 1)
 	for _, entry in players do

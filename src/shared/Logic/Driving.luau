@@ -6,7 +6,11 @@ local Vehicles = require(script.Parent.Parent.Config.Vehicles)
 
 local Driving = {}
 
-local function approach(value: number, target: number, maxDelta: number): number
+-- Share of acceleration left at top speed: pulling power fades as the truck speeds up.
+local TOP_SPEED_PULL = 0.5
+
+-- Moves `value` toward `target` by at most `maxDelta`.
+function Driving.approach(value: number, target: number, maxDelta: number): number
 	if value < target then
 		return math.min(value + maxDelta, target)
 	end
@@ -35,21 +39,32 @@ function Driving.step(
 		target = 0
 	end
 
+	local braking = math.abs(speed) > 0.5 and throttle ~= 0 and math.sign(throttle) ~= math.sign(speed)
 	local rate: number
 	if throttle == 0 then
 		rate = config.coastDeceleration
-	elseif math.abs(speed) > 0.5 and math.sign(throttle) ~= math.sign(speed) then
+	elseif braking then
 		rate = config.braking -- pressing against the direction of travel brakes
+	elseif throttle > 0 then
+		local fraction = math.clamp(math.abs(speed) / config.maxSpeed, 0, 1)
+		rate = config.acceleration * (1 - (1 - TOP_SPEED_PULL) * fraction * fraction)
 	else
-		rate = config.acceleration
+		rate = config.reverseAcceleration
 	end
 
-	local newSpeed = approach(speed, target, rate * dt)
+	local newSpeed = Driving.approach(speed, target, rate * dt)
+	-- Braking stops the truck; it only starts the other way on a later step.
+	if braking and math.sign(newSpeed) ~= math.sign(speed) then
+		newSpeed = 0
+	end
 
-	-- Steering needs some speed, and reverses when backing up like a real vehicle.
-	local grip = math.clamp(math.abs(newSpeed) / 8, 0, 1)
+	-- Yaw is limited by the turning circle at low speed and calms down toward top speed;
+	-- steering reverses when backing up like a real vehicle.
+	local absSpeed = math.abs(newSpeed)
+	local calm = 1 - (1 - config.highSpeedSteer) * math.clamp(absSpeed / config.maxSpeed, 0, 1)
+	local maxYaw = math.min(config.turnRate * calm, absSpeed / config.turnRadius)
 	local direction = if newSpeed < 0 then -1 else 1
-	local yawRate = -steer * config.turnRate * grip * direction
+	local yawRate = -steer * maxYaw * direction
 
 	return newSpeed, yawRate
 end
