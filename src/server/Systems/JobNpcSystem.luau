@@ -9,6 +9,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
+local CastLayout = require(ReplicatedStorage.Shared.Logic.CastLayout)
 local ContractSystem = require(script.Parent.ContractSystem)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
@@ -33,6 +34,8 @@ local PEDESTRIAN_RIGS = 6
 local GREET_DISTANCE = 28
 local LINE_SECONDS = 6
 local CHECK_INTERVAL = 0.5
+-- At the drop-off, how long to wait for the truck to stop before checking the cast is clear of it.
+local SETTLE_SECONDS = 8
 
 -- Crew uniform (style guide): navy sleeves and trousers, a vest in the role's colour, navy cap.
 local NAVY = Color3.fromRGB(30, 50, 95)
@@ -103,15 +106,35 @@ local function dropOffSpots(contract: Contract): (Vector3, Vector3)
 end
 
 local function placeCast(cast: Cast, spot: Vector3, faceTo: Vector3)
-	local side = flat(faceTo - spot)
-	side = if side.Magnitude > 0.1 then side.Unit:Cross(Vector3.yAxis) else Vector3.xAxis
+	local points = CastLayout.positions(spot, faceTo, #cast.crew)
 	if cast.customer then
 		Npc.place(cast.customer, spot, faceTo)
 	end
 	for index, member in cast.crew do
-		-- Crew line up beside the customer, alternating sides.
-		local offset = side * (3 * math.ceil(index / 2)) * (if index % 2 == 1 then 1 else -1)
+		local offset = points[index + 1] - spot
 		Npc.place(member, spot + offset, faceTo + offset)
+	end
+end
+
+-- Once the truck has stopped on the pad, moves the cast if it stands where the truck parked.
+local function clearOfTruck(cast: Cast)
+	local contract = cast.contract
+	local chassis = contract.truck.chassis
+	local deadline = os.clock() + SETTLE_SECONDS
+	while os.clock() < deadline and chassis.AssemblyLinearVelocity.Magnitude > 1 do
+		task.wait(CHECK_INTERVAL)
+	end
+	if cast.ended or contract.ended or contract.truck.model.Parent == nil then
+		return
+	end
+	local current, centre = dropOffSpots(contract)
+	local zone = contract.destination.zone
+	local reach = math.max(math.min(zone.Size.X, zone.Size.Z) / 2 - 4, 0)
+	local boxCFrame, boxSize = contract.truck.model:GetBoundingBox()
+	local pad = CFrame.new(centre) * zone.CFrame.Rotation
+	local spot = CastLayout.clearSpot(current, pad, reach, #cast.crew, boxCFrame, boxSize)
+	if spot ~= current then
+		placeCast(cast, spot, centre)
 	end
 end
 
@@ -269,8 +292,12 @@ local function onStateChanged(contract: Contract, old: string)
 			Npc.setMarker(cast.customer, false)
 			Npc.gesture(cast.customer, "cheer")
 		end
-	elseif state == "Unloading" and cast.customer then
-		Npc.gesture(cast.customer, "point")
+	elseif state == "Unloading" then
+		if cast.customer then
+			Npc.gesture(cast.customer, "point")
+		end
+		-- shortcut: checked once on arrival; a truck re-parked later can still overlap the cast.
+		task.spawn(clearOfTruck, cast)
 	end
 end
 

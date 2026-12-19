@@ -1,10 +1,13 @@
 --!strict
--- The company management window, opened with the HUD's Company button (every device) or C.
+-- The company management window, opened with the HUD's Company button (every device), C or
+-- the gamepad's D-pad left (which also selects a tab, so the D-pad and A work the window).
 -- Shows the mirrored state against the shared catalogs and sends CompanyAction
 -- requests; the server re-checks every one (prices, levels, roster size, ownership).
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
@@ -413,6 +416,11 @@ function CompanyController.setOpen(open: boolean)
 	if open then
 		Widgets.popIn(current.window)
 		CompanyController.render()
+		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+			GuiService.SelectedObject = current.tabs[currentTab]
+		end
+	elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(current.gui) then
+		GuiService.SelectedObject = nil
 	end
 end
 
@@ -435,6 +443,10 @@ local function createToggleAction()
 	keyboard.Name = "KeyboardBinding"
 	keyboard.KeyCode = Enum.KeyCode.C
 	keyboard.Parent = action
+	local gamepad = Instance.new("InputBinding")
+	gamepad.Name = "GamepadBinding"
+	gamepad.KeyCode = Enum.KeyCode.DPadLeft
+	gamepad.Parent = action
 	context.Parent = localPlayer:WaitForChild("PlayerScripts")
 	action.Pressed:Connect(CompanyController.toggle)
 end
