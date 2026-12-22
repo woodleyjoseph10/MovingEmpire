@@ -1,6 +1,6 @@
 # Moving Empire: visual architecture proposal and roadmap
 
-Status: **M7 built, look approved by the owner (Dec 21, 2026); phone frame rate still to be measured.** M8 onwards is a
+Status: **M7 done (Dec 22, 2026): look approved by the owner, 53 to 60 fps on the owner's phone. The low-end phone test moved to M8.** M8 onwards is a
 proposal. Owner's rule from the approval: **every house and building must be a different design.**
 
 Goal: a stylized, cartoon American city that looks designed. Layouts and proportions are believable; shapes are
@@ -22,7 +22,7 @@ Measured in the Studio edit place on Dec 21, 2026.
 | UI | Shared `Widgets` kit, consistent colours, emoji icons | No vehicle previews, custom icons or richer layouts. Touch and gamepad are untested |
 | Rewards | Banner, particles, money count-up | No tiers, showcases or unlock scenes |
 | City life | Up to 10 pedestrians per player, on sidewalks only. Job customers and crew | No traffic, parked cars, shop visitors, park life or construction |
-| Performance | StreamingEnabled is on, but the target radius (1,024) loads nearly the whole city. No building uses distance models. City buildings and props total about 383,000 triangles | There is triangle budget to spend. **No phone frame rate has ever been measured** |
+| Performance | StreamingEnabled is on, but the target radius (1,024) loads nearly the whole city. No building uses distance models. City buildings and props total about 383,000 triangles | There is triangle budget to spend. The live city has never been measured on a phone; the M7 corner has (section 5.1) |
 
 **Main conclusion:** the art direction is right, but the assets are too simple and the world is too uniform. Three
 structural limits block the brief, so they come first: one-piece vehicles, Part-built job houses, and a city layout
@@ -152,7 +152,7 @@ traffic.
 
 ### 4.7 Performance rules
 
-These are starting targets. Section 5.1 has the first measurements; a real phone has still to confirm them.
+These are starting targets. Section 5.1 has the first measurements; three runs on one phone are there too, but a low-end phone has still to confirm them.
 
 | Item | Target |
 | --- | --- |
@@ -175,7 +175,7 @@ Size is relative effort. Each milestone ends with a playable build, clean checks
 | # | Milestone | Contains | Done when | Depends on | Size |
 | --- | --- | --- | --- | --- | --- |
 | **M7** | Standards and look test | Phone baseline, style guide update, lighting choice, rounded kit. **One finished street corner:** a two-storey house, a shop, a truck with turning wheels, trees, people | You approve the look, and it meets the frame target on a real phone | Launch checks (section 7) | M |
-| **M8** | City plan and house kit | `CityLayout` data, grey-box of all roads, five house categories, furniture test, Residential rebuilt | All residential jobs play in the new houses, two-storey included | M7 | XL |
+| **M8** | City plan and house kit | `CityLayout` data, grey-box of all roads, five house categories, furniture test, Residential rebuilt | All residential jobs play in the new houses, two-storey included, and Residential holds 30 fps on a low-end phone | M7 | XL |
 | **M9** | Vehicles | Split bodies for all five trucks, animation, lights, doors, sound, branding, dealership models | Every truck steers, leans and lights correctly for the driver and for a second player | M7 | L |
 | **M10** | Interface | Icons, HUD, contract board, dealership, dashboard, equipment, touch and gamepad | Every screen passes on phone, desktop and gamepad | M9 for truck previews | L |
 | **M11** | City life | Traffic, parking, pedestrian activities, set pieces, quality caps | Ten minutes of play without blocked trucks or a frame drop below target | M8 roads, M9 wheels | L |
@@ -198,7 +198,7 @@ The corner is in `looktest.rbxl`; how to rebuild it is in `tools/looktest/README
 | Lighting style | Realistic. Same draw calls as Soft; outdoors nearly the same, indoors the lamps work |
 | Do stairs work with furniture? | Yes. Sofa, dresser, bookshelf, desk, fridge, washing machine and dining table all reach the street, in both houses. In the two-storey house three items must wait for others to leave first |
 | What does not fit | An assembled bed (5.8 × 8) and a mattress on its side. A bed frame taken apart (1.5 × 3.6 × 8) does |
-| Frame rate on a phone | **Not measured.** Needs a private test place saved to Roblox |
+| Frame rate on a phone (three runs, 2026-12-22, model not recorded, 832 × 440 screen units) | **60 fps in every view in the last run**, 53 to 58 in the first two (widest view: 352,000 triangles, 161 draw calls). Memory 902 to 999 MB. The first two runs had short stutters in every view (slowest 1% at 7 to 18 fps); the third, on the same street with the same people, had one frame of 57 ms. So the street does not cause them every time; what did is not known. **Still needed, in M8:** a low-end phone |
 
 What this changes for later milestones:
 

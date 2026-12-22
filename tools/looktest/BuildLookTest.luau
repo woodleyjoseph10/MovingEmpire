@@ -939,6 +939,11 @@ return function(plans: { [string]: { { number } } }, designs: { [string]: Buildi
 	vehicle("Sedan", CFrame.new(-6, TOP, 48), rgb(44, 90, 130)).Name = "TurningCar"
 	dressing()
 	people()
+	local spawn = Instance.new("SpawnLocation")
+	spawn.Anchored, spawn.CanCollide, spawn.CanQuery, spawn.Transparency = true, false, false, 1
+	spawn.Size, spawn.CFrame = Vector3.new(6, 1, 6), CFrame.new(-28, 0.5, -28) * east
+	spawn.Duration = 0
+	spawn.Parent = root
 	local parts = 0
 	local placed: { [string]: boolean } = {}
 	for _, p in root:GetDescendants() do
