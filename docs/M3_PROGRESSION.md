@@ -18,7 +18,7 @@ for and pays a reward when met.
 | Goals | `Shared/Logic/ObjectiveLogic` | First uncompleted goal is current. |
 | Purchases | `Server/Systems/BusinessSystem` | Owns `CompanyAction` (BuyVehicle, SelectVehicle, BuyEquipment, Hire, Train, Fire, UnlockDistrict). Spend through `EconomySystem.trySpend`, then write; refund through `grant` if the write fails. |
 | Goals | `Server/Systems/ObjectiveSystem` | Marks a goal done *before* paying it, so each goal pays once. |
-| Carry speed | `Server/Systems/PerksSystem` | The server sets WalkSpeed: 12 while carrying × (1 + carry bonus), capped at 19; 16 otherwise. |
+| Carry speed | `Server/Systems/PerksSystem` | The server sets WalkSpeed: 12 while carrying × (1 + carry bonus), capped at 19, × the item's handling factor (`Shared/Logic/Handling`: big pieces are slow by hand); 16 otherwise. |
 | Job sites | `Server/Systems/JobSiteSystem` | Builds 10 curbside sites in source at startup and labels every site with its district. |
 | Jobs | `Server/Systems/ContractSystem` | One offer per template. Accept re-checks level, district and that the whole load packs into the truck. Pay, bonus, wages and XP are fixed at accept and paid once on completion. |
 | Trucks | `Server/Systems/VehicleSystem` | Spawns the selected truck with its scale, generated cargo grid (2×5 per layer, 2 layers) and speed multiplier. The sanity check uses the same multiplier. |
@@ -42,11 +42,11 @@ is clamped). No migration step is needed (additive).
 
 | Truck | Level | Price | Cargo floor, boxes high (max with upgrades) | Top speed | Notes |
 | --- | --- | --- | --- | --- | --- |
-| Starter Truck | 1 | free | 6 Ã 6, 2 (3) | 40 | |
-| City Van | 2 | $1,500 | 6 Ã 12, 2 (3) | 46 | Fast; takes Neighborhood Moves |
-| Box Truck | 3 | $3,500 | 6 Ã 14, 2 (3) | 38 | Scale 1.1; takes Family Moves |
-| Large Mover | 6 | $9,500 | 7 Ã 17, 2 (3) | 36 | Scale 1.2 |
-| Heavy Hauler | 9 | $24,000 | 8 Ã 21, 3 (4) | 34 | Scale 1.45; needed for Estate Moves |
+| Starter Truck | 1 | free | 6 × 6, 2 (3) | 40 | |
+| City Van | 2 | $1,500 | 6 × 12, 2 (3) | 46 | Fast; takes Neighborhood Moves |
+| Box Truck | 3 | $3,500 | 6 × 14, 2 (3) | 38 | Scale 1.1; takes Family Moves |
+| Large Mover | 6 | $9,500 | 7 × 17, 2 (3) | 36 | Scale 1.2 |
+| Heavy Hauler | 9 | $24,000 | 8 × 21, 3 (4) | 34 | Scale 1.45; needed for Estate Moves |
 
 Districts (permit): Commercial L4 $2,500, Downtown L6 $6,000, Industrial L9 $12,000,
 Premium Estates L12 $20,000. Roster size: 1 at L2, 2 at L4, 3 at L6, 4 at L9, 5 at L12. Wages are
