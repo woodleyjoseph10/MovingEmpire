@@ -30,7 +30,7 @@ return function(t: RunUnitTest.TestContext)
 			{}
 		)
 		expect.equal(totals.payoutBonus, 0.25)
-		expect.equal(totals.extraSlots, 1)
+		expect.equal(totals.extraStack, 1)
 		expect.equal(totals.carrySpeedBonus, 0)
 		expect.equal(totals.wagesPerJob, 0)
 	end)
@@ -57,10 +57,9 @@ return function(t: RunUnitTest.TestContext)
 			table.insert(roster, employee("Mover", 3))
 			table.insert(roster, { id = `d{index}`, role = "Driver", name = "D", skill = 3 })
 		end
-		local totals = Bonuses.compute({ CargoStraps = true, CargoOrganizer = true, EngineTune = true }, roster)
+		local totals = Bonuses.compute({ CargoOrganizer = true, EngineTune = true }, roster)
 		expect.equal(totals.payoutBonus, Bonuses.CAPS.payoutBonus)
 		expect.equal(totals.truckSpeedBonus, Bonuses.CAPS.truckSpeedBonus)
-		expect.equal(totals.extraSlots, 2)
 	end)
 
 	-- Pay: base + rounded bonus - wages.

@@ -86,6 +86,12 @@ function BusinessSystem.getBonuses(player: Player): Bonuses.Totals
 	return if data then BusinessSystem.bonusesFor(data) else Bonuses.empty()
 end
 
+-- Equipment the player's company owns (id -> true); empty if their data is not loaded.
+function BusinessSystem.getEquipment(player: Player): { [string]: boolean }
+	local data = PlayerDataSystem.getData(player)
+	return if data then table.clone(data.equipment) else {}
+end
+
 -- The vehicle id the player's next contract uses.
 function BusinessSystem.getSelectedVehicle(player: Player): string
 	local data = PlayerDataSystem.getData(player)

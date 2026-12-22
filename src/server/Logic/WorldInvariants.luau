@@ -19,7 +19,7 @@ export type TruckFact = {
 	id: string,
 	ownerUserId: number,
 	contractId: string,
-	-- slot index -> item id (empty slots absent)
+	-- load position -> item id
 	slots: { [number]: string },
 	driverUserId: number?,
 }

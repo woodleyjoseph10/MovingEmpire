@@ -10,9 +10,9 @@ return function(t: RunUnitTest.TestContext)
 
 	local context: Dialogue.Context = {
 		customerName = "Maya",
-		itemCount = 3,
 		destinationName = "Oak Street",
-		itemNoun = "box",
+		items = { { noun = "box", count = 3 } },
+		furniture = false,
 	}
 
 	t.test("talk introduces the job with the item count and destination", function()
@@ -21,12 +21,23 @@ return function(t: RunUnitTest.TestContext)
 			"I need 3 boxes moved to Oak Street. Please handle them with care!"
 		)
 		local crate = table.clone(context)
-		crate.itemCount = 1
-		crate.itemNoun = "crate"
+		crate.items = { { noun = "crate", count = 1 } }
 		expect.equal(
 			Dialogue.talk("Loading", crate),
 			"I need 1 crate moved to Oak Street. Please handle them with care!"
 		)
+	end)
+
+	t.test("furniture jobs list each piece and give the packing tip", function()
+		local home = table.clone(context)
+		home.items = { { noun = "sofa", count = 1 }, { noun = "armchair", count = 1 }, { noun = "box", count = 4 } }
+		home.furniture = true
+		expect.equal(
+			Dialogue.talk("Accepted", home),
+			"I need a sofa, an armchair and 4 boxes moved to Oak Street. Load the big pieces first, they take the most room!"
+		)
+		expect.equal(Dialogue.listItems({ { noun = "bookshelf", count = 2 } }, true), "2 bookshelves")
+		expect.equal(Dialogue.listItems({}, false), "a few things")
 	end)
 
 	t.test("reactions cover the move and stay quiet otherwise", function()

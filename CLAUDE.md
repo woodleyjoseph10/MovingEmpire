@@ -37,11 +37,12 @@ profile has loaded (`SpawnSystem`).
 - `ContractSystem` owns contracts. Clients can only accept an offer or abandon; every later state is
   derived on the server (`Shared.Logic.ContractLogic`), and payment happens once (`paid` flag) through
   `EconomySystem`. XP and stats go through `CompanySystem`.
-- `FurnitureSystem` (items, carrying welds), `CargoSystem` (truck slots), `VehicleSystem` (trucks, seat
+- `FurnitureSystem` (items, carrying welds), `CargoSystem` (truck cargo), `VehicleSystem` (trucks, seat
   access, network ownership, speed sanity checks), `PropertySystem` and `DeliverySystem` are driven by
-  `InteractionSystem`, the single `FurnitureAction` handler. Clients send ids and slot numbers only,
-  never positions.
-- New furniture types: one entry in `Shared.Config.Furniture` plus a template in `assets/Templates`.
+  `InteractionSystem`, the single `FurnitureAction` handler. Clients send ids only, never
+  positions or places in the truck.
+- New furniture types: one entry in `Shared.Config.Furniture` (built from `dimensions` plus an `AssetLibrary` mesh;
+  a template in `assets/Templates` is optional).
 
 ### City and imported assets
 
@@ -90,6 +91,17 @@ profile has loaded (`SpawnSystem`).
   `AssetLibrary.Equipment` over their template Root (`Furniture` config `mesh`).
 - House_01–06 are built by `tools/city/BuildJobHouses.luau` + `FurnishInteriors.luau`; the starter houses keep their
   original Zone and Driveway parts (`keep`).
+
+### Furniture moving (M6)
+
+- Truck cargo is a floor of 1-stud cells per truck (`Vehicles` `cargo`), packed by the pure `Shared.Logic.CargoLayout`;
+  the same packer decides whether a job may be accepted. Boxes stack, furniture does not. `cargo.maxStack` is the
+  measured roof height: re-measure it when a body or `scale` changes.
+- Loading and unloading happen only at the `Tailgate` attachment; the server picks where each item sits.
+- `Shared.Logic.Handling` decides how an item is held and how fast you walk (Dolly and Hand Truck).
+- `PropertySystem` hides the matching house decor (`ClaimedBy` attribute) and spawns the job's item in its place;
+  `release` shows it again.
+- NPC and pedestrian rigs are in the `JobNpcs` collision group: a Humanoid turns `CanCollide` back on by itself.
 
 ## Tests
 

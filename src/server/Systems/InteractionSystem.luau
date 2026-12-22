@@ -1,5 +1,6 @@
 --!strict
--- Handles the FurnitureAction remote: pick up, drop, load into and unload from a truck.
+-- Handles the FurnitureAction remote: pick up, drop, load into and unload from a truck (at its
+-- tailgate; CargoSystem decides where each item sits).
 -- Arguments arrive already shape-checked by Shared.Net.Schemas; here every request is checked
 -- against server state: the item/truck exists, belongs to the player's active contract, the
 -- player is close enough, and the item is in a state that allows the action.
@@ -9,11 +10,13 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
+local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
 local ContractSystem = require(script.Parent.ContractSystem)
 local DeliverySystem = require(script.Parent.DeliverySystem)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
+local Handling = require(ReplicatedStorage.Shared.Logic.Handling)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local Schemas = require(ReplicatedStorage.Shared.Net.Schemas)
@@ -24,7 +27,6 @@ local VehicleSystem = require(script.Parent.VehicleSystem)
 type Item = FurnitureSystem.Item
 
 -- How far in front of the player a dropped item lands, and how far down we look for ground.
-local DROP_FORWARD = 3
 local DROP_PROBE_UP = 3
 local DROP_PROBE_DOWN = 12
 
@@ -68,6 +70,18 @@ local function settleStack(contractId: string, removedAt: Vector3, height: numbe
 	end
 end
 
+-- Distance from a point to the nearest point of the item (big pieces are long).
+local function distanceToItem(position: Vector3, item: Item): number
+	local localPoint = item.root.CFrame:PointToObjectSpace(position)
+	local half = item.root.Size / 2
+	local nearest = Vector3.new(
+		math.clamp(localPoint.X, -half.X, half.X),
+		math.clamp(localPoint.Y, -half.Y, half.Y),
+		math.clamp(localPoint.Z, -half.Z, half.Z)
+	)
+	return (localPoint - nearest).Magnitude
+end
+
 local function pickUp(player: Player, itemId: string)
 	local contract = workingContract(player)
 	local item = FurnitureSystem.get(itemId)
@@ -84,13 +98,14 @@ local function pickUp(player: Player, itemId: string)
 	end
 	local root = rootOf(player)
 	local limit = Furniture.PICKUP_DISTANCE + Furniture.SERVER_DISTANCE_TOLERANCE
-	if root == nil or (root.Position - item.root.Position).Magnitude > limit then
+	if root == nil or distanceToItem(root.Position, item) > limit then
 		deny(player, "Get closer to pick that up.")
 		return
 	end
 	local below = item.restCFrame.Position
 	local wasAtProperty = item.state == "AtProperty"
-	local ok, err = FurnitureSystem.beginCarry(player, item)
+	local hold = Handling.hold(item.definition, BusinessSystem.getEquipment(player))
+	local ok, err = FurnitureSystem.beginCarry(player, item, hold)
 	if not ok then
 		deny(player, `Can't pick that up: {err}.`)
 		return
@@ -100,18 +115,8 @@ local function pickUp(player: Player, itemId: string)
 	end
 end
 
--- Offsets (studs, in the player's facing frame: X right, Z forward) tried in order when
--- putting an item down: straight ahead first, then beside and behind the player.
-local DROP_OFFSETS = {
-	Vector3.new(0, 0, DROP_FORWARD),
-	Vector3.new(0, 0, DROP_FORWARD - 1),
-	Vector3.new(DROP_FORWARD, 0, 0),
-	Vector3.new(-DROP_FORWARD, 0, 0),
-	Vector3.new(0, 0, -DROP_FORWARD),
-}
-
 -- Ground under `spot`, or nil if there is none or it is a truck or another item (no stacking,
--- and trucks are loaded through cargo slots only).
+-- and trucks are loaded at the tailgate only).
 local function groundAt(spot: Vector3, params: RaycastParams): Vector3?
 	local result = Workspace:Raycast(
 		spot + Vector3.new(0, DROP_PROBE_UP, 0),
@@ -152,7 +157,38 @@ local function overlapsOtherItem(item: Item, cframe: CFrame): boolean
 	return false
 end
 
--- Finds where a dropped item would rest: clear ground near the player.
+-- True if `item` resting at `cframe` would sit inside a wall, a piece of decor or a truck. Parts
+-- whose top is at the item's base (floors, rugs, lawns) do not count.
+local function blockedByWorld(item: Item, cframe: CFrame, character: Model?): boolean
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local exclude: { Instance } = { item.model }
+	local furniture = Workspace:FindFirstChild("Furniture")
+	if furniture then
+		table.insert(exclude, furniture)
+	end
+	for _, other in Players:GetPlayers() do
+		if other.Character then
+			table.insert(exclude, other.Character)
+		end
+	end
+	if character then
+		table.insert(exclude, character)
+	end
+	params.FilterDescendantsInstances = exclude
+	params.RespectCanCollide = true
+	params.MaxParts = 16
+	local base = cframe.Position.Y - item.definition.restHeight
+	local size = item.root.Size * Vector3.new(0.9, 1, 0.9) - Vector3.new(0, 0.3, 0)
+	for _, part in Workspace:GetPartBoundsInBox(cframe * CFrame.new(0, 0.15, 0), size, params) do
+		if part.Position.Y + part.Size.Y / 2 > base + 0.3 then
+			return true
+		end
+	end
+	return false
+end
+
+-- Finds where a dropped item would rest: where it is held first, then beside or behind the player.
 local function dropCFrame(player: Player, item: Item): CFrame?
 	local root = rootOf(player)
 	if root == nil then
@@ -166,6 +202,11 @@ local function dropCFrame(player: Player, item: Item): CFrame?
 	end
 	forward = forward.Unit
 	local right = forward:Cross(Vector3.yAxis)
+	-- Keep the item's carried heading (long pieces are carried lengthwise).
+	local _, yaw = item.root.CFrame:ToEulerAnglesYXZ()
+	local turn = CFrame.Angles(0, yaw, 0)
+	local size = item.definition.dimensions
+	local reach = math.max(size.X, size.Z) / 2 + 1.5
 
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -175,13 +216,19 @@ local function dropCFrame(player: Player, item: Item): CFrame?
 	end
 	params.FilterDescendantsInstances = exclude
 
-	for _, offset in DROP_OFFSETS do
-		local spot = root.Position + right * offset.X + forward * offset.Z
+	local held = item.root.Position
+	local spots = {
+		Vector3.new(held.X, root.Position.Y, held.Z),
+		root.Position + forward * (reach - 1),
+		root.Position + right * reach,
+		root.Position - right * reach,
+		root.Position - forward * reach,
+	}
+	for _, spot in spots do
 		local ground = groundAt(spot, params)
 		if ground then
-			local position = ground + Vector3.new(0, item.definition.restHeight, 0)
-			local cframe = CFrame.lookAt(position, position + forward)
-			if not overlapsOtherItem(item, cframe) then
+			local cframe = CFrame.new(ground + Vector3.new(0, item.definition.restHeight, 0)) * turn
+			if not overlapsOtherItem(item, cframe) and not blockedByWorld(item, cframe, character) then
 				return cframe
 			end
 		end
@@ -196,7 +243,7 @@ local function drop(player: Player)
 	end
 	local cframe = dropCFrame(player, item)
 	if cframe == nil then
-		deny(player, "You can't put that down here.")
+		deny(player, "No room to put that down here. Find a clear spot.")
 		return
 	end
 	local contract = ContractSystem.getById(item.contractId)
@@ -227,26 +274,30 @@ local function truckFor(player: Player, truckId: string): (VehicleSystem.Truck?,
 	return truck, contract
 end
 
-local function load(player: Player, truckId: string, slot: number)
+local function load(player: Player, truckId: string)
 	local truck = truckFor(player, truckId)
 	if truck == nil then
 		return
 	end
-	local result = CargoSystem.load(player, truck, slot)
+	local result = CargoSystem.load(player, truck)
 	if not result.ok then
 		deny(player, result.err)
 		return
 	end
-	result.value.unloadedAtDestination = false
+	local item = result.value.item
+	item.unloadedAtDestination = false
+	if result.value.rearranged then
+		NotificationSystem.notify(player, "Info", `The crew shuffled the load to fit the {item.definition.noun}.`)
+	end
 end
 
-local function unload(player: Player, truckId: string, slot: number)
+local function unload(player: Player, truckId: string)
 	local truck, contract = truckFor(player, truckId)
 	if truck == nil or contract == nil then
 		return
 	end
 	local atDestination = DeliverySystem.isTruckAtDestination(truck, contract.destination)
-	local result = CargoSystem.unload(player, truck, slot)
+	local result = CargoSystem.unload(player, truck, BusinessSystem.getEquipment(player))
 	if not result.ok then
 		deny(player, result.err)
 		return
@@ -260,9 +311,9 @@ local function onFurnitureAction(player: Player, args: Types.FurnitureActionArgs
 	elseif args.action == "Drop" then
 		drop(player)
 	elseif args.action == "Load" then
-		load(player, args.truckId, args.slot)
+		load(player, args.truckId)
 	elseif args.action == "Unload" then
-		unload(player, args.truckId, args.slot)
+		unload(player, args.truckId)
 	end
 end
 

@@ -2,10 +2,11 @@
 -- Tests for ReplicatedStorage.Shared.Logic.Business: purchase and unlock rules the server
 -- applies before spending money, and the shared catalogs they rely on.
 -- Contract: purchases need the level, the money and not already owning the thing; hires need
--- a free roster slot; jobs need the level, an open district and enough cargo slots.
+-- a free roster slot; jobs need the level, an open district and a truck the whole load packs into.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
+local CargoLayout = require(ReplicatedStorage.Shared.Logic.CargoLayout)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
@@ -87,25 +88,60 @@ return function(t: RunUnitTest.TestContext)
 		expect.falsy(Business.checkDistrictUnlock(4, 2500, { Commercial = true }, "Commercial").ok)
 	end)
 
-	-- Jobs need level, an open district and enough slots for every item at once.
+	local function facts(level: number, districts: { [string]: boolean }, vehicleId: string, extraStack: number?)
+		return {
+			level = level,
+			districts = districts,
+			cargo = Business.truckCargo(vehicleId, extraStack or 0),
+			truckName = vehicleId,
+		}
+	end
+
+	-- Jobs need level, an open district and a truck the whole load packs into.
 	t.test("contract gating", function()
+		local neighborhood = Contracts.get("NeighborhoodMove")
 		local family = Contracts.get("FamilyMove")
 		local shop = Contracts.get("ShopRelocation")
-		assert(family and shop, "templates exist")
-		expect.truthy(Business.checkContract({ level = 1, districts = {}, slots = 3 }, Contracts.STARTER).ok)
-		expect.falsy(Business.checkContract({ level = 2, districts = {}, slots = 6 }, family).ok)
-		expect.falsy(Business.checkContract({ level = 3, districts = {}, slots = 4 }, family).ok)
-		expect.truthy(Business.checkContract({ level = 3, districts = {}, slots = 5 }, family).ok)
-		expect.falsy(Business.checkContract({ level = 9, districts = {}, slots = 16 }, shop).ok)
-		expect.truthy(Business.checkContract({ level = 4, districts = { Commercial = true }, slots = 6 }, shop).ok)
+		local estate = Contracts.get("EstateMove")
+		assert(neighborhood and family and shop and estate, "templates exist")
+		expect.truthy(Business.checkContract(facts(1, {}, "StarterTruck"), Contracts.STARTER).ok)
+		-- A sofa, an armchair and 4 boxes overflow the starter bed but fit the van.
+		expect.falsy(Business.checkContract(facts(2, {}, "StarterTruck"), neighborhood).ok)
+		expect.truthy(Business.checkContract(facts(2, {}, "CityVan"), neighborhood).ok)
+		-- Level first, then the truck: a family home needs the Box Truck.
+		expect.falsy(Business.checkContract(facts(2, {}, "BoxTruck"), family).ok)
+		expect.falsy(Business.checkContract(facts(3, {}, "CityVan"), family).ok)
+		expect.truthy(Business.checkContract(facts(3, {}, "BoxTruck"), family).ok)
+		-- District gating still applies.
+		expect.falsy(Business.checkContract(facts(9, {}, "HeavyHauler"), shop).ok)
+		expect.truthy(Business.checkContract(facts(4, { Commercial = true }, "BoxTruck"), shop).ok)
+		-- The estate takes the Heavy Hauler.
+		local premium = { PremiumEstates = true }
+		expect.falsy(Business.checkContract(facts(12, premium, "LargeMover", 2), estate).ok)
+		expect.truthy(Business.checkContract(facts(12, premium, "HeavyHauler"), estate).ok)
+		-- An unknown truck never qualifies.
+		expect.falsy(Business.checkContract(facts(1, {}, "Nope"), Contracts.STARTER).ok)
 	end)
 
-	-- Slots include company extras and are capped.
-	t.test("truck slots", function()
-		expect.equal(Business.truckSlots(Vehicles.STARTER_ID, 0), 3)
-		expect.equal(Business.truckSlots(Vehicles.STARTER_ID, 2), 5)
-		expect.equal(Business.truckSlots("HeavyHauler", 5), Vehicles.MAX_SLOTS)
-		expect.equal(Business.truckSlots("Nope", 2), 0)
+	-- Cargo floors come from the truck; upgrades only raise the box stack, capped.
+	t.test("truck cargo", function()
+		local starter = Business.truckCargo(Vehicles.STARTER_ID, 0)
+		assert(starter, "starter cargo")
+		expect.equal(starter.width, 6)
+		expect.equal(starter.length, 6)
+		expect.equal(starter.stack, 2)
+		local strapped = Business.truckCargo(Vehicles.STARTER_ID, 2)
+		assert(strapped, "strapped cargo")
+		expect.equal(strapped.stack, 3)
+		expect.equal(strapped.length, 6)
+		local hauler = Business.truckCargo("HeavyHauler", 50)
+		assert(hauler, "hauler cargo")
+		expect.equal(hauler.stack, 4)
+		expect.equal(Business.truckCargo("Nope", 2), nil)
+		-- The first upgrade is worth buying whatever the truck.
+		for _, vehicle in Vehicles.list() do
+			expect.truthy(vehicle.cargo.maxStack > vehicle.cargo.stack)
+		end
 	end)
 
 	-- Level 3 unlocks the Box Truck and Family Move; next unlock is found from level 1.
@@ -120,41 +156,41 @@ return function(t: RunUnitTest.TestContext)
 		end
 	end)
 
-	-- Catalog integrity: every template's district and items exist, every job fits the
-	-- biggest truck, and every item stack fits on a 5-spot site.
+	-- Catalog integrity: every template's district and items exist, every job packs into the
+	-- biggest truck, and the boxes fit stacked on a 5-spot site.
 	t.test("catalogs are consistent", function()
-		local biggest = 0
-		for _, vehicle in Vehicles.list() do
-			biggest = math.max(biggest, vehicle.cargoSlots)
-			expect.truthy(vehicle.cargoSlots <= Vehicles.MAX_SLOTS)
-		end
+		local biggest = Business.truckCargo("HeavyHauler", 0)
+		assert(biggest, "hauler cargo")
 		for _, template in Contracts.list() do
 			expect.truthy(Districts.get(template.district) ~= nil)
 			if template.destinationDistrict then
 				expect.truthy(Districts.get(template.destinationDistrict) ~= nil)
 			end
-			local count = 0
+			local boxes = 0
 			for _, item in template.items do
-				expect.truthy(Furniture.get(item.furnitureId) ~= nil)
-				count += item.count
+				local definition = Furniture.get(item.furnitureId)
+				expect.truthy(definition ~= nil)
+				if definition and definition.size == "Small" then
+					boxes += item.count
+				end
 			end
-			expect.truthy(count <= biggest)
-			expect.truthy(count <= 5 * Contracts.MAX_STACK)
+			expect.truthy(CargoLayout.fits(biggest, Business.contractItems(template)))
+			expect.truthy(boxes <= 5 * Contracts.MAX_STACK)
 		end
 	end)
 
-	-- Every job tier can be reached: some truck bought by its level has enough slots
-	-- (counting Cargo Straps, available from level 4).
+	-- Every job tier can be reached: some truck unlocked by its level packs the whole load
+	-- (without any cargo upgrade).
 	t.test("every job is reachable at its level", function()
 		for _, template in Contracts.list() do
-			local count = 0
-			for _, item in template.items do
-				count += item.count
-			end
-			local extras = if template.requiredLevel >= 4 then 1 else 0
 			local fits = false
 			for _, vehicle in Vehicles.list() do
-				if vehicle.requiredLevel <= template.requiredLevel and vehicle.cargoSlots + extras >= count then
+				local cargo = Business.truckCargo(vehicle.id, 0)
+				if
+					vehicle.requiredLevel <= template.requiredLevel
+					and cargo
+					and CargoLayout.fits(cargo, Business.contractItems(template))
+				then
 					fits = true
 				end
 			end

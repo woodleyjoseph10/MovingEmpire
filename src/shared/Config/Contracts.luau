@@ -3,9 +3,9 @@
 -- sites in its district); ContractSystem needs no change.
 --
 -- A template is offered to everyone but can only be accepted when the company has reached
--- requiredLevel, unlocked the template's district, and has a truck with at least as many
--- cargo slots as the job has items (all items travel in one trip).
--- Pay = basePay + payPerItem * items + payPerStud * pickup-to-drop-off distance, before
+-- requiredLevel, unlocked the template's district, and its selected truck can pack every item
+-- (all items travel in one trip; Shared.Logic.CargoLayout).
+-- Pay = basePay + payPerItem * (sum of item payWeights) + payPerStud * pickup-to-drop-off distance, before
 -- equipment and employee bonuses (Shared.Logic.ContractLogic / Bonuses).
 
 export type ContractItem = {
@@ -49,97 +49,121 @@ local STARTER: ContractTemplate = {
 	xp = 25,
 }
 
+local function n(furnitureId: string, count: number): ContractItem
+	return { furnitureId = furnitureId, count = count }
+end
+
 local TEMPLATES: { ContractTemplate } = {
 	STARTER,
 	{
 		id = "NeighborhoodMove",
 		title = "Neighborhood Move",
-		description = "3 boxes across town. Pays for the distance.",
+		description = "A living room: sofa, armchair and 4 boxes. Needs a van.",
 		order = 2,
 		tier = "Residential",
 		district = "Residential",
 		destinationDistrict = nil,
 		requiredLevel = 2,
-		items = { { furnitureId = "CardboardBox", count = 3 } },
+		items = { n("Sofa", 1), n("Armchair", 1), n("CardboardBox", 4) },
 		basePay = 200,
-		payPerItem = 50,
+		payPerItem = 45,
 		payPerStud = 0.4,
-		xp = 35,
+		xp = 45,
 	},
 	{
 		id = "FamilyMove",
 		title = "Family Move",
-		description = "A whole family home: 5 boxes. Needs a 5-slot truck.",
+		description = "A whole family home: sofa, bed, dresser, armchair and 6 boxes. Needs a Box Truck.",
 		order = 3,
 		tier = "Professional",
 		district = "Residential",
 		destinationDistrict = nil,
 		requiredLevel = 3,
-		items = { { furnitureId = "CardboardBox", count = 5 } },
+		items = { n("Bed", 1), n("Sofa", 1), n("Armchair", 1), n("Dresser", 1), n("CardboardBox", 6) },
 		basePay = 300,
-		payPerItem = 60,
+		payPerItem = 50,
 		payPerStud = 0.5,
-		xp = 60,
+		xp = 80,
 	},
 	{
 		id = "ShopRelocation",
 		title = "Shop Relocation",
-		description = "4 stock crates and 2 boxes from a storefront.",
+		description = "Stock crates, a desk, a bookshelf and a filing cabinet from a storefront.",
 		order = 4,
 		tier = "Commercial",
 		district = "Commercial",
 		destinationDistrict = nil,
 		requiredLevel = 4,
-		items = { { furnitureId = "OfficeCrate", count = 4 }, { furnitureId = "CardboardBox", count = 2 } },
+		items = {
+			n("Desk", 1),
+			n("Bookshelf", 1),
+			n("FilingCabinet", 1),
+			n("OfficeCrate", 4),
+			n("CardboardBox", 2),
+		},
 		basePay = 450,
-		payPerItem = 70,
+		payPerItem = 60,
 		payPerStud = 0.5,
-		xp = 90,
+		xp = 100,
 	},
 	{
 		id = "OfficeMove",
-		title = "Office Move",
-		description = "8 crates from an office tower to a new office.",
+		title = "Office Relocation",
+		description = "Desks, office chairs, filing cabinets and crates for a new office.",
 		order = 5,
 		tier = "Commercial",
 		district = "Downtown",
 		destinationDistrict = nil,
 		requiredLevel = 6,
-		items = { { furnitureId = "OfficeCrate", count = 8 } },
+		items = { n("Desk", 4), n("DiningChair", 4), n("FilingCabinet", 2), n("OfficeCrate", 6) },
 		basePay = 600,
-		payPerItem = 80,
+		payPerItem = 55,
 		payPerStud = 0.6,
-		xp = 140,
+		xp = 160,
 	},
 	{
 		id = "WarehouseHaul",
-		title = "Warehouse Haul",
-		description = "10 crates out of a warehouse. Needs a big truck.",
+		title = "Appliance Haul",
+		description = "Fridges, washers, stoves and crates out of a warehouse. Needs a Large Mover.",
 		order = 6,
 		tier = "Commercial",
 		district = "Industrial",
 		destinationDistrict = nil,
 		requiredLevel = 9,
-		items = { { furnitureId = "OfficeCrate", count = 6 }, { furnitureId = "CardboardBox", count = 4 } },
+		items = {
+			n("Refrigerator", 2),
+			n("WashingMachine", 2),
+			n("Stove", 2),
+			n("OfficeCrate", 8),
+			n("CardboardBox", 6),
+		},
 		basePay = 800,
-		payPerItem = 90,
+		payPerItem = 60,
 		payPerStud = 0.6,
-		xp = 210,
+		xp = 230,
 	},
 	{
 		id = "EstateMove",
 		title = "Estate Move",
-		description = "9 fragile boxes from a luxury home. Premium pay.",
+		description = "A luxury home, room by room: sofas, bed, wardrobe, dining set and fragile boxes. Needs the Heavy Hauler.",
 		order = 7,
 		tier = "Premium",
 		district = "PremiumEstates",
 		destinationDistrict = "Residential",
 		requiredLevel = 12,
-		items = { { furnitureId = "FragileBox", count = 6 }, { furnitureId = "CardboardBox", count = 3 } },
+		items = {
+			n("Sofa", 2),
+			n("Bed", 1),
+			n("Armchair", 2),
+			n("Wardrobe", 1),
+			n("DiningTable", 1),
+			n("DiningChair", 4),
+			n("FragileBox", 6),
+		},
 		basePay = 1200,
-		payPerItem = 140,
+		payPerItem = 90,
 		payPerStud = 0.8,
-		xp = 320,
+		xp = 360,
 	},
 }
 

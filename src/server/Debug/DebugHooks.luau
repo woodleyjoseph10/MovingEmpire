@@ -124,7 +124,7 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		end
 		local truck, err = VehicleSystem.spawnTruck(player, `debug-test-{os.clock()}`, District.getTruckSpawns(), {
 			vehicleId = definition.id,
-			slots = definition.cargoSlots,
+			cargo = { width = definition.cargo.width, length = definition.cargo.length, stack = definition.cargo.stack },
 			speedMultiplier = 1,
 		})
 		return if truck then { ok = true, truckId = truck.id } else { ok = false, err = err }

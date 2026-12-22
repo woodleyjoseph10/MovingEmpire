@@ -16,6 +16,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local BayOccupancy = require(script.Parent.Parent.Logic.BayOccupancy)
+local CargoLayout = require(ReplicatedStorage.Shared.Logic.CargoLayout)
 local Janitor = require(ReplicatedStorage.Shared.Util.Janitor)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
@@ -31,7 +32,11 @@ export type Truck = {
 	model: Model,
 	chassis: BasePart,
 	seat: VehicleSeat,
-	slots: { Attachment },
+	-- Cargo floor (cells) and its front-centre point on the bed; loaded items sit relative to it.
+	cargo: CargoLayout.Spec,
+	cargoOrigin: Attachment,
+	-- Just behind the rear of the cargo floor: where players load and unload.
+	tailgate: Attachment,
 	spawnPart: BasePart,
 	lastGoodCFrame: CFrame,
 	-- While os.clock() is below this, the server holds the truck after a reset.
@@ -54,11 +59,8 @@ local SKID_DIAMETER = 1.2
 local SKID_DROP = 0.15
 local SKID_INSET_X = 0.65
 local SKID_INSET_Z = 0.8
--- Generated cargo grid for trucks whose template lacks enough Slot attachments, in the
--- template's own (unscaled) coordinates: 2 columns x 5 rows on the bed, then a second layer.
-local GRID_COLUMNS = { -1.4, 1.4 }
-local GRID_ROWS = { -2.6, 0, 2.6, 5.2, 7.8 }
-local GRID_LAYERS = { 2.5, 4.55 }
+-- Top of the template's bed (Frame) above the chassis centre, before scaling.
+local CARGO_FLOOR_Y = 1.5
 
 local trucks: { [string]: Truck } = {}
 local occupiedSpawns: { [BasePart]: string } = {}
@@ -222,52 +224,20 @@ local function addSkids(model: Model, chassis: BasePart)
 	end
 end
 
--- Cargo slot attachments on the chassis: the template's Slot1..N when it has enough,
--- otherwise a generated grid (template slots are replaced so indices stay contiguous).
-local function buildSlots(chassis: BasePart, count: number): { Attachment }?
-	local slots: { Attachment } = {}
-	local fromTemplate = true
-	for index = 1, count do
-		local slot = chassis:FindFirstChild(`Slot{index}`)
-		if slot == nil or not slot:IsA("Attachment") then
-			fromTemplate = false
-			break
-		end
-		table.insert(slots, slot)
-	end
-	if not fromTemplate then
-		table.clear(slots)
-		for _, child in chassis:GetChildren() do
-			if child:IsA("Attachment") and string.match(child.Name, "^Slot%d+$") then
-				child:Destroy()
-			end
-		end
-		local index = 0
-		for _, y in GRID_LAYERS do
-			for _, z in GRID_ROWS do
-				for _, x in GRID_COLUMNS do
-					index += 1
-					if index > count then
-						break
-					end
-					local slot = Instance.new("Attachment")
-					slot.Name = `Slot{index}`
-					-- Slot positions are relative to the chassis centre (template chassis y = 0.6).
-					slot.Position = Vector3.new(x, y, z)
-					slot.Parent = chassis
-					table.insert(slots, slot)
-				end
-			end
-		end
-		if #slots < count then
-			return nil
-		end
-	end
-	for index, slot in slots do
-		slot:SetAttribute("SlotIndex", index)
-		slot:SetAttribute("ItemId", "")
-	end
-	return slots
+-- The cargo origin (front centre of the cargo floor) and tailgate attachments, placed in the
+-- template's unscaled coordinates so model:ScaleTo moves them with the truck.
+local function buildCargoPoints(chassis: BasePart, definition: Vehicles.VehicleDefinition): (Attachment, Attachment)
+	local scale = definition.scale
+	local cargo = definition.cargo
+	local origin = Instance.new("Attachment")
+	origin.Name = "CargoOrigin"
+	origin.Position = Vector3.new(0, CARGO_FLOOR_Y, cargo.front / scale)
+	origin.Parent = chassis
+	local tailgate = Instance.new("Attachment")
+	tailgate.Name = "Tailgate"
+	tailgate.Position = Vector3.new(0, CARGO_FLOOR_Y + 1, (cargo.front + cargo.length + 1.5) / scale)
+	tailgate.Parent = chassis
+	return origin, tailgate
 end
 
 -- Welds every part to the chassis and adds the drive constraints (server targets = 0).
@@ -356,8 +326,8 @@ end
 
 export type SpawnOptions = {
 	vehicleId: string,
-	-- Total cargo slots (the definition's plus company extras), at most Vehicles.MAX_SLOTS.
-	slots: number,
+	-- Cargo floor with the company's stacking upgrades (Shared.Logic.Business.truckCargo).
+	cargo: CargoLayout.Spec,
 	speedMultiplier: number,
 }
 
@@ -372,7 +342,6 @@ function VehicleSystem.spawnTruck(
 	if definition == nil then
 		return nil, `no vehicle definition {options.vehicleId}`
 	end
-	local slotCount = math.clamp(math.floor(options.slots), 1, Vehicles.MAX_SLOTS)
 	local speedMultiplier = math.clamp(options.speedMultiplier, 1, 2)
 	-- A bay needs no active truck assigned to it AND nothing physically parked in it (another
 	-- player's truck can be left in a bay whose own truck is gone). Characters never block.
@@ -404,11 +373,12 @@ function VehicleSystem.spawnTruck(
 		model:Destroy()
 		return nil, "truck template needs a Chassis part and a VehicleSeat"
 	end
-	local slots = buildSlots(chassis, slotCount)
-	if slots == nil then
-		model:Destroy()
-		return nil, `truck template cannot hold {slotCount} cargo slots`
+	for _, child in chassis:GetChildren() do
+		if child:IsA("Attachment") and string.match(child.Name, "^Slot%d+$") then
+			child:Destroy()
+		end
 	end
+	local cargoOrigin, tailgate = buildCargoPoints(chassis, definition)
 
 	local id = HttpService:GenerateGUID(false)
 	model.Name = `Truck_{owner.Name}`
@@ -443,7 +413,9 @@ function VehicleSystem.spawnTruck(
 		model = model,
 		chassis = chassis,
 		seat = seat,
-		slots = slots,
+		cargo = options.cargo,
+		cargoOrigin = cargoOrigin,
+		tailgate = tailgate,
 		spawnPart = spawnPart,
 		lastGoodCFrame = chassis.CFrame,
 		heldUntil = 0,

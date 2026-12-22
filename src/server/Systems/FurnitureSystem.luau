@@ -5,7 +5,8 @@
 --
 -- Physics policy:
 --   resting (AtProperty/Dropped/Delivered): anchored, collidable
---   Carried: welded to the carrier's root part, non-collidable, massless
+--   Carried: welded to the carrier's root part, non-collidable, massless (a dolly or hand truck
+--            prop is welded under/behind it when the company's tool is used)
 --   Loaded: welded to the truck chassis, collidable, massless
 
 local HttpService = game:GetService("HttpService")
@@ -15,6 +16,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Handling = require(ReplicatedStorage.Shared.Logic.Handling)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
@@ -39,7 +41,13 @@ export type Item = {
 	unloadedAtDestination: boolean,
 	weld: WeldConstraint?,
 	carryConnection: RBXScriptConnection?,
+	-- Dolly / hand truck model shown while the item is rolled.
+	toolProp: BasePart?,
 }
+
+-- AssetLibrary groups searched for item meshes, in order.
+local MESH_GROUPS = { "Furniture", "Equipment", "BuildingParts" }
+local TOOL_MESHES: { [string]: string } = { Dolly = "ME_FurnitureDolly", HandTruck = "ME_HandTruck" }
 
 local items: { [string]: Item } = {}
 local carrying: { [Player]: Item } = {}
@@ -84,6 +92,26 @@ local function removeWeld(item: Item)
 		weld:Destroy()
 		item.weld = nil
 	end
+	local prop = item.toolProp
+	if prop then
+		prop:Destroy()
+		item.toolProp = nil
+	end
+end
+
+local function findMesh(name: string): BasePart?
+	local library = ServerStorage:FindFirstChild("AssetLibrary")
+	if library == nil then
+		return nil
+	end
+	for _, groupName in MESH_GROUPS do
+		local group = library:FindFirstChild(groupName)
+		local source = group and group:FindFirstChild(name)
+		if source and source:IsA("BasePart") then
+			return source
+		end
+	end
+	return nil
 end
 
 local function rootPartOf(player: Player): BasePart?
@@ -125,18 +153,32 @@ function FurnitureSystem.forContract(contractId: string): { Item }
 	return result
 end
 
+-- True when a and b have their long horizontal side on different axes (one is long on X, the
+-- other on Z), so one must be turned 90 degrees to line up with the other.
+function FurnitureSystem.isTurned(a: Vector3, b: Vector3): boolean
+	if math.abs(a.X - a.Z) < 0.1 or math.abs(b.X - b.Z) < 0.1 then
+		return false
+	end
+	return (a.X > a.Z) ~= (b.X > b.Z)
+end
+
 -- Welds the definition's mesh over the root and hides the root; without the mesh the template shows.
 local function attachMesh(model: Model, root: BasePart, meshName: string?)
-	local library = ServerStorage:FindFirstChild("AssetLibrary")
-	local equipment = library and library:FindFirstChild("Equipment")
-	local source = if meshName and equipment then equipment:FindFirstChild(meshName) else nil
-	if source == nil or not source:IsA("BasePart") then
+	local source = if meshName then findMesh(meshName) else nil
+	if source == nil then
 		return
 	end
 	local mesh = source:Clone()
 	mesh.Name = "Mesh"
-	mesh.Size = root.Size
-	mesh.CFrame = root.CFrame
+	local size = root.Size
+	if FurnitureSystem.isTurned(source.Size, size) then
+		-- The mesh's long side runs the other way: turn it a quarter so it fills the item.
+		mesh.Size = Vector3.new(size.Z, size.Y, size.X)
+		mesh.CFrame = root.CFrame * CFrame.Angles(0, math.pi / 2, 0)
+	else
+		mesh.Size = size
+		mesh.CFrame = root.CFrame
+	end
 	mesh.Anchored = root.Anchored
 	mesh.Massless = true
 	mesh.CanCollide = false
@@ -154,14 +196,28 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 		warn(`[FurnitureSystem] unknown furniture '{furnitureId}'`)
 		return nil
 	end
-	local templates = ServerStorage:FindFirstChild("Templates")
-	local template = templates and templates:FindFirstChild(definition.template)
-	if template == nil or not template:IsA("Model") then
-		warn(`[FurnitureSystem] missing template ServerStorage.Templates.{definition.template}`)
-		return nil
+	local model: Model
+	local templateName = definition.template
+	if templateName then
+		local templates = ServerStorage:FindFirstChild("Templates")
+		local template = templates and templates:FindFirstChild(templateName)
+		if template == nil or not template:IsA("Model") then
+			warn(`[FurnitureSystem] missing template ServerStorage.Templates.{templateName}`)
+			return nil
+		end
+		model = template:Clone()
+	else
+		model = Instance.new("Model")
+		local block = Instance.new("Part")
+		block.Name = "Root"
+		block.Size = definition.dimensions
+		block.Color = definition.color or Color3.fromRGB(170, 140, 110)
+		block.Material = Enum.Material.SmoothPlastic
+		block.TopSurface = Enum.SurfaceType.Smooth
+		block.BottomSurface = Enum.SurfaceType.Smooth
+		block.Parent = model
+		model.PrimaryPart = block
 	end
-
-	local model = template:Clone()
 	local named = model:FindFirstChild("Root")
 	local root = model.PrimaryPart or (if named and named:IsA("BasePart") then named else nil)
 	if root == nil then
@@ -187,6 +243,8 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 	model:SetAttribute("OwnerUserId", ownerUserId)
 	model:SetAttribute("ContractId", contractId)
 	model:SetAttribute("DisplayName", definition.displayName)
+	model:SetAttribute("FurnitureId", definition.id)
+	model:SetAttribute("Size", definition.size)
 
 	local item: Item = {
 		id = id,
@@ -203,6 +261,7 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 		unloadedAtDestination = false,
 		weld = nil,
 		carryConnection = nil,
+		toolProp = nil,
 	}
 	setPhysics(item, true, true, false)
 	model:PivotTo(cframe)
@@ -222,7 +281,7 @@ function FurnitureSystem.restAt(item: Item, cframe: CFrame, state: ItemState)
 	setState(item, state)
 end
 
--- Welds the item to `part` at `cframe` (world space), e.g. a truck cargo slot.
+-- Welds the item to `part` at `cframe` (world space), e.g. a place on a truck's cargo floor.
 function FurnitureSystem.attachTo(item: Item, part: BasePart, cframe: CFrame, state: ItemState)
 	removeWeld(item)
 	setPhysics(item, true, true, true)
@@ -248,6 +307,7 @@ function FurnitureSystem.endCarry(player: Player): Item?
 	end
 	carrying[player] = nil
 	player:SetAttribute("CarryingItemId", nil)
+	player:SetAttribute("CarryTool", nil)
 	item.holder = nil
 	if item.carryConnection then
 		item.carryConnection:Disconnect()
@@ -257,9 +317,45 @@ function FurnitureSystem.endCarry(player: Player): Item?
 	return item
 end
 
--- Attaches the item to the player's character. Callers validate ownership and distance;
--- this only checks that carrying is physically possible.
-function FurnitureSystem.beginCarry(player: Player, item: Item): (boolean, string?)
+-- Welds the tool's mesh under (dolly) or behind (hand truck) the carried item.
+local function addToolProp(item: Item, tool: string, carrier: BasePart)
+	local meshName = TOOL_MESHES[tool]
+	local source = if meshName then findMesh(meshName) else nil
+	if source == nil then
+		return
+	end
+	local prop = source:Clone()
+	prop.Name = "CarryTool"
+	prop.Anchored = false
+	prop.CanCollide = false
+	prop.CanQuery = false
+	prop.CanTouch = false
+	prop.Massless = true
+	local rootCFrame = item.root.CFrame
+	local size = item.definition.dimensions
+	if tool == "Dolly" then
+		prop.Size = Vector3.new(math.max(size.X * 0.8, 1.5), source.Size.Y, math.max(size.Z * 0.6, 1.2))
+		prop.CFrame = rootCFrame * CFrame.new(0, -size.Y / 2 - source.Size.Y / 2, 0)
+	else
+		-- Upright frame between the carrier and the item, tilted back toward the carrier.
+		local look = carrier.CFrame.LookVector
+		local flat = Vector3.new(look.X, 0, look.Z).Unit
+		local base = rootCFrame.Position - flat * (math.min(size.X, size.Z) / 2 + 0.6)
+		prop.Size = Vector3.new(source.Size.X, math.max(size.Y * 0.9, source.Size.Y), source.Size.Z)
+		local position = Vector3.new(base.X, rootCFrame.Position.Y, base.Z)
+		prop.CFrame = CFrame.lookAt(position, position + flat) * CFrame.Angles(math.rad(-12), math.pi, 0)
+	end
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = item.root
+	weld.Part1 = prop
+	weld.Parent = prop
+	prop.Parent = item.model
+	item.toolProp = prop
+end
+
+-- Attaches the item to the player's character, held as `hold` says (Shared.Logic.Handling).
+-- Callers validate ownership and distance; this only checks that carrying is physically possible.
+function FurnitureSystem.beginCarry(player: Player, item: Item, hold: Handling.Hold): (boolean, string?)
 	if carrying[player] then
 		return false, "already carrying something"
 	end
@@ -278,13 +374,18 @@ function FurnitureSystem.beginCarry(player: Player, item: Item): (boolean, strin
 
 	removeWeld(item)
 	setPhysics(item, true, false, true)
-	item.model:PivotTo(root.CFrame * item.definition.carryOffset)
+	item.model:PivotTo(root.CFrame * hold.offset)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = root
 	weld.Part1 = item.root
 	weld.Parent = item.root
 	item.weld = weld
+	local tool = hold.tool
+	if tool then
+		addToolProp(item, tool, root)
+	end
 	setPhysics(item, false, false, true)
+	player:SetAttribute("CarryTool", tool)
 
 	item.holder = player
 	item.moved = true

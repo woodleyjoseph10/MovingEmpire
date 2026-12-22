@@ -63,7 +63,7 @@ Ready to build your moving empire? Press Play and take your first job!
 ## Feature list (for the store page, social posts and thumbnails)
 
 - **Moving jobs:** accept a job, see the house and the payout, finish it for cash and XP. Abandon a job any time.
-- **Box moving:** pick up boxes, carry them, load them into numbered cargo slots, unload them at the drop-off.
+- **Box moving:** pick up boxes and furniture, carry or roll them to the back of your truck, unload them at the drop-off. (Furniture is M6: list it only once that version is published.)
 - **Truck driving:** your own company truck spawns at the depot for every job. Arcade driving, plus a guide marker to your next stop.
 - **Company progression:** company XP and levels, with money and level on the HUD. Progress saves between sessions.
 - **Locations:** four pickup houses (Maple, Birch, Cedar, Elm) and one delivery address (Oak Street Home).

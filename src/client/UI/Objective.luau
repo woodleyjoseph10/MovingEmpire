@@ -73,6 +73,14 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 			)
 		elseif context.driving then
 			return make("Park on the drop-off pad and get out.", "destination", `Stop, then {keys.exit}.`, 5)
+		elseif view.loaded == 0 then
+			-- The truck is empty but the job is not done: something was put down off the pad.
+			return make(
+				"Move the items you put down onto the drop-off pad.",
+				"destination",
+				`Walk up to an item off the pad and {keys.interact}.`,
+				5
+			)
 		end
 		return make("Unload an item from your truck.", "truck", `Walk to the back of the truck and {keys.interact}.`, 5)
 	end
@@ -96,14 +104,14 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 		return make(
 			"Load it into your truck.",
 			"truck",
-			`Walk to the back of the truck and {keys.interact} at a cargo slot.`,
+			`Walk to the back of the truck and {keys.interact}. The crew packs it in.`,
 			3
 		)
 	end
 	return make(
-		`Pick up an item at {view.propertyName}.`,
+		`Pick up the furniture and boxes at {view.propertyName}.`,
 		"property",
-		`Walk up to a glowing item and {keys.interact}.`,
+		`Walk up to a glowing item and {keys.interact}. Load big pieces first.`,
 		3
 	)
 end

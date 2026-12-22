@@ -4,7 +4,9 @@
 --   xpBonus          share added to contract XP
 --   carrySpeedBonus  share added to walking speed while carrying an item
 --   truckSpeedBonus  share added to truck top speed and acceleration
---   extraSlots       cargo slots added to every truck
+--   extraStack       boxes stack this many layers higher, up to the truck's roof (Vehicles `cargo.maxStack`)
+-- The Dolly and Hand Truck are also tools: owning one lets you roll the furniture that names it
+-- (Shared.Config.Furniture `tool`) at nearly full speed instead of carrying it slowly.
 -- Bonuses from equipment and employees add up (Shared.Logic.Bonuses).
 
 export type Effect = {
@@ -12,7 +14,7 @@ export type Effect = {
 	xpBonus: number?,
 	carrySpeedBonus: number?,
 	truckSpeedBonus: number?,
-	extraSlots: number?,
+	extraStack: number?,
 }
 
 export type EquipmentDefinition = {
@@ -29,7 +31,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	Dolly = {
 		id = "Dolly",
 		displayName = "Furniture Dolly",
-		description = "Walk 15% faster while carrying.",
+		description = "Roll sofas, beds, dressers and tables at nearly full speed. +15% carry speed.",
 		order = 1,
 		price = 400,
 		requiredLevel = 1,
@@ -47,7 +49,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	HandTruck = {
 		id = "HandTruck",
 		displayName = "Hand Truck",
-		description = "Walk 20% faster while carrying.",
+		description = "Wheel fridges, washers, stoves and cabinets at nearly full speed. +20% carry speed.",
 		order = 3,
 		price = 1600,
 		requiredLevel = 3,
@@ -56,11 +58,11 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	CargoStraps = {
 		id = "CargoStraps",
 		displayName = "Cargo Straps",
-		description = "+1 cargo slot on every truck.",
+		description = "Strap boxes one layer higher in every truck.",
 		order = 4,
 		price = 2500,
 		requiredLevel = 4,
-		effect = { extraSlots = 1 },
+		effect = { extraStack = 1 },
 	},
 	RouteGps = {
 		id = "RouteGps",
@@ -83,11 +85,11 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	CargoOrganizer = {
 		id = "CargoOrganizer",
 		displayName = "Cargo Organizer",
-		description = "+1 more cargo slot on every truck.",
+		description = "Everything sorted and easy to unpack: +10% contract pay.",
 		order = 7,
 		price = 8000,
 		requiredLevel = 8,
-		effect = { extraSlots = 1 },
+		effect = { payoutBonus = 0.10 },
 	},
 	PremiumPadding = {
 		id = "PremiumPadding",

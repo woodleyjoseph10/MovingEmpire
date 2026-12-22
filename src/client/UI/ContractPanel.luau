@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Widgets)
 
@@ -36,12 +37,10 @@ local FONTS = Widgets.FONTS
 
 local ContractPanel = {}
 
--- Cargo icons per furniture id (style guide icon set).
-local CARGO_ICONS: { [string]: string } = {
-	CardboardBox = "📦",
-	OfficeCrate = "🗄️",
-	FragileBox = "🥚",
-}
+local function iconOf(furnitureId: string): string
+	local definition = Furniture.get(furnitureId)
+	return if definition then definition.icon else "📦"
+end
 
 local TIER_COLORS: { [string]: Color3 } = {
 	Residential = Color3.fromRGB(90, 200, 120),
@@ -50,7 +49,7 @@ local TIER_COLORS: { [string]: Color3 } = {
 	Premium = Color3.fromRGB(200, 120, 255),
 }
 
--- Difficulty 1..5 from the cargo: more items is harder, fragile items add one.
+-- Difficulty 1..5 from the cargo: more (and heavier) pieces are harder, fragile items add one.
 function ContractPanel.difficulty(templateId: string): number
 	local template = Contracts.get(templateId)
 	if template == nil then
@@ -58,14 +57,15 @@ function ContractPanel.difficulty(templateId: string): number
 	end
 	local items, fragile = 0, false
 	for _, item in template.items do
-		items += item.count
+		local definition = Furniture.get(item.furnitureId)
+		items += item.count * (if definition then definition.payWeight else 1)
 		fragile = fragile or item.furnitureId == "FragileBox"
 	end
-	local stars = if items <= 3 then 1 elseif items <= 5 then 2 elseif items <= 8 then 3 else 4
+	local stars = if items <= 3 then 1 elseif items <= 11 then 2 elseif items <= 20 then 3 else 4
 	return math.min(stars + (if fragile then 1 else 0), 5)
 end
 
--- "📦 ×3  🗄️ ×4" for the job's cargo.
+-- "🛋️ ×1  📦 ×4" for the job's cargo.
 function ContractPanel.cargoText(templateId: string): string
 	local template = Contracts.get(templateId)
 	if template == nil then
@@ -73,9 +73,24 @@ function ContractPanel.cargoText(templateId: string): string
 	end
 	local parts: { string } = {}
 	for _, item in template.items do
-		table.insert(parts, `{CARGO_ICONS[item.furnitureId] or "📦"} ×{item.count}`)
+		table.insert(parts, `{iconOf(item.furnitureId)} ×{item.count}`)
 	end
 	return table.concat(parts, "  ")
+end
+
+-- One line per furniture type of the active job: "🛋️ Sofa 1/1 ✔  📦 Cardboard Box 2/4".
+-- Counts are loaded (before the drive) or delivered (while unloading).
+function ContractPanel.checklistText(view: Types.ContractView): string
+	local unloading = view.state == "Unloading" or view.state == "Completed"
+	local parts: { string } = {}
+	for _, line in view.cargo do
+		local definition = Furniture.get(line.furnitureId)
+		local done = if unloading then line.delivered else line.loaded + line.delivered
+		local name = if definition then definition.displayName else line.furnitureId
+		local mark = if done >= line.total then " ✔" else ""
+		table.insert(parts, `{iconOf(line.furnitureId)} {name} {done}/{line.total}{mark}`)
+	end
+	return table.concat(parts, "\n")
 end
 
 function ContractPanel.stars(count: number): string

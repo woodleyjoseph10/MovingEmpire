@@ -1,7 +1,8 @@
 --!strict
 -- Tests for the M1 remote parsers in ReplicatedStorage.Shared.Net.Schemas:
 -- ContractAction and FurnitureAction. Contract: each action accepts exactly its own fields
--- with the right types; ids are bounded strings; slots are whole numbers 1..16.
+-- with the right types; ids are bounded strings. Load/Unload name only the truck: where an item
+-- goes in the truck is the server's choice, so a slot field is refused.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
@@ -55,25 +56,26 @@ return function(t: RunUnitTest.TestContext)
 	end)
 
 	t.test("load and unload", function()
-		expect.truthy(Schemas.FurnitureAction({ action = "Load", truckId = GUID, slot = 1 }).ok)
-		expect.truthy(Schemas.FurnitureAction({ action = "Unload", truckId = GUID, slot = 3 }).ok)
+		expect.truthy(Schemas.FurnitureAction({ action = "Load", truckId = GUID }).ok)
+		expect.truthy(Schemas.FurnitureAction({ action = "Unload", truckId = GUID }).ok)
 	end)
 
 	-- Positions are decided by the server; any extra field is refused.
 	t.test("client positions rejected", function()
 		furnitureRejects({ action = "Drop", position = Vector3.zero })
 		furnitureRejects({ action = "PickUp", itemId = GUID, cframe = CFrame.identity })
-		furnitureRejects({ action = "Load", truckId = GUID, slot = 1, itemId = GUID })
+		furnitureRejects({ action = "Load", truckId = GUID, itemId = GUID })
 	end)
 
-	t.test("bad slots rejected", function()
-		furnitureRejects({ action = "Load", truckId = GUID, slot = 0 })
-		furnitureRejects({ action = "Load", truckId = GUID, slot = 1.5 })
-		furnitureRejects({ action = "Load", truckId = GUID, slot = 17 })
-		furnitureRejects({ action = "Load", truckId = GUID, slot = 0 / 0 })
-		furnitureRejects({ action = "Load", truckId = GUID, slot = math.huge })
+	t.test("slots and bad truck ids rejected", function()
+		furnitureRejects({ action = "Load", truckId = GUID, slot = 1 })
+		furnitureRejects({ action = "Unload", truckId = GUID, slot = 3 })
 		furnitureRejects({ action = "Load", truckId = GUID, slot = "1" })
-		furnitureRejects({ action = "Unload", truckId = GUID })
+		furnitureRejects({ action = "Load" })
+		furnitureRejects({ action = "Unload" })
+		furnitureRejects({ action = "Unload", truckId = "" })
+		furnitureRejects({ action = "Load", truckId = 5 })
+		furnitureRejects({ action = "Load", truckId = string.rep("a", 65) })
 	end)
 
 	t.test("bad furniture shapes rejected", function()

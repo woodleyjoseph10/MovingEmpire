@@ -98,8 +98,8 @@ local function bonusSummary(bonuses: Bonuses.Totals): string
 	if bonuses.truckSpeedBonus > 0 then
 		table.insert(parts, `Truck speed {Widgets.percent(bonuses.truckSpeedBonus)}`)
 	end
-	if bonuses.extraSlots > 0 then
-		table.insert(parts, `+{bonuses.extraSlots} cargo slot{if bonuses.extraSlots > 1 then "s" else ""}`)
+	if bonuses.extraStack > 0 then
+		table.insert(parts, `Boxes stack +{bonuses.extraStack}`)
 	end
 	return if #parts > 0 then table.concat(parts, " · ") else "None yet: buy equipment and hire a crew."
 end
@@ -118,8 +118,8 @@ local function effectText(effect: Equipment.Effect, times: number): string
 	if effect.truckSpeedBonus then
 		table.insert(parts, `Truck speed {Widgets.percent(effect.truckSpeedBonus * times)}`)
 	end
-	if effect.extraSlots then
-		table.insert(parts, `+{effect.extraSlots * times} cargo slot`)
+	if effect.extraStack then
+		table.insert(parts, `Boxes stack +{effect.extraStack * times}`)
 	end
 	return table.concat(parts, " · ")
 end
@@ -173,10 +173,10 @@ local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateV
 
 	local ops = Widgets.card(content, 5)
 	local truck = Vehicles.get(business.selectedVehicle)
-	local slots = Business.truckSlots(business.selectedVehicle, business.bonuses.extraSlots)
+	local cargo = Business.truckCargo(business.selectedVehicle, business.bonuses.extraStack)
 	line(
 		ops,
-		`Next job's truck: {if truck then truck.displayName else "?"} ({slots} cargo slots)`,
+		`Next job's truck: {if truck then truck.displayName else "?"} ({if cargo then Business.cargoText(cargo) else "?"})`,
 		1,
 		15,
 		COLORS.text,
@@ -194,7 +194,7 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 	local business = state.business
 	local owned = toSet(business.ownedVehicles)
 	heading(content, "Fleet", 1)
-	line(content, "Pick the truck for your next job. Bigger jobs need more cargo slots.", 2)
+	line(content, "Pick the truck for your next job. Furniture jobs need room: bigger trucks fit more.", 2)
 	for index, vehicle in Vehicles.list() do
 		local isOwned = owned[vehicle.id] == true
 		local locked = state.company.level < vehicle.requiredLevel
@@ -202,10 +202,10 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		card.Name = vehicle.id
 		line(card, vehicle.displayName, 1, 17, if locked then COLORS.muted else COLORS.text, true)
 		line(card, vehicle.description, 2)
-		local slots = Business.truckSlots(vehicle.id, business.bonuses.extraSlots)
+		local cargo = Business.truckCargo(vehicle.id, business.bonuses.extraStack)
 		line(
 			card,
-			`Cargo {slots} · Top speed {vehicle.maxSpeed} · Acceleration {vehicle.acceleration} · Brakes {vehicle.braking} · Turning radius {vehicle.turnRadius}`,
+			`Cargo {if cargo then Business.cargoText(cargo) else "?"} · Top speed {vehicle.maxSpeed} · Acceleration {vehicle.acceleration} · Brakes {vehicle.braking} · Turning radius {vehicle.turnRadius}`,
 			3,
 			13,
 			COLORS.gold

@@ -26,6 +26,8 @@ return function(t: RunUnitTest.TestContext)
 			loaded = loaded,
 			delivered = 0,
 			carrying = false,
+			cargo = { { furnitureId = "CardboardBox", total = 3, loaded = loaded, delivered = 0 } },
+			cargoUsed = 0,
 			propertyName = "Maple House",
 			propertyPosition = Vector3.zero,
 			destinationName = "New Home",
@@ -56,6 +58,15 @@ return function(t: RunUnitTest.TestContext)
 		local o =
 			Objective.describe(view("InTransit", 3), { carrying = false, driving = true, truckNearProperty = false })
 		expect.equal(o.target, "destination")
+	end)
+
+	t.test("unloading: from the truck, then anything left off the pad", function()
+		local some =
+			Objective.describe(view("Unloading", 2), { carrying = false, driving = false, truckNearProperty = false })
+		expect.equal(some.target, "truck")
+		local none =
+			Objective.describe(view("Unloading", 0), { carrying = false, driving = false, truckNearProperty = false })
+		expect.equal(none.target, "destination")
 	end)
 
 	t.test("completed has no target", function()

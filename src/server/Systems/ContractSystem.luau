@@ -34,6 +34,7 @@ local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local StateSyncSystem = require(script.Parent.StateSyncSystem)
 local Types = require(ReplicatedStorage.Shared.Types)
 local VehicleSystem = require(script.Parent.VehicleSystem)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Zones = require(ServerScriptService.Server.Logic.Zones)
 
 type ContractState = ContractLogic.ContractState
@@ -136,10 +137,13 @@ local function contractFacts(player: Player): Business.ContractFacts
 	local data = PlayerDataSystem.getData(player)
 	local level = if data then Progression.levelFor(data.company.totalXp) else 1
 	local bonuses = BusinessSystem.getBonuses(player)
+	local vehicleId = BusinessSystem.getSelectedVehicle(player)
+	local vehicle = Vehicles.get(vehicleId)
 	return {
 		level = level,
 		districts = BusinessSystem.getOpenDistricts(player),
-		slots = Business.truckSlots(BusinessSystem.getSelectedVehicle(player), bonuses.extraSlots),
+		cargo = Business.truckCargo(vehicleId, bonuses.extraStack),
+		truckName = if vehicle then vehicle.displayName else "truck",
 	}
 end
 
@@ -156,6 +160,32 @@ local function countItems(contract: Contract): (number, number, number)
 		end
 	end
 	return collected, loaded, delivered
+end
+
+-- Required cargo per furniture type (job order) with how many are loaded and delivered.
+local function cargoLines(contract: Contract): { Types.CargoLine }
+	local lines: { Types.CargoLine } = {}
+	local byType: { [string]: Types.CargoLine } = {}
+	for _, entry in contract.template.items do
+		local line = byType[entry.furnitureId]
+		if line == nil then
+			line = { furnitureId = entry.furnitureId, total = 0, loaded = 0, delivered = 0 }
+			byType[entry.furnitureId] = line
+			table.insert(lines, line)
+		end
+		line.total += entry.count
+	end
+	for _, item in FurnitureSystem.forContract(contract.id) do
+		local line = byType[item.definition.id]
+		if line then
+			if item.state == "Loaded" then
+				line.loaded += 1
+			elseif item.state == "Delivered" then
+				line.delivered += 1
+			end
+		end
+	end
+	return lines
 end
 
 function ContractSystem.buildView(player: Player): Types.ContractsView
@@ -178,6 +208,8 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 			loaded = loaded,
 			delivered = delivered,
 			carrying = FurnitureSystem.getCarried(player) ~= nil,
+			cargo = cargoLines(contract),
+			cargoUsed = CargoSystem.used(contract.truck),
 			propertyName = contract.property.displayName,
 			propertyPosition = contract.property.zone.Position,
 			destinationName = contract.destination.displayName,
@@ -326,7 +358,8 @@ function ContractSystem.refresh(contract: Contract)
 		end
 	end
 	local carrying = FurnitureSystem.getCarried(contract.owner) ~= nil
-	local signature = `{contract.state}|{collected}|{loaded}|{delivered}|{carrying}`
+	local signature =
+		`{contract.state}|{collected}|{loaded}|{delivered}|{carrying}|{CargoSystem.countLoaded(contract.truck)}`
 	if signature ~= contract.lastSignature then
 		contract.lastSignature = signature
 		StateSyncSystem.markDirty(contract.owner, "contracts")
@@ -380,9 +413,19 @@ local function accept(player: Player, offerId: string)
 	end
 	local bonuses = BusinessSystem.getBonuses(player)
 	local vehicleId = BusinessSystem.getSelectedVehicle(player)
+	local cargo = Business.truckCargo(vehicleId, bonuses.extraStack)
+	if cargo == nil then
+		PropertySystem.release(id)
+		NotificationSystem.notify(
+			player,
+			"Error",
+			"Your selected truck can't be used. Pick another in the Company menu."
+		)
+		return
+	end
 	local truck, truckErr = VehicleSystem.spawnTruck(player, id, District.getTruckSpawns(), {
 		vehicleId = vehicleId,
-		slots = Business.truckSlots(vehicleId, bonuses.extraSlots),
+		cargo = cargo,
 		speedMultiplier = Bonuses.truckSpeedMultiplier(bonuses),
 	})
 	if truck == nil then

@@ -102,6 +102,16 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(ContractLogic.payout(Contracts.STARTER), 300)
 	end)
 
+	-- Furniture pays by weight: Neighborhood = 200 + 45 * (sofa 3 + armchair 2 + 4 boxes).
+	t.test("weighted item pay", function()
+		local neighborhood = Contracts.get("NeighborhoodMove")
+		assert(neighborhood, "template exists")
+		expect.equal(ContractLogic.itemCount(neighborhood), 6)
+		expect.equal(ContractLogic.itemWeight(neighborhood), 9)
+		expect.equal(ContractLogic.payout(neighborhood), 200 + 45 * 9)
+		expect.equal(ContractLogic.itemWeight(Contracts.STARTER), 3)
+	end)
+
 	-- Distance pay: payPerStud per stud, rounded; starter pays nothing for distance.
 	t.test("distance pay", function()
 		local neighborhood = Contracts.get("NeighborhoodMove")

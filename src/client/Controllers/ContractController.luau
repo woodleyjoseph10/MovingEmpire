@@ -188,7 +188,9 @@ function ContractController.start()
 			else
 				setHighlight(nil)
 			end
-			panel.progress.Text = Objective.progressText(active)
+			panel.progress.Text = `{Objective.progressText(active)}   ·   Truck {math.floor(
+				active.cargoUsed * 100 + 0.5
+			)}% full\n{ContractPanel.checklistText(active)}`
 			panel.progressBar.Visible = true
 			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
 			panel.reward.Text = if active.wages > 0 or active.bonusPay > 0

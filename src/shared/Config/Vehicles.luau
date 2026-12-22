@@ -5,7 +5,11 @@ export type VehicleDefinition = {
 	id: string,
 	displayName: string,
 	template: string,
-	cargoSlots: number,
+	-- Cargo floor in 1-stud cells (Shared.Logic.CargoLayout): across, cab back to tailgate, how many
+	-- boxes high, how many upgrades may raise that to (boxes are 2 studs: more would go through the
+	-- roof); `front` is where the floor starts behind the cab, in studs from the chassis centre
+	-- (after scaling, negative = toward the cab).
+	cargo: { width: number, length: number, stack: number, maxStack: number, front: number },
 	maxSpeed: number,
 	reverseSpeed: number,
 	acceleration: number,
@@ -60,7 +64,8 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		id = "StarterTruck",
 		displayName = "Starter Truck",
 		template = "StarterTruck",
-		cargoSlots = 3,
+		-- The rear 6 studs of the open bed (z 3..9), so the tailgate is at the back.
+		cargo = { width = 6, length = 6, stack = 2, maxStack = 3, front = 3.0 },
 		maxSpeed = 40,
 		reverseSpeed = 14,
 		acceleration = 16,
@@ -83,16 +88,16 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 1,
 		price = 0,
 		requiredLevel = 1,
-		description = "Reliable and nimble. Three cargo slots.",
+		description = "Reliable and nimble. A small open bed: boxes and a few pieces.",
 		scale = 1,
 	},
-	-- The trucks below reuse the starter template and body mesh at another scale; their cargo
-	-- slots are laid out by VehicleSystem (2 columns x 5 rows per layer on the bed).
+	-- The trucks below reuse the starter template at another scale with their own body mesh; their
+	-- cargo floor starts at the scaled cab back.
 	CityVan = {
 		id = "CityVan",
 		displayName = "City Van",
 		template = "StarterTruck",
-		cargoSlots = 4,
+		cargo = { width = 6, length = 12, stack = 2, maxStack = 3, front = -3.7 },
 		maxSpeed = 46,
 		reverseSpeed = 13,
 		acceleration = 13,
@@ -112,14 +117,14 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 2,
 		price = 1500,
 		requiredLevel = 2,
-		description = "Highest top speed, but heavier: slower to pick up speed and calmer to steer. Four slots.",
+		description = "Highest top speed, but calmer to steer. Room for a sofa and an armchair.",
 		scale = 0.92,
 	},
 	BoxTruck = {
 		id = "BoxTruck",
 		displayName = "Box Truck",
 		template = "StarterTruck",
-		cargoSlots = 6,
+		cargo = { width = 6, length = 14, stack = 2, maxStack = 3, front = -4.7 },
 		maxSpeed = 38,
 		reverseSpeed = 12,
 		acceleration = 11,
@@ -139,14 +144,14 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 3,
 		price = 3500,
 		requiredLevel = 3,
-		description = "Six slots: opens family and shop moves.",
+		description = "A full family home: sofa, bed and dresser together.",
 		scale = 1.1,
 	},
 	LargeMover = {
 		id = "LargeMover",
 		displayName = "Large Mover",
 		template = "StarterTruck",
-		cargoSlots = 10,
+		cargo = { width = 7, length = 17, stack = 2, maxStack = 3, front = -5.1 },
 		maxSpeed = 36,
 		reverseSpeed = 11,
 		acceleration = 9,
@@ -166,14 +171,14 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 4,
 		price = 9500,
 		requiredLevel = 6,
-		description = "Ten slots for office and warehouse work. Slower to turn.",
+		description = "Wider and longer: offices and appliance hauls. Slower to turn.",
 		scale = 1.2,
 	},
 	HeavyHauler = {
 		id = "HeavyHauler",
 		displayName = "Heavy Hauler",
 		template = "StarterTruck",
-		cargoSlots = 14,
+		cargo = { width = 8, length = 21, stack = 3, maxStack = 4, front = -6.2 },
 		maxSpeed = 34,
 		reverseSpeed = 10,
 		acceleration = 8,
@@ -193,8 +198,8 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 5,
 		price = 24000,
 		requiredLevel = 9,
-		description = "Fourteen slots, two layers. Built for the biggest contracts.",
-		scale = 1.3,
+		description = "The biggest load floor in the fleet, built for estate moves.",
+		scale = 1.45,
 	},
 }
 
@@ -204,9 +209,6 @@ local Vehicles = {
 	-- A truck counts as stopped (loading/unloading allowed) below this speed.
 	STATIONARY_SPEED = 3,
 }
-
--- Hard cap on slots per truck (cargo upgrades included); matches Shared.Net.Schemas MAX_SLOT.
-Vehicles.MAX_SLOTS = 16
 
 function Vehicles.get(id: string): VehicleDefinition?
 	return DEFINITIONS[id]

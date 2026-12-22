@@ -2,6 +2,7 @@
 -- Pure contract rules shared by server (authoritative) and client (display).
 
 local Contracts = require(script.Parent.Parent.Config.Contracts)
+local Furniture = require(script.Parent.Parent.Config.Furniture)
 
 export type ContractState = "Offered" | "Accepted" | "Loading" | "InTransit" | "Unloading" | "Completed"
 
@@ -62,12 +63,23 @@ function ContractLogic.itemCount(template: Contracts.ContractTemplate): number
 	return count
 end
 
+-- Sum of the items' pay weights (a box is 1, a sofa 3; unknown items count 1).
+function ContractLogic.itemWeight(template: Contracts.ContractTemplate): number
+	local weight = 0
+	for _, item in template.items do
+		local definition = Furniture.get(item.furnitureId)
+		weight += (if definition then definition.payWeight else 1) * item.count
+	end
+	return weight
+end
+
 -- Base pay for completing a template whose pickup and drop-off are `distance` studs apart
 -- (before equipment and employee bonuses). Distance defaults to 0.
 function ContractLogic.payout(template: Contracts.ContractTemplate, distance: number?): number
 	local studs = math.max(0, distance or 0)
 	local travel = math.floor(template.payPerStud * studs + 0.5)
-	return template.basePay + template.payPerItem * ContractLogic.itemCount(template) + travel
+	local items = math.floor(template.payPerItem * ContractLogic.itemWeight(template) + 0.5)
+	return template.basePay + items + travel
 end
 
 return ContractLogic

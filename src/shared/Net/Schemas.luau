@@ -44,17 +44,9 @@ end
 
 -- Server-generated ids are GUIDs (36 characters); anything much longer is not ours.
 local MAX_ID_LENGTH = 64
-local MAX_SLOT = 16
 
 function Schemas.isId(value: unknown): boolean
 	return type(value) == "string" and #(value :: string) > 0 and #(value :: string) <= MAX_ID_LENGTH
-end
-
-function Schemas.isSlot(value: unknown): boolean
-	return Schemas.isFiniteNumber(value)
-		and (value :: number) % 1 == 0
-		and (value :: number) >= 1
-		and (value :: number) <= MAX_SLOT
 end
 
 local PLAYER_ACTION_KEYS: { [string]: true } = { action = true, key = true, value = true }
@@ -150,7 +142,7 @@ function Schemas.CompanyAction(value: unknown): Result<Types.CompanyActionArgs>
 	return { ok = true, value = args }
 end
 
-local FURNITURE_ACTION_KEYS: { [string]: true } = { action = true, itemId = true, truckId = true, slot = true }
+local FURNITURE_ACTION_KEYS: { [string]: true } = { action = true, itemId = true, truckId = true }
 
 function Schemas.FurnitureAction(value: unknown): Result<Types.FurnitureActionArgs>
 	local t, err = Schemas.exactTable(value, FURNITURE_ACTION_KEYS)
@@ -159,26 +151,25 @@ function Schemas.FurnitureAction(value: unknown): Result<Types.FurnitureActionAr
 	end
 	local action = t.action
 	if action == "PickUp" then
-		if not Schemas.isId(t.itemId) or t.truckId ~= nil or t.slot ~= nil then
+		if not Schemas.isId(t.itemId) or t.truckId ~= nil then
 			return { ok = false, err = "PickUp needs only an item id" }
 		end
 		local args: Types.FurnitureActionArgs = { action = "PickUp", itemId = t.itemId :: string }
 		return { ok = true, value = args }
 	elseif action == "Drop" then
-		if t.itemId ~= nil or t.truckId ~= nil or t.slot ~= nil then
+		if t.itemId ~= nil or t.truckId ~= nil then
 			return { ok = false, err = "Drop takes no arguments" }
 		end
 		local args: Types.FurnitureActionArgs = { action = "Drop" }
 		return { ok = true, value = args }
 	elseif action == "Load" or action == "Unload" then
-		if t.itemId ~= nil or not Schemas.isId(t.truckId) or not Schemas.isSlot(t.slot) then
-			return { ok = false, err = "Load/Unload need a truck id and a slot" }
+		if t.itemId ~= nil or not Schemas.isId(t.truckId) then
+			return { ok = false, err = "Load/Unload need only a truck id" }
 		end
 		local truckId = t.truckId :: string
-		local slot = t.slot :: number
 		local args: Types.FurnitureActionArgs = if action == "Load"
-			then { action = "Load", truckId = truckId, slot = slot }
-			else { action = "Unload", truckId = truckId, slot = slot }
+			then { action = "Load", truckId = truckId }
+			else { action = "Unload", truckId = truckId }
 		return { ok = true, value = args }
 	end
 	return { ok = false, err = "unknown action" }

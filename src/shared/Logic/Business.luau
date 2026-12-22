@@ -3,10 +3,12 @@
 -- level and balance, and what each level unlocks. The server calls these before spending
 -- money (BusinessSystem, ContractSystem); the client uses them to grey out buttons only.
 
+local CargoLayout = require(script.Parent.CargoLayout)
 local Contracts = require(script.Parent.Parent.Config.Contracts)
 local Districts = require(script.Parent.Parent.Config.Districts)
 local Employees = require(script.Parent.Parent.Config.Employees)
 local Equipment = require(script.Parent.Parent.Config.Equipment)
+local Furniture = require(script.Parent.Parent.Config.Furniture)
 local Vehicles = require(script.Parent.Parent.Config.Vehicles)
 
 export type Check<T> = { ok: true, value: T } | { ok: false, err: string }
@@ -34,13 +36,37 @@ function Business.employeeCapacity(level: number): number
 	return slots
 end
 
--- Cargo slots of a truck with the company's extra slots, capped at Vehicles.MAX_SLOTS.
-function Business.truckSlots(vehicleId: string, extraSlots: number): number
+-- A truck's cargo floor with the company's stacking upgrades, or nil for an unknown truck.
+function Business.truckCargo(vehicleId: string, extraStack: number): CargoLayout.Spec?
 	local definition = Vehicles.get(vehicleId)
 	if definition == nil then
-		return 0
+		return nil
 	end
-	return math.clamp(definition.cargoSlots + math.max(0, math.floor(extraSlots)), 0, Vehicles.MAX_SLOTS)
+	local cargo = definition.cargo
+	return {
+		width = cargo.width,
+		length = cargo.length,
+		stack = math.clamp(cargo.stack + math.max(0, math.floor(extraStack)), 1, cargo.maxStack),
+	}
+end
+
+-- "6 x 12 floor, boxes 2 high" for menus.
+function Business.cargoText(spec: CargoLayout.Spec): string
+	return `{spec.width} x {spec.length} floor, boxes {spec.stack} high`
+end
+
+-- Every item of a job, one definition per piece (unknown ids are skipped).
+function Business.contractItems(template: Contracts.ContractTemplate): { Furniture.FurnitureDefinition }
+	local result: { Furniture.FurnitureDefinition } = {}
+	for _, entry in template.items do
+		local definition = Furniture.get(entry.furnitureId)
+		if definition then
+			for _ = 1, entry.count do
+				table.insert(result, definition)
+			end
+		end
+	end
+	return result
 end
 
 -- True when a district is open for business (Residential always is).
@@ -173,8 +199,9 @@ end
 export type ContractFacts = {
 	level: number,
 	districts: { [string]: boolean },
-	-- Cargo slots of the truck the job would use.
-	slots: number,
+	-- Cargo floor of the truck the job would use (nil = no usable truck) and its name.
+	cargo: CargoLayout.Spec?,
+	truckName: string,
 }
 
 -- Whether the company may accept a job of this template; the error is player-facing.
@@ -187,12 +214,9 @@ function Business.checkContract(facts: ContractFacts, template: Contracts.Contra
 		local name = if district then district.displayName else template.district
 		return { ok = false, err = `Unlock the {name} to take {template.title} jobs.` }
 	end
-	local count = 0
-	for _, item in template.items do
-		count += item.count
-	end
-	if facts.slots < count then
-		return { ok = false, err = `{template.title} needs a truck with {count} cargo slots (yours has {facts.slots}).` }
+	local cargo = facts.cargo
+	if cargo == nil or not CargoLayout.fits(cargo, Business.contractItems(template)) then
+		return { ok = false, err = `{template.title} won't fit in the {facts.truckName}. Pick a bigger truck.` }
 	end
 	return { ok = true, value = true }
 end

@@ -29,6 +29,14 @@ export type CompanyView = {
 
 export type ContractState = ContractLogic.ContractState
 
+-- One furniture type of a job and how far along it is.
+export type CargoLine = {
+	furnitureId: string,
+	total: number,
+	loaded: number,
+	delivered: number,
+}
+
 -- The player's active contract, as the client sees it.
 export type ContractView = {
 	id: string,
@@ -48,6 +56,10 @@ export type ContractView = {
 	loaded: number,
 	delivered: number,
 	carrying: boolean,
+	-- Required cargo by type, in job order.
+	cargo: { CargoLine },
+	-- Share of the truck's cargo floor in use, 0..1.
+	cargoUsed: number,
 	propertyName: string,
 	propertyPosition: Vector3,
 	destinationName: string,
@@ -176,8 +188,8 @@ export type CompanyActionArgs = {
 	id: string,
 }
 
--- Client -> server: FurnitureAction. The client names *what* to act on (ids, slot index);
--- every position is decided by the server.
+-- Client -> server: FurnitureAction. The client names *what* to act on (ids); every position,
+-- including where an item sits in the truck, is decided by the server.
 export type FurnitureActionArgs =
 	{
 		action: "PickUp",
@@ -189,12 +201,10 @@ export type FurnitureActionArgs =
 	| {
 		action: "Load",
 		truckId: string,
-		slot: number,
 	}
 	| {
 		action: "Unload",
 		truckId: string,
-		slot: number,
 	}
 
 return {}

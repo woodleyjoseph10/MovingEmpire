@@ -55,12 +55,6 @@ local PASTELS = {
 	Color3.fromRGB(215, 190, 255),
 }
 
-local ITEM_NOUNS: { [string]: string } = {
-	CardboardBox = "box",
-	OfficeCrate = "crate",
-	FragileBox = "fragile box",
-}
-
 local casts: { [string]: Cast } = {}
 
 local JobNpcSystem = {}
@@ -146,17 +140,18 @@ local function boxMesh(): BasePart?
 end
 
 local function contextFor(contract: Contract, seed: number): Dialogue.Context
-	local main = contract.template.items[1]
-	local noun = if main then ITEM_NOUNS[main.furnitureId] else nil
-	if noun == nil and main then
-		local definition = Furniture.get(main.furnitureId)
-		noun = if definition then string.lower(definition.displayName) else nil
+	local items: { Dialogue.ItemLine } = {}
+	local furniture = false
+	for _, entry in contract.template.items do
+		local definition = Furniture.get(entry.furnitureId)
+		table.insert(items, { noun = if definition then definition.noun else "item", count = entry.count })
+		furniture = furniture or (definition ~= nil and definition.size ~= "Small")
 	end
 	return {
 		customerName = Dialogue.pickName(seed),
-		itemCount = contract.total,
 		destinationName = contract.destination.displayName,
-		itemNoun = noun or "item",
+		items = items,
+		furniture = furniture,
 	}
 end
 

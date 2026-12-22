@@ -85,13 +85,8 @@ function WorldProbe.facts(): WorldInvariants.Facts
 
 	local trucks: { WorldInvariants.TruckFact } = {}
 	for _, truck in VehicleSystem.listAll() do
-		local slots: { [number]: string } = {}
-		for index = 1, #truck.slots do
-			local itemId = CargoSystem.getItemIn(truck, index)
-			if itemId then
-				slots[index] = itemId
-			end
-		end
+		-- Cargo is a packed layout now; "slot" n is the n-th item loaded.
+		local slots: { [number]: string } = CargoSystem.loadedIds(truck)
 		table.insert(trucks, {
 			id = truck.id,
 			ownerUserId = truck.ownerUserId,
