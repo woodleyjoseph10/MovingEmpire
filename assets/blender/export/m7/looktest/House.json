@@ -1,0 +1,86 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_House_Exterior",
+      "triangles": 10428,
+      "size_studs_roblox": [
+        57.02,
+        24.4,
+        42.22
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_House_Exterior_Paint",
+      "triangles": 744,
+      "size_studs_roblox": [
+        56.0,
+        24.4,
+        33.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_House_Exterior_Glass",
+      "triangles": 368,
+      "size_studs_roblox": [
+        52.36,
+        17.2,
+        32.12
+      ],
+      "min_z": 3.6
+    },
+    {
+      "name": "ME_House_Roof",
+      "triangles": 828,
+      "size_studs_roblox": [
+        59.5,
+        29.194,
+        37.203
+      ],
+      "min_z": 10.206
+    },
+    {
+      "name": "ME_House_Roof_Paint",
+      "triangles": 128,
+      "size_studs_roblox": [
+        55.9,
+        22.7,
+        33.75
+      ],
+      "min_z": 11.0
+    },
+    {
+      "name": "ME_House_Roof_Tiles",
+      "triangles": 2024,
+      "size_studs_roblox": [
+        59.2,
+        24.772,
+        42.851
+      ],
+      "min_z": 10.097
+    },
+    {
+      "name": "ME_House_Ground",
+      "triangles": 3908,
+      "size_studs_roblox": [
+        40.0,
+        12.6,
+        33.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_House_Upper",
+      "triangles": 4320,
+      "size_studs_roblox": [
+        40.0,
+        12.44,
+        33.0
+      ],
+      "min_z": 11.36
+    }
+  ]
+}

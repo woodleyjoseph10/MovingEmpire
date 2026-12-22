@@ -1,0 +1,11 @@
+{
+  "name": "MovingEmpireLookTest",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false }
+    },
+    "ServerStorage": { "$className": "ServerStorage" },
+    "ReplicatedStorage": { "$className": "ReplicatedStorage" }
+  }
+}

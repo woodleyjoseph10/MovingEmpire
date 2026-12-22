@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import me_kit as K  # noqa: E402
 
-EXPORT_DIR = os.path.normpath(os.path.join(HERE, "..", "export", "props"))
+EXPORT_DIR = os.path.join(K.EXPORT_ROOT, "props")
 PREVIEW_DIR = os.path.join(EXPORT_DIR, "previews")
 
 

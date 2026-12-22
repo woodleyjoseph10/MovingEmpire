@@ -1,0 +1,426 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Bakery",
+      "triangles": 14068,
+      "size_studs_roblox": [
+        39.05,
+        48.05,
+        35.05
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Bakery_Paint",
+      "triangles": 220,
+      "size_studs_roblox": [
+        34.7,
+        37.0,
+        30.7
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Walkup",
+      "triangles": 8408,
+      "size_studs_roblox": [
+        28.2,
+        54.4,
+        34.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Walkup_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        26.0,
+        43.5,
+        30.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Bookshop",
+      "triangles": 2836,
+      "size_studs_roblox": [
+        30.131,
+        42.181,
+        32.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Bookshop_Paint",
+      "triangles": 52,
+      "size_studs_roblox": [
+        28.0,
+        41.4,
+        28.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Deli",
+      "triangles": 5304,
+      "size_studs_roblox": [
+        25.2,
+        30.9,
+        30.85
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Deli_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        24.0,
+        22.0,
+        26.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Cinema",
+      "triangles": 5416,
+      "size_studs_roblox": [
+        39.4,
+        45.5,
+        41.04
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Cinema_Paint",
+      "triangles": 220,
+      "size_studs_roblox": [
+        38.6,
+        38.7,
+        34.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Hotel",
+      "triangles": 7716,
+      "size_studs_roblox": [
+        35.8,
+        81.0,
+        35.15
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Hotel_Paint",
+      "triangles": 296,
+      "size_studs_roblox": [
+        34.3,
+        71.0,
+        32.3
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Pizzeria",
+      "triangles": 6612,
+      "size_studs_roblox": [
+        29.2,
+        45.8,
+        33.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Pizzeria_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        27.0,
+        33.5,
+        28.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Florist",
+      "triangles": 4696,
+      "size_studs_roblox": [
+        23.1,
+        50.95,
+        29.75
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Florist_Paint",
+      "triangles": 92,
+      "size_studs_roblox": [
+        22.0,
+        41.2,
+        26.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Bank",
+      "triangles": 3824,
+      "size_studs_roblox": [
+        35.6,
+        40.8,
+        37.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Bank_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        34.0,
+        27.0,
+        32.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Townhouse",
+      "triangles": 3890,
+      "size_studs_roblox": [
+        24.6,
+        59.3,
+        30.9
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Townhouse_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        23.0,
+        43.5,
+        28.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ToyShop",
+      "triangles": 2744,
+      "size_studs_roblox": [
+        31.1,
+        39.6,
+        33.75
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ToyShop_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        30.0,
+        35.0,
+        30.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Hardware",
+      "triangles": 2456,
+      "size_studs_roblox": [
+        36.2,
+        34.89,
+        34.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Hardware_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        34.0,
+        23.0,
+        30.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Barber",
+      "triangles": 3300,
+      "size_studs_roblox": [
+        22.2,
+        33.2,
+        28.95
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Barber_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        20.0,
+        32.0,
+        26.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Apartments",
+      "triangles": 10504,
+      "size_studs_roblox": [
+        33.2,
+        60.9,
+        32.75
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Apartments_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        32.0,
+        52.0,
+        30.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Gym",
+      "triangles": 2124,
+      "size_studs_roblox": [
+        31.1,
+        36.856,
+        34.65
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Gym_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        30.0,
+        26.0,
+        30.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_IceCream",
+      "triangles": 3254,
+      "size_studs_roblox": [
+        21.6,
+        46.1,
+        27.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_IceCream_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        20.0,
+        22.0,
+        24.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_FireStation",
+      "triangles": 3300,
+      "size_studs_roblox": [
+        35.4,
+        39.0,
+        33.85
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_FireStation_Paint",
+      "triangles": 220,
+      "size_studs_roblox": [
+        34.6,
+        28.7,
+        32.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Diner",
+      "triangles": 2084,
+      "size_studs_roblox": [
+        33.0,
+        27.6,
+        30.9
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Diner_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        32.0,
+        13.0,
+        26.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MusicStore",
+      "triangles": 2784,
+      "size_studs_roblox": [
+        25.1,
+        42.65,
+        32.85
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MusicStore_Paint",
+      "triangles": 92,
+      "size_studs_roblox": [
+        24.0,
+        42.2,
+        28.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Laundry",
+      "triangles": 4096,
+      "size_studs_roblox": [
+        25.4,
+        39.2,
+        31.15
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Laundry_Paint",
+      "triangles": 220,
+      "size_studs_roblox": [
+        24.6,
+        33.7,
+        26.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Loft",
+      "triangles": 3568,
+      "size_studs_roblox": [
+        37.1,
+        54.6,
+        33.65
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Loft_Paint",
+      "triangles": 44,
+      "size_studs_roblox": [
+        36.0,
+        50.0,
+        32.0
+      ],
+      "min_z": 0.0
+    }
+  ]
+}

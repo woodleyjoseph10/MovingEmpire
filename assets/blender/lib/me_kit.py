@@ -35,7 +35,13 @@ import bpy
 from mathutils import Matrix, Vector
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-PALETTE_PATH = os.path.join(ROOT, "palette.png")
+
+# Style switch. ME_STYLE=m7 gives rounded, smooth-shaded models with the vivid palette (see
+# docs/STYLE_GUIDE.md); without it the kit reproduces the original flat models exactly.
+M7 = os.environ.get("ME_STYLE") == "m7"
+BEVEL = 0.1 if M7 else 0.0  # default edge rounding of Builder.box, studs
+PALETTE_PATH = os.path.join(ROOT, "palette_m7.png" if M7 else "palette.png")
+EXPORT_ROOT = os.path.join(ROOT, "export", "m7") if M7 else os.path.join(ROOT, "export")
 
 GRID = 8  # 8 x 8 swatches
 SWATCH = 16  # pixels per swatch -> 128 x 128 image
@@ -107,6 +113,56 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
     ("rubber_gray", (90, 90, 95)),
     ("magenta", (190, 60, 140)),
 ]
+# The m7 look: same swatch names and positions, warmer and more saturated colours.
+VIVID: dict[str, tuple[int, int, int]] = {
+    "white": (252, 248, 240),
+    "offwhite": (246, 234, 214),
+    "gray_light": (205, 210, 222),
+    "gray": (140, 148, 168),
+    "gray_dark": (84, 90, 112),
+    "charcoal": (48, 52, 70),
+    "rubber": (42, 42, 54),
+    "brand_blue": (38, 110, 225),
+    "navy": (40, 62, 130),
+    "glass": (150, 215, 245),
+    "glass_dark": (92, 140, 200),
+    "red": (235, 72, 62),
+    "brand_orange": (255, 150, 40),
+    "yellow": (255, 205, 60),
+    "green": (104, 200, 72),
+    "green_dark": (62, 160, 84),
+    "grass": (134, 212, 84),
+    "wood_light": (232, 178, 118),
+    "wood": (208, 134, 78),
+    "wood_dark": (150, 88, 58),
+    "fabric_beige": (244, 224, 192),
+    "fabric_teal": (54, 176, 184),
+    "mustard": (246, 158, 54),
+    "brick": (216, 100, 72),
+    "terracotta": (232, 122, 88),
+    "wall_cream": (255, 236, 200),
+    "pastel_blue": (128, 200, 245),
+    "pastel_pink": (250, 138, 172),
+    "lavender": (164, 148, 240),
+    "mint": (128, 220, 180),
+    "steel": (176, 186, 204),
+    "asphalt": (92, 96, 116),
+    "concrete": (206, 202, 200),
+    "sidewalk": (226, 220, 214),
+    "roof_dark": (96, 88, 112),
+    "roof_red": (226, 98, 78),
+    "roof_slate": (104, 122, 160),
+    "facade_blue": (96, 134, 222),
+    "facade_sand": (250, 208, 142),
+    "sheet_blue": (104, 156, 232),
+    "purple": (134, 100, 214),
+    "coral": (255, 126, 104),
+    "bark": (146, 98, 72),
+    "leaf_light": (152, 222, 84),
+    "leaf_dark": (70, 176, 88),
+}
+if M7:
+    PALETTE = [(name, VIVID.get(name, rgb)) for name, rgb in PALETTE]
 INDEX = {name: i for i, (name, _) in enumerate(PALETTE)}
 assert len(PALETTE) == GRID * GRID
 
@@ -197,13 +253,48 @@ class Builder:
         bmesh.ops.transform(self.bm, matrix=matrix, verts=verts)
 
     # -- primitives (centre / size in studs, rotation in degrees about Z then X then Y) -----
-    def box(self, center, size, color, rot=(0.0, 0.0, 0.0)):
+    def box(self, center, size, color, rot=(0.0, 0.0, 0.0), bevel=None, segments=1):
+        """`bevel`: edge rounding in studs (default: the style's BEVEL; thin panels stay sharp)."""
         res = bmesh.ops.create_cube(self.bm, size=1.0)
         verts = res["verts"]
         self._transform(verts, Matrix.Diagonal((size[0], size[1], size[2], 1.0)))
         self._rotate_move(verts, center, rot)
         self._paint(_faces_of(verts), color)
+        offset = min(BEVEL if bevel is None else bevel, min(size) * (0.3 if segments == 1 else 0.49))
+        if offset >= 0.02:
+            self.round_edges(verts, offset, segments)
         return verts
+
+    def round_edges(self, verts, offset, segments=1, keep=()):
+        """Bevels every edge between `verts`, except those touching a vertex in `keep`."""
+        vs, skip = set(verts), set(keep)
+        edges = {e for v in vs for e in v.link_edges if e.other_vert(v) in vs}
+        edges = [e for e in edges if not skip.intersection(e.verts)]
+        bmesh.ops.bevel(
+            self.bm, geom=edges, offset=offset, offset_type="OFFSET", segments=segments, profile=0.5,
+            affect="EDGES", clamp_overlap=True,
+        )
+
+    def extrude_x(self, profile, width, color, bevel=0.0, segments=1, keep=(), taper=None, x=0.0):
+        """Solid with the (y, z) outline `profile`, `width` wide and centred on `x`. `keep`: outline
+        indices left sharp (wheel arches). `taper`: (z0, z1, scale), narrows linearly above z0."""
+        def x_scale(z):
+            if taper is None or z <= taper[0]:
+                return 1.0
+            return 1.0 + (taper[2] - 1.0) * min((z - taper[0]) / (taper[1] - taper[0]), 1.0)
+
+        half = width / 2
+        left = [self.bm.verts.new((x - half * x_scale(z), y, z)) for y, z in profile]
+        right = [self.bm.verts.new((x + half * x_scale(z), y, z)) for y, z in profile]
+        n = len(profile)
+        faces = [self.bm.faces.new(left), self.bm.faces.new(list(reversed(right)))]
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(self.bm.faces.new((left[j], left[i], right[i], right[j])))
+        bmesh.ops.recalc_face_normals(self.bm, faces=faces)
+        self._paint(faces, color)
+        if bevel > 0:
+            self.round_edges(left + right, bevel, segments, [v[i] for i in keep for v in (left, right)])
 
     def cylinder(self, center, radius, depth, color, segments=12, axis="Z", rot=(0.0, 0.0, 0.0), cap_color=None):
         res = bmesh.ops.create_cone(
@@ -284,18 +375,47 @@ class Builder:
         self._transform(verts, m)
 
     # -- output -------------------------------------------------------------------------
+    def finish_parts(self, groups: dict[str, list[str]]) -> list[bpy.types.Object]:
+        """Finishes as several objects sharing one origin: one per group (suffix -> palette colours)
+        plus the rest. Used for parts that are tinted, see-through or animated on their own."""
+        whole = self.bm
+        by_uv = {swatch_uv(c): suffix for suffix, colors in groups.items() for c in colors}
+        base, objs = self.name, []
+        for suffix in [None, *groups]:
+            self.bm = whole.copy()
+            uv = self.bm.loops.layers.uv["UVMap"]
+
+            def group_of(face):
+                u = face.loops[0][uv].uv
+                return next((s for (x, y), s in by_uv.items() if abs(u.x - x) + abs(u.y - y) < 1e-3), None)
+
+            bmesh.ops.delete(self.bm, geom=[f for f in self.bm.faces if group_of(f) != suffix], context="FACES")
+            self.name = f"{base}_{suffix}" if suffix else base
+            if self.bm.faces:
+                objs.append(self.finish())
+        whole.free()
+        self.name = base
+        return objs
+
     def finish(self, location=(0.0, 0.0, 0.0)) -> bpy.types.Object:
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        if not M7:  # smooth shading needs touching solids to stay separate
+            bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
+            bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         mesh = bpy.data.meshes.new(f"ME_{self.name}")
         self.bm.to_mesh(mesh)
         self.bm.free()
         for poly in mesh.polygons:
-            poly.use_smooth = False
+            poly.use_smooth = M7
+        if M7:
+            mesh.set_sharp_from_angle(angle=math.radians(50))
         mesh.materials.append(palette_material())
         obj = bpy.data.objects.new(f"ME_{self.name}", mesh)
         bpy.context.scene.collection.objects.link(obj)
         obj.location = Vector(location)
+        if M7:
+            # Flat faces stay flat and only the rounded edges blend.
+            weighted = obj.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+            weighted.keep_sharp = True
         return obj
 
 

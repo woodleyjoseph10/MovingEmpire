@@ -1,0 +1,76 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Truck",
+      "triangles": 4158,
+      "size_studs_roblox": [
+        8.78,
+        9.97,
+        19.26
+      ],
+      "min_z": 0.58
+    },
+    {
+      "name": "ME_Truck_Paint",
+      "triangles": 492,
+      "size_studs_roblox": [
+        8.92,
+        8.35,
+        17.548
+      ],
+      "min_z": 1.25
+    },
+    {
+      "name": "ME_Truck_Brake",
+      "triangles": 104,
+      "size_studs_roblox": [
+        7.028,
+        0.48,
+        0.14
+      ],
+      "min_z": 2.51
+    },
+    {
+      "name": "ME_Truck_Reverse",
+      "triangles": 104,
+      "size_studs_roblox": [
+        6.903,
+        0.352,
+        0.14
+      ],
+      "min_z": 3.874
+    },
+    {
+      "name": "ME_Truck_Head",
+      "triangles": 152,
+      "size_studs_roblox": [
+        6.12,
+        1.12,
+        0.25
+      ],
+      "min_z": 2.79
+    },
+    {
+      "name": "ME_Truck_Door",
+      "triangles": 396,
+      "size_studs_roblox": [
+        6.02,
+        7.57,
+        0.3
+      ],
+      "min_z": 2.12
+    },
+    {
+      "name": "ME_TruckWheel",
+      "triangles": 572,
+      "size_studs_roblox": [
+        1.43,
+        3.0,
+        3.0
+      ],
+      "min_z": -1.5
+    }
+  ]
+}

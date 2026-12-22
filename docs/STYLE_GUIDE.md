@@ -3,6 +3,32 @@
 One look for the UI, vehicles, buildings, characters and props: **bright, chunky, friendly
 low-poly**. Readable from a phone at arm's length, never photoreal.
 
+> **New direction (M7 look test, look approved by the owner on 2026-12-21).** The section "Look from M7" below replaces *Materials*,
+> *Lighting*, *Shape language* and the budgets as each area is rebuilt (M8–M13). Until then the current city keeps the
+> rules further down. Do not mix the two styles on one street.
+
+## Look from M7
+
+- **Scale:** 1 stud = 1 foot. Sizes for roads, doors, halls and stairs are in `VISUAL_ROADMAP.md`, section 3.
+- **Shape:** rounded edges on everything the player can come close to, smooth shading, oversized trims. No bevels on
+  backs, flat inlays or parts smaller than 0.3 studs.
+- **Colour:** vivid palette `assets/blender/palette_m7.png` (`ME_STYLE=m7`). Neighbouring buildings never share a colour.
+  White trim ties everything together; lamps and shutters are purple; safety and signal items are yellow or red.
+- **Every house and building is its own design.** Never place one twice, and a new colour does not make it a new one.
+  Buildings are rows in `assets/blender/looktest/buildings.py`; the export stops when two rows share more than three of
+  eight features (floors, roof, windows, windows per floor, shopfront, awning, accent, width), the same roof and windows,
+  a colour or a rooftop feature. Houses each get their own floor plan, front, roof line, garden and furniture. The map
+  builder also stops when a design is placed twice.
+- **Tinted parts:** paint, roof tiles, glass and lamp lenses are separate meshes without a texture, tinted with `Color`.
+  One mesh in many colours is for cars and props only.
+- **Materials:** `SmoothPlastic` and the palette only. Clear glass only where there is a room behind it; other windows are
+  opaque with two white reflection streaks.
+- **Lighting:** `LightingStyle = Realistic`, ClockTime 13.6, Brightness 2.3, lifted blue-violet shadows, light bloom,
+  saturation +0.16. Room lamps hang 3 studs below the ceiling so the ceiling is lit too.
+- **Sky:** painted gradient with round flat-based clouds. No dynamic clouds: they look like photographs and cost more.
+- **Horizon:** no street may end in an empty field. Close it with hills, trees or another block.
+- **Furnishing:** keep a clear lane, 5 studs wide, from every door into the room. Run `StairTest` on every item.
+
 ## Brand palette
 
 The company livery (already on every truck mesh) is the brand: navy, white, orange stripe.

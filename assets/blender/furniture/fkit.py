@@ -13,12 +13,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import me_kit as K  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXPORT = os.path.normpath(os.path.join(HERE, "..", "export", "furniture"))
+EXPORT = os.path.join(K.EXPORT_ROOT, "furniture")
 
 
 def rbox(b: K.Builder, center, size, color, bevel=0.08, rot=(0.0, 0.0, 0.0)):
     """Box with chamfered edges (one bevel segment), coloured with one swatch."""
-    verts = b.box(center, size, color, rot=rot)
+    verts = b.box(center, size, color, rot=rot, bevel=0)
     off = min(bevel, min(size) * 0.3)
     if off <= 0.001:
         return verts

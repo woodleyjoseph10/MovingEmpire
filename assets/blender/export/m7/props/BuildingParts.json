@@ -1,0 +1,172 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_DoorFront",
+      "triangles": 520,
+      "size_studs_roblox": [
+        4.0,
+        7.0,
+        0.5
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_DoorInterior",
+      "triangles": 320,
+      "size_studs_roblox": [
+        4.0,
+        7.0,
+        0.5
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_GarageDoor",
+      "triangles": 600,
+      "size_studs_roblox": [
+        10.0,
+        8.0,
+        0.5
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_WindowStandard",
+      "triangles": 308,
+      "size_studs_roblox": [
+        4.0,
+        4.0,
+        0.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_WindowWide",
+      "triangles": 396,
+      "size_studs_roblox": [
+        8.0,
+        4.0,
+        0.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_KitchenCounterBase",
+      "triangles": 396,
+      "size_studs_roblox": [
+        4.0,
+        3.3,
+        2.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_KitchenCounterSink",
+      "triangles": 1064,
+      "size_studs_roblox": [
+        4.0,
+        4.22,
+        2.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_KitchenUpperCabinet",
+      "triangles": 220,
+      "size_studs_roblox": [
+        4.0,
+        2.6,
+        1.24
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Stove",
+      "triangles": 764,
+      "size_studs_roblox": [
+        3.0,
+        4.0,
+        2.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_FloorLamp",
+      "triangles": 188,
+      "size_studs_roblox": [
+        1.9,
+        6.45,
+        1.9
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_TableLamp",
+      "triangles": 244,
+      "size_studs_roblox": [
+        1.4,
+        2.05,
+        1.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CeilingLight",
+      "triangles": 176,
+      "size_studs_roblox": [
+        2.3,
+        0.59,
+        2.3
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Toilet",
+      "triangles": 420,
+      "size_studs_roblox": [
+        1.8,
+        2.66,
+        2.67
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BathroomSink",
+      "triangles": 488,
+      "size_studs_roblox": [
+        3.1,
+        3.69,
+        1.835
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Bathtub",
+      "triangles": 360,
+      "size_studs_roblox": [
+        6.0,
+        2.44,
+        3.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Rug",
+      "triangles": 60,
+      "size_studs_roblox": [
+        6.0,
+        0.12,
+        4.0
+      ],
+      "min_z": 0.0
+    }
+  ],
+  "pivot": "bottom centre of the footprint unless noted",
+  "notes": {
+    "doors_windows": "bounding box equals the opening (door 4 x 7, garage 10 x 8, windows 4 x 4 / 8 x 4); front = exterior = +Y",
+    "kitchen": "counter base / sink units are exactly 4 studs long and tile side by side; upper cabinet origin is its bottom",
+    "ME_CeilingLight": "z = 0 is the bottom of the dome; the top face mounts to the ceiling"
+  }
+}

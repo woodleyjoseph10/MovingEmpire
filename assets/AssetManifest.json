@@ -760,5 +760,58 @@
       ]
     }
   ],
+  "lookTest": {
+    "note": "M7 look test only (looktest.rbxl, ServerStorage.M7Library). Not used by the game. Per-mesh sizes and triangles are in the .json next to each .glb.",
+    "uploaded": "2026-12-21 and 2026-12-22, moderation Approved",
+    "models": [
+      {
+        "file": "assets/blender/export/m7/looktest/House.glb",
+        "assetId": "95112937941530"
+      },
+      {
+        "file": "assets/blender/export/m7/looktest/Cottage.glb",
+        "assetId": "74649585773900"
+      },
+      {
+        "file": "assets/blender/export/m7/looktest/Buildings.glb",
+        "assetId": "90404110921242"
+      },
+      {
+        "file": "assets/blender/export/m7/looktest/Street.glb",
+        "assetId": "92618710482347"
+      },
+      {
+        "file": "assets/blender/export/m7/looktest/Truck.glb",
+        "assetId": "119184071436325"
+      },
+      {
+        "file": "assets/blender/export/m7/looktest/Sedan.glb",
+        "assetId": "83673898419718"
+      },
+      {
+        "file": "assets/blender/export/m7/furniture/Furniture.glb",
+        "assetId": "91345161584141"
+      },
+      {
+        "file": "assets/blender/export/m7/furniture/Equipment.glb",
+        "assetId": "72015170282020"
+      },
+      {
+        "file": "assets/blender/export/m7/props/BuildingParts.glb",
+        "assetId": "113770653892829"
+      }
+    ],
+    "images": {
+      "sky_sideA": "107921245653603",
+      "sky_sideB": "101359217056937",
+      "sky_up": "137407555373094",
+      "sky_down": "108395851699026"
+    },
+    "superseded": {
+      "House": "85155187656107",
+      "Shops": "110406338274793, 99369278451098",
+      "Cottage": "78689223110445"
+    }
+  },
   "modelCount": 70
 }

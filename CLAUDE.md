@@ -103,6 +103,15 @@ profile has loaded (`SpawnSystem`).
   `release` shows it again.
 - NPC and pedestrian rigs are in the `JobNpcs` collision group: a Humanoid turns `CanCollide` back on by itself.
 
+### Look test (M7)
+
+- `tools/looktest/` builds one street corner in the new style in its own place (`looktest.rbxl`); see its README. It is
+  a prototype: nothing in `src/` uses it.
+- Every house and building must be a different design, never a recolour (owner's rule; see "Look from M7" in
+  `docs/STYLE_GUIDE.md`).
+- `ME_STYLE=m7` switches the Blender kit to rounded edges, smooth shading and `palette_m7.png`, and exports to
+  `assets/blender/export/m7/`. Without it the scripts make the models the live city uses.
+
 ## Tests
 
 Unit tests are ModuleScripts in `tests/Cases/` (`<Module>_Test.luau`). Run them in Studio during Play,
