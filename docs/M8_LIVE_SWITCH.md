@@ -1,6 +1,6 @@
 # Live switch: putting the new city into Moving Empire
 
-Written 2026-12-24. **Status: approved by the owner on 2026-12-24; part A done, part B not started. Nothing in the live game has been changed.**
+Written 2026-12-24. **Status: approved by the owner on 2026-12-24; parts A and B done, part C not started. Nothing has been published; the backup added one autosave (version 115) with unchanged contents.**
 Replaces the "set by hand" switch notes in `M8_CITY_PLAN.md`.
 
 **Goal:** the live place "[NEW] Moving Empire" (place 93134686037234, universe 10789235694) runs the city in `citytest-sounds.rbxl` with
@@ -55,14 +55,33 @@ the current code and pay that fits the longer trips. Saved progress is kept, and
 
 ## Part B: look at the live game and back it up (owner's yes to open it; nothing is changed)
 
-- [ ] **B1.** Before opening, make sure Rojo does not connect to that window: its live sync would write new code into the live place. Dismiss its message.
-- [ ] **B2. Full backup.** Open the live place, save a complete copy to `backups/live-full-<date>.rbxl`, and open that copy to prove it works. The backup of
+- [x] **B1.** Before opening, make sure Rojo does not connect to that window: its live sync would write new code into the live place. Dismiss its message.
+- [x] **B2. Full backup.** Open the live place, save a complete copy to `backups/live-full-<date>.rbxl`, and open that copy to prove it works. The backup of
   2026-12-22 holds only the map, not the scripts or settings.
-- [ ] **B3. Write down** the newest and the newest *published* version numbers (Version History), private or public, max players, chat version and devices.
+- [x] **B3. Write down** the newest and the newest *published* version numbers (Version History), private or public, max players, chat version and devices.
   I cannot read these through Roblox's web service at the moment (permission not granted), so they are read in Studio or by the owner in Creator Hub.
-- [ ] **B4. Compare** the copy with `release-m8.rbxl`: every service's contents and settings. Anything found only in the live place is shown to the owner
+- [x] **B4. Compare** the copy with `release-m8.rbxl`: every service's contents and settings. Anything found only in the live place is shown to the owner
   before going on. Expected: the old map, the old asset library and Rojo's leftover `__Rojo_SessionLock`.
-- [ ] **B5.** Close the live window.
+- [x] **B5.** Close the live window.
+
+### What part B found (2026-12-24)
+
+- **Backup:** `backups/live-full-2026-12-24.rbxl` (632,629 bytes, sha256 `37a07d69…`, not tracked by git). A copy of it was opened and has the same parts, scripts and
+  lighting objects as the live place (same counts and checksums in every service). The release file as tested by two players: `backups/release-m8-bd48db0-2026-12-24.rbxl`.
+- **Players would get version 8**: Version History marks it "Published". Versions 2 and 6 are "Previously Published". Version 8 is also the way back.
+- **Saved but never published:** versions 9 to 115. The newest content is unfinished M8 code of 2026-12-22 (129 scripts, no single commit) on the old map: Rojo was connected to the
+  live window that day and Team Create saved it. So never press Publish in the live window itself: that would release this mix.
+- **"Download a Copy" saves to Roblox first**: it made version 115 from the unchanged contents. Nothing was edited or published.
+- **Only in the live place:** the old map and old models, a `SpawnLocation` directly in Workspace (the release has its own in the depot), sky and light effects
+  (`LightingSystem` makes its own). Nothing that has to be kept. `__Rojo_SessionLock` is gone. Nobody else was editing.
+- **Settings that differ** (live, then release): respawn time 3 s, 5 s; farthest camera zoom 128, 400; jump by height 7.2, by power 50 (a little lower); streaming radius
+  1024, 400 and lighting Soft, Realistic (both chosen for M8). The first three were leftovers of the file's defaults: on the owner's
+  yes, `release-m8.rbxl` and `tools/city/copy.project.json` now use the live values. Exact copy of that file: `backups/release-m8-final-2026-12-24.rbxl`.
+- **Experience settings:** Team Create on, voice chat and camera on, HTTP requests off, Studio access to API services on, third-party sales and teleports off.
+- **Creator Hub** (read in the owner's signed-in browser, nothing changed): private, only the owner and collaborators; 0 visits; max players 6; devices desktop, mobile, tablet
+  and VR on, console off; all ages, all regions, free, no private servers.
+- **Before it can go public** (Creator Hub's own list, not part of this switch): game details, content rating questionnaire. For players under 16 also 100 highly engaged
+  players and a refundable fee of 1,000 Robux.
 
 **Stop if** the game is public, someone else is editing it, or B4 finds something we do not understand.
 
