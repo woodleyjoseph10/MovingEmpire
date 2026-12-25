@@ -122,7 +122,7 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		if definition == nil then
 			return { ok = false, err = "unknown vehicle" }
 		end
-		local truck, err = VehicleSystem.spawnTruck(player, `debug-test-{os.clock()}`, District.getTruckSpawns(), {
+		local truck, err = VehicleSystem.spawnTruck(player, District.getTruckSpawns(), {
 			vehicleId = definition.id,
 			cargo = { width = definition.cargo.width, length = definition.cargo.length, stack = definition.cargo.stack },
 			speedMultiplier = 1,

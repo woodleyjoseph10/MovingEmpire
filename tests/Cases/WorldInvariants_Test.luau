@@ -130,6 +130,26 @@ return function(t: RunUnitTest.TestContext)
 		expect.truthy(hasViolation(facts, "truck t9 belongs to contract old"))
 	end)
 
+	t.test("a truck between jobs is fine while it is empty", function()
+		local facts = world()
+		table.insert(facts.players, 3)
+		table.insert(facts.trucks, { id = "t3", ownerUserId = 3, contractId = nil, slots = {}, driverUserId = 3 })
+		table.insert(facts.workspaceTruckIds, "t3")
+		expect.deepEqual(WorldInvariants.check(facts), {})
+		facts.trucks[3].slots = { "i1" }
+		expect.truthy(hasViolation(facts, "truck t3 has no contract but is loaded"))
+	end)
+
+	t.test("second truck, truck of a player who left, contract without its truck", function()
+		local facts = world()
+		facts.trucks[2].contractId = nil
+		expect.truthy(hasViolation(facts, "contract c2 has no truck"))
+		facts.trucks[2].ownerUserId = 1
+		expect.truthy(hasViolation(facts, "player 1 has more than one truck"))
+		facts.trucks[2].ownerUserId = 9
+		expect.truthy(hasViolation(facts, "truck t2 belongs to 9, who is not in the server"))
+	end)
+
 	t.test("orphaned truck and item models in Workspace", function()
 		local facts = world()
 		table.insert(facts.workspaceTruckIds, "ghost")

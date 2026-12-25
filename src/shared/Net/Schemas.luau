@@ -103,11 +103,13 @@ function Schemas.ContractAction(value: unknown): Result<Types.ContractActionArgs
 		end
 		local args: Types.ContractActionArgs = { action = "Accept", contractId = t.contractId :: string }
 		return { ok = true, value = args }
-	elseif t.action == "Abandon" then
+	elseif t.action == "Abandon" or t.action == "ReturnToBase" then
 		if t.contractId ~= nil then
 			return { ok = false, err = "unexpected contract id" }
 		end
-		local args: Types.ContractActionArgs = { action = "Abandon" }
+		local args: Types.ContractActionArgs = if t.action == "Abandon"
+			then { action = "Abandon" }
+			else { action = "ReturnToBase" }
 		return { ok = true, value = args }
 	end
 	return { ok = false, err = "unknown action" }

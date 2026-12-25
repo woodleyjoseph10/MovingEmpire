@@ -18,7 +18,8 @@ export type ContractFact = {
 export type TruckFact = {
 	id: string,
 	ownerUserId: number,
-	contractId: string,
+	-- nil between jobs
+	contractId: string?,
 	-- load position -> item id
 	slots: { [number]: string },
 	driverUserId: number?,
@@ -126,32 +127,41 @@ function WorldInvariants.check(facts: Facts): { string }
 		end
 	end
 
-	-- Trucks: one per contract, same owner.
+	-- Trucks: one per player in the server, working on at most one contract of its owner.
 	local trucks: { [string]: TruckFact } = {}
-	local truckOfContract: { [string]: string } = {}
+	local truckOfOwner: { [number]: string } = {}
 	for _, truck in facts.trucks do
 		trucks[truck.id] = truck
-		local contract = contracts[truck.contractId]
-		if contract == nil then
-			fail(`truck {short(truck.id)} belongs to contract {short(truck.contractId)}, which is not active`)
+		local contractId = truck.contractId
+		local contract = if contractId then contracts[contractId] else nil
+		if contractId == nil then
+			if next(truck.slots) ~= nil then
+				fail(`truck {short(truck.id)} has no contract but is loaded`)
+			end
+		elseif contract == nil then
+			fail(`truck {short(truck.id)} belongs to contract {short(contractId)}, which is not active`)
 		else
 			if contract.truckId ~= truck.id then
-				fail(`truck {short(truck.id)} is not the truck of contract {short(truck.contractId)}`)
+				fail(`truck {short(truck.id)} is not the truck of contract {short(contractId)}`)
 			end
 			if contract.ownerUserId ~= truck.ownerUserId then
 				fail(`truck {short(truck.id)} owner {truck.ownerUserId} differs from its contract's owner`)
 			end
 		end
-		if truckOfContract[truck.contractId] then
-			fail(`contract {short(truck.contractId)} has more than one truck`)
+		if truckOfOwner[truck.ownerUserId] then
+			fail(`player {truck.ownerUserId} has more than one truck`)
 		end
-		truckOfContract[truck.contractId] = truck.id
+		truckOfOwner[truck.ownerUserId] = truck.id
+		if not present[truck.ownerUserId] then
+			fail(`truck {short(truck.id)} belongs to {truck.ownerUserId}, who is not in the server`)
+		end
 		if truck.driverUserId ~= nil and truck.driverUserId ~= truck.ownerUserId then
 			fail(`truck {short(truck.id)} is driven by {truck.driverUserId}, not its owner {truck.ownerUserId}`)
 		end
 	end
 	for id, contract in contracts do
-		if trucks[contract.truckId] == nil then
+		local truck = trucks[contract.truckId]
+		if truck == nil or truck.contractId ~= id then
 			fail(`contract {short(id)} has no truck`)
 		end
 	end

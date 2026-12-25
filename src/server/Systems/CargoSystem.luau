@@ -139,9 +139,14 @@ function CargoSystem.unload(player: Player, truck: Truck, owned: { [string]: boo
 	return { ok = true, value = item }
 end
 
--- Forgets a truck's cargo (items are destroyed by their owner system).
+-- Forgets a truck's cargo (items are destroyed by their owner system). A truck that is still there shows
+-- itself as empty.
 function CargoSystem.clear(truckId: string)
 	layouts[truckId] = nil
+	local truck = VehicleSystem.get(truckId)
+	if truck then
+		publish(truck, layoutOf(truck))
+	end
 end
 
 return CargoSystem

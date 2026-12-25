@@ -118,24 +118,29 @@ local function reserveAmong(
 end
 
 -- Reserves a free property in `district` (any district if nil) for `contractId` and marks who is
--- working there: the one missing longest from `recent`, or with `nearDepot` the nearest one.
+-- working there: the one missing longest from `recent`, or with `nearDepot` the nearest one. Places where
+-- `isClear` is false (somebody's truck is parked there) are used only when nothing else is free.
 function PropertySystem.reserve(
 	contractId: string,
 	ownerUserId: number,
 	district: string?,
 	recent: { string }?,
-	nearDepot: boolean?
+	nearDepot: boolean?,
+	isClear: ((zone: BasePart) -> boolean)?
 ): Property?
 	local properties = District.getProperties()
 	local places: { [string]: Vector3 } = {}
+	local blocked: { [string]: Vector3 } = {}
 	for _, property in properties do
 		if district == nil or property.district == district then
-			places[property.name] = property.zone.Position
+			local group = if isClear == nil or isClear(property.zone) then places else blocked
+			group[property.name] = property.zone.Position
 		end
 	end
-	local name = reserveAmong(places, nearDepot, function(names: { string }): string?
+	local function reserve(names: { string }): string?
 		return HouseReservations.reserve(book, names, contractId, recent)
-	end)
+	end
+	local name = reserveAmong(places, nearDepot, reserve) or reserveAmong(blocked, nearDepot, reserve)
 	if name == nil then
 		return nil
 	end
@@ -151,20 +156,21 @@ function PropertySystem.reserve(
 end
 
 -- Chooses the drop-off for a contract that holds `pickup`, by the same rule. Places closer than
--- HouseReservations.MIN_DISTANCE are used only when nothing further away is open.
+-- HouseReservations.MIN_DISTANCE, or not clear, are used only when nothing better is open.
 function PropertySystem.reserveDropOff(
 	contractId: string,
 	pickup: Property,
 	destinations: { Destination },
 	recent: { string }?,
-	nearDepot: boolean?
+	nearDepot: boolean?,
+	isClear: ((zone: BasePart) -> boolean)?
 ): Destination?
 	local far: { [string]: Vector3 } = {}
 	local near: { [string]: Vector3 } = {}
 	for _, destination in destinations do
 		local position = destination.marker.Position
 		local isFar = flatDistance(position, pickup.zone.Position) >= HouseReservations.MIN_DISTANCE
-		local group = if isFar then far else near
+		local group = if isFar and (isClear == nil or isClear(destination.zone)) then far else near
 		group[destination.name] = position
 	end
 	local function reserve(names: { string }): string?

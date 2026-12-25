@@ -22,6 +22,7 @@ local DeliverySystem = require(script.Parent.DeliverySystem)
 local District = require(ServerScriptService.Server.World.District)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local EconomySystem = require(script.Parent.EconomySystem)
+local FleetSystem = require(script.Parent.FleetSystem)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local HouseReservations = require(ServerScriptService.Server.Logic.HouseReservations)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -68,8 +69,6 @@ type Offer = {
 }
 
 local CHECK_INTERVAL = 0.25
--- Players further than this from the depot are brought back after a job ends.
-local RETURN_DISTANCE = 60
 
 local active: { [Player]: Contract } = {}
 local byId: { [string]: Contract } = {}
@@ -247,29 +246,8 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 	return view
 end
 
-local function sendToDepot(player: Player)
-	local returnPoint = District.getReturnPoint()
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if returnPoint == nil or character == nil or root == nil or not root:IsA("BasePart") then
-		return
-	end
-	if (root.Position - returnPoint.Position).Magnitude <= RETURN_DISTANCE then
-		return
-	end
-	local humanoid = character:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.Sit = false
-	end
-	task.defer(function()
-		if character.Parent ~= nil then
-			character:PivotTo(returnPoint.CFrame * CFrame.new(0, 3, 0))
-		end
-	end)
-end
-
--- Removes everything a contract spawned. Safe to call more than once.
-local function teardown(contract: Contract, returnPlayer: boolean)
+-- Removes everything a contract spawned and gives the truck back to its owner. Safe to call more than once.
+local function teardown(contract: Contract)
 	if contract.ended then
 		return
 	end
@@ -280,14 +258,11 @@ local function teardown(contract: Contract, returnPlayer: boolean)
 	end
 	byId[contract.id] = nil
 	FurnitureSystem.destroyContract(contract.id)
+	VehicleSystem.setContract(contract.truck, nil)
 	CargoSystem.clear(contract.truck.id)
-	VehicleSystem.despawnTruck(contract.truck.id)
 	PropertySystem.release(contract.id)
 	ContractSystem.Ended:Fire(contract)
 	if owner.Parent ~= nil then
-		if returnPlayer then
-			sendToDepot(owner)
-		end
 		makeOffer(owner)
 	end
 	markOffersDirty()
@@ -319,14 +294,14 @@ local function complete(contract: Contract)
 		NotificationSystem.notify(
 			owner,
 			"Success",
-			`Job complete! +${contract.payout}{details} and +{contract.xp} XP. Heading back to the depot.`
+			`Job complete! +${contract.payout}{details} and +{contract.xp} XP. Your next job is on the Job Board.`
 		)
 	else
 		warn(`[ContractSystem] payout failed for {owner.UserId}: {result.err}`)
 		NotificationSystem.notify(owner, "Error", "Job complete, but the payment failed. Please rejoin.")
 	end
 	task.delay(Contracts.COMPLETION_CLEANUP_SECONDS, function()
-		teardown(contract, true)
+		teardown(contract)
 	end)
 end
 
@@ -409,48 +384,43 @@ local function accept(player: Player, offerId: string)
 	local firstJob = template.id == Contracts.STARTER.id and (data.stats.contractsByTemplate[template.id] or 0) == 0
 
 	local id = HttpService:GenerateGUID(false)
-	local property = PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, firstJob)
+	-- Parked trucks stay where their owners left them: send this job somewhere else.
+	local function isClear(zone: BasePart): boolean
+		for _, other in VehicleSystem.listAll() do
+			if other.ownerUserId ~= player.UserId and Zones.partContains(zone, VehicleSystem.getPosition(other)) then
+				return false
+			end
+		end
+		return true
+	end
+	local property = PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, firstJob, isClear)
 	local destination = if property
-		then PropertySystem.reserveDropOff(id, property, destinations, data.recentPlaces, firstJob)
+		then PropertySystem.reserveDropOff(id, property, destinations, data.recentPlaces, firstJob, isClear)
 		else nil
 	if property == nil or destination == nil then
 		PropertySystem.release(id)
 		NotificationSystem.notify(player, "Error", "Every job site for this job is busy. Try again in a moment.")
 		return
 	end
-	local bonuses = BusinessSystem.getBonuses(player)
-	local vehicleId = BusinessSystem.getSelectedVehicle(player)
-	local cargo = Business.truckCargo(vehicleId, bonuses.extraStack)
-	if cargo == nil then
-		PropertySystem.release(id)
-		NotificationSystem.notify(
-			player,
-			"Error",
-			"Your selected truck can't be used. Pick another in the Company menu."
-		)
-		return
-	end
-	local truck, truckErr = VehicleSystem.spawnTruck(player, id, District.getTruckSpawns(), {
-		vehicleId = vehicleId,
-		cargo = cargo,
-		speedMultiplier = Bonuses.truckSpeedMultiplier(bonuses),
-	})
+	local truck, truckErr = FleetSystem.ensure(player)
 	if truck == nil then
 		PropertySystem.release(id)
-		warn(`[ContractSystem] truck spawn failed: {truckErr}`)
-		NotificationSystem.notify(player, "Error", "No truck is free right now. Try again in a moment.")
+		warn(`[ContractSystem] no truck for the job: {truckErr}`)
+		NotificationSystem.notify(player, "Error", "Your truck can't get out right now. Try again in a moment.")
 		return
 	end
 	local itemIds = PropertySystem.spawnItems(property, template, id, player.UserId)
 	if itemIds == nil then
-		VehicleSystem.despawnTruck(truck.id)
 		PropertySystem.release(id)
 		NotificationSystem.notify(player, "Error", "This job could not be set up. Please try again.")
 		return
 	end
 
+	VehicleSystem.setContract(truck, id)
+
 	local offset = property.zone.Position - destination.marker.Position
 	local distance = Vector2.new(offset.X, offset.Z).Magnitude
+	local bonuses = BusinessSystem.getBonuses(player)
 	local pay = Bonuses.applyPay(ContractLogic.payout(template, distance), bonuses)
 	local contract: Contract = {
 		id = id,
@@ -483,7 +453,7 @@ local function accept(player: Player, offerId: string)
 	NotificationSystem.notify(
 		player,
 		"Info",
-		`Job accepted! Your {truck.definition.displayName} is at the depot. Collect {contract.total} items from {property.displayName}.`
+		`Job accepted! Collect {contract.total} items from {property.displayName}.`
 	)
 end
 
@@ -495,7 +465,7 @@ local function abandon(player: Player)
 	if contract.state == "Completed" then
 		return -- already paid; cleanup is scheduled
 	end
-	teardown(contract, true)
+	teardown(contract)
 	NotificationSystem.notify(player, "Info", "Job abandoned.")
 end
 
@@ -513,6 +483,12 @@ function ContractSystem.init()
 				accept(player, args.contractId)
 			elseif args.action == "Abandon" then
 				abandon(player)
+			elseif args.action == "ReturnToBase" then
+				if active[player] then
+					NotificationSystem.notify(player, "Error", "Finish or abandon your current job first.")
+				else
+					FleetSystem.returnToBase(player)
+				end
 			end
 		end
 	)
@@ -529,7 +505,7 @@ function ContractSystem.init()
 		offers[player] = nil
 		local contract = active[player]
 		if contract then
-			teardown(contract, false)
+			teardown(contract)
 		end
 	end)
 end

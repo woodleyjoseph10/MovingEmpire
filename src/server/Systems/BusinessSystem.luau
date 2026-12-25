@@ -33,11 +33,19 @@ type ProfileData = Schema.ProfileData
 -- Set by ContractSystem: true while the player has a job in progress.
 local hasActiveJob: ((Player) -> boolean)? = nil
 
+-- Set by FleetSystem: true while the player's truck stands at the base (or is not out).
+local isTruckHome: ((Player) -> boolean)? = nil
+
 local BusinessSystem = {}
 
 function BusinessSystem.setActiveJobCheck(check: (Player) -> boolean)
 	assert(hasActiveJob == nil, "active job check already set")
 	hasActiveJob = check
+end
+
+function BusinessSystem.setTruckHomeCheck(check: (Player) -> boolean)
+	assert(isTruckHome == nil, "truck home check already set")
+	isTruckHome = check
 end
 
 local function levelOf(data: ProfileData): number
@@ -215,7 +223,8 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 			return denied(player, check.err)
 		end
 		local vehicle = check.value
-		local busy = hasActiveJob ~= nil and hasActiveJob(player)
+		-- Trucks change at the base only, so the one you drive never vanishes under you.
+		local busy = (hasActiveJob ~= nil and hasActiveJob(player)) or (isTruckHome ~= nil and not isTruckHome(player))
 		local ok = purchase(player, vehicle.price, `vehicle:{vehicle.id}`, "fleet", function(d)
 			d.fleet.owned[vehicle.id] = true
 			if not busy then
@@ -227,8 +236,8 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 				player,
 				"Success",
 				if busy
-					then `Bought the {vehicle.displayName}! Select it in your fleet after this job.`
-					else `Bought the {vehicle.displayName}! It's your truck for the next job.`
+					then `Bought the {vehicle.displayName}! It waits at your base: select it in your fleet when you're back.`
+					else `Bought the {vehicle.displayName}! It's parked in your bay.`
 			)
 		end
 	elseif action == "SelectVehicle" then
@@ -242,10 +251,13 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 		if data.fleet.selected == id then
 			return
 		end
+		if isTruckHome ~= nil and not isTruckHome(player) then
+			return denied(player, "Return to base to switch trucks.")
+		end
 		PlayerDataSystem.update(player, "fleet", function(d)
 			d.fleet.selected = id
 		end)
-		NotificationSystem.notify(player, "Info", `The {check.value.displayName} will take your next job.`)
+		NotificationSystem.notify(player, "Info", `The {check.value.displayName} is parked in your bay.`)
 	elseif action == "BuyEquipment" then
 		local check = Business.checkEquipmentPurchase(level, data.money, data.equipment, id)
 		if not check.ok then

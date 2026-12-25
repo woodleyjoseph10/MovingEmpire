@@ -1,6 +1,6 @@
 # Live switch: putting the new city into Moving Empire
 
-Written 2026-12-24. **Status: approved by the owner on 2026-12-24; parts A and B done, part C not started. Nothing has been published; the backup added one autosave (version 115) with unchanged contents.**
+Written 2026-12-24. **Status: approved by the owner on 2026-12-24; parts A, B and C done: version 117 has been the published version since 2026-12-24, 9:00 PM. The owner played the live version the same evening: "The run went well" (part D). The switch is finished.**
 Replaces the "set by hand" switch notes in `M8_CITY_PLAN.md`.
 
 **Goal:** the live place "[NEW] Moving Empire" (place 93134686037234, universe 10789235694) runs the city in `citytest-sounds.rbxl` with
@@ -69,9 +69,9 @@ the current code and pay that fits the longer trips. Saved progress is kept, and
 - **Backup:** `backups/live-full-2026-12-24.rbxl` (632,629 bytes, sha256 `37a07d69…`, not tracked by git). A copy of it was opened and has the same parts, scripts and
   lighting objects as the live place (same counts and checksums in every service). The release file as tested by two players: `backups/release-m8-bd48db0-2026-12-24.rbxl`.
 - **Players would get version 8**: Version History marks it "Published". Versions 2 and 6 are "Previously Published". Version 8 is also the way back.
-- **Saved but never published:** versions 9 to 115. The newest content is unfinished M8 code of 2026-12-22 (129 scripts, no single commit) on the old map: Rojo was connected to the
+- **Saved but never published:** versions 9 to 116. The newest content is unfinished M8 code of 2026-12-22 (129 scripts, no single commit) on the old map: Rojo was connected to the
   live window that day and Team Create saved it. So never press Publish in the live window itself: that would release this mix.
-- **"Download a Copy" saves to Roblox first**: it made version 115 from the unchanged contents. Nothing was edited or published.
+- **"Download a Copy" saves to Roblox first**: it made version 115 from the unchanged contents, and 116 followed four minutes later. Nothing was edited or published.
 - **Only in the live place:** the old map and old models, a `SpawnLocation` directly in Workspace (the release has its own in the depot), sky and light effects
   (`LightingSystem` makes its own). Nothing that has to be kept. `__Rojo_SessionLock` is gone. Nobody else was editing.
 - **Settings that differ** (live, then release): respawn time 3 s, 5 s; farthest camera zoom 128, 400; jump by height 7.2, by power 50 (a little lower); streaming radius
@@ -87,11 +87,19 @@ the current code and pay that fits the longer trips. Saved progress is kept, and
 
 ## Part C: publish (its own yes from the owner, on the day)
 
-- [ ] **C1.** In the `release-m8.rbxl` window: File, Publish As, choose Moving Empire, choose its existing start place, Overwrite. Version note: "M8 new city" plus the commit.
-- [ ] **C2.** Roblox will probably ask to give Moving Empire access to the uploaded models and images ("Grant Permissions and Publish"), as it did for the phone place.
+- [x] **C1.** In the `release-m8.rbxl` window: File, Publish As, choose Moving Empire, choose its existing start place, Overwrite. Version note: "M8 new city" plus the commit.
+- [x] **C2.** Roblox will probably ask to give Moving Empire access to the uploaded models and images ("Grant Permissions and Publish"), as it did for the phone place.
   The yes for part C must cover this. Any other question from Roblox (age, audience, price): stop and ask the owner.
-- [ ] **C3.** Close that window without saving. After Publish As it belongs to the live place, so a save would go to Roblox.
+- [x] **C3.** Close that window without saving. After Publish As it belongs to the live place, so a save would go to Roblox.
 - [ ] **C4.** Restart old servers if any are running (Creator Hub, Server management, "only servers with outdated versions").
+
+### What part C did (2026-12-24)
+
+- `release-m8.rbxl` (commit `4d3e51b`, sha256 `d15db77d…`) is published as **version 117**; access to the uploads was granted. Studio showed no field for a version note, so there is none.
+- Checked afterwards on Roblox: version 117 is the published one, the game is private, max players 6, same devices. All 1,736 models and 21 sounds load for this game.
+- Studio's log shows 130 refused requests ("too many requests") to `publish/v1/Scripts`, and its "Applying script changes" message never closed. The phone publish of the same day had the same
+  130 and ran well on the phone, so they are probably Studio's separate history per script. The owner's live job was fine, so the scripts do run.
+- C4 was not needed: the owner joined and reported no problem.
 
 ## Part D: check the live game (owner plays, about 10 minutes)
 
@@ -104,6 +112,9 @@ the current code and pay that fits the longer trips. Saved progress is kept, and
 | F9 console, Server and Client | No red errors and no `[DebugHooks]` line |
 | Settings | Still private, max players still 6, chat works between two real accounts |
 | One full job on the phone | Can be finished with touch controls; runs smoothly |
+
+**Result (2026-12-24):** the owner played one job in the live version: "The run went well." The checks were not reported one by one, so the phone job and the chat between
+two real accounts are not confirmed. Their remark: the truck disappears when the job is done, which takes away the point of building a company.
 
 ## Going back
 

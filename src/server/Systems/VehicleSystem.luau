@@ -29,7 +29,8 @@ export type Truck = {
 	-- Top speed / acceleration multiplier from company bonuses (1 = the definition's numbers).
 	speedMultiplier: number,
 	ownerUserId: number,
-	contractId: string,
+	-- The job it is working on, if any: the truck outlives its jobs (FleetSystem).
+	contractId: string?,
 	model: Model,
 	chassis: BasePart,
 	seat: VehicleSeat,
@@ -186,8 +187,9 @@ local function onOccupantChanged(truck: Truck)
 	end
 	local character = humanoid.Parent
 	local player = if character and character:IsA("Model") then Players:GetPlayerFromCharacter(character) else nil
+	-- Deferred: Roblox is still attaching the SeatWeld here, and can't be stopped until it has.
 	if player == nil or not VehicleSystem.canDrive(player, truck) then
-		ejectOccupant(truck.seat)
+		task.defer(ejectOccupant, truck.seat)
 		if player then
 			VehicleSystem.AccessDenied:Fire(truck, player)
 		end
@@ -195,7 +197,7 @@ local function onOccupantChanged(truck: Truck)
 	end
 	if player:GetAttribute("CarryingItemId") ~= nil then
 		-- Carrying restriction: hands must be free to drive.
-		ejectOccupant(truck.seat)
+		task.defer(ejectOccupant, truck.seat)
 		VehicleSystem.AccessDenied:Fire(truck, player)
 		return
 	end
@@ -333,13 +335,8 @@ export type SpawnOptions = {
 	speedMultiplier: number,
 }
 
--- Spawns the owner's chosen truck for a contract at a free depot spot.
-function VehicleSystem.spawnTruck(
-	owner: Player,
-	contractId: string,
-	spawns: { BasePart },
-	options: SpawnOptions
-): (Truck?, string?)
+-- Spawns the owner's chosen truck at a free depot spot.
+function VehicleSystem.spawnTruck(owner: Player, spawns: { BasePart }, options: SpawnOptions): (Truck?, string?)
 	local definition = Vehicles.get(options.vehicleId)
 	if definition == nil then
 		return nil, `no vehicle definition {options.vehicleId}`
@@ -390,7 +387,6 @@ function VehicleSystem.spawnTruck(
 	model:AddPersistentPlayer(owner)
 	model:SetAttribute("TruckId", id)
 	model:SetAttribute("OwnerUserId", owner.UserId)
-	model:SetAttribute("ContractId", contractId)
 	model:SetAttribute("VehicleId", definition.id)
 	model:SetAttribute("SpeedMultiplier", speedMultiplier)
 
@@ -413,7 +409,7 @@ function VehicleSystem.spawnTruck(
 		definition = definition,
 		speedMultiplier = speedMultiplier,
 		ownerUserId = owner.UserId,
-		contractId = contractId,
+		contractId = nil,
 		model = model,
 		chassis = chassis,
 		seat = seat,
@@ -429,6 +425,7 @@ function VehicleSystem.spawnTruck(
 	trucks[id] = truck
 	occupiedSpawns[spawnPart] = id
 
+	seat.CanTouch = false -- only the prompt seats anyone; bumping into the seat never does
 	truck.janitor:Add(seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		onOccupantChanged(truck)
 	end))
@@ -486,8 +483,20 @@ function VehicleSystem.despawnTruck(id: string)
 	truck.model:Destroy()
 end
 
-local function resetTruck(truck: Truck, cframe: CFrame, reason: string)
-	warn(`[VehicleSystem] reset truck {truck.id} ({reason})`)
+-- Gives the truck a job, or takes it away.
+function VehicleSystem.setContract(truck: Truck, contractId: string?)
+	truck.contractId = contractId
+	truck.model:SetAttribute("ContractId", contractId)
+end
+
+-- Applies the company's upgrades to an empty truck.
+function VehicleSystem.configure(truck: Truck, cargo: CargoLayout.Spec, speedMultiplier: number)
+	truck.cargo = cargo
+	truck.speedMultiplier = math.clamp(speedMultiplier, 1, 2)
+	truck.model:SetAttribute("SpeedMultiplier", truck.speedMultiplier)
+end
+
+local function moveTruck(truck: Truck, cframe: CFrame)
 	pcall(function()
 		truck.chassis:SetNetworkOwner(nil)
 	end)
@@ -513,6 +522,17 @@ local function landingFor(truck: Truck): CFrame
 		return BayOccupancy.isBlocked(candidate, ignore)
 	end)
 	return bay.CFrame * CFrame.new(0, 4, 0)
+end
+
+local function resetTruck(truck: Truck, cframe: CFrame, reason: string)
+	warn(`[VehicleSystem] reset truck {truck.id} ({reason})`)
+	moveTruck(truck, cframe)
+end
+
+-- Puts the truck back in a depot bay, without its driver.
+function VehicleSystem.sendToBay(truck: Truck)
+	ejectOccupant(truck.seat)
+	moveTruck(truck, landingFor(truck))
 end
 
 local function sanityCheck(dt: number)

@@ -28,8 +28,12 @@ return function(t: RunUnitTest.TestContext)
 		end
 	end)
 
-	t.test("abandon without fields", function()
+	t.test("abandon and return to base without fields", function()
 		expect.truthy(Schemas.ContractAction({ action = "Abandon" }).ok)
+		expect.deepEqual(
+			Schemas.ContractAction({ action = "ReturnToBase" }),
+			{ ok = true, value = { action = "ReturnToBase" } }
+		)
 	end)
 
 	-- No client message can complete or advance a contract.
@@ -45,6 +49,7 @@ return function(t: RunUnitTest.TestContext)
 		contractRejects({ action = "Accept", contractId = 5 })
 		contractRejects({ action = "Accept", contractId = string.rep("a", 65) })
 		contractRejects({ action = "Abandon", contractId = GUID })
+		contractRejects({ action = "ReturnToBase", contractId = GUID })
 		contractRejects({ action = "Accept", contractId = GUID, payout = 1e9 })
 		contractRejects("Accept")
 		contractRejects(nil)

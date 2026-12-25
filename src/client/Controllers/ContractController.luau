@@ -1,6 +1,6 @@
 --!strict
 -- Contract panel, objective line, waypoint and the Drop action. Reads the mirrored state; the
--- only things it sends are Accept/Abandon and Drop requests, which the server validates.
+-- only things it sends are Accept/Abandon/ReturnToBase and Drop requests, which the server validates.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -122,6 +122,8 @@ function ContractController.start()
 	local panel = ContractPanel.create(playerGui)
 	local waypoint = Waypoint.create()
 	local abandonArmedUntil = 0
+	-- New players see "Return to base" only once they have been out on a job.
+	local hasLeftJob = false
 
 	local function contracts(): Types.ContractsView?
 		local state = StateController.get()
@@ -236,7 +238,9 @@ function ContractController.start()
 			panel.reward.Visible = firstBonus ~= nil
 			panel.reward.Text = firstBonus or ""
 			panel.dropButton.Visible = false
-			panel.actionButton.Visible = false
+			panel.actionButton.Visible = not firstJob or hasLeftJob
+			Widgets.recolor(panel.actionButton, Widgets.COLORS.action)
+			panel.actionButton.Text = "Return to base"
 			panel.board.Visible = true
 			ContractPanel.renderBoard(panel, offers, function(offerId: string)
 				ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
@@ -263,12 +267,14 @@ function ContractController.start()
 			end
 			if os.clock() < abandonArmedUntil then
 				abandonArmedUntil = 0
+				hasLeftJob = true
 				ClientNet.fireContractAction({ action = "Abandon" })
 			else
 				abandonArmedUntil = os.clock() + ABANDON_CONFIRM_SECONDS
 			end
 			render()
-			return
+		else
+			ClientNet.fireContractAction({ action = "ReturnToBase" })
 		end
 	end)
 

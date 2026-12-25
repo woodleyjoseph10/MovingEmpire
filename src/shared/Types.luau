@@ -169,7 +169,7 @@ export type ContractActionArgs =
 		contractId: string,
 	}
 	| {
-		action: "Abandon",
+		action: "Abandon" | "ReturnToBase",
 	}
 
 -- Client -> server: CompanyAction. `id` names a catalog entry (vehicle, equipment, role or

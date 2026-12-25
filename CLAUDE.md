@@ -44,6 +44,11 @@ profile has loaded (`SpawnSystem`).
 - New furniture types: one entry in `Shared.Config.Furniture` (built from `dimensions` plus an `AssetLibrary` mesh;
   a template in `assets/Templates` is optional).
 
+### Company base
+
+- Design and order of work: `docs/COMPANY_BASE.md`. `FleetSystem` owns the one truck each player has out: it spawns when the profile is ready, outlives jobs and leaves
+  with the player. `ContractSystem` borrows it (`VehicleSystem.setContract`); never spawn or delete a truck for a job. Trucks are switched at the base only.
+
 ### City and imported assets
 
 - Blender sources: `assets/blender/` (shared kit `lib/me_kit.py`; one script folder per model group). Exports
@@ -123,7 +128,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live map still uses the old grid.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`); version 8, with the old grid, is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;
