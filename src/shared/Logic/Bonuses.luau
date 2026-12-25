@@ -1,9 +1,10 @@
 --!strict
--- Pure: adds up the operational bonuses from owned equipment and the employee roster, and
+-- Pure: adds up the operational bonuses from owned equipment, the employee roster and the company base, and
 -- applies them to pay, XP, carry speed, truck speed and cargo stacking. The server is
 -- authoritative (it calls these with the saved profile); the client uses the same maths only
 -- to display numbers.
 
+local Base = require(script.Parent.Parent.Config.Base)
 local Employees = require(script.Parent.Parent.Config.Employees)
 local Equipment = require(script.Parent.Parent.Config.Equipment)
 
@@ -61,8 +62,8 @@ local function tidy(value: number): number
 	return math.floor(value * 10000 + 0.5) / 10000
 end
 
--- Bonuses from owned equipment (id -> true) and the roster. Unknown ids are ignored.
-function Bonuses.compute(equipment: { [string]: boolean }, employees: { EmployeeRecord }): Totals
+-- Bonuses from owned equipment (id -> true), the roster and the base. Unknown ids are ignored.
+function Bonuses.compute(equipment: { [string]: boolean }, employees: { EmployeeRecord }, base: Base.Progress?): Totals
 	local totals = Bonuses.empty()
 	for id, owned in equipment do
 		local definition = Equipment.get(id)
@@ -77,6 +78,9 @@ function Bonuses.compute(equipment: { [string]: boolean }, employees: { Employee
 			add(totals, role.perSkill, skill)
 			totals.wagesPerJob += role.wagePerSkill * skill
 		end
+	end
+	for _, track in if base then Base.TRACKS else {} do
+		add(totals, Base.current(base :: Base.Progress, track).effect, 1)
 	end
 	totals.payoutBonus = tidy(math.min(totals.payoutBonus, CAPS.payoutBonus))
 	totals.xpBonus = tidy(math.min(totals.xpBonus, CAPS.xpBonus))

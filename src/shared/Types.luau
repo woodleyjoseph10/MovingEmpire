@@ -111,6 +111,8 @@ export type BusinessView = {
 	equipment: { string },
 	employees: { EmployeeView },
 	employeeCapacity: number,
+	-- Step reached on the office and the yard (Shared.Config.Base).
+	base: { [string]: number },
 	districts: { string },
 	bonuses: Bonuses.Totals,
 	objective: ObjectiveView?,
@@ -182,6 +184,7 @@ export type CompanyActionKind =
 	| "Train"
 	| "Fire"
 	| "UnlockDistrict"
+	| "UpgradeBase"
 
 export type CompanyActionArgs = {
 	action: CompanyActionKind,

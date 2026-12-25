@@ -29,22 +29,12 @@ type Cast = {
 	ended: boolean,
 }
 
-local MAX_CREW = 3
 local PEDESTRIAN_RIGS = 6
 local GREET_DISTANCE = 28
 local LINE_SECONDS = 6
 local CHECK_INTERVAL = 0.5
 -- At the drop-off, how long to wait for the truck to stop before checking the cast is clear of it.
 local SETTLE_SECONDS = 8
-
--- Crew uniform (style guide): blue overalls over an orange shirt, a cap in the role's colour.
-local BLUE, ORANGE = Color3.fromRGB(48, 72, 184), Color3.fromRGB(207, 113, 45)
-local ROLE_COLORS: { [string]: Color3 } = {
-	Mover = Color3.fromRGB(90, 200, 120),
-	Packer = Color3.fromRGB(255, 140, 30),
-	Driver = Color3.fromRGB(70, 150, 255),
-	Dispatcher = Color3.fromRGB(255, 200, 60),
-}
 
 -- Customers wear soft pastels.
 local PASTELS = {
@@ -57,7 +47,10 @@ local PASTELS = {
 
 local casts: { [string]: Cast } = {}
 
-local JobNpcSystem = {}
+local JobNpcSystem = {
+	-- The first ones on the owner's roster come along.
+	MAX_CREW = 3,
+}
 
 local function flat(vector: Vector3): Vector3
 	return Vector3.new(vector.X, 0, vector.Z)
@@ -146,7 +139,7 @@ local function clearOfTruck(cast: Cast)
 	end
 end
 
-local function boxMesh(): BasePart?
+function JobNpcSystem.boxMesh(): BasePart?
 	local library = ServerStorage:FindFirstChild("AssetLibrary")
 	local equipment = library and library:FindFirstChild("Equipment")
 	local mesh = equipment and equipment:FindFirstChild("ME_BoxSmall")
@@ -234,17 +227,10 @@ local function spawnCast(contract: Contract)
 	local crew: { Npc.Npc } = {}
 	if data then
 		for index, employee in data.employees do
-			if index > MAX_CREW then
+			if index > JobNpcSystem.MAX_CREW then
 				break
 			end
-			local roleColor = ROLE_COLORS[employee.role] or ROLE_COLORS.Mover
-			local member = Npc.create(employee.name, {
-				skin = Npc.SKIN_TONES[(seed + index) % #Npc.SKIN_TONES + 1],
-				shirt = BLUE,
-				sleeves = ORANGE,
-				pants = BLUE,
-				cap = roleColor,
-			}, employee.role, roleColor)
+			local member = Npc.createCrew(employee)
 			if member then
 				table.insert(crew, member)
 			end
@@ -265,7 +251,7 @@ local function spawnCast(contract: Contract)
 		Npc.setMarker(customer, true)
 		addTalkPrompt(cast, customer)
 	end
-	local box = boxMesh()
+	local box = JobNpcSystem.boxMesh()
 	for index, member in crew do
 		-- Packers and every other crew member hold a box, ready to load.
 		if box and index % 2 == 1 then

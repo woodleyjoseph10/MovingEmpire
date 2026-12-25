@@ -1,7 +1,7 @@
 --!strict
 -- Each player's own truck (docs/COMPANY_BASE.md): it waits at the base when they join, stays theirs between
 -- jobs and leaves with them. ContractSystem only borrows it for a job. Choosing another truck in the
--- Company menu replaces it, and only at the base.
+-- Company menu replaces it, and only at the base. The company's other trucks stand in the bays beside it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,17 +13,49 @@ local CargoSystem = require(script.Parent.CargoSystem)
 local LotSystem = require(script.Parent.LotSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local VehicleSystem = require(script.Parent.VehicleSystem)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 type Truck = VehicleSystem.Truck
 
--- Moving a player home is checked and repeated this often.
-local MOVE_ATTEMPTS, MOVE_CHECK_SECONDS = 5, 0.5
-
 local fleet: { [Player]: Truck } = {}
+local parked: { [Player]: Folder } = {}
 
 local FleetSystem = {}
 
+local function unpark(player: Player)
+	local trucks = parked[player]
+	if trucks then
+		parked[player] = nil
+		trucks:Destroy()
+	end
+end
+
+-- Shows the trucks the company owns besides the one that is out, in the bays that one does not use.
+local function park(player: Player)
+	unpark(player)
+	local truck, lot, data = fleet[player], LotSystem.getOwn(player), PlayerDataSystem.getData(player)
+	if truck == nil or lot == nil or data == nil then
+		return
+	end
+	local bays = table.clone(lot.bays)
+	table.remove(bays, table.find(bays, truck.spawnPart))
+	local trucks = Instance.new("Folder")
+	trucks.Name = "ParkedTrucks"
+	for _, definition in Vehicles.list() do
+		if data.fleet.owned[definition.id] and definition.id ~= truck.definition.id and #bays > 0 then
+			local model = VehicleSystem.buildParked(definition, table.remove(bays, 1) :: BasePart)
+			if model then
+				model.Parent = trucks
+			end
+		end
+	end
+	trucks.Parent = lot.folder
+	parked[player] = trucks
+	LotSystem.clearOut(trucks)
+end
+
 local function remove(player: Player)
+	unpark(player)
 	local truck = fleet[player]
 	if truck then
 		fleet[player] = nil
@@ -63,6 +95,7 @@ function FleetSystem.ensure(player: Player): (Truck?, string?)
 	})
 	if spawned then
 		fleet[player] = spawned
+		park(player)
 	end
 	return spawned, err
 end
@@ -80,45 +113,30 @@ function FleetSystem.returnToBase(player: Player)
 	if truck and not LotSystem.isAt(player, VehicleSystem.getPosition(truck)) then
 		VehicleSystem.sendToBay(truck)
 	end
-	local lot = LotSystem.get(player)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if
-		lot == nil
-		or character == nil
-		or root == nil
-		or not root:IsA("BasePart")
-		or LotSystem.isAt(player, root.Position)
-	then
-		return
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") and not LotSystem.isAt(player, root.Position) then
+		LotSystem.sendHome(player, driving)
 	end
-	-- A driver's own device still holds them in the seat for a moment and undoes an early move.
-	task.spawn(function()
-		for attempt = 1, MOVE_ATTEMPTS do
-			if driving or attempt > 1 then
-				task.wait(MOVE_CHECK_SECONDS)
-			end
-			if character.Parent == nil or (attempt > 1 and LotSystem.isAt(player, root.Position)) then
-				return
-			end
-			character:PivotTo(lot.returnPoint.CFrame * CFrame.new(0, 3, 0))
-		end
-	end)
 end
 
-local function refresh(player: Player)
+local function refresh(player: Player, section: string?)
+	local before = fleet[player]
 	local truck, err = FleetSystem.ensure(player)
 	if truck == nil then
 		warn(`[FleetSystem] no truck for {player.UserId}: {err}`) -- tried again when they take a job
+	elseif truck == before and section == "fleet" then
+		park(player)
 	end
 end
 
 function FleetSystem.init()
 	BusinessSystem.setTruckHomeCheck(FleetSystem.isHome)
-	PlayerDataSystem.PlayerReady:Connect(refresh)
+	PlayerDataSystem.PlayerReady:Connect(function(player: Player)
+		refresh(player)
+	end)
 	PlayerDataSystem.DataChanged:Connect(function(player: Player, section: string)
-		if section == "fleet" or section == "equipment" or section == "employees" then
-			refresh(player)
+		if section == "fleet" or section == "equipment" or section == "employees" or section == "base" then
+			refresh(player, section)
 		end
 	end)
 	Players.PlayerRemoving:Connect(remove)

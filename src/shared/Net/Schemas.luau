@@ -124,6 +124,7 @@ local COMPANY_ACTIONS: { [string]: Types.CompanyActionKind } = {
 	Train = "Train",
 	Fire = "Fire",
 	UnlockDistrict = "UnlockDistrict",
+	UpgradeBase = "UpgradeBase",
 }
 
 -- Only the shape is checked here; BusinessSystem decides whether the id names something the

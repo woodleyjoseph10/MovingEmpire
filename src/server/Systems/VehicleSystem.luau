@@ -290,31 +290,62 @@ local function rig(model: Model, chassis: BasePart)
 	angular.Parent = chassis
 end
 
--- Optional visual body (see Vehicles config): a mesh from ServerStorage.AssetLibrary.VehicleBodies,
--- welded to the chassis after rig(). It is massless and never collides, so driving and cargo
--- physics stay those of the template's parts, which are hidden only once the body is in place.
--- Without the mesh the template keeps its own look.
-local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.VehicleDefinition, scale: number)
+-- The mesh of a truck from ServerStorage.AssetLibrary.VehicleBodies, at its size on the road. It never collides.
+local function newBody(definition: Vehicles.VehicleDefinition): BasePart?
 	local bodyName = definition.body
 	if bodyName == nil then
-		return
+		return nil
 	end
 	local library = ServerStorage:FindFirstChild("AssetLibrary")
 	local bodies = library and library:FindFirstChild("VehicleBodies")
 	local source = bodies and bodies:FindFirstChild(bodyName)
 	if source == nil or not source:IsA("BasePart") then
-		warn(`[VehicleSystem] body {bodyName} not found; the truck keeps its template parts`)
-		return
+		warn(`[VehicleSystem] body {bodyName} not found`)
+		return nil
 	end
 	local body = source:Clone()
 	body.Name = "Body"
-	body.Anchored = false
-	body.Massless = true
 	body.CanCollide = false
 	body.CanQuery = false
 	body.CanTouch = false
+	body.Size *= definition.scale * (definition.bodyScale or 1)
+	return body
+end
+
+-- A truck of the company that nobody drives now: it only stands in the bay, on its wheels. Nil without its mesh.
+function VehicleSystem.buildParked(definition: Vehicles.VehicleDefinition, bay: BasePart): Model?
+	local body = newBody(definition)
+	if body == nil then
+		return nil
+	end
+	local model = Instance.new("Model")
+	model.Name = definition.id
 	local offset = definition.bodyOffset or CFrame.identity
-	body.Size *= scale * (definition.bodyScale or 1)
+	body.Anchored = true
+	body.CFrame = bay.CFrame * CFrame.new(0, (body.Size.Y - bay.Size.Y) / 2, 0) * offset.Rotation
+	body.Parent = model
+	local solid = Instance.new("Part")
+	solid.Name = "Collision"
+	solid.Anchored = true
+	solid.CanTouch = false
+	solid.Transparency = 1
+	solid.Size = body.Size
+	solid.CFrame = body.CFrame
+	solid.Parent = model
+	return model
+end
+
+-- Welds the body (see Vehicles config) to the chassis after rig(). It is massless, so driving and cargo
+-- physics stay those of the template's parts, which are hidden only once the body is in place.
+-- Without the mesh the template keeps its own look.
+local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.VehicleDefinition, scale: number)
+	local body = newBody(definition)
+	if body == nil then
+		return
+	end
+	body.Anchored = false
+	body.Massless = true
+	local offset = definition.bodyOffset or CFrame.identity
 	body.CFrame = chassis.CFrame * (offset - offset.Position + offset.Position * scale)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = chassis

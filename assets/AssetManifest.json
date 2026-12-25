@@ -870,5 +870,19 @@
       "Homes": "124294918444529, 78787094993855, 124189286057844, 140424955922307, 128978886067753, 97865453323066, 124723341634404, 94378853362103"
     }
   },
+  "companyLots": {
+    "note": "Offices (four steps) and truck garage of the six company lots, placed by tools/city/BuildCityRoads.luau. In the local city copy only.",
+    "uploaded": "2026-12-25, moderation Approved",
+    "models": [
+      { "file": "assets/blender/export/m7/base/Lot1.glb", "assetId": "72280797027838" },
+      { "file": "assets/blender/export/m7/base/Lot2.glb", "assetId": "111754147680715" },
+      { "file": "assets/blender/export/m7/base/Lot3.glb", "assetId": "125344345038465" },
+      { "file": "assets/blender/export/m7/base/Lot4.glb", "assetId": "115095375698265" },
+      { "file": "assets/blender/export/m7/base/Lot5.glb", "assetId": "78649936805070" },
+      { "file": "assets/blender/export/m7/base/Lot6.glb", "assetId": "70573636627891" },
+      { "file": "assets/blender/export/m7/base/LotDetails.glb", "assetId": "99555917004906" },
+      { "file": "assets/blender/export/m7/base/LotLife.glb", "assetId": "124351040589794" }
+    ]
+  },
   "modelCount": 70
 }

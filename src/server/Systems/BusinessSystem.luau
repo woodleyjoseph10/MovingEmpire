@@ -1,6 +1,6 @@
 --!strict
 -- Company management: buying and selecting trucks, buying equipment, hiring, training and
--- letting go of employees, and buying district permits. Owns the CompanyAction remote.
+-- letting go of employees, building the base up and buying district permits. Owns the CompanyAction remote.
 --
 -- Every request is re-checked here against the saved profile (Shared.Logic.Business) before
 -- money moves. Money is only spent through EconomySystem.trySpend; the purchase is written
@@ -10,6 +10,7 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
@@ -85,7 +86,7 @@ local function sortedIds(set: { [string]: boolean }): { string }
 end
 
 function BusinessSystem.bonusesFor(data: ProfileData): Bonuses.Totals
-	return Bonuses.compute(data.equipment, data.employees)
+	return Bonuses.compute(data.equipment, data.employees, data.base)
 end
 
 -- The player's current bonuses (empty if their data is not loaded).
@@ -146,7 +147,8 @@ function BusinessSystem.buildView(_player: Player, data: ProfileData): Types.Bus
 		selectedVehicle = data.fleet.selected,
 		equipment = sortedIds(data.equipment),
 		employees = employees,
-		employeeCapacity = Business.employeeCapacity(levelOf(data)),
+		employeeCapacity = Business.employeeCapacity(levelOf(data), Base.crew(data.base)),
+		base = table.clone(data.base),
 		districts = sortedIds(openDistricts(data)),
 		bonuses = BusinessSystem.bonusesFor(data),
 		objective = objective,
@@ -218,7 +220,7 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 	local id = args.id
 
 	if action == "BuyVehicle" then
-		local check = Business.checkVehiclePurchase(level, data.money, data.fleet.owned, id)
+		local check = Business.checkVehiclePurchase(level, data.money, data.fleet.owned, Base.bays(data.base), id)
 		if not check.ok then
 			return denied(player, check.err)
 		end
@@ -272,7 +274,7 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 			NotificationSystem.notify(player, "Success", `Bought the {item.displayName}: {item.description}`)
 		end
 	elseif action == "Hire" then
-		local check = Business.checkHire(level, data.money, #data.employees, id)
+		local check = Business.checkHire(level, data.money, #data.employees, Base.crew(data.base), id)
 		if not check.ok then
 			return denied(player, check.err)
 		end
@@ -335,6 +337,19 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 			end)
 		then
 			NotificationSystem.notify(player, "Success", `{district.displayName} unlocked! New jobs are on the board.`)
+		end
+	elseif action == "UpgradeBase" then
+		local check = Business.checkBaseUpgrade(level, data.money, data.base, id)
+		if not check.ok then
+			return denied(player, check.err)
+		end
+		local step = check.value
+		if
+			purchase(player, step.price, `base:{step.id}`, "base", function(d)
+				d.base[step.track] = step.index
+			end)
+		then
+			NotificationSystem.notify(player, "Success", `{step.displayName} built! {step.description}`)
 		end
 	end
 end

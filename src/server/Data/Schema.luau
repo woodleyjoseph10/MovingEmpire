@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
@@ -44,6 +45,8 @@ export type ProfileData = {
 	-- Equipment ids owned.
 	equipment: { [string]: boolean },
 	employees: { Bonuses.EmployeeRecord },
+	-- Step reached on the office and the yard of the company base (Shared.Config.Base).
+	base: Base.Progress,
 	-- Districts whose permit was bought.
 	districts: { [string]: boolean },
 	-- Goal ids completed (and paid).
@@ -88,6 +91,7 @@ function Schema.defaults(): ProfileData
 		},
 		equipment = {},
 		employees = {},
+		base = Base.start(),
 		districts = {},
 		objectives = {},
 		recentPlaces = {},
@@ -340,6 +344,16 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 		return Equipment.get(id) ~= nil
 	end, "", repairs)
 	fixEmployees(data, repairs)
+	local base = section(data, "base", repairs)
+	for _, track in Base.TRACKS do
+		fixInteger(base, track, 1, 1, #Base.STEPS[track], "base", repairs)
+	end
+	-- A bay for every truck the company already owns (nobody loses a truck to the yard).
+	local trucks = 0
+	for _ in owned do
+		trucks += 1
+	end
+	base.Yard = math.max(base.Yard :: number, Base.yardFor(trucks))
 	fixIdSet(data, "districts", function(id: string): boolean
 		return Districts.get(id) ~= nil
 	end, "", repairs)

@@ -5,12 +5,14 @@
 -- trucks, items or prompts. Look: docs/STYLE_GUIDE.md (Characters).
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local CollisionGroups = require(script.Parent.CollisionGroups)
 
-export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry"
+export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry" | "sit"
 
 export type Npc = {
 	model: Model,
@@ -44,12 +46,24 @@ local ANIMATION_IDS: { [AnimationName]: string } = {
 	cheer = "rbxassetid://507770677",
 	point = "rbxassetid://507770453",
 	carry = "rbxassetid://507768375",
+	sit = "rbxassetid://2506281703",
 }
 
-local LOOPED: { [AnimationName]: boolean } = { idle = true, carry = true }
+local LOOPED: { [AnimationName]: boolean } = { idle = true, carry = true, sit = true }
 
 local BUBBLE_DISTANCE = 70
 local NAMEPLATE_DISTANCE = 45
+-- From the seat to the middle of the root part while the sit animation plays.
+local SEATED = 1.3
+
+-- Crew uniform (style guide): blue overalls over an orange shirt, a cap in the role's colour.
+local BLUE, ORANGE = Color3.fromRGB(48, 72, 184), Color3.fromRGB(207, 113, 45)
+local ROLE_COLORS: { [string]: Color3 } = {
+	Mover = Color3.fromRGB(90, 200, 120),
+	Packer = Color3.fromRGB(255, 140, 30),
+	Driver = Color3.fromRGB(70, 150, 255),
+	Dispatcher = Color3.fromRGB(255, 200, 60),
+}
 
 local Npc = {}
 
@@ -236,7 +250,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 		track.Looped = LOOPED[animationName] == true
 		track.Priority = if animationName == "idle"
 			then Enum.AnimationPriority.Idle
-			elseif animationName == "carry" then Enum.AnimationPriority.Movement
+			elseif animationName == "carry" or animationName == "sit" then Enum.AnimationPriority.Movement
 			else Enum.AnimationPriority.Action
 		tracks[animationName] = track
 	end
@@ -256,6 +270,22 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 	}
 end
 
+-- One of a company's hired crew, in uniform (yields). The same person always looks the same.
+function Npc.createCrew(employee: Bonuses.EmployeeRecord): Npc?
+	local sum = 0
+	for index = 1, #employee.id do
+		sum += string.byte(employee.id, index)
+	end
+	local roleColor = ROLE_COLORS[employee.role] or ROLE_COLORS.Mover
+	return Npc.create(employee.name, {
+		skin = Npc.SKIN_TONES[sum % #Npc.SKIN_TONES + 1],
+		shirt = BLUE,
+		sleeves = ORANGE,
+		pants = BLUE,
+		cap = roleColor,
+	}, employee.role, roleColor)
+end
+
 local groundParams = RaycastParams.new()
 groundParams.RespectCanCollide = true
 
@@ -270,7 +300,14 @@ function Npc.place(npc: Npc, position: Vector3, lookAt: Vector3)
 	if (facing - feet).Magnitude < 0.1 then
 		facing = feet + Vector3.new(0, 0, -1)
 	end
+	npc.tracks.sit:Stop(0)
 	npc.model:PivotTo(CFrame.lookAt(feet, facing))
+end
+
+-- Seats the NPC: `seat` is the middle of the top of the seat, facing the way it looks.
+function Npc.sit(npc: Npc, seat: CFrame)
+	npc.model:PivotTo(seat * CFrame.new(0, SEATED, 0))
+	npc.tracks.sit:Play(0)
 end
 
 function Npc.say(npc: Npc, text: string, seconds: number)

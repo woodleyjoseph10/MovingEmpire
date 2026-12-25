@@ -578,11 +578,14 @@ class Home:
             for box in [self.rect(i) for i in loose if i[3] == 1] + self.solids(1, 0.3, 5):
                 if x + 1 > box[0] and x - 1 < box[1] and y + 1 > box[2] and y - 1 < box[3]:
                     problems.append(f"box spot {x}, {y} is blocked")
-        if len(self.spots) < 3:
+        office = self.look["category"] == "Office"  # a company base (../base/lots.py): no job comes here
+        if len(self.spots) < 3 and not office:
             problems.append("needs at least 3 box spots")
         need = {"Sofa": 1, "Bed": 1, "Armchair": 1, "Dresser": 1}
         if self.look["category"] == "Estate":
             need = {"Sofa": 2, "Bed": 1, "Armchair": 2, "DiningTable": 1, "DiningChair": 4}
+        elif office:
+            need = {"Desk": 1}
         for name, count in need.items():
             here = [i for i in self.items if i[0] == name]
             if len(here) < count:

@@ -42,7 +42,8 @@ function DressLawns.build(city: Instance, homes: Instance, library: { [string]: 
 		if at.Y - half.Y > 3 then
 			continue -- a roof or a branch: grass grows below it
 		end
-		local green = not item:IsA("MeshPart") and half.Y < 1.2 and isGreen(item.Color)
+		-- No tufts on an office's plot: a larger office may be built there.
+		local green = item.Name ~= "OfficePlot" and not item:IsA("MeshPart") and half.Y < 1.2 and isGreen(item.Color)
 		if green then
 			x0, z0 = math.min(x0, at.X - half.X), math.min(z0, at.Z - half.Z)
 			x1, z1 = math.max(x1, at.X + half.X), math.max(z1, at.Z + half.Z)

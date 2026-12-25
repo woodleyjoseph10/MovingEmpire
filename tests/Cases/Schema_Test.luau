@@ -123,6 +123,17 @@ return function(t: RunUnitTest.TestContext)
 		expect.truthy(#repairs >= 2)
 	end)
 
+	-- A company from before the base has the first office and a bay for every truck it owns; bad steps are repaired.
+	t.test("base steps", function()
+		expect.deepEqual(Schema.normalize({}).base, { Office = 1, Yard = 1 })
+		local owned = { CityVan = true, BoxTruck = true, HeavyHauler = true }
+		local old, repairs = Schema.normalize({ fleet = { owned = owned, selected = "BoxTruck" } })
+		expect.deepEqual(old.base, { Office = 1, Yard = 3 })
+		expect.equal(#repairs, 0)
+		expect.deepEqual(Schema.normalize({ base = { Office = 99, Yard = "x" } }).base, { Office = 4, Yard = 1 })
+		expect.deepEqual(Schema.normalize({ base = { Office = 2, Yard = 5 } }).base, { Office = 2, Yard = 5 })
+	end)
+
 	-- Equipment, districts and goals keep only known ids set to true.
 	t.test("repairs id sets", function()
 		local data = Schema.normalize({

@@ -1,0 +1,356 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_EquipmentRack",
+      "triangles": 1188,
+      "size_studs_roblox": [
+        9.5,
+        8.014,
+        3.337
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ToolBox",
+      "triangles": 484,
+      "size_studs_roblox": [
+        2.62,
+        1.58,
+        1.475
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CargoStraps",
+      "triangles": 872,
+      "size_studs_roblox": [
+        2.04,
+        1.282,
+        1.34
+      ],
+      "min_z": 0.02
+    },
+    {
+      "name": "ME_RoutePlanner",
+      "triangles": 252,
+      "size_studs_roblox": [
+        1.9,
+        1.542,
+        0.9
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CargoOrganizer",
+      "triangles": 840,
+      "size_studs_roblox": [
+        2.5,
+        1.12,
+        1.73
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_PaddingRolls",
+      "triangles": 1068,
+      "size_studs_roblox": [
+        2.96,
+        1.77,
+        1.9
+      ],
+      "min_z": -0.02
+    },
+    {
+      "name": "ME_Lot1_Garage_Lit",
+      "triangles": 228,
+      "size_studs_roblox": [
+        60.79,
+        16.465,
+        35.583
+      ],
+      "min_z": 3.065
+    },
+    {
+      "name": "ME_Lot1_Office1_Lit",
+      "triangles": 100,
+      "size_studs_roblox": [
+        10.504,
+        12.714,
+        7.363
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot1_Office2_Lit",
+      "triangles": 100,
+      "size_studs_roblox": [
+        10.504,
+        12.714,
+        7.363
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot1_Office3_Lit",
+      "triangles": 100,
+      "size_studs_roblox": [
+        10.504,
+        12.714,
+        7.363
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot1_Office4_Lit",
+      "triangles": 200,
+      "size_studs_roblox": [
+        39.07,
+        28.213,
+        36.22
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot2_Garage_Lit",
+      "triangles": 144,
+      "size_studs_roblox": [
+        60.79,
+        18.37,
+        34.85
+      ],
+      "min_z": 3.065
+    },
+    {
+      "name": "ME_Lot2_Office1_Lit",
+      "triangles": 88,
+      "size_studs_roblox": [
+        10.67,
+        1.17,
+        0.77
+      ],
+      "min_z": 7.015
+    },
+    {
+      "name": "ME_Lot2_Office2_Lit",
+      "triangles": 104,
+      "size_studs_roblox": [
+        27.425,
+        12.513,
+        28.085
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot2_Office3_Lit",
+      "triangles": 120,
+      "size_studs_roblox": [
+        31.092,
+        24.713,
+        34.12
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot2_Office4_Lit",
+      "triangles": 208,
+      "size_studs_roblox": [
+        31.287,
+        28.013,
+        35.22
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot3_Garage_Lit",
+      "triangles": 168,
+      "size_studs_roblox": [
+        60.79,
+        12.67,
+        29.65
+      ],
+      "min_z": 3.065
+    },
+    {
+      "name": "ME_Lot3_Office1_Lit",
+      "triangles": 4,
+      "size_studs_roblox": [
+        0.19,
+        2.955,
+        4.755
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot3_Office2_Lit",
+      "triangles": 12,
+      "size_studs_roblox": [
+        2.67,
+        1.37,
+        2.27
+      ],
+      "min_z": 26.865
+    },
+    {
+      "name": "ME_Lot3_Office4_Lit",
+      "triangles": 84,
+      "size_studs_roblox": [
+        32.17,
+        30.87,
+        19.37
+      ],
+      "min_z": 27.365
+    },
+    {
+      "name": "ME_Lot4_Garage_Lit",
+      "triangles": 182,
+      "size_studs_roblox": [
+        60.827,
+        11.972,
+        28.75
+      ],
+      "min_z": 3.763
+    },
+    {
+      "name": "ME_Lot4_Office1_Lit",
+      "triangles": 88,
+      "size_studs_roblox": [
+        9.77,
+        1.17,
+        0.77
+      ],
+      "min_z": 7.415
+    },
+    {
+      "name": "ME_Lot4_Office2_Lit",
+      "triangles": 92,
+      "size_studs_roblox": [
+        9.77,
+        3.763,
+        7.363
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot4_Office3_Lit",
+      "triangles": 92,
+      "size_studs_roblox": [
+        9.77,
+        3.763,
+        7.363
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot4_Office4_Lit",
+      "triangles": 160,
+      "size_studs_roblox": [
+        21.27,
+        25.62,
+        32.22
+      ],
+      "min_z": 7.415
+    },
+    {
+      "name": "ME_Lot5_Garage_Lit",
+      "triangles": 252,
+      "size_studs_roblox": [
+        60.79,
+        17.493,
+        35.754
+      ],
+      "min_z": 3.065
+    },
+    {
+      "name": "ME_Lot5_Office1_Lit",
+      "triangles": 4,
+      "size_studs_roblox": [
+        0.19,
+        2.955,
+        4.755
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot5_Office2_Lit",
+      "triangles": 40,
+      "size_studs_roblox": [
+        21.874,
+        11.228,
+        6.341
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot5_Office3_Lit",
+      "triangles": 4,
+      "size_studs_roblox": [
+        0.19,
+        2.955,
+        4.755
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot5_Office4_Lit",
+      "triangles": 91,
+      "size_studs_roblox": [
+        35.382,
+        39.218,
+        27.213
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot6_Garage_Lit",
+      "triangles": 144,
+      "size_studs_roblox": [
+        60.79,
+        12.67,
+        29.65
+      ],
+      "min_z": 3.065
+    },
+    {
+      "name": "ME_Lot6_Office1_Lit",
+      "triangles": 96,
+      "size_studs_roblox": [
+        11.42,
+        8.62,
+        18.885
+      ],
+      "min_z": 7.415
+    },
+    {
+      "name": "ME_Lot6_Office2_Lit",
+      "triangles": 96,
+      "size_studs_roblox": [
+        11.385,
+        11.178,
+        27.885
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lot6_Office3_Lit",
+      "triangles": 92,
+      "size_studs_roblox": [
+        11.385,
+        20.985,
+        29.92
+      ],
+      "min_z": 7.415
+    },
+    {
+      "name": "ME_Lot6_Office4_Lit",
+      "triangles": 168,
+      "size_studs_roblox": [
+        29.37,
+        35.378,
+        30.22
+      ],
+      "min_z": 4.822
+    }
+  ]
+}

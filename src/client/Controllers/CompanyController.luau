@@ -1,14 +1,16 @@
 --!strict
--- The company management window, opened with the HUD's Company button (every device), C or
--- the gamepad's D-pad left (which also selects a tab, so the D-pad and A work the window).
+-- The company management window, opened with the HUD's Company button (every device), the upgrade sign or the
+-- reception desk on the player's own lot, C or the gamepad's D-pad left (which also selects a tab, so the D-pad and A work the window).
 -- Shows the mirrored state against the shared catalogs and sends CompanyAction
 -- requests; the server re-checks every one (prices, levels, roster size, ownership).
 
+local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
+local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
@@ -25,6 +27,7 @@ local Widgets = require(script.Parent.Parent.UI.Widgets)
 type TabName = CompanyMenu.TabName
 
 local CONFIRM_SECONDS = 3
+local SIGN_TAG = "UpgradePrompt"
 
 local localPlayer = Players.LocalPlayer
 local COLORS = Widgets.COLORS
@@ -190,11 +193,49 @@ local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateV
 	)
 end
 
+local TRACK_NAMES = { Office = "Office", Yard = "Truck yard" }
+
+local function renderBase(content: ScrollingFrame, state: Types.PlayerStateView)
+	local base = state.business.base
+	heading(content, "Company base", 1)
+	line(content, "Build up your lot on Depot Avenue. Everyone in the city sees it.", 2)
+	for index, track in Base.TRACKS do
+		local current, upgrade = Base.current(base, track), Base.next(base, track)
+		local card = Widgets.card(content, 10 + index)
+		card.Name = track
+		line(card, `{TRACK_NAMES[track]}: {current.displayName}`, 1, 17, COLORS.text, true)
+		line(card, current.description, 2)
+		if upgrade then
+			line(card, `Next: {upgrade.displayName}. {upgrade.description}`, 3, 13, COLORS.gold)
+		end
+		local row = buttonRow(card, 4)
+		if upgrade == nil then
+			statusButton(row, "✔ Complete", COLORS.positive, nil)
+		elseif state.company.level < upgrade.requiredLevel then
+			statusButton(row, `Level {upgrade.requiredLevel}`, COLORS.disabled, nil)
+		else
+			statusButton(
+				row,
+				`Build {Widgets.money(upgrade.price)}`,
+				if state.money >= upgrade.price then COLORS.accept else COLORS.disabled,
+				function()
+					send("UpgradeBase", upgrade.id)
+				end
+			)
+		end
+	end
+end
+
 local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView)
 	local business = state.business
 	local owned = toSet(business.ownedVehicles)
 	heading(content, "Fleet", 1)
-	line(content, "Pick the truck for your next job. Furniture jobs need room: bigger trucks fit more.", 2)
+	local bays = Base.bays(business.base)
+	line(
+		content,
+		`Pick the truck for your next job. Bigger trucks fit more furniture. Your yard: {#business.ownedVehicles} / {bays} trucks.`,
+		2
+	)
 	for index, vehicle in Vehicles.list() do
 		local isOwned = owned[vehicle.id] == true
 		local locked = state.company.level < vehicle.requiredLevel
@@ -219,6 +260,10 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 			end)
 		elseif locked then
 			statusButton(row, `Level {vehicle.requiredLevel}`, COLORS.disabled, nil)
+		elseif #business.ownedVehicles >= bays then
+			statusButton(row, "Yard full: upgrade", COLORS.action, function()
+				CompanyController.show("Base")
+			end)
 		else
 			local affordable = state.money >= vehicle.price
 			statusButton(
@@ -384,6 +429,7 @@ end
 
 local RENDERERS: { [TabName]: (ScrollingFrame, Types.PlayerStateView) -> () } = {
 	Overview = renderOverview,
+	Base = renderBase,
 	Fleet = renderFleet,
 	Crew = renderCrew,
 	Equipment = renderEquipment,
@@ -424,6 +470,19 @@ function CompanyController.setOpen(open: boolean)
 	end
 end
 
+-- Opens the window on a tab, or switches to it.
+function CompanyController.show(tab: TabName)
+	currentTab = tab
+	if menu then
+		menu.content.CanvasPosition = Vector2.zero
+		if menu.gui.Enabled then
+			CompanyController.render()
+		else
+			CompanyController.setOpen(true)
+		end
+	end
+end
+
 function CompanyController.toggle()
 	local current = menu
 	if current then
@@ -451,6 +510,32 @@ local function createToggleAction()
 	action.Pressed:Connect(CompanyController.toggle)
 end
 
+-- The sign and the reception desk on a lot work for the lot's owner only. One that streams out and in again comes back switched off.
+local watchedSigns: { [Instance]: () -> () } = {}
+
+local function watchSign(prompt: Instance)
+	local lot = prompt:FindFirstAncestorOfClass("Folder")
+	if not prompt:IsA("ProximityPrompt") or lot == nil then
+		return
+	end
+	local refresh = watchedSigns[prompt]
+	if refresh == nil then
+		refresh = function()
+			prompt.Enabled = lot:GetAttribute("OwnerUserId") == localPlayer.UserId
+		end
+		watchedSigns[prompt] = refresh
+		local changed = lot:GetAttributeChangedSignal("OwnerUserId"):Connect(refresh)
+		prompt.Triggered:Connect(function()
+			CompanyController.show(if prompt.Name == "DeskPrompt" then "Overview" else "Base")
+		end)
+		prompt.Destroying:Connect(function()
+			watchedSigns[prompt] = nil
+			changed:Disconnect()
+		end)
+	end
+	refresh()
+end
+
 function CompanyController.start()
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 	local created = CompanyMenu.create(playerGui)
@@ -460,9 +545,7 @@ function CompanyController.start()
 	end)
 	for name, tab in created.tabs do
 		tab.Activated:Connect(function()
-			currentTab = name
-			created.content.CanvasPosition = Vector2.zero
-			CompanyController.render()
+			CompanyController.show(name)
 		end)
 	end
 
@@ -481,6 +564,10 @@ function CompanyController.start()
 	StateController.Changed:Connect(function()
 		CompanyController.render()
 	end)
+	CollectionService:GetInstanceAddedSignal(SIGN_TAG):Connect(watchSign)
+	for _, prompt in CollectionService:GetTagged(SIGN_TAG) do
+		watchSign(prompt)
+	end
 end
 
 return CompanyController

@@ -10,6 +10,10 @@
 --         TruckSpawns (Folder of Parts; each part's CFrame is a parking spot, facing -Z)
 --         ReturnPoint (SpawnLocation; where the player starts and comes home to)
 --         Sign (Part with a SurfaceGui and TextLabel per side; the company's name)
+--         OfficeStep, YardStep (what is built there: LotSystem swaps them for a step from ServerStorage.CompanyLots)
+--         UpgradeSign (Part with a ProximityPrompt tagged "UpgradePrompt"; opens the Company menu)
+--         EquipmentRack (optional Part; bought equipment stands on its boards, LotLifeSystem)
+--         an office has a prompt named DeskPrompt, with the same tag, in its reception desk
 --     Depot (a map without Lots: one lot that everybody shares, without a Sign)
 --     Properties
 --       <Model> (attributes DisplayName, optional District: Shared.Config.Districts id)
@@ -28,10 +32,12 @@ local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 
 export type Lot = {
 	name: string,
+	folder: Instance,
 	yard: BasePart,
 	bays: { BasePart },
 	returnPoint: BasePart,
 	sign: BasePart?,
+	rack: BasePart?,
 }
 
 export type Property = {
@@ -172,10 +178,12 @@ function District.getLots(): { Lot }
 		if yard and returnPoint and #bays > 0 then
 			table.insert(result, {
 				name = item.Name,
+				folder = item,
 				yard = yard,
 				bays = bays,
 				returnPoint = returnPoint,
 				sign = childPart(item, "Sign"),
+				rack = childPart(item, "EquipmentRack"),
 			})
 		else
 			warn(`[District] lot {item.Name} is missing Yard, ReturnPoint or TruckSpawns`)

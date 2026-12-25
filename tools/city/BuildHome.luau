@@ -67,9 +67,17 @@ local PACKS: { [string]: number } = {
 	Yards = 123426431046112,
 	Rows = 121383849119482,
 	Details = 121854658047083,
+	Lot1 = 72280797027838,
+	Lot2 = 111754147680715,
+	Lot3 = 125344345038465,
+	Lot4 = 115095375698265,
+	Lot5 = 78649936805070,
+	Lot6 = 70573636627891,
+	LotDetails = 99555917004906,
+	LotLife = 124351040589794,
 }
 -- The game copies these while playing (trucks, job items) and cannot add surfaces then: their library copies have them.
-local IN_GAME = { "VehicleBodies", "Furniture", "Equipment", "BuildingParts" }
+local IN_GAME = { "VehicleBodies", "Furniture", "Equipment", "BuildingParts", "LotLife" }
 -- The older pack repeats names of the newer ones (Bench): take only these from it.
 local ONLY: { [string]: { string } } = { StreetProps = { "ME_StopSign", "ME_BusStopShelter" } }
 local FLOORS = { 0.4, 12.4 }
@@ -402,7 +410,10 @@ function BuildHome.build(library: Library, plan: Plan, lot: CFrame, kerbAt: (num
 	for _, g in plan.props do
 		gardenProp(library, g[1], at(g[2], 0, g[3], g[4]), shell, g[5])
 	end
-	beds(library, plan, at, shell)
+	-- An office's planting is part of its model.
+	if plan.category ~= "Office" then
+		beds(library, plan, at, shell)
+	end
 end
 
 -- A lot whose home is not finished: a small garden.

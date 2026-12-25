@@ -5,7 +5,7 @@
 
 local Widgets = require(script.Parent.Widgets)
 
-export type TabName = "Overview" | "Fleet" | "Crew" | "Equipment" | "Districts"
+export type TabName = "Overview" | "Base" | "Fleet" | "Crew" | "Equipment" | "Districts"
 
 export type CompanyMenu = {
 	gui: ScreenGui,
@@ -16,11 +16,12 @@ export type CompanyMenu = {
 }
 
 local CompanyMenu = {
-	TABS = { "Overview", "Fleet", "Crew", "Equipment", "Districts" } :: { TabName },
+	TABS = { "Overview", "Base", "Fleet", "Crew", "Equipment", "Districts" } :: { TabName },
 }
 
 local TAB_ICONS: { [TabName]: string } = {
 	Overview = "📊",
+	Base = "🏢",
 	Fleet = "🚚",
 	Crew = "👷",
 	Equipment = "🧰",

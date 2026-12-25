@@ -1,17 +1,21 @@
 --!strict
 -- Slides a box the size of the biggest truck along every lane of a city built by BuildCityRoads, both ways, and out of
--- every bay of the company lots into the right-hand lane. Reports
+-- every bay of the company lots into the right-hand lane, with the largest office and yard built and the
+-- biggest truck parked in every other bay. Reports
 -- anything solid in its path and any spot where the floor is not exactly at road height (the chassis stops at a lip).
 --   require(game.ServerStorage.CityTools.CheckCityRoads)()
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local Base = require(ReplicatedStorage.Shared.Config.Base)
 local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
 local CityPath = require(ReplicatedStorage.Shared.Logic.CityPath)
 local CollisionGroups = require(ServerScriptService.Server.World.CollisionGroups)
 local District = require(ServerScriptService.Server.World.District)
+local VehicleSystem = require(ServerScriptService.Server.Systems.VehicleSystem)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 -- Heavy Hauler with a stud to spare: width, height, length.
@@ -20,11 +24,13 @@ local ROAD_TOP = 0.1
 -- Out of a bay: straight on to here, then right round into the lane, as tight as the Heavy Hauler can.
 -- It turns about its middle, and only the parts that collide count: wider over the wheels, shorter than what you see.
 local TURN_FROM, TURNING = 12, Vector3.new(12.5, 14, 27)
-local TURN_RADIUS = (Vehicles.get("HeavyHauler") :: Vehicles.VehicleDefinition).turnRadius
+local HEAVY = Vehicles.get("HeavyHauler") :: Vehicles.VehicleDefinition
+local TURN_RADIUS = HEAVY.turnRadius
 
 return function(): (number, { string })
 	local problems: { [string]: number } = {}
 	local checked = 0
+	local designs = ServerStorage:FindFirstChild("CompanyLots") :: any
 	-- Only what a truck collides with: it drives through the kerbs.
 	local overlap, down = OverlapParams.new(), RaycastParams.new()
 	overlap.CollisionGroup, down.CollisionGroup = CollisionGroups.TRUCK, CollisionGroups.TRUCK
@@ -48,7 +54,19 @@ return function(): (number, { string })
 		checked += 1
 	end
 	for _, lot in District.getLots() do
-		for _, bay in lot.bays do
+		local largest = Instance.new("Folder")
+		for _, steps in Base.STEPS do
+			designs[lot.name][steps[#steps].id]:Clone().Parent = largest
+		end
+		largest.Parent = Workspace
+		local parked: { Model } = {}
+		for index, bay in lot.bays do
+			parked[index] = assert(VehicleSystem.buildParked(HEAVY, bay), "no truck body")
+		end
+		for index, bay in lot.bays do
+			for other, truck in parked do
+				truck.Parent = if other == index then nil else largest
+			end
 			local name = `{lot.name} {bay.Name}`
 			local at = Vector3.new(bay.Position.X, ROAD_TOP, bay.Position.Z)
 			for z = at.Z, TURN_FROM, -2 do
@@ -59,6 +77,7 @@ return function(): (number, { string })
 				slide(name, center * CFrame.Angles(0, -math.rad(angle), 0) * CFrame.new(-TURN_RADIUS, 0, 0), TURNING)
 			end
 		end
+		largest:Destroy()
 	end
 	for _, road in CityLayout.ROADS do
 		local points = CityPath.samples(CityPath.centreline(road.points, road.bend), 4)

@@ -1364,7 +1364,14 @@ import estates  # noqa: E402, F401
 import lake  # noqa: E402, F401
 
 
+def save_plan(plan):
+    with open(os.path.join(PLANS, f"{plan['name']}.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(plan, f, separators=(",", ":"))
+        f.write("\n")
+
+
 def run(args):
+    """True if no plan has a problem."""
     os.makedirs(OUT, exist_ok=True)
     if "--unique" in args:
         looks = {}
@@ -1373,7 +1380,7 @@ def run(args):
             looks[name] = (h.look, h.paint)
         check_unique(looks)
         print("UNIQUE", len(looks))
-        return
+        return True
     names = [a for a in args if not a.startswith("--")] or list(HOMES)
     pack = next((a[9:] for a in args if a.startswith("--export=")), None)
     failed, everything, plans = False, [], {}
@@ -1397,11 +1404,10 @@ def run(args):
     if pack and not failed:
         K.export_glb(everything, os.path.join(OUT, f"{pack}.glb"))
         K.write_manifest(everything, os.path.join(OUT, f"{pack}.json"))
-        for name, plan in plans.items():
-            with open(os.path.join(PLANS, f"{name}.json"), "w", encoding="utf-8", newline="\n") as f:
-                json.dump(plan, f, separators=(",", ":"))
-                f.write("\n")
+        for plan in plans.values():
+            save_plan(plan)
     print("FAILED" if failed else "DONE")
+    return not failed
 
 
 if __name__ == "__main__":

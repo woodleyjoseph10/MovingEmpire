@@ -99,7 +99,7 @@ return function(t: RunUnitTest.TestContext)
 			expect.equal(ok.value.action, "BuyVehicle")
 			expect.equal(ok.value.id, "BoxTruck")
 		end
-		for _, action in { "SelectVehicle", "BuyEquipment", "Hire", "Train", "Fire", "UnlockDistrict" } do
+		for _, action in { "SelectVehicle", "BuyEquipment", "Hire", "Train", "Fire", "UnlockDistrict", "UpgradeBase" } do
 			expect.truthy(Schemas.CompanyAction({ action = action, id = GUID }).ok)
 		end
 		expect.falsy(Schemas.CompanyAction({ action = "GrantMoney", id = "x" }).ok)

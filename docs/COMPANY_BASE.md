@@ -1,6 +1,6 @@
 # Company base: your trucks, your office, your yard
 
-Written 2026-12-24. **Status: design approved by the owner on 2026-12-24 ("Yes, own lots"). Pieces 1 and 2 are done, piece 3 is next.**
+Written 2026-12-24. **Status: design approved by the owner on 2026-12-24 ("Yes, own lots"). Pieces 1 to 5 are done (piece 5 on 2026-12-25, in `citytest-lotlife.rbxl`); piece 6 is next.**
 
 ## Why
 
@@ -43,12 +43,12 @@ walk into and show to others.
 Each piece is tested with two players in Studio before the next one. The live game changes only with the owner's yes for a new version.
 
 - [x] **Piece 1. The truck stays.** Below. Done 2026-12-24: 293 unit tests and two two-player runs pass. In the repo and `citytest-base.rbxl` only, not in the live game.
-- [ ] **Piece 2. Six plain lots.** Data in `CityLayout` (`LOTS`), the lots in `tools/city`, a server system that hands them out, name signs, trucks and players start on their own
+- [x] **Piece 2. Six plain lots.** Done 2026-12-24, tested with two players. Data in `CityLayout` (`LOTS`), the lots in `tools/city`, a server system that hands them out, name signs, trucks and players start on their own
   lot. Old depot buildings leave. Pass: six lots reachable with the biggest truck (`CheckCityRoads`), two players never get the same one.
-- [ ] **Piece 3. Upgrades.** `Shared/Config/Base.luau` (steps, level, price, effect), rules in `Logic/Business`, profile section `base` (additive, repaired by `Schema`), purchase through
+- [x] **Piece 3. Upgrades.** Done 2026-12-25, tested with two players. `Shared/Config/Base.luau` (steps, level, price, effect), rules in `Logic/Business`, profile section `base` (additive, repaired by `Schema`), purchase through
   `BusinessSystem`, tab in the Company menu, sign on the lot. Prices follow the M3 rule: 4 to 10 jobs of the tier where a step unlocks. Plain shapes stand in for the buildings.
-- [ ] **Piece 4. The buildings.** Six designs with four office steps and a yard each, from Blender. Look first: the owner approves lot 1 before the other five. Uploading needs its own yes.
-- [ ] **Piece 5. Life on the lot.** Parked trucks you own (anchored, no physics), crew at work, equipment on shelves, a desk that opens the Company menu.
+- [x] **Piece 4. The buildings.** Done 2026-12-25 (two-player test below). Six designs with four office steps and a yard each, from Blender. Look first: the owner approves lot 1 before the other five. Uploading needs its own yes.
+- [x] **Piece 5. Life on the lot.** Parked trucks you own (anchored, no physics), crew at work, equipment on shelves, a desk that opens the Company menu.
 - [ ] **Piece 6. Phone test and release**, each with its own yes.
 
 ## Piece 1: the truck stays
@@ -126,4 +126,133 @@ Each piece is tested with two players in Studio before the next one. The live ga
 
 **Not tested:** a new player getting a lot that somebody left (only the unit tests of the reservation book cover it), six players at once, phone and gamepad.
 
-All five bays are open now; piece 3 starts a new company with two.
+## Piece 4: the buildings
+
+Made with `assets/blender/base/lots.py` (checks and pictures); one file per lot (`lot1.py` to `lot6.py`), shared parts in `basekit.py`.
+
+**Lot 1 (look approved by the owner on 2026-12-25):** the brand's own colours. The first little orange office is never torn down:
+each step is built onto it in white and blue, and the box on the roof grows from 4 to 13 studs.
+
+| Step | What stands there | Inside |
+| --- | --- | --- |
+| Small Office | Orange gable house, lean-to full of boxes | One room |
+| Bigger Office | White wing with a shop window | One large room |
+| Two-Floor Office | Two floors behind, a terrace with a sunshade on the wing, side door to the yard | Both floors, with stairs; the terrace too |
+| Headquarters | Three floors, a glass hall over two floors, orange fin, flag, giant open box | Two floors and the hall; the third is closed |
+| Truck Garage | Five blue and white barrel vaults, tools and tyres on the back wall | Open front |
+
+**Lots 2 to 6 (look approved by the owner on 2026-12-25, "Approve all five").** Every step is built out of the one before (its roof may give way to an upper floor), and the landmark grows with it.
+
+| Lot | Style | What grows | Headquarters | Truck Garage |
+| --- | --- | --- | --- | --- |
+| 2 | Brick mill, stepped gable, sawtooth roofs, black steel windows | Water tower | Brick block with the tank on its roof | Five sawteeth with glass |
+| 3 | Teal ribbed steel in yellow frames | Tower crane that holds the box | White glass top floor with a terrace, showroom | Yellow trusses, travelling crane |
+| 4 | Purple pavilions under red and white striped tents | Hot-air balloon that carries the box | Big top on three floors, second tent beside it | Ten striped tents with flags |
+| 5 | 1950s space age: zigzag roof, slanted posts, mosaic | Leaning sign with a star | Stepped block with a flying saucer on a stem | One zigzag roof with stars |
+| 6 | Timber boards and grass roofs in an L round a court | A tree, from sapling to giant | Tree house in the crown, bridge to the house | Rolling meadow with skylights |
+
+In every lot steps 1 and 2 have one floor, step 3 has two you can walk through; the third floor, the saucer and the tree house of the headquarters are closed.
+
+The yard steps before the garage add props that are already uploaded behind the office (container, pipes, fuel tank, floodlight, forklift).
+
+- Offices use the kit of the homes (`homes/homekit.py`, category `Office`): walls with collisions, furniture from the library, plan as JSON for `BuildHome`. They stay inside the 40 x 50 plot.
+- `lots.py` checks: every desk can be reached from the street, nothing overlaps, no gap in the walls, nothing in the garage below 15 studs over the bays.
+- Triangles: step 1 7k to 8k, step 2 8k to 13k, step 3 16k to 22k, headquarters 20k to 27k, garages 6k to 11k (homes in the game: up to 36k).
+  Six headquarters with garages are about 190k: measure on the phone in piece 6.
+- Uploaded 2026-12-25 (all Approved; ids in `BuildHome.PACKS` and `AssetManifest.json`), from `assets/blender/export/m7/base/`: `Lot1.glb` to `Lot6.glb` (`lots.py -- --lot=N --export`: four offices and the garage; plans go to `tools/city/homes/Lot<n>_Office<step>.json`)
+  and `LotDetails.glb` (`city/details.py -- --base --export`: board edges for lot 1, raised bricks for lot 2; the others have their own). No roof rows: these roofs are metal, tent, glass and grass.
+- Placed by `BuildCityRoads` (`buildOffice`, `buildYard`): the office through `BuildHome.build` on a lawn, the garage in the colours of the headquarters. Uploads work only through the
+  Look Test Phone place: a local file has no upload permission.
+
+**Checked in `citytest-buildings.rbxl` (Edit, 2026-12-25):** 299 unit tests pass; the biggest truck gets out of all 30 bays with every headquarters and garage in place, no problems on 12,174 spots;
+every office stays on its plot; first and last step of all lots looked at, one room in the game's morning light.
+
+**Two-player test (2026-12-25, Local Server): passed, nothing had to be fixed.**
+
+- All 24 offices walked by a player: in from the sidewalk, through the rooms, up the stairs, out again. `PathfindingService` gave up in a few rooms (lot 3 stairs, corners of lots 2 and 6); walking straight there works.
+- Every step of lots 1 and 2 bought through the remote: paid once each ($99,500), seen by both players. A second click and a skipped step are refused and cost nothing.
+  Whoever the new building would trap goes to their own lot; others stay where they are.
+- Heavy Hauler driven with the real keys out of lot 1's garage onto the avenue, and back with Return to base. The camera is fine on both floors. No errors, no violations.
+
+**Known, small:** the painted windows of the top floors (headquarters of lots 1 and 2 seen) stay dark at dusk (fixed in piece 5).
+On lot 5's upper floor the gap between the two rows of desks is too narrow to walk through; the way around is free.
+
+**Not checked:** speed on a phone (piece 6), driving out of the other five garages by hand (all 30 bays pass `CheckCityRoads`).
+
+## Piece 5: life on the lot
+
+| What | How | Where |
+| --- | --- | --- |
+| Parked trucks | Every truck you own except the one you drive stands in a bay beside it: the body and one solid box, anchored. Choosing another truck swaps them. Only trucks in the first bay can be driven | `FleetSystem.park`, `VehicleSystem.buildParked` |
+| Equipment | A rack with a small roof stands behind the office from the start, empty. What you buy appears on it | `LotLifeSystem`; the rack is `EquipmentRack` on the lot (`BuildCityRoads`) |
+| Crew | Everyone you hired: a dispatcher sits at the reception desk, movers and packers hold a box, a driver waits at the trucks. During a job the first three are at the job instead | `LotLifeSystem`, places in `Shared.Logic.CrewPlaces` |
+| Desk | E at the reception desk opens the Company menu on its first page, for the owner only | `BuildCityRoads` (tag `UpgradePrompt`), `CompanyController` |
+
+Rules: nothing here is saved or sent to clients by itself, it only shows what the profile already says. Whoever stands where a truck is parked goes home, as with a new building. Nothing blocks a bay's way out.
+New meshes (rack, straps, route planner, toolbox, organizer, padding, lit panes for the offices) come in one file, `LotLife.glb`; uploading it needs its own yes.
+Left out: crew who walk around, getting into a parked truck to switch to it.
+
+State 2026-12-25: code, unit test, rack and equipment models and lit panes are made; the bay check now parks the biggest truck in every other bay.
+`LotLife.glb` is uploaded (approved) and the city is built with it in `citytest-lotlife.rbxl`: 302 unit tests pass, `CheckCityRoads` 12,174 spots with 0 problems, 550 jobs reachable.
+
+**Two-player test 2026-12-25: passed.** All five trucks and yard steps bought in turn: the other trucks stand in the next bays, a swap changes both, no swap during a job or away from the
+base, and a player in a bay that fills goes to their own lot. The Heavy Hauler was driven out of the full garage with the real keys. All eight pieces of equipment appear as they are bought.
+A full crew of eight stands in place, the first three go to a job and come back; hiring and firing in quick succession leaves exactly the roster. The dispatcher follows the desk when the office grows
+(all 24 offices checked by position). The desk opens the menu for the owner only. The top-floor windows of both headquarters seen glow at dusk. A player who leaves takes everything along; no errors, no violations.
+Changed after it: one crew place stood in front of the UPGRADES sign and is now at the gate (checked on the map of all six lots, not seen in play).
+
+A save and reload in the running test left everything as it was, once each.
+
+**Not checked:** speed on a phone (piece 6), joining fresh with a saved company (local tests keep no saves).
+
+## Piece 3: upgrades
+
+| Office | Level | Price | Gives (in total) |
+| --- | --- | --- | --- |
+| Small Office | 1 | free | |
+| Bigger Office | 4 | $5,000 | 1 more crew place, pay +5% |
+| Two-Floor Office | 8 | $14,000 | 2 more crew places, pay +10% |
+| Headquarters | 13 | $35,000 | 3 more crew places, pay +15% |
+
+| Truck yard | Level | Price | Gives (in total) |
+| --- | --- | --- | --- |
+| Two-Bay Yard | 1 | free | Room for 2 trucks |
+| Three-Bay Yard | 2 | $1,500 | Room for 3 trucks |
+| Four-Bay Yard | 5 | $5,000 | Room for 4 trucks |
+| Five-Bay Yard | 8 | $9,000 | Room for 5 trucks |
+| Truck Garage | 14 | $30,000 | Room for 5 trucks, truck speed +5% |
+
+**What changes for the player**
+- The "UPGRADES" sign on your own lot, or the new Base tab in the Company menu, shows the next step of the office and the yard and builds it at once. Everyone sees it.
+- A truck needs a free bay in the yard. With a full yard the Fleet tab leads to the Base tab.
+- A company from before this piece starts with the small office and a yard with a bay for every truck it owns.
+- When you leave, the lot goes back to the first step for the next player.
+
+**How**
+
+| File | Change |
+| --- | --- |
+| `Shared/Config/Base.luau` (new) | The steps above |
+| `Logic/Business`, `Logic/Bonuses` | `checkBaseUpgrade` (next step only, level, money), bays limit truck purchases, office adds crew places, step effects |
+| `Data/Schema.luau` | Section `base = { Office, Yard }`, additive, no migration |
+| `BusinessSystem` | Action `UpgradeBase` with the id of the step, so a double click never buys two |
+| `LotSystem` | Shows the owner's steps from `ServerStorage.CompanyLots.<lot>`; whoever stands or is parked where something is built goes home |
+| `BuildCityRoads.luau` | Makes the plain step models for each lot, and the sign |
+| `CheckCityRoads.luau` | Drives out of every bay with the largest office and yard in place |
+| `CompanyController` | Base tab; the sign works for the lot's owner only |
+
+**Checked in `citytest-upgrades.rbxl` (Edit):** 299 unit tests pass; the biggest truck gets out of all 30 bays with the largest office and garage in place (a wall put there on purpose is reported).
+
+**Known limits:** all five bays can be driven on from the start (a truck must always find a free place to stand); the earth patch only shows what is not yours yet.
+An item lying where a bigger office is built ends up inside it.
+
+**Two-player test (2026-12-25, Local Server): passed, nothing had to be fixed.**
+- The sign (E) opens the Base tab, for the lot's owner only. All steps of both tracks bought and paid once; the other player sees them.
+- Double click, three identical requests at once, a skipped step, an unknown step, too low a level and too little money: refused or charged once.
+- A visitor standing where the office goes up is sent to their own lot; a truck there with its driver goes home, and the driver to the spawn point.
+- A full yard refuses the next truck and its button leads to the Base tab. All five trucks owned with five bays. Crew full at 8 (level 14 and the headquarters).
+- Garage: truck speed 1.05; the Heavy Hauler driven out of the first bay and onto the avenue with the keys.
+- Starter Move with the headquarters and no crew paid $345 ($300 + 15%), once.
+- Reloading the profile keeps base, trucks and crew; a reset company and a lot whose owner left show the first steps again. No violations, errors or warnings.
+
+**Not tested:** saving on a real server (Local Server keeps profiles in memory), phone and gamepad, an upgrade bought in the middle of a job. A company from before this piece is covered by a unit test only.

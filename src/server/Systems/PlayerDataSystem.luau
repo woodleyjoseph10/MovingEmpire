@@ -25,6 +25,7 @@ export type WritableSection =
 	| "fleet"
 	| "equipment"
 	| "employees"
+	| "base"
 	| "districts"
 	| "objectives"
 	| "recentPlaces"

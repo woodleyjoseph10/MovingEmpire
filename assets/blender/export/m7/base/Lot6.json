@@ -1,0 +1,296 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Lot6_Office1_Exterior",
+      "triangles": 5026,
+      "size_studs_roblox": [
+        35.02,
+        15.695,
+        24.82
+      ],
+      "min_z": -0.095
+    },
+    {
+      "name": "ME_Lot6_Office1_Exterior_Paint",
+      "triangles": 384,
+      "size_studs_roblox": [
+        18.06,
+        12.0,
+        18.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office1_Exterior_Glass",
+      "triangles": 84,
+      "size_studs_roblox": [
+        17.12,
+        8.7,
+        17.12
+      ],
+      "min_z": 1.1
+    },
+    {
+      "name": "ME_Lot6_Office1_Roof",
+      "triangles": 1062,
+      "size_studs_roblox": [
+        20.501,
+        7.489,
+        23.6
+      ],
+      "min_z": 10.7
+    },
+    {
+      "name": "ME_Lot6_Office1_Roof_Paint",
+      "triangles": 24,
+      "size_studs_roblox": [
+        18.0,
+        4.3,
+        18.0
+      ],
+      "min_z": 11.9
+    },
+    {
+      "name": "ME_Lot6_Office1_Ground",
+      "triangles": 1808,
+      "size_studs_roblox": [
+        18.0,
+        12.0,
+        18.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lot6_Office2_Exterior",
+      "triangles": 5766,
+      "size_studs_roblox": [
+        39.24,
+        16.774,
+        33.82
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office2_Exterior_Paint",
+      "triangles": 648,
+      "size_studs_roblox": [
+        38.06,
+        12.0,
+        27.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office2_Exterior_Glass",
+      "triangles": 132,
+      "size_studs_roblox": [
+        37.12,
+        8.7,
+        26.12
+      ],
+      "min_z": 1.1
+    },
+    {
+      "name": "ME_Lot6_Office2_Roof",
+      "triangles": 2164,
+      "size_studs_roblox": [
+        39.241,
+        7.489,
+        32.6
+      ],
+      "min_z": 10.7
+    },
+    {
+      "name": "ME_Lot6_Office2_Roof_Paint",
+      "triangles": 24,
+      "size_studs_roblox": [
+        18.0,
+        4.3,
+        27.0
+      ],
+      "min_z": 11.9
+    },
+    {
+      "name": "ME_Lot6_Office2_Ground",
+      "triangles": 3048,
+      "size_studs_roblox": [
+        38.0,
+        12.0,
+        27.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lot6_Office3_Exterior",
+      "triangles": 10964,
+      "size_studs_roblox": [
+        39.24,
+        27.597,
+        35.82
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office3_Exterior_Paint",
+      "triangles": 1092,
+      "size_studs_roblox": [
+        38.06,
+        24.4,
+        29.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office3_Exterior_Glass",
+      "triangles": 240,
+      "size_studs_roblox": [
+        37.12,
+        20.5,
+        28.12
+      ],
+      "min_z": 1.1
+    },
+    {
+      "name": "ME_Lot6_Office3_Roof",
+      "triangles": 2080,
+      "size_studs_roblox": [
+        38.944,
+        18.648,
+        32.6
+      ],
+      "min_z": 11.923
+    },
+    {
+      "name": "ME_Lot6_Office3_Roof_Paint",
+      "triangles": 24,
+      "size_studs_roblox": [
+        18.0,
+        4.4,
+        29.0
+      ],
+      "min_z": 24.2
+    },
+    {
+      "name": "ME_Lot6_Office3_Ground",
+      "triangles": 3732,
+      "size_studs_roblox": [
+        38.0,
+        12.6,
+        29.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lot6_Office3_Upper",
+      "triangles": 3632,
+      "size_studs_roblox": [
+        18.0,
+        12.44,
+        28.4
+      ],
+      "min_z": 11.36
+    },
+    {
+      "name": "ME_Lot6_Office4_Exterior",
+      "triangles": 14072,
+      "size_studs_roblox": [
+        39.24,
+        45.121,
+        36.749
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office4_Exterior_Paint",
+      "triangles": 1388,
+      "size_studs_roblox": [
+        38.06,
+        36.2,
+        29.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Office4_Exterior_Glass",
+      "triangles": 312,
+      "size_studs_roblox": [
+        37.12,
+        20.7,
+        28.12
+      ],
+      "min_z": 1.1
+    },
+    {
+      "name": "ME_Lot6_Office4_Roof",
+      "triangles": 2288,
+      "size_studs_roblox": [
+        39.241,
+        18.326,
+        30.3
+      ],
+      "min_z": 24.1
+    },
+    {
+      "name": "ME_Lot6_Office4_Roof_Paint",
+      "triangles": 32,
+      "size_studs_roblox": [
+        30.4,
+        12.8,
+        27.75
+      ],
+      "min_z": 27.6
+    },
+    {
+      "name": "ME_Lot6_Office4_Roof_Tiles",
+      "triangles": 396,
+      "size_studs_roblox": [
+        8.142,
+        4.498,
+        8.0
+      ],
+      "min_z": 27.369
+    },
+    {
+      "name": "ME_Lot6_Office4_Ground",
+      "triangles": 3732,
+      "size_studs_roblox": [
+        38.0,
+        12.6,
+        29.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lot6_Office4_Upper",
+      "triangles": 4704,
+      "size_studs_roblox": [
+        38.0,
+        12.44,
+        28.4
+      ],
+      "min_z": 11.36
+    },
+    {
+      "name": "ME_Lot6_Garage",
+      "triangles": 11584,
+      "size_studs_roblox": [
+        60.92,
+        22.27,
+        36.96
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lot6_Garage_Paint",
+      "triangles": 24,
+      "size_studs_roblox": [
+        60.4,
+        14.1,
+        34.5
+      ],
+      "min_z": 1.2
+    }
+  ]
+}

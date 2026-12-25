@@ -3,6 +3,7 @@
 -- level and balance, and what each level unlocks. The server calls these before spending
 -- money (BusinessSystem, ContractSystem); the client uses them to grey out buttons only.
 
+local Base = require(script.Parent.Parent.Config.Base)
 local CargoLayout = require(script.Parent.CargoLayout)
 local Contracts = require(script.Parent.Parent.Config.Contracts)
 local Districts = require(script.Parent.Parent.Config.Districts)
@@ -25,15 +26,15 @@ local function money(amount: number): string
 end
 Business.formatMoney = money
 
--- Roster size allowed at `level`.
-function Business.employeeCapacity(level: number): number
+-- Roster size allowed at `level`, with the places the office adds.
+function Business.employeeCapacity(level: number, officePlaces: number?): number
 	local slots = 0
 	for _, step in Employees.CAPACITY do
 		if level >= step.level then
 			slots = math.max(slots, step.slots)
 		end
 	end
-	return slots
+	return slots + (officePlaces or 0)
 end
 
 -- A truck's cargo floor with the company's stacking upgrades, or nil for an unknown truck.
@@ -82,6 +83,7 @@ function Business.checkVehiclePurchase(
 	level: number,
 	balance: number,
 	owned: { [string]: boolean },
+	bays: number,
 	id: string
 ): Check<Vehicles.VehicleDefinition>
 	local definition = Vehicles.get(id)
@@ -94,10 +96,39 @@ function Business.checkVehiclePurchase(
 	if level < definition.requiredLevel then
 		return { ok = false, err = `The {definition.displayName} unlocks at level {definition.requiredLevel}.` }
 	end
+	local trucks = 0
+	for _, flag in owned do
+		trucks += if flag then 1 else 0
+	end
+	if trucks >= bays then
+		return { ok = false, err = `Your yard is full ({bays} trucks). Upgrade it first.` }
+	end
 	if balance < definition.price then
 		return { ok = false, err = `You need {money(definition.price)} for the {definition.displayName}.` }
 	end
 	return { ok = true, value = definition }
+end
+
+-- The next step of the office or the yard. The id names the step, so a second click never buys one more.
+function Business.checkBaseUpgrade(level: number, balance: number, base: Base.Progress, id: string): Check<Base.Step>
+	local step = Base.get(id)
+	if step == nil then
+		return { ok = false, err = "That upgrade doesn't exist." }
+	end
+	local current = Base.current(base, step.track).index
+	if step.index <= current then
+		return { ok = false, err = `You already have the {step.displayName}.` }
+	end
+	if step.index > current + 1 then
+		return { ok = false, err = "Build the step before it first." }
+	end
+	if level < step.requiredLevel then
+		return { ok = false, err = `The {step.displayName} unlocks at level {step.requiredLevel}.` }
+	end
+	if balance < step.price then
+		return { ok = false, err = `You need {money(step.price)} for the {step.displayName}.` }
+	end
+	return { ok = true, value = step }
 end
 
 function Business.checkVehicleSelect(owned: { [string]: boolean }, id: string): Check<Vehicles.VehicleDefinition>
@@ -137,6 +168,7 @@ function Business.checkHire(
 	level: number,
 	balance: number,
 	rosterSize: number,
+	officePlaces: number,
 	roleId: string
 ): Check<Employees.RoleDefinition>
 	local role = Employees.getRole(roleId)
@@ -146,12 +178,12 @@ function Business.checkHire(
 	if level < role.requiredLevel then
 		return { ok = false, err = `{role.displayName}s can be hired from level {role.requiredLevel}.` }
 	end
-	local capacity = Business.employeeCapacity(level)
+	local capacity = Business.employeeCapacity(level, officePlaces)
 	if rosterSize >= capacity then
 		if capacity == 0 then
 			return { ok = false, err = "Reach level 2 to hire your first employee." }
 		end
-		return { ok = false, err = `Your roster is full ({capacity}). Level up to hire more.` }
+		return { ok = false, err = `Your roster is full ({capacity}). Level up or upgrade your office to hire more.` }
 	end
 	if balance < role.hireCost then
 		return { ok = false, err = `You need {money(role.hireCost)} to hire a {role.displayName}.` }
@@ -247,6 +279,13 @@ function Business.unlocksAt(level: number): { string }
 	for _, role in Employees.listRoles() do
 		if role.requiredLevel == level then
 			table.insert(result, `{role.displayName} hiring`)
+		end
+	end
+	for _, track in Base.TRACKS do
+		for _, step in Base.STEPS[track] do
+			if step.requiredLevel == level and step.price > 0 then
+				table.insert(result, step.displayName)
+			end
 		end
 	end
 	local before = Business.employeeCapacity(level - 1)

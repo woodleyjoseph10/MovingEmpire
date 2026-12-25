@@ -50,7 +50,7 @@ is clamped). No migration step is needed (additive).
 
 Districts (permit): Commercial L4 $2,500, Downtown L6 $6,000, Industrial L9 $12,000,
 Premium Estates L12 $20,000. Roster size: 1 at L2, 2 at L4, 3 at L6, 4 at L9, 5 at L12. Wages are
-paid out of each job, per skill point. A Mover costs $20 per skill and adds +10% pay per skill,
+paid out of each job, per skill point. The office and truck yard (prices, bays, extra crew places): `docs/COMPANY_BASE.md`, piece 3. A Mover costs $20 per skill and adds +10% pay per skill,
 so a crew costs money on starter jobs and pays for itself on bigger ones.
 
 Each purchase was priced at roughly 4–10 jobs of the tier where it unlocks. Goal rewards cover

@@ -49,6 +49,9 @@ profile has loaded (`SpawnSystem`).
 - Design and order of work: `docs/COMPANY_BASE.md`. `FleetSystem` owns the one truck each player has out: it spawns when the profile is ready, outlives jobs and leaves
   with the player. `ContractSystem` borrows it (`VehicleSystem.setContract`); never spawn or delete a truck for a job. Trucks are switched at the base only.
 - The base is the player's own lot: `CityLayout.LOTS`, built by `buildCompanyLot` in `tools/city/BuildCityRoads.luau`, handed out by `LotSystem.get(player)`. Never look up a bay or spawn point without the player.
+- Life on the lot only shows what the profile says: `FleetSystem.park` puts the other owned trucks in the bays, `LotLifeSystem` the crew (`Shared.Logic.CrewPlaces`) and the equipment on the rack.
+- Upgrades: steps in `Shared.Config.Base`, saved as `base`, bought through `BusinessSystem` (`UpgradeBase`). What a step looks like is `ServerStorage.CompanyLots.<lot>.<Office|Yard><n>`,
+  made by `BuildCityRoads` from the models of `assets/blender/base/` (`lots.py` checks, renders and exports, one design per lot in `lot1.py` to `lot6.py`, made with the home kit); `LotSystem` puts the owner's steps on the lot. `CheckCityRoads` returns `(count, problems)`: read both.
 
 ### City and imported assets
 

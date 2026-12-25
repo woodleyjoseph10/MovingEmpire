@@ -5,6 +5,7 @@
 -- a free roster slot; jobs need the level, an open district and a truck the whole load packs into.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local CargoLayout = require(ReplicatedStorage.Shared.Logic.CargoLayout)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
@@ -21,16 +22,62 @@ return function(t: RunUnitTest.TestContext)
 
 	-- A truck can be bought with the level and the money.
 	t.test("vehicle purchase succeeds when unlocked and affordable", function()
-		local result = Business.checkVehiclePurchase(3, 3500, starterOwned, "BoxTruck")
+		local result = Business.checkVehiclePurchase(3, 3500, starterOwned, 2, "BoxTruck")
 		expect.truthy(result.ok)
 	end)
 
 	-- Too low a level, too little money, already owned or unknown id: refused.
 	t.test("vehicle purchase refusals", function()
-		expect.falsy(Business.checkVehiclePurchase(2, 99999, starterOwned, "BoxTruck").ok)
-		expect.falsy(Business.checkVehiclePurchase(3, 3499, starterOwned, "BoxTruck").ok)
-		expect.falsy(Business.checkVehiclePurchase(99, 99999, starterOwned, Vehicles.STARTER_ID).ok)
-		expect.falsy(Business.checkVehiclePurchase(99, 99999, starterOwned, "Spaceship").ok)
+		expect.falsy(Business.checkVehiclePurchase(2, 99999, starterOwned, 2, "BoxTruck").ok)
+		expect.falsy(Business.checkVehiclePurchase(3, 3499, starterOwned, 2, "BoxTruck").ok)
+		expect.falsy(Business.checkVehiclePurchase(99, 99999, starterOwned, 2, Vehicles.STARTER_ID).ok)
+		expect.falsy(Business.checkVehiclePurchase(99, 99999, starterOwned, 2, "Spaceship").ok)
+	end)
+
+	-- A truck needs a free bay in the yard.
+	t.test("a full yard takes no more trucks", function()
+		local two = { [Vehicles.STARTER_ID] = true, CityVan = true }
+		expect.falsy(Business.checkVehiclePurchase(3, 3500, two, 2, "BoxTruck").ok)
+		expect.truthy(Business.checkVehiclePurchase(3, 3500, two, 3, "BoxTruck").ok)
+	end)
+
+	-- Base upgrades go one step at a time, with the level and the money; a step already built is never sold again.
+	t.test("base upgrade rules", function()
+		local start = Base.start()
+		expect.truthy(Business.checkBaseUpgrade(2, 1500, start, "Yard2").ok)
+		expect.falsy(Business.checkBaseUpgrade(1, 1500, start, "Yard2").ok)
+		expect.falsy(Business.checkBaseUpgrade(2, 1499, start, "Yard2").ok)
+		expect.falsy(Business.checkBaseUpgrade(99, 1e6, start, "Yard3").ok)
+		expect.falsy(Business.checkBaseUpgrade(99, 1e6, { Office = 1, Yard = 2 }, "Yard2").ok)
+		expect.falsy(Business.checkBaseUpgrade(99, 1e6, start, "Pool1").ok)
+	end)
+
+	-- The office adds crew places to those of the level, never beyond what a saved roster may hold.
+	t.test("office crew places", function()
+		local full = { Office = #Base.STEPS.Office, Yard = 1 }
+		expect.equal(Business.employeeCapacity(12, Base.crew(Base.start())), 5)
+		expect.equal(Business.employeeCapacity(12, Base.crew(full)), Employees.MAX_ROSTER)
+		expect.falsy(Business.checkHire(12, 99999, 5, 0, "Mover").ok)
+		expect.truthy(Business.checkHire(12, 99999, 5, 1, "Mover").ok)
+	end)
+
+	-- Every step costs more and gives at least as much as the one before; the largest yard holds the whole fleet.
+	t.test("base steps are consistent", function()
+		for _, track in Base.TRACKS do
+			local steps = Base.STEPS[track]
+			expect.equal(steps[1].price, 0)
+			for index, step in steps do
+				expect.equal(step.index, index)
+				expect.equal(Base.get(step.id), step)
+				local before = steps[index - 1]
+				if before then
+					expect.truthy(step.price > before.price and step.requiredLevel > before.requiredLevel)
+					expect.truthy(step.crew >= before.crew and step.bays >= before.bays)
+				end
+			end
+		end
+		expect.equal(Base.bays({ Yard = #Base.STEPS.Yard }), #Vehicles.list())
+		expect.equal(Base.next({ Yard = #Base.STEPS.Yard }, "Yard"), nil)
 	end)
 
 	-- Only owned trucks can be selected.
@@ -59,11 +106,11 @@ return function(t: RunUnitTest.TestContext)
 	-- Hiring needs the role's level, a free slot and the hire cost.
 	t.test("hire rules", function()
 		local mover = Employees.ROLES.Mover
-		expect.truthy(Business.checkHire(2, mover.hireCost, 0, "Mover").ok)
-		expect.falsy(Business.checkHire(1, 99999, 0, "Mover").ok)
-		expect.falsy(Business.checkHire(2, 99999, 1, "Mover").ok)
-		expect.falsy(Business.checkHire(2, mover.hireCost - 1, 0, "Mover").ok)
-		expect.falsy(Business.checkHire(99, 99999, 0, "Wizard").ok)
+		expect.truthy(Business.checkHire(2, mover.hireCost, 0, 0, "Mover").ok)
+		expect.falsy(Business.checkHire(1, 99999, 0, 0, "Mover").ok)
+		expect.falsy(Business.checkHire(2, 99999, 1, 0, "Mover").ok)
+		expect.falsy(Business.checkHire(2, mover.hireCost - 1, 0, 0, "Mover").ok)
+		expect.falsy(Business.checkHire(99, 99999, 0, 0, "Wizard").ok)
 	end)
 
 	-- Training costs the next skill's price and stops at MAX_SKILL.

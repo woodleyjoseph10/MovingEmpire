@@ -4,6 +4,7 @@ Wooden walls get the edges of their boards, metal ones ribs (ME_<design>_Boards,
 raised bricks or stone blocks (ME_<design>_Bricks). A piece is only put where a ray from outside meets
 bare wall, so windows, signs and porches stay free. The kinds are the material names in KINDS below.
 Run after a building or home changes: ME_STYLE=m7 blender -b --factory-startup --python details.py [-- --export]
+With --base it does the company lots instead (export/m7/base) and writes LotDetails.glb there.
 """
 
 import glob
@@ -36,6 +37,7 @@ LanternHouse:Brick PetitHotel:Plaster ArtStudios:Brick FernCourt:Plaster FinTowe
 TwinGables:Brick BayFlats:Brick DailyPaper:Brick ParkHouse:Metal SkylineHotel:Plaster CopperSpire:Plaster PrintWorks:Metal
 IvyHouse:Brick Bookbinders:Brick DrumHouse:Plaster SlateTower:Brick WaveTower:Concrete Academy:Brick WeaveHouse:Wood
 PostOffice:Concrete RiversideClub:WoodPlanks MarketHall:Brick TurnHouse:Plaster""".split())
+LOTS = {"Lot1": "WoodPlanks", "Lot2": "Brick"}  # the other lots have ribs, boards or tiles of their own
 BOARD, RIB = 1.6, 3.2  # studs from one board or rib to the next
 FAR = 200
 SIDES = [(Vector((0, 1, 0)), Vector((-1, 0, 0))), (Vector((1, 0, 0)), Vector((0, 1, 0))), (Vector((-1, 0, 0)), Vector((0, -1, 0))), (Vector((0, -1, 0)), Vector((1, 0, 0)))]
@@ -196,6 +198,9 @@ def main():
     root, made = K.EXPORT_ROOT, []
     packs = [os.path.join(root, *p) for p in (("city", "CityA.glb"), ("city", "CityB.glb"), ("city", "Downtown.glb"), ("city", "DowntownSouth.glb"), ("looktest", "Buildings.glb"), ("looktest", "House.glb"), ("looktest", "Cottage.glb"))]
     packs += [p for p in sorted(glob.glob(os.path.join(root, "homes", "Homes*.glb")))]
+    base = "--base" in sys.argv
+    if base:
+        packs = [os.path.join(root, "base", f"{lot}.glb") for lot in LOTS]
     for pack in packs:
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=pack)
@@ -206,7 +211,7 @@ def main():
             if m and not o.name.endswith(("_Ground", "_Upper")):
                 groups.setdefault(m[1], []).append(o)
         for design, objs in groups.items():
-            kind = KINDS.get(design) or (design in paints and home_kind(design, paints[design]))
+            kind = LOTS[design[:4]] if base else KINDS.get(design) or (design in paints and home_kind(design, paints[design]))
             if not kind or not any(o.name.endswith("_Paint") for o in objs):
                 print("NONE", design)
                 continue
@@ -219,7 +224,7 @@ def main():
                 bpy.data.objects.remove(o)
     print("TOTAL", len(made), sum(K.stats(o)["triangles"] for o in made))
     if "--export" in sys.argv:
-        K.export_glb(made, os.path.join(root, "city", "Details.glb"))
+        K.export_glb(made, os.path.join(root, *(("base", "LotDetails.glb") if base else ("city", "Details.glb"))))
 
 
 if __name__ == "__main__":

@@ -146,6 +146,7 @@ local VISIBLE_SECTIONS: { [string]: { Types.StateSection } } = {
 	stats = { "company", "business" },
 	fleet = { "business", "contracts" },
 	equipment = { "business", "contracts" },
+	base = { "business", "contracts" },
 	employees = { "business", "contracts" },
 	districts = { "business", "contracts" },
 	objectives = { "business" },

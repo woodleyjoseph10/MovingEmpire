@@ -12,8 +12,10 @@
 local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local Base = require(ReplicatedStorage.Shared.Config.Base)
 local BuildHome = require(script.Parent.BuildHome)
 local BuildSidewalks = require(script.Parent.BuildSidewalks)
 local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
@@ -521,8 +523,8 @@ local function buildSite(s: CityLayout.Site, properties: Instance): DressCity.Ba
 	error(`{s.name} has no clear side`)
 end
 
--- The company lots (docs/COMPANY_BASE.md), plain for now: a plot for the office on the left, five bays and a gate with
--- the company's name on the right. Measured from the middle of the lot, -Z towards Depot Avenue.
+-- The company lots (docs/COMPANY_BASE.md): a plot for the office on the left, the truck yard and a gate
+-- with the company's name on the right. Measured from the middle of the lot, -Z towards Depot Avenue.
 local BAYS, BAY_WIDE, BAY_LONG = 5, 10.7, 37
 local BAYS_FROM = -3.5
 -- The way in: a truck drives straight out of any bay. Wider on the left, where the rear of a long one swings out.
@@ -530,7 +532,100 @@ local GATE_X, GATE_HALF = 21.8, 31.5
 -- A truck is up to 14 high.
 local SIGN_Y, SIGN = 19.5, Vector3.new(40, 5, 0.8)
 
-local function buildCompanyLot(parent: Instance, library: BuildHome.Library, plan: CityLayout.Lot)
+-- The plot of the office; its models stand a little higher than the lawn round them.
+local PLOT = CFrame.new(-31, 0, -10)
+local EARTH, RAISED = rgb(150, 130, 100), 0.12
+-- What lies behind the office, from the yard step on: what it is, that step, its place on the lot and its solid size.
+local YARD_THINGS: { { any } } = {
+	{ "Pallets", 2, CFrame.new(-18, 0, 30), Vector3.new(9.6, 3.6, 4) },
+	{ "Container", 3, CFrame.new(-38, 0, 29) * CFrame.Angles(0, math.pi / 2, 0), Vector3.new(8.2, 8.5, 20.2) },
+	{ "Forklift", 4, CFrame.new(-19, 0, 21.5) * CFrame.Angles(0, 0.4, 0), Vector3.new(3.8, 7, 7) },
+	{ "FuelTank", 5, CFrame.new(-39, 0, 20.5) * CFrame.Angles(0, math.pi / 2, 0), Vector3.new(6, 7.6, 12.8) },
+	{ "FloodLight", 5, CFrame.new(-10, 0, 31), Vector3.new(1.6, 20, 1.6) },
+}
+
+-- The plan of an office: assets/blender/base (one design per lot).
+local function officePlan(lot: string, index: number): BuildHome.Plan
+	local name = `{lot:gsub("_", "")}_Office{index}`
+	return assert(BuildHome.plan(name), name)
+end
+
+-- Works for the owner of the lot only (CompanyController switches it on for them).
+local function ownerPrompt(parent: Instance, name: string, action: string, object: string)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name, prompt.ActionText, prompt.ObjectText = name, action, object
+	prompt.KeyboardKeyCode, prompt.GamepadKeyCode = Enum.KeyCode.E, Enum.KeyCode.ButtonX
+	prompt.MaxActivationDistance, prompt.RequiresLineOfSight, prompt.Enabled = 9, false, false
+	prompt.Parent = parent
+	prompt:AddTag("UpgradePrompt")
+end
+
+local function buildOffice(parent: Instance, frame: CFrame, library: BuildHome.Library, lot: string, index: number)
+	local model = Instance.new("Model")
+	model.Name = `Office{index}`
+	-- The path to the door ends at the sidewalk, one stud past the plot.
+	BuildHome.build(library, officePlan(lot, index), frame * PLOT * CFrame.new(0, RAISED, 0), function(): number
+		return CityLayout.CLASSES.Home.sidewalk + 1
+	end, model)
+	-- The first desk of a plan is the one at the door: the Company menu for the lot's owner (CompanyController).
+	local desk = assert(model:FindFirstChild("ME_Desk", true), "ME_Desk")
+	ownerPrompt(desk, "DeskPrompt", "Open", "Company menu")
+	model.Parent = parent
+end
+
+-- Lines round the bays that are open, bare earth where there is none yet, and the lot's own garage as the last step.
+local function buildYard(parent: Instance, frame: CFrame, library: BuildHome.Library, lot: string, step: Base.Step)
+	local model = Instance.new("Model")
+	model.Name = step.id
+	-- The garage wears the colours of the headquarters.
+	local plan = officePlan(lot, #Base.STEPS.Office)
+	local paint = CityLook.siding(rgb(plan.paint[1], plan.paint[2], plan.paint[3])).color
+	local tiles = CityLook.rich(rgb(plan.tiles[1], plan.tiles[2], plan.tiles[3]))
+	local function pieces(name: string, at: CFrame)
+		for suffix, tint in { [""] = false, _Paint = paint, _Tiles = tiles } :: { [string]: any } do
+			if library[`ME_{name}{suffix}`] then
+				BuildHome.mesh(library, name .. suffix, at, model, tint or nil)
+			end
+		end
+	end
+	for index = 0, step.bays do
+		local x = BAYS_FROM + index * BAY_WIDE
+		part(model, "BayLine", Vector3.new(0.4, 0.1, BAY_LONG), frame * CFrame.new(x, TOP.mark, 14.5), COLOR.lane)
+	end
+	local rest = (BAYS - step.bays) * BAY_WIDE
+	if rest > 0 then
+		local x = BAYS_FROM + BAYS * BAY_WIDE - rest / 2
+		part(model, "Earth", Vector3.new(rest - 1, 0.1, BAY_LONG), frame * CFrame.new(x, TOP.mark, 14.5), EARTH)
+	end
+	if step.effect.truckSpeedBonus then
+		-- As wide as the way out of the outer bays needs, as high as the tallest truck.
+		local left, right = BAYS_FROM - 2.4, BAYS_FROM + BAYS * BAY_WIDE + 3.6
+		local middle, width = (left + right) / 2, right - left
+		local garage = `{lot:gsub("_", "")}_Garage`
+		pieces(garage, frame)
+		BuildHome.details(library, garage, frame, model, paint)
+		BuildHome.lit(library, garage, frame, model)
+		for _, wall in
+			{
+				{ CFrame.new(left, 7.6, 17.4), Vector3.new(0.5, 15.2, 33) },
+				{ CFrame.new(right, 7.6, 17.4), Vector3.new(0.5, 15.2, 33) },
+				{ CFrame.new(middle, 7.6, 34), Vector3.new(width, 15.2, 0.6) },
+			} :: { { any } }
+		do
+			BuildHome.block(model, "Collision", frame * wall[1], wall[2])
+		end
+	end
+	for _, thing in YARD_THINGS do
+		if step.index >= thing[2] then
+			local at = frame * thing[3]
+			pieces(thing[1], at)
+			BuildHome.block(model, "Collision", at * CFrame.new(0, thing[4].Y / 2, 0), thing[4])
+		end
+	end
+	model.Parent = parent
+end
+
+local function buildCompanyLot(parent: Instance, designs: Instance, library: BuildHome.Library, plan: CityLayout.Lot)
 	local lot = folder(parent, plan.name)
 	local frame = CFrame.new(plan.center.X, 0, plan.center.Y)
 	local w, d = plan.size.X, plan.size.Y
@@ -539,21 +634,43 @@ local function buildCompanyLot(parent: Instance, library: BuildHome.Library, pla
 	-- The sign and the bays stand beside this: a distance model only supports parts that never change.
 	local look = Instance.new("Model")
 	look.Name, look.LevelOfDetail = "Look", Enum.ModelLevelOfDetail.SLIM
-	for index = 0, BAYS do
+	for index = 0, BAYS - 1 do
 		local x = BAYS_FROM + index * BAY_WIDE
-		part(look, "BayLine", Vector3.new(0.4, 0.1, BAY_LONG), frame * CFrame.new(x, TOP.mark, 14.5), COLOR.lane)
-		if index < BAYS then
-			local at = frame * CFrame.new(x + BAY_WIDE / 2, TOP.road + 0.1, 14.5)
-			part(bays, `Spot{index + 1}`, Vector3.new(10, 0.2, BAY_LONG), at, COLOR.lane).Transparency = 1
-		end
+		local at = frame * CFrame.new(x + BAY_WIDE / 2, TOP.road + 0.1, 14.5)
+		part(bays, `Spot{index + 1}`, Vector3.new(10, 0.2, BAY_LONG), at, COLOR.lane).Transparency = 1
 	end
-	-- The plot is as big as the largest office may get; the block is the size of the first one.
-	part(look, "OfficePlot", Vector3.new(40, 0.1, 50), frame * CFrame.new(-31, TOP.mark, -10), COLOR.walk)
-	local office = frame * CFrame.new(-31, 0, -14)
-	BuildHome.block(look, "Office", office * CFrame.new(0, 6.5, 0), Vector3.new(30, 13, 20), rgb(244, 240, 230))
-	BuildHome.block(look, "Roof", office * CFrame.new(0, 13.4, 0), Vector3.new(32, 0.8, 22), rgb(52, 92, 168))
-	BuildHome.block(look, "Door", office * CFrame.new(0, 4, -10.1), Vector3.new(6, 8, 0.4), rgb(52, 92, 168))
-	BuildHome.block(look, "Collision", office * CFrame.new(0, 6.9, 0), Vector3.new(30, 13.8, 20))
+	-- As big as the largest office.
+	local plot =
+		part(look, "OfficePlot", Vector3.new(40, 0.1, 50), frame * PLOT * CFrame.new(0, TOP.mark, 0), COLOR.walk)
+	CityLook.cover(plot, CityLook.GROUND.lawn)
+	local steps = folder(designs, plan.name)
+	for index in Base.STEPS.Office do
+		buildOffice(steps, frame, library, plan.name, index)
+	end
+	for _, step in Base.STEPS.Yard do
+		buildYard(steps, frame, library, plan.name, step)
+	end
+	-- What the server starts with, so that the map looks right without it too.
+	for _, track in Base.TRACKS do
+		local first = (steps:FindFirstChild(`{track}1`) :: Instance):Clone()
+		first.Name = `{track}Step`
+		first.Parent = lot
+	end
+	-- Ahead of the spawn point: opens the Company menu for the lot's owner (CompanyController).
+	local board = BuildHome.block(
+		lot,
+		"UpgradeSign",
+		frame * CFrame.new(-8.6, 4.2, -6),
+		Vector3.new(4.4, 2.6, 0.4),
+		rgb(52, 92, 168)
+	)
+	BuildHome.block(look, "Post", frame * CFrame.new(-8.6, 1.5, -6), Vector3.new(0.4, 3, 0.4), COLOR.lane)
+	BuildHome.write(board, Enum.NormalId.Front, "UPGRADES", rgb(255, 255, 255), 90)
+	ownerPrompt(board, "SignPrompt", "Upgrade", "Company base")
+	-- Behind the office, looking at the bays: LotLifeSystem puts the bought equipment on it.
+	local rack = frame * CFrame.new(-13.5, 0, 21) * CFrame.Angles(0, -math.pi / 2, 0)
+	BuildHome.mesh(library, "EquipmentRack", rack, look)
+	BuildHome.block(lot, "EquipmentRack", rack * CFrame.new(0, 3.8, 0), Vector3.new(8.6, 7.6, 2.6))
 	for _, side in { -1, 1 } do
 		local post = frame * CFrame.new(GATE_X + side * GATE_HALF, 11, 1 - d / 2)
 		BuildHome.block(look, "Post", post, Vector3.new(0.8, 22, 0.8), COLOR.lane)
@@ -669,8 +786,13 @@ return function(): string
 		table.insert(bays, buildSite(s, properties))
 	end
 	local companyLots = folder(district, "Lots")
+	local oldDesigns = ServerStorage:FindFirstChild("CompanyLots")
+	if oldDesigns then
+		oldDesigns:Destroy()
+	end
+	local designs = folder(ServerStorage, "CompanyLots")
 	for _, plan in CityLayout.LOTS do
-		buildCompanyLot(companyLots, library, plan)
+		buildCompanyLot(companyLots, designs, library, plan)
 	end
 	otherGaps()
 	local walks = assert(city:FindFirstChild("Sidewalks"), "Sidewalks")
