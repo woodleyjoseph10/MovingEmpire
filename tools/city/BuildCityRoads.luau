@@ -1,5 +1,5 @@
 --!strict
--- M8: builds the new city from Shared.Config.CityLayout: roads, a working depot, every home finished so far (tools/city/homes,
+-- M8: builds the new city from Shared.Config.CityLayout: roads, the company lots, every home finished so far (tools/city/homes,
 -- placed by BuildHome.luau), and the buildings, lights and trees (DressCity.luau). A lot without a finished home is a garden, and no job goes there. Run in Studio (Edit) in a separate copy:
 --   rojo build tools/city/copy.project.json -o citytest.rbxl
 --   require(game.ServerStorage.CityTools.BuildCityRoads)()
@@ -521,34 +521,88 @@ local function buildSite(s: CityLayout.Site, properties: Instance): DressCity.Ba
 	error(`{s.name} has no clear side`)
 end
 
--- The depot keeps its place and its bays (Workspace.District.Depot in the live map).
-local function buildDepot(district: Instance)
-	local depot = folder(district, "Depot")
-	part(depot, "Yard", Vector3.new(96, 0.1, 70), CFrame.new(0, TOP.mark - 0.05, 45), COLOR.grey)
-	local bays = folder(depot, "TruckSpawns")
-	for index = 1, 6 do
-		local bay = part(
-			bays,
-			`Spot{index}`,
-			Vector3.new(10, 0.2, 21),
-			CFrame.new((index - 3.5) * 15.2, TOP.road + 0.1, 40),
-			COLOR.lane
-		)
-		bay.Transparency = 0.7
+-- The company lots (docs/COMPANY_BASE.md), plain for now: a plot for the office on the left, five bays and a gate with
+-- the company's name on the right. Measured from the middle of the lot, -Z towards Depot Avenue.
+local BAYS, BAY_WIDE, BAY_LONG = 5, 10.7, 37
+local BAYS_FROM = -3.5
+-- The way in: a truck drives straight out of any bay. Wider on the left, where the rear of a long one swings out.
+local GATE_X, GATE_HALF = 21.8, 31.5
+-- A truck is up to 14 high.
+local SIGN_Y, SIGN = 19.5, Vector3.new(40, 5, 0.8)
+
+local function buildCompanyLot(parent: Instance, library: BuildHome.Library, plan: CityLayout.Lot)
+	local lot = folder(parent, plan.name)
+	local frame = CFrame.new(plan.center.X, 0, plan.center.Y)
+	local w, d = plan.size.X, plan.size.Y
+	part(lot, "Yard", Vector3.new(w, 0.1, d), frame * CFrame.new(0, TOP.mark - 0.05, 0), COLOR.grey)
+	local bays = folder(lot, "TruckSpawns")
+	-- The sign and the bays stand beside this: a distance model only supports parts that never change.
+	local look = Instance.new("Model")
+	look.Name, look.LevelOfDetail = "Look", Enum.ModelLevelOfDetail.SLIM
+	for index = 0, BAYS do
+		local x = BAYS_FROM + index * BAY_WIDE
+		part(look, "BayLine", Vector3.new(0.4, 0.1, BAY_LONG), frame * CFrame.new(x, TOP.mark, 14.5), COLOR.lane)
+		if index < BAYS then
+			local at = frame * CFrame.new(x + BAY_WIDE / 2, TOP.road + 0.1, 14.5)
+			part(bays, `Spot{index + 1}`, Vector3.new(10, 0.2, BAY_LONG), at, COLOR.lane).Transparency = 1
+		end
 	end
-	local home = part(depot, "ReturnPoint", Vector3.new(4, 0.2, 4), CFrame.new(0, TOP.road + 0.1, 58), COLOR.lane)
-	home.Transparency = 1
-	local spawn = Instance.new("SpawnLocation")
-	spawn.Anchored, spawn.CanCollide, spawn.CanQuery, spawn.Transparency = true, false, false, 1
-	-- The first camera hangs 12 studs behind the player: that must be in front of the garage, not inside it.
-	spawn.Size, spawn.CFrame, spawn.Duration = Vector3.new(16, 1, 4), CFrame.new(0, 0, 58), 0
-	spawn.Parent = depot
+	-- The plot is as big as the largest office may get; the block is the size of the first one.
+	part(look, "OfficePlot", Vector3.new(40, 0.1, 50), frame * CFrame.new(-31, TOP.mark, -10), COLOR.walk)
+	local office = frame * CFrame.new(-31, 0, -14)
+	BuildHome.block(look, "Office", office * CFrame.new(0, 6.5, 0), Vector3.new(30, 13, 20), rgb(244, 240, 230))
+	BuildHome.block(look, "Roof", office * CFrame.new(0, 13.4, 0), Vector3.new(32, 0.8, 22), rgb(52, 92, 168))
+	BuildHome.block(look, "Door", office * CFrame.new(0, 4, -10.1), Vector3.new(6, 8, 0.4), rgb(52, 92, 168))
+	BuildHome.block(look, "Collision", office * CFrame.new(0, 6.9, 0), Vector3.new(30, 13.8, 20))
+	for _, side in { -1, 1 } do
+		local post = frame * CFrame.new(GATE_X + side * GATE_HALF, 11, 1 - d / 2)
+		BuildHome.block(look, "Post", post, Vector3.new(0.8, 22, 0.8), COLOR.lane)
+		BuildHome.block(look, "Collision", post, Vector3.new(0.8, 22, 0.8))
+	end
+	local gate = frame * CFrame.new(GATE_X, SIGN_Y, 1 - d / 2)
+	BuildHome.block(look, "Beam", gate * CFrame.new(0, 2, 0), Vector3.new(GATE_HALF * 2, 0.6, 0.6), COLOR.lane)
+	local sign = BuildHome.block(lot, "Sign", gate, SIGN, rgb(52, 92, 168))
+	for _, face in { Enum.NormalId.Front, Enum.NormalId.Back } do
+		BuildHome.write(sign, face, "FREE LOT", rgb(255, 255, 255), 260)
+	end
+	-- A steel fence at the back and on both sides; between two lots there is one.
+	local function fence(from: Vector2, to: Vector2)
+		local a, b = frame * Vector3.new(from.X, 0, from.Y), frame * Vector3.new(to.X, 0, to.Y)
+		local length = (b - a).Magnitude
+		local pieces = math.round(length / 8)
+		local line = CFrame.lookAt((a + b) / 2, b) * CFrame.Angles(0, math.pi / 2, 0)
+		for k = 1, pieces do
+			local at = line * CFrame.new(((k - 0.5) / pieces - 0.5) * length, 0, 0)
+			local piece = BuildHome.mesh(library, "SteelFence", at, look)
+			piece.Size *= Vector3.new(length / pieces / 8, 1, 1)
+			piece.CastShadow = false
+		end
+		BuildHome.block(look, "Collision", line * CFrame.new(0, 2.6, 0), Vector3.new(length, 5.2, 0.6))
+	end
+	local side, front, back = w / 2 + 1.5, 2 - d / 2, d / 2 - 2
+	fence(Vector2.new(-side, back), Vector2.new(side, back))
+	fence(Vector2.new(-side, front), Vector2.new(-side, back))
+	if plan == CityLayout.LOTS[#CityLayout.LOTS] then
+		fence(Vector2.new(side, front), Vector2.new(side, back))
+	end
+	-- Between the office and the bays, looking at both; the first camera hangs 12 studs behind the player.
+	local home = Instance.new("SpawnLocation")
+	home.Name = "ReturnPoint"
+	home.Anchored, home.CanCollide, home.CanQuery, home.Transparency = true, false, false, 1
+	home.Size, home.Duration = Vector3.new(4, 0.2, 4), 0
+	home.CFrame = frame * CFrame.new(-6.5, TOP.road + 0.1, -22) * CFrame.Angles(0, math.pi, 0)
+	home.Parent = lot
+	look.Parent = lot
+	table.insert(drops, {
+		frame = frame * CFrame.new(GATE_X, 0, -d / 2),
+		half = GATE_HALF - 0.5,
+		reach = CityLayout.CLASSES.Avenue.sidewalk + 2,
+	})
 end
 
--- The depot yard and the gas station on Depot Avenue, and where the park's paths meet the sidewalk (DressPark.luau).
+-- The gas station, and where the park's paths meet the sidewalk (DressPark.luau).
 local function otherGaps()
-	table.insert(drops, { frame = CFrame.new(0, 0, 10), half = 48, reach = 14 })
-	table.insert(drops, { frame = CFrame.new(-250, 0, 10), half = 32, reach = 14 })
+	table.insert(drops, { frame = DressCity.GAS_ENTRANCE, half = 32, reach = 14 })
 	for _, out in { Vector3.new(0, 0, 66), Vector3.new(0, 0, -66), Vector3.new(96, 0, 0), Vector3.new(-96, 0, 0) } do
 		local at = Vector3.new(0, 0, -380) + out
 		table.insert(paths, { frame = CFrame.lookAt(at, at + out), half = 4.2, reach = 10 })
@@ -614,7 +668,10 @@ return function(): string
 	for _, s in CityLayout.SITES do
 		table.insert(bays, buildSite(s, properties))
 	end
-	buildDepot(district)
+	local companyLots = folder(district, "Lots")
+	for _, plan in CityLayout.LOTS do
+		buildCompanyLot(companyLots, library, plan)
+	end
 	otherGaps()
 	local walks = assert(city:FindFirstChild("Sidewalks"), "Sidewalks")
 	local kerbs = BuildSidewalks.build(walks, lines, drops, paths, function(slope: BasePart)

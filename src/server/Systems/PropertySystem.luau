@@ -89,23 +89,22 @@ local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector2.new(a.X - b.X, a.Z - b.Z).Magnitude
 end
 
--- Lets `reserve` choose among `places`, or with `nearDepot` offers them one by one from the depot out.
+-- Lets `reserve` choose among `places`, or with `near` offers them one by one from that point out.
 local function reserveAmong(
 	places: { [string]: Vector3 },
-	nearDepot: boolean?,
+	near: Vector3?,
 	reserve: (names: { string }) -> string?
 ): string?
 	local names: { string } = {}
 	for name in places do
 		table.insert(names, name)
 	end
-	local depot = District.getReturnPoint()
-	if not nearDepot or depot == nil then
+	if near == nil then
 		table.sort(names)
 		return reserve(names)
 	end
 	table.sort(names, function(a: string, b: string): boolean
-		local distanceA, distanceB = flatDistance(places[a], depot.Position), flatDistance(places[b], depot.Position)
+		local distanceA, distanceB = flatDistance(places[a], near), flatDistance(places[b], near)
 		return if math.abs(distanceA - distanceB) > 0.01 then distanceA < distanceB else a < b
 	end)
 	for _, name in names do
@@ -118,14 +117,14 @@ local function reserveAmong(
 end
 
 -- Reserves a free property in `district` (any district if nil) for `contractId` and marks who is
--- working there: the one missing longest from `recent`, or with `nearDepot` the nearest one. Places where
+-- working there: the one missing longest from `recent`, or with `near` the one nearest to that point. Places where
 -- `isClear` is false (somebody's truck is parked there) are used only when nothing else is free.
 function PropertySystem.reserve(
 	contractId: string,
 	ownerUserId: number,
 	district: string?,
 	recent: { string }?,
-	nearDepot: boolean?,
+	near: Vector3?,
 	isClear: ((zone: BasePart) -> boolean)?
 ): Property?
 	local properties = District.getProperties()
@@ -140,7 +139,7 @@ function PropertySystem.reserve(
 	local function reserve(names: { string }): string?
 		return HouseReservations.reserve(book, names, contractId, recent)
 	end
-	local name = reserveAmong(places, nearDepot, reserve) or reserveAmong(blocked, nearDepot, reserve)
+	local name = reserveAmong(places, near, reserve) or reserveAmong(blocked, near, reserve)
 	if name == nil then
 		return nil
 	end
@@ -162,7 +161,7 @@ function PropertySystem.reserveDropOff(
 	pickup: Property,
 	destinations: { Destination },
 	recent: { string }?,
-	nearDepot: boolean?,
+	nearPoint: Vector3?,
 	isClear: ((zone: BasePart) -> boolean)?
 ): Destination?
 	local far: { [string]: Vector3 } = {}
@@ -176,7 +175,7 @@ function PropertySystem.reserveDropOff(
 	local function reserve(names: { string }): string?
 		return HouseReservations.reserveDropOff(book, names, contractId, recent)
 	end
-	local name = reserveAmong(far, nearDepot, reserve) or reserveAmong(near, nearDepot, reserve)
+	local name = reserveAmong(far, nearPoint, reserve) or reserveAmong(near, nearPoint, reserve)
 	for _, destination in destinations do
 		if destination.name == name then
 			layOutProps(destination.model)

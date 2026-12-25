@@ -1,6 +1,6 @@
 # Company base: your trucks, your office, your yard
 
-Written 2026-12-24. **Status: design approved by the owner on 2026-12-24 ("Yes, own lots"). Piece 1 is done, piece 2 is next.**
+Written 2026-12-24. **Status: design approved by the owner on 2026-12-24 ("Yes, own lots"). Pieces 1 and 2 are done, piece 3 is next.**
 
 ## Why
 
@@ -93,3 +93,37 @@ Each piece is tested with two players in Studio before the next one. The live ga
 - **Found: no "Return to base" after abandoning the very first job.** Now it shows.
 - **Second run, same day: all passed.** The three fixes hold (the seat was tried by bumping, by the prompt and by forcing it from the other player's device). A second job taken away from the
   base uses the same truck. A new job avoids a home where someone else's truck is parked, and offers it again once the truck is gone. No errors, warnings or violations.
+
+## Piece 2: six plain lots
+
+**What changes for the player**
+- You start on your own lot, between the office and your truck. The sign over the gate has your company's name; without one it says "<your name>'s Moving Co.". Free lots say "FREE LOT".
+- You come back to that lot after "Return to base", after a respawn, and when your truck falls out of the world. "At the base" means: on your own lot.
+- Lots are handed out in order, so companies stand next to each other. You keep yours until you leave.
+- The first job of a new company is the one nearest to its lot.
+- HQ, the depot office and the fleet garage are gone (their models stay in the library). The gas station moved to Union Street, opposite the lots.
+
+**How**
+
+| File | Change |
+| --- | --- |
+| `CityLayout.LOTS` | Six lots of 106 x 72, 3 studs apart |
+| `tools/city/BuildCityRoads.luau` (`buildCompanyLot`) | Yard, office plot of 40 x 50 with a plain block of 30 x 20, five bays of 10.7 x 37, gate with the sign, steel fence |
+| `Server/Systems/LotSystem.luau` (new) | `get(player): Lot?` hands out a lot on the first call, `isAt(player, position)`; the lot is free again when the player leaves |
+| `World/District.getLots` | Replaces `getTruckSpawns` and `getReturnPoint`. A map with the old `Depot` counts as one lot that everybody shares |
+| `FleetSystem`, `VehicleSystem`, `SpawnSystem`, `ContractSystem` | Use the player's own lot; every truck remembers the bays of its own lot |
+
+**Checked in `citytest-lots.rbxl` (Edit):** 294 unit tests pass; the biggest truck gets out of all 30 bays and round into the lane as tight as it can turn, touching nothing
+(`CheckCityRoads`, which now does this too); every job piece can still be reached. The gate is wider than the bays on the left because the rear of a long truck swings out there.
+
+**Two-player test (2026-12-24, Local Server): passed, nothing had to be fixed.**
+- Player 1 got Lot 1 and Player 2 Lot 2, each with their name on the sign, their truck in the first bay and a first job near their lot.
+- Starter truck and Heavy Hauler driven out of the first bay with the keys; one full Starter Move, paid once ($300 and the $150 bonus), the truck stayed.
+- Buying and switching trucks works on the own lot and is refused on the neighbour's ("Return to base to switch trucks.").
+- "Return to base" from the driver's seat on the neighbour's lot, and a respawn, both lead to the own lot. A truck that fell out of the world came back to the second bay, because the first was taken.
+- Player 2 left in the middle of a job: truck, items and house were released and the sign says "FREE LOT".
+- 294 unit tests pass on the server; no violations or unexpected errors.
+
+**Not tested:** a new player getting a lot that somebody left (only the unit tests of the reservation book cover it), six players at once, phone and gamepad.
+
+All five bays are open now; piece 3 starts a new company with two.

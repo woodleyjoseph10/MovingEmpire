@@ -5,20 +5,17 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local ServerScriptService = game:GetService("ServerScriptService")
 
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
-local District = require(ServerScriptService.Server.World.District)
+local LotSystem = require(script.Parent.LotSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local VehicleSystem = require(script.Parent.VehicleSystem)
 
 type Truck = VehicleSystem.Truck
 
--- Studs from the return point that count as being at the base (its furthest bay corner is 70 away).
-local BASE_RADIUS = 75
 -- Moving a player home is checked and repeated this often.
 local MOVE_ATTEMPTS, MOVE_CHECK_SECONDS = 5, 0.5
 
@@ -58,7 +55,8 @@ function FleetSystem.ensure(player: Player): (Truck?, string?)
 		return truck, nil
 	end
 	remove(player)
-	local spawned, err = VehicleSystem.spawnTruck(player, District.getTruckSpawns(), {
+	local lot = LotSystem.get(player)
+	local spawned, err = VehicleSystem.spawnTruck(player, if lot then lot.bays else {}, {
 		vehicleId = vehicleId,
 		cargo = cargo,
 		speedMultiplier = speedMultiplier,
@@ -69,28 +67,29 @@ function FleetSystem.ensure(player: Player): (Truck?, string?)
 	return spawned, err
 end
 
-local function isAtBase(position: Vector3): boolean
-	local base = District.getReturnPoint()
-	return base == nil or (position - base.Position).Magnitude <= BASE_RADIUS
-end
-
 -- True when the player's truck stands at the base (or they have none out).
 function FleetSystem.isHome(player: Player): boolean
 	local truck = fleet[player]
-	return truck == nil or isAtBase(VehicleSystem.getPosition(truck))
+	return truck == nil or LotSystem.isAt(player, VehicleSystem.getPosition(truck))
 end
 
 -- Brings the player and their truck back to the base. The caller has checked that there is no job.
 function FleetSystem.returnToBase(player: Player)
 	local truck = FleetSystem.ensure(player)
 	local driving = truck ~= nil and truck.driver == player
-	if truck and not isAtBase(VehicleSystem.getPosition(truck)) then
+	if truck and not LotSystem.isAt(player, VehicleSystem.getPosition(truck)) then
 		VehicleSystem.sendToBay(truck)
 	end
-	local base = District.getReturnPoint()
+	local lot = LotSystem.get(player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if base == nil or character == nil or root == nil or not root:IsA("BasePart") or isAtBase(root.Position) then
+	if
+		lot == nil
+		or character == nil
+		or root == nil
+		or not root:IsA("BasePart")
+		or LotSystem.isAt(player, root.Position)
+	then
 		return
 	end
 	-- A driver's own device still holds them in the seat for a moment and undoes an early move.
@@ -99,10 +98,10 @@ function FleetSystem.returnToBase(player: Player)
 			if driving or attempt > 1 then
 				task.wait(MOVE_CHECK_SECONDS)
 			end
-			if character.Parent == nil or (attempt > 1 and isAtBase(root.Position)) then
+			if character.Parent == nil or (attempt > 1 and LotSystem.isAt(player, root.Position)) then
 				return
 			end
-			character:PivotTo(base.CFrame * CFrame.new(0, 3, 0))
+			character:PivotTo(lot.returnPoint.CFrame * CFrame.new(0, 3, 0))
 		end
 	end)
 end

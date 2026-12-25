@@ -40,6 +40,8 @@ export type Truck = {
 	-- Just behind the rear of the cargo floor: where players load and unload.
 	tailgate: Attachment,
 	spawnPart: BasePart,
+	-- The bays of its owner's lot: it is put back in one of these.
+	bays: { BasePart },
 	lastGoodCFrame: CFrame,
 	-- While os.clock() is below this, the server holds the truck after a reset.
 	heldUntil: number,
@@ -66,8 +68,6 @@ local CARGO_FLOOR_Y = 1.5
 
 local trucks: { [string]: Truck } = {}
 local occupiedSpawns: { [BasePart]: string } = {}
--- The depot bays trucks spawn in (from the last spawnTruck call); fall resets land in one.
-local knownBays: { BasePart } = {}
 local vehiclesFolder: Folder? = nil
 
 local VehicleSystem = {
@@ -335,7 +335,7 @@ export type SpawnOptions = {
 	speedMultiplier: number,
 }
 
--- Spawns the owner's chosen truck at a free depot spot.
+-- Spawns the owner's chosen truck at a free one of `spawns`, the bays of their lot.
 function VehicleSystem.spawnTruck(owner: Player, spawns: { BasePart }, options: SpawnOptions): (Truck?, string?)
 	local definition = Vehicles.get(options.vehicleId)
 	if definition == nil then
@@ -350,14 +350,13 @@ function VehicleSystem.spawnTruck(owner: Player, spawns: { BasePart }, options: 
 			table.insert(characters, player.Character)
 		end
 	end
-	knownBays = spawns
 	local spawnPart = BayOccupancy.choose(spawns, function(bay: BasePart): boolean
 		return occupiedSpawns[bay] ~= nil
 	end, function(bay: BasePart): boolean
 		return BayOccupancy.isBlocked(bay, characters)
 	end)
 	if spawnPart == nil then
-		return nil, "every depot parking spot is taken or blocked"
+		return nil, "every parking spot is taken or blocked"
 	end
 	local templates = ServerStorage:FindFirstChild("Templates")
 	local template = templates and templates:FindFirstChild(definition.template)
@@ -417,6 +416,7 @@ function VehicleSystem.spawnTruck(owner: Player, spawns: { BasePart }, options: 
 		cargoOrigin = cargoOrigin,
 		tailgate = tailgate,
 		spawnPart = spawnPart,
+		bays = spawns,
 		lastGoodCFrame = chassis.CFrame,
 		heldUntil = 0,
 		driver = nil,
@@ -516,7 +516,7 @@ local function landingFor(truck: Truck): CFrame
 			table.insert(ignore, player.Character)
 		end
 	end
-	local bay = BayOccupancy.chooseLanding(truck.spawnPart, knownBays, function(candidate: BasePart): boolean
+	local bay = BayOccupancy.chooseLanding(truck.spawnPart, truck.bays, function(candidate: BasePart): boolean
 		return occupiedSpawns[candidate] ~= nil
 	end, function(candidate: BasePart): boolean
 		return BayOccupancy.isBlocked(candidate, ignore)
@@ -529,7 +529,7 @@ local function resetTruck(truck: Truck, cframe: CFrame, reason: string)
 	moveTruck(truck, cframe)
 end
 
--- Puts the truck back in a depot bay, without its driver.
+-- Puts the truck back in a bay of its owner's lot, without its driver.
 function VehicleSystem.sendToBay(truck: Truck)
 	ejectOccupant(truck.seat)
 	moveTruck(truck, landingFor(truck))

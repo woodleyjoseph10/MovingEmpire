@@ -1,7 +1,7 @@
 --!strict
 -- The raised sidewalks (called by BuildCityRoads.luau): a slab and a kerb stone along both sides of every road and round the
 -- turning circles, and a grass slope behind them down to the lawn. They stop at other roads and slope down to the ground
--- at every gap (driveways, loading bays, the depot, the gas station). Players walk on them; trucks pass through
+-- at every gap (driveways, loading bays, the company lots, the gas station). Players walk on them; trucks pass through
 -- (Server.World.CollisionGroups), because their flat base stops at any step.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

@@ -232,7 +232,7 @@ function ContractController.start()
 			panel.objective.Text = if firstJob then "Accept the Starter Move." else "Pick a job."
 			panel.step.Visible = false
 			panel.hint.Visible = firstJob
-			panel.hint.Text = "Your truck waits at the depot. We'll guide you."
+			panel.hint.Text = "Your truck waits on your lot. We'll guide you."
 			panel.progress.Visible = false
 			panel.progressBar.Visible = false
 			panel.reward.Visible = firstBonus ~= nil

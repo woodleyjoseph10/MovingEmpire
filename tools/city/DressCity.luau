@@ -1,6 +1,6 @@
 --!strict
 -- The city outside the homes (called by BuildCityRoads.luau): one building at every work site, more along the streets,
--- the depot, street lights, trees, parked cars and street furniture. Every building design stands exactly once (the owner's rule).
+-- the gas station, street lights, trees, parked cars and street furniture. Every building design stands exactly once (the owner's rule).
 -- Sizes, paint and signs come from the generated tables in Designs.
 --
 -- Meshes never collide: one invisible block per building does (SOLID for the open ones), and one per tree trunk.
@@ -86,13 +86,10 @@ local SITES: { [string]: string } = {
 	Site_DailyPaper = "DailyPaper",
 	Site_RiversideClub = "RiversideClub",
 }
--- The depot and the gas station: middle of the building, front towards Depot Avenue.
-local DEPOT: { [string]: Vector3 } = {
-	HQ = Vector3.new(-130, 0, 36),
-	FleetGarage = Vector3.new(140, 0, 42),
-	DepotGarage = Vector3.new(0, 0, 80),
-	GasStation = Vector3.new(-250, 0, 35),
-}
+-- The buildings of the old shared depot made way for the company lots; their models stay in the library.
+designs.HQ, designs.FleetGarage, designs.DepotGarage = nil, nil, nil
+-- The middle of the gas station, front towards Union Street.
+local GAS = Vector3.new(-60, 0, 172)
 -- Street fillers: each takes the free place on a street front nearest to this point.
 local FILL: { { any } } = {
 	{ "Pizzeria", 300, -160 },
@@ -215,7 +212,10 @@ local PARKED = 3.5
 local CAFES = { Pizzeria = true, Deli = true, IceCream = true, Diner = true, TeaHouse = true }
 local RANK: { [CityLayout.RoadClass]: number } = { Alley = 0, Home = 1, Street = 2, Avenue = 3 }
 
-local DressCity = {}
+local DressCity = {
+	-- At the back of the sidewalk, -Z towards the road (BuildCityRoads lowers it here).
+	GAS_ENTRANCE = CFrame.new(GAS.X, 0, 147),
+}
 
 local function rectOf(center: Vector3, w: number, d: number, frame: CFrame, margin: number): Rect
 	-- Everything stands square to the axes.
@@ -417,7 +417,7 @@ function DressCity.build(
 	buildings.Name, props.Name = "Buildings", "Props"
 	buildings.Parent, props.Parent = city, city
 
-	-- `taken`: no building or tree here. `front`: no street furniture here either (bays, driveways, the depot yard).
+	-- `taken`: no building or tree here. `front`: no street furniture here either (bays, driveways).
 	local taken: { Rect }, front: { Rect } = {}, {}
 	for _, lot in CityLayout.HOMES do
 		local half = lot.size / 2
@@ -442,9 +442,15 @@ function DressCity.build(
 		local x0, z0, x1, z1 = BuildSidewalks.area(gap)
 		table.insert(front, { x0 = x0, z0 = z0, x1 = x1, z1 = z1 })
 	end
-	local yard = { x0 = -56, z0 = -4, x1 = 56, z1 = 86 }
-	table.insert(taken, yard)
-	table.insert(front, yard)
+	for _, lot in CityLayout.LOTS do
+		local half = lot.size / 2 + Vector2.new(2, 2)
+		table.insert(taken, {
+			x0 = lot.center.X - half.X,
+			z0 = lot.center.Y - half.Y,
+			x1 = lot.center.X + half.X,
+			z1 = lot.center.Y + half.Y,
+		})
+	end
 	for _, bay in bays do
 		table.insert(
 			front,
@@ -503,11 +509,9 @@ function DressCity.build(
 		used[name] = true
 		return name
 	end
-	for name, position in DEPOT do
-		place(once(name), CFrame.new(position))
-	end
+	place(once("GasStation"), CFrame.new(GAS))
 	-- The way into the gas station.
-	table.insert(front, { x0 = -282, z0 = -4, x1 = -218, z1 = 14 })
+	table.insert(front, { x0 = GAS.X - 32, z0 = 133, x1 = GAS.X + 32, z1 = 151 })
 	local edge = DressPark.build(city, library, function(rect: Rect)
 		table.insert(taken, rect)
 	end)

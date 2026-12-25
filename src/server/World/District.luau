@@ -4,9 +4,13 @@
 --
 -- Expected layout:
 --   Workspace.District
---     Depot
---       TruckSpawns (Folder of Parts; each part's CFrame is a parking spot, facing -Z)
---       ReturnPoint (Part; where players go after a completed job)
+--     Lots
+--       <Folder> (one company lot, for one player; docs/COMPANY_BASE.md)
+--         Yard (Part; the ground of the lot: whatever is above it is "at the base")
+--         TruckSpawns (Folder of Parts; each part's CFrame is a parking spot, facing -Z)
+--         ReturnPoint (SpawnLocation; where the player starts and comes home to)
+--         Sign (Part with a SurfaceGui and TextLabel per side; the company's name)
+--     Depot (a map without Lots: one lot that everybody shares, without a Sign)
 --     Properties
 --       <Model> (attributes DisplayName, optional District: Shared.Config.Districts id)
 --         Zone (Part; the house and its driveway)
@@ -21,6 +25,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
+
+export type Lot = {
+	name: string,
+	yard: BasePart,
+	bays: { BasePart },
+	returnPoint: BasePart,
+	sign: BasePart?,
+}
 
 export type Property = {
 	name: string,
@@ -148,16 +160,31 @@ function District.getDestinations(): { Destination }
 	return result
 end
 
-function District.getTruckSpawns(): { BasePart }
+-- The company lots by name.
+function District.getLots(): { Lot }
+	local result: { Lot } = {}
 	local folder = getFolder()
+	local lots = folder and folder:FindFirstChild("Lots")
 	local depot = folder and folder:FindFirstChild("Depot")
-	return sortedParts(depot and depot:FindFirstChild("TruckSpawns"))
-end
-
-function District.getReturnPoint(): BasePart?
-	local folder = getFolder()
-	local depot = folder and folder:FindFirstChild("Depot")
-	return if depot then childPart(depot, "ReturnPoint") else nil
+	for _, item in if lots then lots:GetChildren() elseif depot then { depot } else {} do
+		local yard, returnPoint = childPart(item, "Yard"), childPart(item, "ReturnPoint")
+		local bays = sortedParts(item:FindFirstChild("TruckSpawns"))
+		if yard and returnPoint and #bays > 0 then
+			table.insert(result, {
+				name = item.Name,
+				yard = yard,
+				bays = bays,
+				returnPoint = returnPoint,
+				sign = childPart(item, "Sign"),
+			})
+		else
+			warn(`[District] lot {item.Name} is missing Yard, ReturnPoint or TruckSpawns`)
+		end
+	end
+	table.sort(result, function(a: Lot, b: Lot): boolean
+		return a.name < b.name
+	end)
+	return result
 end
 
 -- Logs what is missing; returns true when contracts can run.
@@ -175,8 +202,8 @@ function District.validate(): boolean
 		warn("[District] no valid destinations")
 		ok = false
 	end
-	if #District.getTruckSpawns() == 0 then
-		warn("[District] no truck spawns")
+	if #District.getLots() == 0 then
+		warn("[District] no company lots")
 		ok = false
 	end
 	return ok

@@ -2,7 +2,7 @@
 -- Ambient pedestrians (M5, client-side; PedestrianController). They walk back and forth along
 -- straight sidewalk runs, so they never step onto a road. Each run was checked in Studio to lie
 -- on Workspace.City.Grid.Sidewalks, 1.6 studs clear of props and buildings, and at least 6 studs
--- outside every job zone and 45 studs from the depot spawns. M8_RUNS are for the M8 map: paste them from
+-- outside every job zone and 45 studs from where players spawn. M8_RUNS are for the M8 map: paste them from
 -- tools/city/ScanPedestrianRuns.luau, and re-run it if that city changes.
 
 -- One person at a spot, in the frame of the piece they use (as it stands in the place file: benches face +Z).
@@ -181,9 +181,6 @@ local Pedestrians = {
 		{ 18, -380, 94, -380 },
 	} :: { { number } },
 	M8_RUNS = {
-		{ -456, 4, -288, 4 },
-		{ -212, 4, -52, 4 },
-		{ 52, 4, 220, 4 },
 		{ 280, 4, 488, 4 },
 		{ -480, -64, -268, -64 },
 		{ -232, -64, -20, -64 },
@@ -269,12 +266,12 @@ local Pedestrians = {
 		{ 630, 321, 534, 321 },
 		{ -372, 141, -332, 141 },
 		{ -308, 141, -184, 141 },
-		{ -136, 141, 220, 141 },
+		{ -136, 141, -96, 141 },
+		{ -24, 141, 220, 141 },
 		{ 280, 141, 488, 141 },
 		{ 532, 141, 576, 141 },
 		{ 636, 141, 676, 141 },
-		{ -456, 88, -36, 88 },
-		{ 36, 88, 220, 88 },
+		{ -456, 88, 220, 88 },
 		{ 280, 88, 488, 88 },
 		{ 532, 88, 676, 88 },
 		{ 293, 260, 293, 328 },

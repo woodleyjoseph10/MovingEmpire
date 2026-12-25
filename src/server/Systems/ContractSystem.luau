@@ -25,6 +25,7 @@ local EconomySystem = require(script.Parent.EconomySystem)
 local FleetSystem = require(script.Parent.FleetSystem)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local HouseReservations = require(ServerScriptService.Server.Logic.HouseReservations)
+local LotSystem = require(script.Parent.LotSystem)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
@@ -380,8 +381,10 @@ local function accept(player: Player, offerId: string)
 	if data == nil then
 		return
 	end
-	-- A new company's first job is a short trip near the depot.
+	-- A new company's first job is a short trip near its own lot.
 	local firstJob = template.id == Contracts.STARTER.id and (data.stats.contractsByTemplate[template.id] or 0) == 0
+	local lot = LotSystem.get(player)
+	local near = if firstJob and lot then lot.returnPoint.Position else nil
 
 	local id = HttpService:GenerateGUID(false)
 	-- Parked trucks stay where their owners left them: send this job somewhere else.
@@ -393,9 +396,9 @@ local function accept(player: Player, offerId: string)
 		end
 		return true
 	end
-	local property = PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, firstJob, isClear)
+	local property = PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, near, isClear)
 	local destination = if property
-		then PropertySystem.reserveDropOff(id, property, destinations, data.recentPlaces, firstJob, isClear)
+		then PropertySystem.reserveDropOff(id, property, destinations, data.recentPlaces, near, isClear)
 		else nil
 	if property == nil or destination == nil then
 		PropertySystem.release(id)

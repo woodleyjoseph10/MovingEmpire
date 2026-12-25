@@ -21,7 +21,7 @@ return function(t: RunUnitTest.TestContext)
 	end
 
 	-- Distance from a lot's edge to a point; 0 inside.
-	local function toLot(lot: CityLayout.Home, point: Vector2): number
+	local function toLot(lot: CityLayout.Lot, point: Vector2): number
 		local x = math.max(math.abs(point.X - lot.center.X) - lot.size.X / 2, 0)
 		local y = math.max(math.abs(point.Y - lot.center.Y) - lot.size.Y / 2, 0)
 		return Vector2.new(x, y).Magnitude
@@ -105,6 +105,31 @@ return function(t: RunUnitTest.TestContext)
 				local apart, sizes = lot.center - lot2.center, (lot.size + lot2.size) / 2
 				if math.abs(apart.X) < sizes.X and math.abs(apart.Y) < sizes.Y then
 					error(`{lot.name} overlaps {lot2.name}`)
+				end
+			end
+		end
+	end)
+
+	t.test("a company lot for each of the six players, clear of the roads, the homes and each other", function()
+		expect.equal(#CityLayout.LOTS, 6)
+		for index, lot in CityLayout.LOTS do
+			for roadIndex, road in CityLayout.ROADS do
+				local class = CityLayout.CLASSES[road.class]
+				for _, point in samples[roadIndex] do
+					if toLot(lot, point) < class.width / 2 + class.sidewalk then
+						error(`{lot.name} is on {road.name}`)
+					end
+				end
+			end
+			local others: { CityLayout.Lot } = {}
+			table.move(CityLayout.LOTS, index + 1, #CityLayout.LOTS, 1, others)
+			for _, home in CityLayout.HOMES do
+				table.insert(others, home)
+			end
+			for _, other in others do
+				local apart, sizes = lot.center - other.center, (lot.size + other.size) / 2
+				if math.abs(apart.X) < sizes.X and math.abs(apart.Y) < sizes.Y then
+					error(`{lot.name} overlaps {other.name}`)
 				end
 			end
 		end

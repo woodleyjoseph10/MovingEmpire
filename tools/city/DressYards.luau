@@ -111,7 +111,6 @@ local STORES: { [string]: { string } } = {
 	PowerPlant = { "FuelTank", "CableReel", "FuelTank", "CableReel", "Drums" },
 	SodaFactory = { "Drums", "Pallets", "Trailer", "FuelTank", "Pallets" },
 	HQ = { "Pallets", "Container", "Pallets" },
-	FleetGarage = { "Drums", "Container", "FuelTank", "Pallets" },
 }
 local STEEL = { rgb(164, 84, 66), rgb(74, 104, 132), rgb(196, 150, 82), rgb(92, 124, 104), rgb(172, 176, 178) }
 -- City Square: the middle of the ring road and half the island inside it.
@@ -465,7 +464,7 @@ function DressYards.build(site: Site): string
 		end
 	end
 
-	-- The works and the depot: a paved yard behind a steel fence, open at the front beside the building ------------------
+	-- The works: a paved yard behind a steel fence, open at the front beside the building ------------------
 	local function works(index: number, b: { name: string, frame: CFrame, w: number, d: number })
 		local frame, w, d = b.frame, b.w, b.d
 		local back = grow(frame, w, d, "Back", 40, 4, 0, 0)
@@ -589,7 +588,7 @@ function DressYards.build(site: Site): string
 		end
 	end
 	for index, b in site.standing do
-		if b.name == "GasStation" or b.name == "DepotGarage" or b.frame.Y > 0.1 then
+		if b.name == "GasStation" or b.frame.Y > 0.1 then
 			continue
 		elseif STORES[b.name] then
 			works(index, b)

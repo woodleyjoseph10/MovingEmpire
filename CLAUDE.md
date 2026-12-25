@@ -31,7 +31,7 @@ profile has loaded (`SpawnSystem`).
 
 ### Gameplay loop (M1)
 
-- The district layout (`Workspace.District`: depot, properties, destinations) is built in the place file,
+- The district layout (`Workspace.District`: company lots, properties, destinations) is built in the place file,
   not in Rojo. `*.rbxl` is gitignored, so `MovingEmpire.rbxl` is its only copy: back it up. Code reads it
   only through `src/server/World/District.luau`, which documents the expected names.
 - `ContractSystem` owns contracts. Clients can only accept an offer or abandon; every later state is
@@ -48,6 +48,7 @@ profile has loaded (`SpawnSystem`).
 
 - Design and order of work: `docs/COMPANY_BASE.md`. `FleetSystem` owns the one truck each player has out: it spawns when the profile is ready, outlives jobs and leaves
   with the player. `ContractSystem` borrows it (`VehicleSystem.setContract`); never spawn or delete a truck for a job. Trucks are switched at the base only.
+- The base is the player's own lot: `CityLayout.LOTS`, built by `buildCompanyLot` in `tools/city/BuildCityRoads.luau`, handed out by `LotSystem.get(player)`. Never look up a bay or spawn point without the player.
 
 ### City and imported assets
 

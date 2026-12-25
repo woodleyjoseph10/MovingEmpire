@@ -18,7 +18,7 @@
 --   "resetProfile", userId       -> Local Server test players only: money 0 and a brand-new
 --                                   company (level, stats, fleet, crew, permits, goals)
 --   "failLoads", enabled         -> make subsequent profile loads fail
---   "testTruck", userId, vehicleId -> spawns that fleet truck for the player at a depot bay with
+--   "testTruck", userId, vehicleId -> spawns that fleet truck for the player at a bay of their lot with
 --                                   no contract, ownership change or reward (handling tests);
 --                                   returns its truck id. Remove it with "removeTruck", truckId
 --   "snapshot"                   -> read-only job state for multiplayer tests (WorldProbe):
@@ -32,8 +32,8 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local CompanySystem = require(ServerScriptService.Server.Systems.CompanySystem)
-local District = require(ServerScriptService.Server.World.District)
 local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
+local LotSystem = require(ServerScriptService.Server.Systems.LotSystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
 local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
@@ -122,7 +122,8 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		if definition == nil then
 			return { ok = false, err = "unknown vehicle" }
 		end
-		local truck, err = VehicleSystem.spawnTruck(player, District.getTruckSpawns(), {
+		local lot = LotSystem.get(player)
+		local truck, err = VehicleSystem.spawnTruck(player, if lot then lot.bays else {}, {
 			vehicleId = definition.id,
 			cargo = { width = definition.cargo.width, length = definition.cargo.length, stack = definition.cargo.stack },
 			speedMultiplier = 1,

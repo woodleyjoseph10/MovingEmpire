@@ -13,7 +13,8 @@ export type Road = {
 	points: { Vector2 },
 }
 export type HomeCategory = "Starter" | "Family" | "Modern" | "Apartments" | "Estate"
-export type Home = { name: string, category: HomeCategory, center: Vector2, size: Vector2 }
+export type Lot = { name: string, center: Vector2, size: Vector2 }
+export type Home = Lot & { category: HomeCategory }
 export type Site = { name: string, displayName: string, district: string, center: Vector2 }
 
 local v = Vector2.new
@@ -156,6 +157,17 @@ local HOMES: { Home } = {
 	{ name = "Home_Estate10", category = "Estate", center = v(-660, -497), size = v(88, 74) },
 }
 
+-- The company lots between Depot Avenue and Union Street, one per player (docs/COMPANY_BASE.md). Their front is at
+-- Depot Avenue; what stands where on a lot is in tools/city/BuildCityRoads.luau.
+local LOTS: { Lot } = {
+	{ name = "Lot_1", center = v(-392, 46), size = v(106, 72) },
+	{ name = "Lot_2", center = v(-283, 46), size = v(106, 72) },
+	{ name = "Lot_3", center = v(-174, 46), size = v(106, 72) },
+	{ name = "Lot_4", center = v(-65, 46), size = v(106, 72) },
+	{ name = "Lot_5", center = v(44, 46), size = v(106, 72) },
+	{ name = "Lot_6", center = v(153, 46), size = v(106, 72) },
+}
+
 -- Where the truck stops, on the road's centre line.
 local SITES: { Site } = {
 	{ name = "Site_MarketRow", displayName = "Market Row", district = "Commercial", center = v(320, -240) },
@@ -207,5 +219,6 @@ return {
 	TURNING_RADIUS = TURNING_RADIUS,
 	TURNING_CIRCLES = TURNING_CIRCLES,
 	HOMES = HOMES,
+	LOTS = LOTS,
 	SITES = SITES,
 }

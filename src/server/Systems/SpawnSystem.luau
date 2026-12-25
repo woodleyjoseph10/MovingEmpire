@@ -1,10 +1,11 @@
 --!strict
 -- Characters only spawn once the player's profile is loaded (Players.CharacterAutoLoads is
 -- false in default.project.json), so a player whose data failed to load never enters play.
--- This system spawns ready players and respawns them after death.
+-- This system spawns ready players on their own lot and respawns them there after death.
 
 local Players = game:GetService("Players")
 
+local LotSystem = require(script.Parent.LotSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 
 local SpawnSystem = {}
@@ -12,6 +13,11 @@ local SpawnSystem = {}
 local function spawnCharacter(player: Player)
 	if player.Parent ~= Players or not PlayerDataSystem.isReady(player) then
 		return
+	end
+	local lot = LotSystem.get(player)
+	local home = lot and lot.returnPoint
+	if home and home:IsA("SpawnLocation") then
+		player.RespawnLocation = home
 	end
 	local ok, err = pcall(function()
 		player:LoadCharacterAsync()

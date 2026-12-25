@@ -34,12 +34,14 @@ return function(): (number, string)
 		lines[index] = CityPath.centreline(road.points, road.bend)
 	end
 	local zones: { BasePart } = {}
+	local spawns: { Vector3 } = {}
 	for _, item in district:GetDescendants() do
 		if item:IsA("BasePart") and item.Name == "Zone" then
 			table.insert(zones, item)
+		elseif item:IsA("SpawnLocation") then
+			table.insert(spawns, item.Position)
 		end
 	end
-	local spawn = assert(district:FindFirstChildWhichIsA("SpawnLocation", true), "SpawnLocation").Position
 
 	local function isClear(road: number, point: Vector3): boolean
 		local flat = Vector2.new(point.X, point.Z)
@@ -62,8 +64,10 @@ return function(): (number, string)
 				return false
 			end
 		end
-		if Vector2.new(spawn.X - point.X, spawn.Z - point.Z).Magnitude < 45 then
-			return false
+		for _, spawn in spawns do
+			if Vector2.new(spawn.X - point.X, spawn.Z - point.Z).Magnitude < 45 then
+				return false
+			end
 		end
 		local ground = Workspace:Raycast(point + Vector3.new(0, 1.5, 0), Vector3.new(0, -3, 0), onto)
 		if ground == nil or ground.Position.Y < CityLayout.SIDEWALK_TOP - 0.01 then
