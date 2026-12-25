@@ -1,8 +1,10 @@
 --!strict
 -- Tests for the job board's pure helpers (StarterPlayerScripts.Client.UI.ContractPanel).
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
+local Types = require(ReplicatedStorage.Shared.Types)
 
 return function(t: RunUnitTest.TestContext)
 	local expect = t.expect
@@ -26,6 +28,45 @@ return function(t: RunUnitTest.TestContext)
 			ContractPanel.cargoText("ShopRelocation"),
 			"🖥️ ×1  📚 ×1  🗂️ ×1  🗄️ ×4  📦 ×2"
 		)
+	end)
+
+	local function job(state: Types.ContractState, wages: number): Types.ContractView
+		return {
+			id = "c",
+			title = "Neighborhood Move",
+			templateId = "NeighborhoodMove",
+			state = state,
+			payout = 1299,
+			xp = 80,
+			grossPay = 1299,
+			bonusPay = 0,
+			wages = wages,
+			total = 5,
+			collected = 3,
+			loaded = 2,
+			delivered = 1,
+			carrying = false,
+			cargo = {
+				{ furnitureId = "Sofa", total = 1, loaded = 0, delivered = 1 },
+				{ furnitureId = "CardboardBox", total = 4, loaded = 2, delivered = 0 },
+			},
+			cargoUsed = 0.5,
+			propertyName = "A",
+			propertyPosition = Vector3.zero,
+			destinationName = "B",
+			destinationPosition = Vector3.zero,
+			truckId = "t",
+		}
+	end
+
+	t.test("checklist counts loads, then deliveries, and ticks finished items", function()
+		expect.equal(ContractPanel.checklistText(job("Loading", 0)), "🛋️\u{A0}✅    📦\u{A0}2/4")
+		expect.equal(ContractPanel.checklistText(job("Unloading", 0)), "🛋️\u{A0}✅    📦\u{A0}0/4")
+	end)
+
+	t.test("reward text mentions wages only when there are some", function()
+		expect.equal(ContractPanel.rewardText(job("Loading", 0)), "$1,299 · 80 XP")
+		expect.equal(ContractPanel.rewardText(job("Loading", 21)), "$1,299 · 80 XP (after $21 wages)")
 	end)
 
 	t.test("stars always show five", function()

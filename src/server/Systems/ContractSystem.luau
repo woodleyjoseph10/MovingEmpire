@@ -23,6 +23,7 @@ local District = require(ServerScriptService.Server.World.District)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local EconomySystem = require(script.Parent.EconomySystem)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
+local HouseReservations = require(ServerScriptService.Server.Logic.HouseReservations)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
@@ -400,14 +401,20 @@ local function accept(player: Player, offerId: string)
 		NotificationSystem.notify(player, "Error", "There is no drop-off for this job on this server.")
 		return
 	end
-	-- The starter job always goes to the first drop-off (the one the tutorial flow expects).
-	local destination = if template.id == Contracts.STARTER.id
-		then destinations[1]
-		else destinations[math.random(1, #destinations)]
+	local data = PlayerDataSystem.getData(player)
+	if data == nil then
+		return
+	end
+	-- A new company's first job is a short trip near the depot.
+	local firstJob = template.id == Contracts.STARTER.id and (data.stats.contractsByTemplate[template.id] or 0) == 0
 
 	local id = HttpService:GenerateGUID(false)
-	local property = PropertySystem.reserve(id, player.UserId, template.district)
-	if property == nil then
+	local property = PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, firstJob)
+	local destination = if property
+		then PropertySystem.reserveDropOff(id, property, destinations, data.recentPlaces, firstJob)
+		else nil
+	if property == nil or destination == nil then
+		PropertySystem.release(id)
 		NotificationSystem.notify(player, "Error", "Every job site for this job is busy. Try again in a moment.")
 		return
 	end
@@ -463,6 +470,10 @@ local function accept(player: Player, offerId: string)
 		ended = false,
 		lastSignature = "",
 	}
+	PlayerDataSystem.update(player, "recentPlaces", function(profile)
+		HouseReservations.remember(profile.recentPlaces, property.name)
+		HouseReservations.remember(profile.recentPlaces, destination.name)
+	end)
 	offers[player] = nil
 	active[player] = contract
 	byId[id] = contract

@@ -2,7 +2,7 @@
 -- Pure: how a carried item is handled. Small items are held at chest height at full carry speed.
 -- Medium and Large items are held low and slow you down, unless the company owns the item's tool
 -- (Dolly or Hand Truck), which rolls it in front of you at nearly full speed. The server uses this
--- for walking speed (PerksSystem) and where the item sits (InteractionSystem); the client for hints.
+-- for walking speed (PerksSystem) and where the item sits (InteractionSystem); the client for hints and the sway.
 
 local Furniture = require(script.Parent.Parent.Config.Furniture)
 
@@ -25,6 +25,29 @@ local Handling = {
 	-- Height of the dolly deck / hand truck toe plate.
 	TOOL_DECK = 0.6,
 }
+
+-- How a held item moves: studs up and down, degrees side to side, and seconds to lift it.
+local SWAY: { [Furniture.Size]: { bob: number, tilt: number, lift: number } } = {
+	Small = { bob = 0.07, tilt = 1, lift = 0.2 },
+	Medium = { bob = 0.12, tilt = 2.5, lift = 0.4 },
+	Large = { bob = 0.18, tilt = 3.5, lift = 0.65 },
+}
+-- Studs per step, and how far below its place an item starts when lifted (big ones start on the floor).
+local STEP, LIFT_FROM = 3.2, 1.1
+
+-- Where the item is relative to its place in `hold`, for looks only. `walked`: studs since it was picked up,
+-- `pace`: 0 standing to 1 walking, `age`: seconds since it was picked up.
+function Handling.sway(size: Furniture.Size, rolled: boolean, walked: number, pace: number, age: number): CFrame
+	if rolled then
+		return CFrame.new(0, 0.02 * pace * math.sin(walked * 4), 0) -- wheels on the ground: only a rattle
+	end
+	local sway = SWAY[size]
+	local left = 1 - math.clamp(age / sway.lift, 0, 1)
+	local step = walked / STEP * math.pi
+	local bob = sway.bob * pace * math.sin(step * 2)
+	return CFrame.new(0, bob - LIFT_FROM * left * left, 0)
+		* CFrame.Angles(0, 0, math.rad(sway.tilt) * pace * math.sin(step))
+end
 
 function Handling.toolFor(definition: Furniture.FurnitureDefinition, owned: { [string]: boolean }): Furniture.Tool?
 	local tool = definition.tool

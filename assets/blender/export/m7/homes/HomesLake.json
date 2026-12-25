@@ -1,0 +1,286 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Lake1_Exterior",
+      "triangles": 3240,
+      "size_studs_roblox": [
+        52.25,
+        28.8,
+        53.76
+      ],
+      "min_z": -0.0
+    },
+    {
+      "name": "ME_Lake1_Exterior_Paint",
+      "triangles": 16,
+      "size_studs_roblox": [
+        25.8,
+        21.0,
+        30.0
+      ],
+      "min_z": 11.8
+    },
+    {
+      "name": "ME_Lake1_Exterior_Glass",
+      "triangles": 48,
+      "size_studs_roblox": [
+        20.8,
+        7.8,
+        29.12
+      ],
+      "min_z": 1.6
+    },
+    {
+      "name": "ME_Lake1_Roof",
+      "triangles": 176,
+      "size_studs_roblox": [
+        42.366,
+        33.99,
+        37.1
+      ],
+      "min_z": 0.212
+    },
+    {
+      "name": "ME_Lake1_Roof_Tiles",
+      "triangles": 300,
+      "size_studs_roblox": [
+        43.916,
+        35.394,
+        36.8
+      ],
+      "min_z": 0.306
+    },
+    {
+      "name": "ME_Lake1_Ground",
+      "triangles": 1932,
+      "size_studs_roblox": [
+        24.0,
+        12.0,
+        30.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lake2_Exterior",
+      "triangles": 8824,
+      "size_studs_roblox": [
+        59.36,
+        33.6,
+        51.78
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lake2_Exterior_Paint",
+      "triangles": 420,
+      "size_studs_roblox": [
+        33.06,
+        17.4,
+        24.55
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lake2_Exterior_Glass",
+      "triangles": 116,
+      "size_studs_roblox": [
+        40.66,
+        30.0,
+        23.12
+      ],
+      "min_z": 3.6
+    },
+    {
+      "name": "ME_Lake2_Roof",
+      "triangles": 472,
+      "size_studs_roblox": [
+        40.65,
+        28.716,
+        29.234
+      ],
+      "min_z": 9.384
+    },
+    {
+      "name": "ME_Lake2_Roof_Paint",
+      "triangles": 32,
+      "size_studs_roblox": [
+        33.0,
+        11.8,
+        24.0
+      ],
+      "min_z": 11.8
+    },
+    {
+      "name": "ME_Lake2_Roof_Tiles",
+      "triangles": 426,
+      "size_studs_roblox": [
+        43.6,
+        27.618,
+        29.956
+      ],
+      "min_z": 9.782
+    },
+    {
+      "name": "ME_Lake2_Ground",
+      "triangles": 2232,
+      "size_studs_roblox": [
+        33.0,
+        12.0,
+        24.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lake3_Exterior",
+      "triangles": 12968,
+      "size_studs_roblox": [
+        49.3,
+        38.0,
+        52.36
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lake3_Exterior_Paint",
+      "triangles": 324,
+      "size_studs_roblox": [
+        43.6,
+        18.6,
+        3.925
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Lake3_Exterior_Glass",
+      "triangles": 180,
+      "size_studs_roblox": [
+        31.12,
+        17.2,
+        24.12
+      ],
+      "min_z": 3.6
+    },
+    {
+      "name": "ME_Lake3_Roof",
+      "triangles": 308,
+      "size_studs_roblox": [
+        37.65,
+        28.948,
+        35.298
+      ],
+      "min_z": 9.952
+    },
+    {
+      "name": "ME_Lake3_Roof_Tiles",
+      "triangles": 860,
+      "size_studs_roblox": [
+        36.2,
+        25.997,
+        35.548
+      ],
+      "min_z": 10.352
+    },
+    {
+      "name": "ME_Lake3_Ground",
+      "triangles": 2748,
+      "size_studs_roblox": [
+        32.0,
+        12.6,
+        25.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lake3_Upper",
+      "triangles": 3264,
+      "size_studs_roblox": [
+        32.0,
+        12.44,
+        25.0
+      ],
+      "min_z": 11.36
+    },
+    {
+      "name": "ME_Lake4_Exterior",
+      "triangles": 17812,
+      "size_studs_roblox": [
+        47.799,
+        39.815,
+        52.74
+      ],
+      "min_z": -0.215
+    },
+    {
+      "name": "ME_Lake4_Exterior_Paint",
+      "triangles": 480,
+      "size_studs_roblox": [
+        17.06,
+        39.1,
+        26.1
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lake4_Exterior_Glass",
+      "triangles": 204,
+      "size_studs_roblox": [
+        33.12,
+        18.2,
+        25.12
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Lake4_Roof",
+      "triangles": 396,
+      "size_studs_roblox": [
+        34.362,
+        31.154,
+        29.23
+      ],
+      "min_z": 10.246
+    },
+    {
+      "name": "ME_Lake4_Roof_Paint",
+      "triangles": 8,
+      "size_studs_roblox": [
+        16.8,
+        12.5,
+        24.7
+      ],
+      "min_z": 24.0
+    },
+    {
+      "name": "ME_Lake4_Roof_Tiles",
+      "triangles": 792,
+      "size_studs_roblox": [
+        34.524,
+        13.438,
+        25.2
+      ],
+      "min_z": 24.519
+    },
+    {
+      "name": "ME_Lake4_Ground",
+      "triangles": 3140,
+      "size_studs_roblox": [
+        34.0,
+        12.6,
+        26.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Lake4_Upper",
+      "triangles": 3788,
+      "size_studs_roblox": [
+        34.0,
+        12.44,
+        26.0
+      ],
+      "min_z": 11.36
+    }
+  ]
+}

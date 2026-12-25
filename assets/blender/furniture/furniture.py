@@ -21,6 +21,14 @@ def legs(b, xs, ys, h, color, r=0.12, segs=6):
             b.cylinder((x, y, h / 2), r, h, color, segments=segs)
 
 
+def planks(b, center, size, color, n):
+    """A table top of n boards along x."""
+    w = size[1] / n
+    for i in range(n):
+        y = center[1] - size[1] / 2 + (i + 0.5) * w
+        rbox(b, (center[0], y, center[2]), (size[0], w - (0.02 if 0 < i < n - 1 else 0), size[2]), color, 0.05)
+
+
 def sofa():
     b = K.Builder("Sofa")
     c, leg = "fabric_teal", 0.4
@@ -98,7 +106,7 @@ def dresser():
 
 def dining_table():
     b = K.Builder("DiningTable")
-    rbox(b, (0, 0, 2.875), (6, 3.5, 0.25), "wood_light", 0.08)
+    planks(b, (0, 0, 2.875), (6, 3.5, 0.25), "wood_light", 5)
     rbox(b, (0, 0, 2.55), (5.3, 2.8, 0.4), "wood", 0.04)
     for x in (-2.6, 2.6):
         for y in (-1.35, 1.35):
@@ -125,6 +133,7 @@ def refrigerator():
     b = K.Builder("Refrigerator")
     rbox(b, (0, -0.1, 3.6), (3.2, 2.8, 6.8), "appliance", 0.1)
     rbox(b, (0, 0.0, 0.1), (3.0, 2.6, 0.2), "gray_dark", 0.02)  # kick plate
+    b.box((0, 1.31, 3.55), (3.0, 0.1, 6.5), "gray_dark", bevel=0)  # door seals
     rbox(b, (0, 1.375, 5.85), (3.1, 0.15, 2.0), "appliance", 0.06)  # freezer door
     rbox(b, (0, 1.375, 2.5), (3.1, 0.15, 4.5), "appliance", 0.06)  # fridge door
     for z0, z1 in ((5.0, 5.9), (3.1, 4.4)):
@@ -168,6 +177,14 @@ def desk():
     return b.finish()
 
 
+def book(b, x, z, w, h, color):
+    """A book in a row: its back and the few faces that can be seen, no bevels (a shelf holds about forty)."""
+    x0, x1, y0, y1 = x - w / 2, x + w / 2, -0.375, 0.475
+    for f in (((x1, y1, z), (x0, y1, z), (x0, y1, z + h), (x1, y1, z + h)), ((x0, y0, z + h), (x1, y0, z + h), (x1, y1, z + h), (x0, y1, z + h)),
+              ((x0, y1, z), (x0, y0, z), (x0, y0, z + h), (x0, y1, z + h)), ((x1, y0, z), (x1, y1, z), (x1, y1, z + h), (x1, y0, z + h))):
+        b._paint([b.bm.faces.new([b.bm.verts.new(p) for p in f])], color)
+
+
 def bookshelf():
     b = K.Builder("Bookshelf")
     W, D, H = 3.2, 1.2, 6.0
@@ -190,7 +207,7 @@ def bookshelf():
             h = rnd.uniform(0.85, 1.2)
             if x + w > limit:
                 break
-            b.box((x + w / 2, 0.05, z + h / 2), (w, 0.85, h), rnd.choice(cols))
+            book(b, x + w / 2, z, w, h, rnd.choice(cols))
             x += w + 0.015
         if si % 2 == 0:
             # a book leaning on the stack, then a small flat stack
@@ -220,7 +237,7 @@ def tv_stand():
 
 def coffee_table():
     b = K.Builder("CoffeeTable")
-    rbox(b, (0, 0, 1.4), (4, 2.2, 0.2), "wood_light", 0.07)
+    planks(b, (0, 0, 1.4), (4, 2.2, 0.2), "wood_light", 4)
     rbox(b, (0, 0, 0.45), (3.4, 1.7, 0.1), "wood", 0.03)  # lower shelf
     for x in (-1.75, 1.75):
         for y in (-0.85, 0.85):
@@ -244,6 +261,37 @@ def nightstand():
     return b.finish()
 
 
+def wardrobe():
+    b = K.Builder("Wardrobe")
+    rbox(b, (0, 0.02, 0.15), (3.5, 1.66, 0.3), "wood_dark", 0.02)  # plinth
+    rbox(b, (0, -0.05, 3.3), (3.6, 1.7, 6.1), "wood", 0.05)
+    rbox(b, (0, 0, 6.47), (3.8, 2.0, 0.26), "wood_dark", 0.08)  # cornice
+    for sx in (-1, 1):
+        x = sx * 0.88
+        rbox(b, (x, 0.84, 3.85), (1.7, 0.1, 4.75), "wood", 0.04)  # doors
+        for z, h in ((2.55, 1.7), (5.05, 1.9)):
+            rbox(b, (x, 0.89, z), (1.24, 0.08, h), "wood_light", 0.05)
+        rbox(b, (x, 0.84, 0.88), (1.7, 0.1, 0.98), "wood", 0.04)  # drawers
+        rbox(b, (x, 0.89, 0.88), (1.3, 0.08, 0.6), "wood_light", 0.05)
+        b.cylinder((x, 0.95, 0.88), 0.09, 0.1, "chrome", segments=10, axis="Y")
+        rbox(b, (sx * 0.16, 0.945, 3.75), (0.09, 0.11, 0.7), "chrome", 0.02)
+    return b.finish()
+
+
+def filing_cabinet():
+    b = K.Builder("FilingCabinet")
+    b.box((0, 0, 0.08), (1.66, 1.8, 0.16), "gray_dark", bevel=0)
+    rbox(b, (0, -0.06, 2.28), (1.8, 1.88, 4.24), "gray", 0.04)
+    for k in range(4):
+        z = 0.72 + k * 1.02
+        rbox(b, (0, 0.89, z), (1.62, 0.08, 0.95), "gray_light", 0.03)
+        rbox(b, (0, 0.95, z - 0.05), (0.56, 0.1, 0.12), "chrome", 0.02)
+        b.box((0, 0.935, z + 0.2), (0.6, 0.03, 0.2), "white", bevel=0)  # card
+        b.box((0, 0.945, z + 0.2), (0.42, 0.03, 0.04), "charcoal", bevel=0)
+    b.cylinder((0.66, 0.94, 4.12), 0.06, 0.05, "chrome", segments=8, axis="Y")  # lock
+    return b.finish()
+
+
 K.reset_scene()
 objs = [
     sofa(),
@@ -260,6 +308,8 @@ objs = [
     tv_stand(),
     coffee_table(),
     nightstand(),
+    wardrobe(),
+    filing_cabinet(),
 ]
 F.finish_set(objs, "Furniture")
 print("FURNITURE DONE")

@@ -29,6 +29,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import random
 
 import bmesh
 import bpy
@@ -115,51 +116,70 @@ PALETTE: list[tuple[str, tuple[int, int, int]]] = [
 ]
 # The m7 look: same swatch names and positions, warmer and more saturated colours.
 VIVID: dict[str, tuple[int, int, int]] = {
-    "white": (252, 248, 240),
-    "offwhite": (246, 234, 214),
-    "gray_light": (205, 210, 222),
-    "gray": (140, 148, 168),
-    "gray_dark": (84, 90, 112),
-    "charcoal": (48, 52, 70),
-    "rubber": (42, 42, 54),
-    "brand_blue": (38, 110, 225),
-    "navy": (40, 62, 130),
-    "glass": (150, 215, 245),
-    "glass_dark": (92, 140, 200),
-    "red": (235, 72, 62),
-    "brand_orange": (255, 150, 40),
-    "yellow": (255, 205, 60),
-    "green": (104, 200, 72),
-    "green_dark": (62, 160, 84),
-    "grass": (134, 212, 84),
-    "wood_light": (232, 178, 118),
-    "wood": (208, 134, 78),
-    "wood_dark": (150, 88, 58),
-    "fabric_beige": (244, 224, 192),
-    "fabric_teal": (54, 176, 184),
-    "mustard": (246, 158, 54),
-    "brick": (216, 100, 72),
-    "terracotta": (232, 122, 88),
-    "wall_cream": (255, 236, 200),
-    "pastel_blue": (128, 200, 245),
-    "pastel_pink": (250, 138, 172),
-    "lavender": (164, 148, 240),
-    "mint": (128, 220, 180),
-    "steel": (176, 186, 204),
-    "asphalt": (92, 96, 116),
-    "concrete": (206, 202, 200),
-    "sidewalk": (226, 220, 214),
-    "roof_dark": (96, 88, 112),
-    "roof_red": (226, 98, 78),
-    "roof_slate": (104, 122, 160),
-    "facade_blue": (96, 134, 222),
-    "facade_sand": (250, 208, 142),
-    "sheet_blue": (104, 156, 232),
-    "purple": (134, 100, 214),
-    "coral": (255, 126, 104),
-    "bark": (146, 98, 72),
-    "leaf_light": (152, 222, 84),
-    "leaf_dark": (70, 176, 88),
+    "white": (228, 229, 232),
+    "offwhite": (233, 223, 204),
+    "gray_light": (190, 195, 204),
+    "gray": (134, 142, 157),
+    "gray_dark": (76, 83, 97),
+    "charcoal": (39, 42, 50),
+    "rubber": (33, 34, 41),
+    "brand_blue": (48, 72, 184),
+    "brand_blue_light": (93, 135, 216),
+    "navy": (46, 59, 126),
+    "glass": (85, 164, 207),
+    "glass_dark": (75, 150, 200),
+    "red": (194, 74, 67),
+    "brand_orange": (207, 113, 45),
+    "yellow": (207, 164, 45),
+    "headlight": (234, 230, 213),
+    "taillight": (186, 53, 51),
+    "green": (106, 169, 96),
+    "green_dark": (75, 134, 77),
+    "grass": (120, 184, 104),
+    "wood_light": (207, 168, 116),
+    "wood": (182, 129, 79),
+    "wood_dark": (119, 76, 54),
+    "cardboard": (183, 136, 84),
+    "tape": (219, 198, 154),
+    "fabric_beige": (229, 205, 172),
+    "fabric_teal": (44, 133, 126),
+    "mustard": (210, 152, 58),
+    "brick": (155, 73, 59),
+    "terracotta": (204, 117, 89),
+    "wall_cream": (230, 213, 182),
+    "pastel_blue": (128, 182, 218),
+    "pastel_pink": (225, 144, 154),
+    "lavender": (95, 113, 154),
+    "mint": (116, 189, 169),
+    "steel": (174, 183, 194),
+    "chrome": (205, 210, 218),
+    "asphalt": (85, 92, 104),
+    "concrete": (189, 194, 200),
+    "sidewalk": (206, 210, 215),
+    "paint_white": (233, 233, 233),
+    "paint_yellow": (209, 169, 54),
+    "roof_dark": (67, 72, 88),
+    "roof_red": (194, 74, 67),
+    "roof_slate": (68, 85, 122),
+    "metal_green": (62, 144, 113),
+    "facade_blue": (83, 126, 200),
+    "facade_sand": (224, 190, 137),
+    "mattress": (218, 223, 231),
+    "sheet_blue": (92, 141, 208),
+    "appliance": (226, 229, 232),
+    "purple": (68, 85, 122),
+    "maroon": (148, 54, 61),
+    "olive": (110, 164, 91),
+    "leather": (148, 89, 58),
+    "fabric_gray": (137, 144, 160),
+    "coral": (217, 117, 95),
+    "sign_pink": (217, 95, 134),
+    "lamp_glow": (225, 206, 145),
+    "bark": (125, 91, 71),
+    "leaf_light": (126, 191, 110),
+    "leaf_dark": (90, 155, 87),
+    "rubber_gray": (95, 102, 116),
+    "magenta": (181, 73, 132),
 }
 if M7:
     PALETTE = [(name, VIVID.get(name, rgb)) for name, rgb in PALETTE]
@@ -236,6 +256,8 @@ def palette_material() -> bpy.types.Material:
 
 class Builder:
     """Accumulates low-poly primitives into one bmesh, each face coloured by a palette swatch."""
+
+    leafy = M7  # green balls become bushes with leaves
 
     def __init__(self, name: str):
         self.name = name
@@ -329,7 +351,34 @@ class Builder:
         self._paint(_faces_of(verts), color)
         return verts
 
+    def bush(self, center, radius, color, scale=(1.0, 1.0, 1.0)):
+        """An uneven core with leaves standing out of it. The same place always gives the same bush."""
+        rnd = random.Random(repr((center, radius, scale)))
+        middle, size = Vector(center), Vector(scale) * radius
+        core = bmesh.ops.create_uvsphere(self.bm, u_segments=7, v_segments=5, radius=1)["verts"]
+        for v in core:
+            v.co = middle + Vector([a * b for a, b in zip(v.co * rnd.uniform(0.72, 0.98), size)])
+        self._paint(_faces_of(core), color)
+        light = {"green_dark": "leaf_dark", "leaf_dark": "green", "green": "leaf_light", "leaf_light": "green"}[color]
+        n = round(10 + 5 * min(radius, 3))
+        for k in range(n):
+            up = 1 - 1.7 * (k + 0.5) / n  # none underneath
+            a, r = k * 2.39996, math.sqrt(1 - up * up)
+            out = Vector((math.cos(a) * r, math.sin(a) * r, up))
+            at = middle + Vector([p * q * 0.74 for p, q in zip(out, size)])
+            side = out.cross(Vector([rnd.uniform(-1, 1) for _ in range(3)])).normalized()
+            long = (0.3 + radius * 0.22) * rnd.uniform(0.8, 1.25)
+            for t in range(3):
+                way = Matrix.Rotation(math.radians(t * 120), 3, out) @ side
+                tip, mid = at + (way + out * 0.35) * long, at + (way * 0.5 + out * 0.2) * long
+                wide = out.cross(way) * long * 0.36
+                for ring in ((at, mid - wide, tip), (at, tip, mid + wide)):
+                    self._paint([self.bm.faces.new([self.bm.verts.new(p) for p in ring])], color if k % 2 else light)
+        return core
+
     def sphere(self, center, radius, color, segments=8, rings=6, scale=(1.0, 1.0, 1.0)):
+        if self.leafy and radius >= 0.6 and color in ("green", "green_dark", "leaf_dark", "leaf_light"):
+            segments, rings = (12, 8) if radius > 2 else (9, 6) if radius > 1.4 else (7, 4)  # shrubs are plain round balls
         res = bmesh.ops.create_uvsphere(self.bm, u_segments=segments, v_segments=rings, radius=radius)
         verts = res["verts"]
         self._transform(verts, Matrix.Diagonal((scale[0], scale[1], scale[2], 1.0)))

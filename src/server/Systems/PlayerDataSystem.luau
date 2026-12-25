@@ -27,6 +27,7 @@ export type WritableSection =
 	| "employees"
 	| "districts"
 	| "objectives"
+	| "recentPlaces"
 
 export type MoneyWriter = (player: Player, newBalance: number) -> boolean
 

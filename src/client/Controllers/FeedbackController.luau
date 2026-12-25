@@ -5,7 +5,10 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
+local ContractLogic = require(ReplicatedStorage.Shared.Logic.ContractLogic)
+local Hud = require(script.Parent.Parent.UI.Hud)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StateController = require(script.Parent.StateController)
@@ -103,18 +106,64 @@ local function burst(color: Color3, count: number, speed: number)
 	end)
 end
 
+local POP = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+-- The item's share of the pay floats up from the back of the truck. The money itself comes when the job is done.
+local function popShare(job: Types.ContractView)
+	local vehicles = Workspace:FindFirstChild("Vehicles")
+	for _, truck in if vehicles then vehicles:GetChildren() else {} do
+		local chassis = truck:GetAttribute("TruckId") == job.truckId and truck:FindFirstChild("Chassis")
+		local tailgate = chassis and chassis:FindFirstChild("Tailgate")
+		if not (tailgate and tailgate:IsA("Attachment")) then
+			continue
+		end
+		local gui = Instance.new("BillboardGui")
+		gui.Name = "LoadPop"
+		gui.Adornee, gui.AlwaysOnTop, gui.ResetOnSpawn = tailgate, true, false
+		gui.Size = UDim2.fromOffset(280, 64)
+		gui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
+		local group = Instance.new("CanvasGroup")
+		group.Size, group.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+		group.Parent = gui
+		local money = ContractLogic.itemShare(job.payout, job.total, job.loaded)
+		local xp = ContractLogic.itemShare(job.xp, job.total, job.loaded)
+		for index, text in { `+{Hud.formatMoney(money)} · +{xp} XP`, "paid on delivery" } do
+			local label = Widgets.label(group, text, if index == 1 then 30 else 17, true)
+			label.TextColor3 = if index == 1 then Widgets.COLORS.gold else Widgets.COLORS.text
+			label.TextXAlignment = Enum.TextXAlignment.Center
+			label.AutomaticSize = Enum.AutomaticSize.None
+			label.Position = UDim2.fromOffset(0, if index == 1 then 2 else 38)
+			label.Size = UDim2.new(1, 0, 0, if index == 1 then 34 else 22)
+			local edge = Instance.new("UIStroke")
+			edge.Thickness, edge.Color = 2, Color3.fromRGB(20, 26, 44)
+			edge.Parent = label
+			if index == 1 then
+				label.FontFace = Widgets.FONTS.display
+			end
+		end
+		gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+		TweenService:Create(gui, POP, { StudsOffsetWorldSpace = Vector3.new(0, 8, 0) }):Play()
+		TweenService:Create(group, TweenInfo.new(0.5, POP.EasingStyle, POP.EasingDirection, 0, false, 1.1), {
+			GroupTransparency = 1,
+		}):Play()
+		task.delay(1.7, function()
+			gui:Destroy()
+		end)
+	end
+end
+
 function FeedbackController.start()
 	local pickup = Sfx.create("Pickup", Sounds.BoxPickup, 0.8)
 	local place = Sfx.create("Place", Sounds.BoxPlace, 0.8)
 	local delivered = Sfx.create("Delivered", Sounds.Delivered, 0.7)
+	-- The same chime, shorter and brighter, for an item that is on the truck.
+	local loaded = Sfx.create("Loaded", Sounds.Delivered, 0.4)
+	loaded.audio.PlaybackSpeed = 1.5
 	local payment = Sfx.create("Payment", Sounds.Payment, 0.8)
 	local click = Sfx.create("UiClick", Sounds.UiClick, 0.5)
 	Widgets.setClickHandler(function()
 		Sfx.play(click)
 	end)
-	-- Quiet neighbourhood bed under everything (follows the SFX volume setting).
-	local ambience = Sfx.create("Ambience", Sounds.Ambience, 0.25, true)
-	Sfx.play(ambience)
 
 	local previous: Types.ContractView? = nil
 
@@ -142,6 +191,8 @@ function FeedbackController.start()
 				else `Loaded {current.loaded}/{current.total}`
 			showBanner(text, Color3.fromRGB(200, 225, 255))
 			burst(Color3.fromRGB(235, 225, 205), 14, 8)
+			Sfx.play(loaded)
+			popShare(current)
 		end
 		if current.delivered > before.delivered and current.state ~= "Completed" then
 			Sfx.play(delivered)

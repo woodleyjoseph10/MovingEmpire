@@ -53,6 +53,14 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(#repairs, 3)
 	end)
 
+	-- Recent places keep their order; junk is dropped and repeats keep the latest position.
+	t.test("repairs recent places", function()
+		local data, repairs = Schema.normalize({ recentPlaces = { "A", "B", 5, "A" } })
+		expect.deepEqual(data.recentPlaces, { "B", "A" })
+		expect.equal(#repairs, 1)
+		expect.deepEqual(Schema.normalize({ recentPlaces = "x" }).recentPlaces, {})
+	end)
+
 	-- NaN is not accepted as a number.
 	t.test("resets NaN", function()
 		local data = Schema.normalize({ money = 0 / 0 })

@@ -9,6 +9,7 @@ local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local HouseReservations = require(script.Parent.Parent.Logic.HouseReservations)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
@@ -47,6 +48,8 @@ export type ProfileData = {
 	districts: { [string]: boolean },
 	-- Goal ids completed (and paid).
 	objectives: { [string]: boolean },
+	-- Names of the places this player's jobs went to, the latest last (HouseReservations).
+	recentPlaces: { string },
 	tutorial: {
 		step: number,
 		completed: boolean,
@@ -87,6 +90,7 @@ function Schema.defaults(): ProfileData
 		employees = {},
 		districts = {},
 		objectives = {},
+		recentPlaces = {},
 		tutorial = {
 			step = 1,
 			completed = false,
@@ -251,6 +255,23 @@ local function fixEmployees(t: RawTable, repairs: { string })
 	t.employees = kept
 end
 
+local function fixRecentPlaces(t: RawTable, repairs: { string })
+	local value = t.recentPlaces
+	local kept: { string } = {}
+	if type(value) == "table" then
+		for _, name in value :: RawTable do
+			if type(name) == "string" and #(name :: string) <= 64 then
+				HouseReservations.remember(kept, name :: string)
+			else
+				table.insert(repairs, "recentPlaces: dropped an invalid entry")
+			end
+		end
+	elseif value ~= nil then
+		table.insert(repairs, "recentPlaces: not a table, reset")
+	end
+	t.recentPlaces = kept
+end
+
 local function section(t: RawTable, key: string, repairs: { string }): RawTable
 	local value = t[key]
 	if type(value) ~= "table" then
@@ -325,6 +346,8 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 	fixIdSet(data, "objectives", function(id: string): boolean
 		return Objectives.get(id) ~= nil
 	end, "", repairs)
+
+	fixRecentPlaces(data, repairs)
 
 	local tutorial = section(data, "tutorial", repairs)
 	fixInteger(tutorial, "step", defaults.tutorial.step, 1, 1000, "tutorial", repairs)

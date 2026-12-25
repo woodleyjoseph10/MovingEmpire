@@ -67,7 +67,7 @@ local TEMPLATES: { ContractTemplate } = {
 		items = { n("Sofa", 1), n("Armchair", 1), n("CardboardBox", 4) },
 		basePay = 200,
 		payPerItem = 45,
-		payPerStud = 0.4,
+		payPerStud = 0.17,
 		xp = 45,
 	},
 	{
@@ -82,7 +82,7 @@ local TEMPLATES: { ContractTemplate } = {
 		items = { n("Bed", 1), n("Sofa", 1), n("Armchair", 1), n("Dresser", 1), n("CardboardBox", 6) },
 		basePay = 300,
 		payPerItem = 50,
-		payPerStud = 0.5,
+		payPerStud = 0.21,
 		xp = 80,
 	},
 	{
@@ -118,7 +118,7 @@ local TEMPLATES: { ContractTemplate } = {
 		items = { n("Desk", 4), n("DiningChair", 4), n("FilingCabinet", 2), n("OfficeCrate", 6) },
 		basePay = 600,
 		payPerItem = 55,
-		payPerStud = 0.6,
+		payPerStud = 0.385,
 		xp = 160,
 	},
 	{
@@ -139,7 +139,7 @@ local TEMPLATES: { ContractTemplate } = {
 		},
 		basePay = 800,
 		payPerItem = 60,
-		payPerStud = 0.6,
+		payPerStud = 0.41,
 		xp = 230,
 	},
 	{
@@ -162,7 +162,7 @@ local TEMPLATES: { ContractTemplate } = {
 		},
 		basePay = 1200,
 		payPerItem = 90,
-		payPerStud = 0.8,
+		payPerStud = 0.38,
 		xp = 360,
 	},
 }

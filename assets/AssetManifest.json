@@ -761,7 +761,7 @@
     }
   ],
   "lookTest": {
-    "note": "M7 look test only (looktest.rbxl, ServerStorage.M7Library). Not used by the game. Per-mesh sizes and triangles are in the .json next to each .glb.",
+    "note": "M7 look test (looktest.rbxl, ServerStorage.M7Library). The M8 city also uses Street, Sedan, Buildings, Furniture and other packs (PACKS in tools/city/BuildHome.luau). Per-mesh sizes and triangles are in the .json next to each .glb.",
     "uploaded": "2026-12-21 and 2026-12-22, moderation Approved",
     "models": [
       {
@@ -774,7 +774,7 @@
       },
       {
         "file": "assets/blender/export/m7/looktest/Buildings.glb",
-        "assetId": "90404110921242"
+        "assetId": "75652142803990"
       },
       {
         "file": "assets/blender/export/m7/looktest/Street.glb",
@@ -789,12 +789,16 @@
         "assetId": "83673898419718"
       },
       {
+        "file": "assets/blender/export/m7/vehicles/Fleet.glb",
+        "assetId": "106291583692336"
+      },
+      {
         "file": "assets/blender/export/m7/furniture/Furniture.glb",
-        "assetId": "91345161584141"
+        "assetId": "90363446696542"
       },
       {
         "file": "assets/blender/export/m7/furniture/Equipment.glb",
-        "assetId": "72015170282020"
+        "assetId": "110446387359789"
       },
       {
         "file": "assets/blender/export/m7/props/BuildingParts.glb",
@@ -808,9 +812,62 @@
       "sky_down": "108395851699026"
     },
     "superseded": {
+      "Before the cartoon look": "VehicleBodies 106291583692336, Street 92618710482347, Buildings 75652142803990, CityA 77807612182228, CityB 117919434900998, Park 139435333756099, Downtown 73696514963275, DowntownSouth 71829132504843, Nature 104482880741029, Yards 123913021904962",
+      "Skin": "122626436515036, 117498329858752, 94198575109401 (colour, roughness, metalness of the realistic look)",
       "House": "85155187656107",
+      "Furniture": "91345161584141 (still used by tools/looktest), 95864895710838",
+      "Equipment": "72015170282020 (still used by tools/looktest)",
       "Shops": "110406338274793, 99369278451098",
       "Cottage": "78689223110445"
+    }
+  },
+  "homes": {
+    "note": "M8 walk-in homes, placed by tools/city/BuildHome.luau; the two M7 houses are under lookTest. In the local city copy only. Per-mesh sizes and triangles are in the .json next to each .glb.",
+    "uploaded": "2026-12-22, moderation Approved",
+    "models": [
+      { "file": "assets/blender/export/m7/homes/HomesCedar.glb", "assetId": "92148710828213" },
+      { "file": "assets/blender/export/m7/homes/HomesElm.glb", "assetId": "85437841898029" },
+      { "file": "assets/blender/export/m7/homes/HomesPark.glb", "assetId": "85611515165639" },
+      { "file": "assets/blender/export/m7/homes/HomesEstate.glb", "assetId": "122379197970745" },
+      { "file": "assets/blender/export/m7/homes/HomesLake.glb", "assetId": "86391864199399" },
+      { "file": "assets/blender/export/m7/homes/HomesShore.glb", "assetId": "113391789414849" },
+      { "file": "assets/blender/export/m7/homes/HomesSummit.glb", "assetId": "140606981242604" },
+      { "file": "assets/blender/export/m7/homes/HomesHill.glb", "assetId": "72509454257716" }
+    ]
+  },
+  "city": {
+    "note": "M8 shops, offices, industry and depot, placed by tools/city/DressCity.luau with the look-test buildings. In the local city copy only.",
+    "uploaded": "2026-12-22, moderation Approved",
+    "models": [
+      { "file": "assets/blender/export/m7/city/CityA.glb", "assetId": "91356887046814" },
+      { "file": "assets/blender/export/m7/city/CityB.glb", "assetId": "90284217578148" },
+      { "file": "assets/blender/export/m7/city/Park.glb", "assetId": "80045335722227" },
+      { "file": "assets/blender/export/m7/city/Yards.glb", "assetId": "123426431046112" },
+      { "file": "assets/blender/export/m7/city/Lit.glb", "assetId": "78346373863283" },
+      { "file": "assets/blender/export/m7/city/Downtown.glb", "assetId": "93964181289649" },
+      { "file": "assets/blender/export/m7/city/DowntownSouth.glb", "assetId": "111708594485616" },
+      { "file": "assets/blender/export/m7/city/Nature.glb", "assetId": "78383739127140" },
+      { "file": "assets/blender/export/m7/city/Roofs.glb", "assetId": "93464846581198" }
+    ],
+    "colourSheet": {
+      "note": "One image for all models, used by CityLook.dress. A copy of assets/blender/palette_m7.png; uploaded 2026-12-24.",
+      "assets/blender/export/m7/city/Sheet.png": "127617520256483"
+    },
+    "cartoonLook": {
+      "note": "Cartoon look, uploaded 2026-12-24, moderation Approved. These replace the models with the same file names above and in lookTest.",
+      "looktest/Buildings.glb": "98065815373341",
+      "looktest/Street.glb": "76310187031159",
+      "vehicles/Fleet.glb": "102749863820037",
+      "homes/Rows.glb": "121383849119482",
+      "city/Details.glb": "121854658047083"
+    },
+    "superseded": {
+      "Buildings": "90404110921242 (still used by tools/looktest)",
+      "CityA": "136097901159517",
+      "CityB": "75609102822981",
+      "Park": "95073238195729, 96095007299886",
+      "Lit": "112101339940558",
+      "Homes": "124294918444529, 78787094993855, 124189286057844, 140424955922307, 128978886067753, 97865453323066, 124723341634404, 94378853362103"
     }
   },
   "modelCount": 70

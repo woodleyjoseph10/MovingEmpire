@@ -12,6 +12,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 
 type SiteKind = "Property" | "Destination"
@@ -32,6 +33,8 @@ type SiteDefinition = {
 local GROUND_Y = 0.1
 local ZONE_HEIGHT = 16
 local SIGN_MAX_DISTANCE = 180
+-- Homes stand side by side: at the full distance their names pile up in the sky.
+local HOME_SIGN_MAX_DISTANCE = 80
 
 local function line(axis: "x" | "z", fixed: number, from: number, to: number): { Vector2 }
 	local points: { Vector2 } = {}
@@ -164,7 +167,7 @@ local function addSign(model: Model, zone: BasePart, displayName: string, distri
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Label"
 	gui.Size = UDim2.fromOffset(240, 56)
-	gui.MaxDistance = SIGN_MAX_DISTANCE
+	gui.MaxDistance = if model:FindFirstChild("Shell") then HOME_SIGN_MAX_DISTANCE else SIGN_MAX_DISTANCE
 	gui.LightInfluence = 0
 	gui.Parent = anchor
 	local title = Instance.new("TextLabel")
@@ -244,7 +247,8 @@ function JobSiteSystem.build(): number
 		return 0
 	end
 	local built = 0
-	for _, site in SITES do
+	-- These positions belong to the old road grid. The M8 map brings its own sites.
+	for _, site in if district and district:GetAttribute("Layout") == CityLayout.ID then {} else SITES do
 		if (if site.kind == "Property" then properties else destinations):FindFirstChild(site.name) == nil then
 			buildSite(site, properties, destinations)
 			built += 1

@@ -22,7 +22,8 @@ To build: paste `BuildLookTest`, `HousePlans` and `Buildings` into ModuleScripts
 Every house and building is a different design. For a new one, add a row to `DESIGNS` in `buildings.py` (the export
 refuses a row that is too much like another) and name it once in `ROWS` in `BuildLookTest.luau`.
 
-The phone test runs in the private experience "Look Test Phone" (place 83197477234968), a copy of this place. Phones load its
+The phone test runs in the private experience "Look Test Phone" (place 83197477234968). Since version 5 it holds the M8 city
+(`cityphone.rbxl`), no longer this corner; the same script tours whichever map it finds. Phones load the place's
 last published version, not its last saved one.
 
 Do not connect the Rojo plugin in this place: it copies the whole game into it, and `CharacterAutoLoads` turns off.

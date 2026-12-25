@@ -12,6 +12,7 @@ local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Objective = require(script.Parent.Parent.UI.Objective)
+local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -26,7 +27,7 @@ local localPlayer = Players.LocalPlayer
 
 local ContractController = {}
 
--- The local player's own truck model, if it is streamed in.
+-- The local player's own truck model (always streamed in for its owner, once it has arrived).
 function ContractController.findTruck(truckId: string): Model?
 	local vehicles = Workspace:FindFirstChild("Vehicles")
 	if vehicles == nil then
@@ -149,6 +150,11 @@ function ContractController.start()
 		local offers = if view then view.offers else {}
 		local state = StateController.get()
 		local firstJob = state ~= nil and state.company.contractsCompleted == 0
+		-- The first job is also the first company goal: show its reward here, with the job's own.
+		local goal = state and state.business.objective
+		local firstBonus = if goal and goal.id == Objectives.FIRST_JOB
+			then `First-job bonus: +{Widgets.money(goal.rewardMoney)} · {goal.rewardXp} XP`
+			else nil
 		local input = UserInputService.PreferredInput
 		panel.dropButton.Text = if input == Enum.PreferredInput.KeyboardAndMouse
 			then "Put down  [G]"
@@ -188,14 +194,10 @@ function ContractController.start()
 			else
 				setHighlight(nil)
 			end
-			panel.progress.Text = `{Objective.progressText(active)}   ·   Truck {math.floor(
-				active.cargoUsed * 100 + 0.5
-			)}% full\n{ContractPanel.checklistText(active)}`
+			panel.progress.Text = `{Objective.progressText(active)}\n{ContractPanel.checklistText(active)}`
 			panel.progressBar.Visible = true
 			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
-			panel.reward.Text = if active.wages > 0 or active.bonusPay > 0
-				then `Reward: ${active.payout} (base ${active.grossPay} + ${active.bonusPay} - ${active.wages} wages) · {active.xp} XP`
-				else `Reward: ${active.payout} · {active.xp} XP`
+			panel.reward.Text = ContractPanel.rewardText(active) .. (if firstBonus then `\n{firstBonus}` else "")
 			panel.dropButton.Visible = active.carrying
 			if active.state == "Completed" then
 				panel.actionButton.Visible = false
@@ -225,15 +227,14 @@ function ContractController.start()
 		elseif #offers > 0 then
 			panel.frame.Visible = true
 			panel.title.Text = "Job Board"
-			panel.objective.Text = if firstJob
-				then "Take your first job: accept the Starter Move."
-				else "Pick a job. Bigger jobs unlock as your company grows."
+			panel.objective.Text = if firstJob then "Accept the Starter Move." else "Pick a job."
 			panel.step.Visible = false
 			panel.hint.Visible = firstJob
-			panel.hint.Text = "Your truck waits at the depot. You'll be guided step by step."
+			panel.hint.Text = "Your truck waits at the depot. We'll guide you."
 			panel.progress.Visible = false
 			panel.progressBar.Visible = false
-			panel.reward.Visible = false
+			panel.reward.Visible = firstBonus ~= nil
+			panel.reward.Text = firstBonus or ""
 			panel.dropButton.Visible = false
 			panel.actionButton.Visible = false
 			panel.board.Visible = true

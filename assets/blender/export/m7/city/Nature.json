@@ -1,0 +1,356 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Oak",
+      "triangles": 1440,
+      "size_studs_roblox": [
+        14.593,
+        17.479,
+        13.132
+      ],
+      "min_z": -0.191
+    },
+    {
+      "name": "ME_Elm",
+      "triangles": 1140,
+      "size_studs_roblox": [
+        9.618,
+        17.92,
+        8.271
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Birch",
+      "triangles": 774,
+      "size_studs_roblox": [
+        8.203,
+        16.6,
+        6.12
+      ],
+      "min_z": -0.052
+    },
+    {
+      "name": "ME_Blossom",
+      "triangles": 660,
+      "size_studs_roblox": [
+        8.514,
+        11.422,
+        7.412
+      ],
+      "min_z": -0.246
+    },
+    {
+      "name": "ME_Pine",
+      "triangles": 602,
+      "size_studs_roblox": [
+        8.8,
+        19.2,
+        8.579
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Cypress",
+      "triangles": 786,
+      "size_studs_roblox": [
+        4.78,
+        14.872,
+        4.281
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Boxwood",
+      "triangles": 228,
+      "size_studs_roblox": [
+        5.214,
+        2.916,
+        3.24
+      ],
+      "min_z": -0.208
+    },
+    {
+      "name": "ME_Hydrangea",
+      "triangles": 560,
+      "size_studs_roblox": [
+        4.173,
+        2.959,
+        3.395
+      ],
+      "min_z": -0.204
+    },
+    {
+      "name": "ME_HedgeRow",
+      "triangles": 188,
+      "size_studs_roblox": [
+        9.3,
+        2.7,
+        1.86
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_GrassTuft",
+      "triangles": 216,
+      "size_studs_roblox": [
+        3.468,
+        2.332,
+        3.19
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_LawnTufts",
+      "triangles": 120,
+      "size_studs_roblox": [
+        5.339,
+        1.339,
+        4.007
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_LawnDaisies",
+      "triangles": 150,
+      "size_studs_roblox": [
+        5.183,
+        1.393,
+        4.372
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_FlowerStrip",
+      "triangles": 1164,
+      "size_studs_roblox": [
+        8.3,
+        1.944,
+        3.1
+      ],
+      "min_z": -0.072
+    },
+    {
+      "name": "ME_StonePlanter",
+      "triangles": 622,
+      "size_studs_roblox": [
+        7.6,
+        4.154,
+        3.34
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_RoundPlanter",
+      "triangles": 324,
+      "size_studs_roblox": [
+        3.081,
+        5.22,
+        3.24
+      ],
+      "min_z": 0.1
+    },
+    {
+      "name": "ME_TreeGrate",
+      "triangles": 348,
+      "size_studs_roblox": [
+        5.5,
+        4.3,
+        5.5
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CopseA",
+      "triangles": 1008,
+      "size_studs_roblox": [
+        25.071,
+        16.594,
+        22.668
+      ],
+      "min_z": -0.512
+    },
+    {
+      "name": "ME_CopseB",
+      "triangles": 1302,
+      "size_studs_roblox": [
+        28.365,
+        21.054,
+        24.125
+      ],
+      "min_z": -0.512
+    },
+    {
+      "name": "ME_ParkingMeter",
+      "triangles": 148,
+      "size_studs_roblox": [
+        0.75,
+        5.02,
+        0.55
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_NewsBoxes",
+      "triangles": 240,
+      "size_studs_roblox": [
+        3.85,
+        2.75,
+        1.17
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MailDrop",
+      "triangles": 188,
+      "size_studs_roblox": [
+        1.8,
+        4.35,
+        1.555
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BikeRack",
+      "triangles": 588,
+      "size_studs_roblox": [
+        5.258,
+        3.062,
+        1.968
+      ],
+      "min_z": -0.002
+    },
+    {
+      "name": "ME_SignNoParking",
+      "triangles": 192,
+      "size_studs_roblox": [
+        1.4,
+        8.0,
+        0.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SignSpeed",
+      "triangles": 176,
+      "size_studs_roblox": [
+        1.7,
+        8.05,
+        0.33
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SignCrossing",
+      "triangles": 128,
+      "size_studs_roblox": [
+        2.475,
+        8.237,
+        0.335
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Dumpster",
+      "triangles": 272,
+      "size_studs_roblox": [
+        7.3,
+        4.096,
+        4.25
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_WheelieBins",
+      "triangles": 320,
+      "size_studs_roblox": [
+        3.4,
+        3.33,
+        1.838
+      ],
+      "min_z": 0.017
+    },
+    {
+      "name": "ME_BasketballHoop",
+      "triangles": 408,
+      "size_studs_roblox": [
+        4.6,
+        11.8,
+        4.057
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_UtilityBox",
+      "triangles": 264,
+      "size_studs_roblox": [
+        3.2,
+        3.83,
+        2.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SandwichBoard",
+      "triangles": 208,
+      "size_studs_roblox": [
+        1.9,
+        3.119,
+        1.791
+      ],
+      "min_z": 0.04
+    },
+    {
+      "name": "ME_Manhole",
+      "triangles": 212,
+      "size_studs_roblox": [
+        2.5,
+        0.085,
+        2.5
+      ],
+      "min_z": -0.025
+    },
+    {
+      "name": "ME_StormDrain",
+      "triangles": 132,
+      "size_studs_roblox": [
+        3.2,
+        0.08,
+        1.2
+      ],
+      "min_z": -0.02
+    },
+    {
+      "name": "ME_Bollard",
+      "triangles": 252,
+      "size_studs_roblox": [
+        0.9,
+        3.238,
+        0.9
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lantern",
+      "triangles": 384,
+      "size_studs_roblox": [
+        3.4,
+        14.1,
+        2.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Lantern_Glow",
+      "triangles": 20,
+      "size_studs_roblox": [
+        1.472,
+        1.9,
+        1.7
+      ],
+      "min_z": 10.95
+    }
+  ]
+}

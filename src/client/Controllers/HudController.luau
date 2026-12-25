@@ -122,17 +122,15 @@ function HudController.start()
 		local objective = state and state.business.objective
 		local definition = objective and Objectives.get(objective.id)
 		setCompanyPulse(definition ~= nil and COMPANY_GOAL_KINDS[definition.kind] == true)
-		if objective == nil then
-			hud.goalFrame.Visible = state ~= nil
-			hud.goalText.Text = "Every goal complete. Keep growing your empire!"
-			hud.goalReward.Text = ""
-			hud.goalFill.Size = UDim2.fromScale(1, 1)
+		-- The first job is guided, and its bonus shown, on the job card.
+		if objective == nil or objective.id == Objectives.FIRST_JOB then
+			hud.goalFrame.Visible = false
 			return
 		end
 		hud.goalFrame.Visible = true
 		hud.goalText.Text = `{objective.text} ({objective.progress}/{objective.goal})`
-		local xp = if objective.rewardXp > 0 then ` + {objective.rewardXp} XP` else ""
-		hud.goalReward.Text = `Reward: {Hud.formatMoney(objective.rewardMoney)}{xp}`
+		local xp = if objective.rewardXp > 0 then ` · {objective.rewardXp} XP` else ""
+		hud.goalReward.Text = `+{Hud.formatMoney(objective.rewardMoney)}{xp}`
 		local fraction = if objective.goal > 0 then math.clamp(objective.progress / objective.goal, 0, 1) else 0
 		TweenService:Create(hud.goalFill, BAR_TWEEN, { Size = UDim2.fromScale(fraction, 1) }):Play()
 	end
@@ -149,9 +147,10 @@ function HudController.start()
 		hud.companyNameLabel.Text = company.name
 		hud.xpLabel.Text = Hud.formatXp(company)
 		local nextUnlock = Business.nextUnlock(company.level)
-		hud.nextLabel.Text = if nextUnlock
-			then `Lv {nextUnlock.level}: {table.concat(nextUnlock.names, ", ")}`
-			else "Everything unlocked"
+		hud.nextLabel.Visible = nextUnlock ~= nil
+		if nextUnlock then
+			hud.nextLabel.Text = `Lv {nextUnlock.level}: {table.concat(nextUnlock.names, ", ")}`
+		end
 		local fill = UDim2.fromScale(Hud.xpFraction(company), 1)
 		if shownLevel ~= nil and company.level > shownLevel then
 			showLevelBanner(shownLevel, company.level)

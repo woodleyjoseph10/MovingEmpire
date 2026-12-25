@@ -22,6 +22,30 @@ local Sounds = {
 	UiClick = "rbxassetid://88442833509532",
 	-- "Neighborhood Quiet Suburbs Happy Birds 1 (SFX)" by ProSoundEffects, 115 s loop
 	Ambience = "rbxassetid://9117064941",
+	-- The other beds of SoundscapeController, all by ProSoundEffects:
+	-- "Freeway Traffic 3 (SFX)", distant city rumble with birds and wind, 52 s loop
+	City = "rbxassetid://9112785475",
+	-- "Oil Refinery Ambience 2 (SFX)", compressors and machine hum, 37 s loop
+	Industry = "rbxassetid://9112839913",
+	-- "Water Lap Active 1 (SFX)", small waves under a dock, 32 s
+	Water = "rbxassetid://9120570701",
+	-- "Leaves Rustle Wind Blowing Through Trees 2 (SFX)", 87 s
+	Leaves = "rbxassetid://9116258282",
+	-- "Crickets Canyon 1 (SFX)", suburban neighbourhood at night, 36 s loop
+	Crickets = "rbxassetid://9112764040",
+	-- "Rain Continuous Drizzle 3 (SFX)", 52 s loop
+	Rain = "rbxassetid://9112852739",
+	-- "Bird Wing Flaps Pigeon Two 1 (SFX)", 2 s
+	Pigeons = "rbxassetid://9113444620",
+	-- "Elementary School Playground 1 (SFX)", children playing, 35 s loop
+	Children = "rbxassetid://9114295857",
+	-- Now and then (SoundEventController), all by ProSoundEffects:
+	-- "Church Bell Single Hits Double At Head 2 (SFX)", 9 s
+	ChurchBell = "rbxassetid://9113804175",
+	-- "1998 Ford Expedition V8 Suv Horn Honks 1 (SFX)", 0.7 s
+	CarHorn = "rbxassetid://9113013987",
+	-- "Bicycle Bell Ringing Single Double (SFX)", 3 s
+	BicycleBell = "rbxassetid://9125390528",
 }
 
 return Sounds

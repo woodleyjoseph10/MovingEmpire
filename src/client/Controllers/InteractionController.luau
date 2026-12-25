@@ -117,6 +117,10 @@ local function watchItem(model: Instance)
 	if type(itemId) ~= "string" or root == nil or not root:IsA("BasePart") then
 		return
 	end
+	-- An item that streamed out and back in still has its prompt.
+	if root:FindFirstChildOfClass("ProximityPrompt") then
+		return
+	end
 	-- Long pieces get prompts from further away (their centre is far from where you stand).
 	local reach = Furniture.PICKUP_DISTANCE
 	local prompt = newPrompt(root, "Pick up", itemLabel(model), reach)

@@ -17,28 +17,57 @@ K = F.K
 rbox = F.rbox
 
 
-def moving_box(name, s):
-    """Cardboard box with an exact s x s x s bounding box: tape over the top seam, orange label."""
+def moving_box(name, s, tape="tape"):
+    """Cardboard box filling exactly s x s x s: tape with torn ends over the top seam, hand holes, a shipping label and
+    "this way up" arrows. The band at 0.40 to 0.64 of the height stays free: the game puts the room's name there."""
     b = K.Builder(name)
-    t = 0.04  # tape thickness
-    body = s - 2 * t
-    rbox(b, (0, 0, (s - t) / 2), (s, body, s - t), "cardboard", 0.03 * s)
-    tw = 0.25 * s  # tape width
-    drop = 0.35 * s
-    b.box((0, 0, s - t / 2), (tw, body, t), "tape")  # over the top seam
+    t = 0.04  # room outside the cardboard for tape, label and print
+    side = s / 2 - t
+    rbox(b, (0, 0, (s - t) / 2), (s - t, s - 2 * t, s - t), "cardboard", 0.02 * s)
+    b.box((0, 0, s - t - 0.005), (0.03 * s, s - 2 * t - 0.02, 0.03), "wood", bevel=0)  # the seam between the flaps
+    tw = 0.2 * s
+    b.box((0, 0, s - t / 2), (tw, s - 2 * t, t), tape, bevel=0)
     for sy in (-1, 1):
-        b.box((0, sy * (s / 2 - t / 2), s - t - drop / 2 + t / 2), (tw, t, drop + t), "tape")  # down front/back
-    # top flap seam is under the tape; side flap creases as thin darker strips
-    # orange shipping label with a white up-arrow, on the front (+Y) below the tape
-    lw, lh = 0.36 * s, 0.26 * s
-    lx, lz = 0.22 * s, 0.32 * s
-    fy = body / 2
-    b.box((lx, fy + 0.01, lz), (lw, 0.02, lh), "brand_orange")
-    a = 0.06 * s
-    b.box((lx, fy + 0.03, lz - 0.03 * s), (a, 0.02, 0.1 * s), "white")  # arrow shaft
-    b.cylinder((lx, fy + 0.03, lz + 0.045 * s), 0.065 * s, 0.02, "white", segments=3, axis="Y", rot=(0, 0, -90))
-    # small brand stripe on the left of the front
-    b.box((-0.24 * s, fy + 0.01, 0.32 * s), (0.26 * s, 0.02, 0.06 * s), "brand_blue")
+        low = 0.72 * s
+        b.box((0, sy * (s / 2 - t / 2), (s + low) / 2), (tw, t, s - low), tape, bevel=0)
+        for k in range(5):  # torn end
+            b.gable(((k - 2) * tw / 5, sy * (s / 2 - t / 2), low - 0.015 * s), (t, tw / 5, 0.03 * s), tape, rot=(90, 180, 0))
+        # print: two arrows over a line
+        for k in (-1, 1):
+            x, y = -sy * (0.24 * s + k * 0.075 * s), sy * (side + 0.008)
+            b.box((x, y, 0.19 * s), (0.04 * s, 0.016, 0.14 * s), "wood_dark", bevel=0)
+            b.gable((x, y, 0.3 * s), (0.016, 0.11 * s, 0.08 * s), "wood_dark", rot=(90, 0, 0))
+        b.box((-sy * 0.24 * s, sy * (side + 0.008), 0.1 * s), (0.27 * s, 0.016, 0.02 * s), "wood_dark", bevel=0)
+    for sx in (-1, 1):  # hand holes
+        b.box((sx * (s / 2 - t / 4), 0, 0.8 * s), (t / 2, 0.24 * s, 0.07 * s), "wood_dark", bevel=0)
+    # shipping label on the front: address lines and a bar code
+    lx, ly = 0.22 * s, side + 0.01
+    b.box((lx, ly, 0.22 * s), (0.38 * s, 0.02, 0.27 * s), "white", bevel=0)
+    b.box((lx, ly + 0.006, 0.325 * s), (0.38 * s, 0.02, 0.05 * s), "brand_orange", bevel=0)
+    for k, w in enumerate((0.3, 0.22)):
+        b.box((lx + (0.3 - w) * s / 2, ly + 0.006, (0.26 - k * 0.04) * s), (w * s, 0.02, 0.016 * s), "gray", bevel=0)
+    for k, w in enumerate((0.02, 0.01, 0.025, 0.01, 0.015, 0.025, 0.01, 0.02)):
+        b.box((lx + (0.14 - k * 0.04) * s, ly + 0.006, 0.135 * s), (w * s, 0.02, 0.07 * s), "charcoal", bevel=0)
+    return b.finish()
+
+
+def office_crate():
+    """Plastic tote with a hinged lid, exactly 2 x 2 x 2."""
+    b = K.Builder("OfficeCrate")
+    rbox(b, (0, 0, 0.79), (1.8, 1.8, 1.58), "brand_blue", 0.08)
+    for z in (0.09, 1.5):  # foot and rim
+        rbox(b, (0, 0, z), (1.9, 1.9, 0.18), "brand_blue", 0.05)
+    for side in (-1, 1):
+        for x in (-0.8, 0.8):  # corner ribs
+            b.box((x, side * 0.92, 0.8), (0.14, 0.08, 1.3), "brand_blue", bevel=0.03)
+            b.box((side * 0.92, x, 0.8), (0.08, 0.14, 1.3), "brand_blue", bevel=0.03)
+        rbox(b, (side * 0.93, 0, 1.24), (0.1, 0.8, 0.16), "navy", 0.04)  # grips
+    b.box((0, 0.91, 0.42), (0.9, 0.04, 0.4), "white", bevel=0)  # card in its holder
+    for z in (0.5, 0.38):
+        b.box((0, 0.93, z), (0.66, 0.02, 0.04), "gray", bevel=0)
+    rbox(b, (0, 0, 1.72), (2.0, 2.0, 0.26), "gray_light", 0.06)  # lid
+    for side in (-1, 1):
+        rbox(b, (side * 0.5, 0, 1.9), (0.92, 1.76, 0.2), "gray_light", 0.06)
     return b.finish()
 
 
@@ -159,6 +188,8 @@ objs = [
     moving_box("BoxSmall", 2.0),
     moving_box("BoxMedium", 2.6),
     moving_box("BoxLarge", 3.2),
+    moving_box("BoxFragile", 2.0, "red"),
+    office_crate(),
     hand_truck(),
     furniture_dolly(),
     moving_blanket(),

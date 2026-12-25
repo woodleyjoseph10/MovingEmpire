@@ -4,7 +4,7 @@
   "models": [
     {
       "name": "ME_BoxSmall",
-      "triangles": 124,
+      "triangles": 444,
       "size_studs_roblox": [
         2.0,
         2.0,
@@ -14,7 +14,7 @@
     },
     {
       "name": "ME_BoxMedium",
-      "triangles": 124,
+      "triangles": 444,
       "size_studs_roblox": [
         2.6,
         2.6,
@@ -24,11 +24,31 @@
     },
     {
       "name": "ME_BoxLarge",
-      "triangles": 124,
+      "triangles": 444,
       "size_studs_roblox": [
         3.2,
         3.2,
         3.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BoxFragile",
+      "triangles": 444,
+      "size_studs_roblox": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_OfficeCrate",
+      "triangles": 740,
+      "size_studs_roblox": [
+        2.0,
+        2.0,
+        2.0
       ],
       "min_z": 0.0
     },

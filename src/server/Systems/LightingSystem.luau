@@ -1,53 +1,42 @@
 --!strict
--- Applies the game's lighting look (docs/STYLE_GUIDE.md: late-afternoon sun, lifted blue-grey
--- shadows, soft bloom and haze) at server start. Lighting replicates to every client, so this
--- one place sets it; the values live in source instead of only in the place file.
+-- Applies the game's lighting look at server start: the settings that never change, and the afternoon look
+-- (Shared.Config.TimeOfDay) for a map without the time of day. Lighting replicates to every client; each client then
+-- moves the time of day itself (DayController), so the server sends nothing for it.
 
 local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local DayCycle = require(ReplicatedStorage.Shared.Logic.DayCycle)
+local TimeOfDay = require(ReplicatedStorage.Shared.Config.TimeOfDay)
 
 local LightingSystem = {}
 
+-- The painted sky: a blue gradient with round clouds. Haze covers it at dusk and in rain.
+local SKY = {
+	SkyboxFt = "rbxassetid://107921245653603",
+	SkyboxBk = "rbxassetid://107921245653603",
+	SkyboxLf = "rbxassetid://101359217056937",
+	SkyboxRt = "rbxassetid://101359217056937",
+	SkyboxUp = "rbxassetid://137407555373094",
+	SkyboxDn = "rbxassetid://108395851699026",
+	StarCount = 0,
+	SunAngularSize = 11,
+}
+
 function LightingSystem.init()
-	Lighting.ClockTime = 14.5
-	Lighting.GeographicLatitude = 35
-	Lighting.Brightness = 2.6
-	Lighting.Ambient = Color3.fromRGB(78, 82, 98)
-	Lighting.OutdoorAmbient = Color3.fromRGB(140, 148, 170)
-	Lighting.ColorShift_Top = Color3.fromRGB(255, 236, 210)
-	Lighting.ColorShift_Bottom = Color3.fromRGB(60, 70, 95)
-	Lighting.EnvironmentDiffuseScale = 1
-	Lighting.EnvironmentSpecularScale = 0.4
-	Lighting.ExposureCompensation = 0.1
+	local sky = Lighting:FindFirstChildOfClass("Sky") or Instance.new("Sky")
+	for key, value in SKY :: { [string]: any } do
+		(sky :: any)[key] = value
+	end
+	sky.Parent = Lighting
+	-- LightingStyle (Realistic) and PrioritizeLightingQuality (off) are saved in the place: a running game may not write them,
+	-- and the error would stop the whole server from starting. tools/city/BuildCityRoads.luau sets them.
+	Lighting.GeographicLatitude = -28 -- the sun lights the depot and shop fronts
+	Lighting.EnvironmentDiffuseScale = 0.35
+	Lighting.EnvironmentSpecularScale = 0.15
 	Lighting.GlobalShadows = true
-	Lighting.ShadowSoftness = 0.25
-
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
-	atmosphere.Parent = Lighting
-	atmosphere.Density = 0.26
-	atmosphere.Offset = 0.2
-	atmosphere.Color = Color3.fromRGB(205, 225, 255)
-	atmosphere.Decay = Color3.fromRGB(110, 120, 150)
-	atmosphere.Glare = 0.15
-	atmosphere.Haze = 1.2
-
-	local bloom = Lighting:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
-	bloom.Parent = Lighting
-	bloom.Intensity = 0.55
-	bloom.Size = 24
-	bloom.Threshold = 1.4
-
-	local sunRays = Lighting:FindFirstChildOfClass("SunRaysEffect") or Instance.new("SunRaysEffect")
-	sunRays.Parent = Lighting
-	sunRays.Intensity = 0.06
-	sunRays.Spread = 0.6
-
-	-- Slightly richer colour so the pastel world and brand colours pop.
-	local grade = Lighting:FindFirstChildOfClass("ColorCorrectionEffect") or Instance.new("ColorCorrectionEffect")
-	grade.Parent = Lighting
-	grade.Saturation = 0.12
-	grade.Contrast = 0.06
-	grade.Brightness = 0.01
-	grade.TintColor = Color3.fromRGB(255, 251, 245)
+	Lighting.ShadowSoftness = 0.35
+	DayCycle.apply(TimeOfDay.Afternoon)
 
 	-- Depth of field blurs distant HUD-relevant detail on small screens; keep it off.
 	local depth = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")

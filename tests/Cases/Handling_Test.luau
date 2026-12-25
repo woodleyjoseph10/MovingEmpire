@@ -54,4 +54,25 @@ return function(t: RunUnitTest.TestContext)
 			expect.truthy(hold.offset.Position.Z < 0)
 		end
 	end)
+
+	t.test("a held item comes to rest exactly in its place", function()
+		for _, size in { "Small", "Medium", "Large" } :: { Furniture.Size } do
+			expect.equal(Handling.sway(size, false, 40, 0, 5), CFrame.new())
+			-- Lifted from below, never from above.
+			expect.truthy(Handling.sway(size, false, 0, 0, 0).Y < -1)
+		end
+	end)
+
+	t.test("heavy pieces lift slower and sway more; rolled ones stay on their wheels", function()
+		local function most(size: Furniture.Size, rolled: boolean): number
+			local highest = 0
+			for walked = 0, 20, 0.1 do
+				highest = math.max(highest, math.abs(Handling.sway(size, rolled, walked, 1, 5).Y))
+			end
+			return highest
+		end
+		expect.truthy(most("Large", false) > most("Medium", false) and most("Medium", false) > most("Small", false))
+		expect.truthy(most("Large", false) < 0.25 and most("Large", true) < 0.03)
+		expect.truthy(Handling.sway("Large", false, 0, 0, 0.3).Y < Handling.sway("Small", false, 0, 0, 0.3).Y)
+	end)
 end

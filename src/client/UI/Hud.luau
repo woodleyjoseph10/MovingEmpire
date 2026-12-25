@@ -19,7 +19,7 @@ export type Hud = {
 	levelLabel: TextLabel,
 	xpLabel: TextLabel,
 	xpFill: Frame,
-	-- "Next unlock" line under the XP bar.
+	-- "Next unlock" line under the XP bar (hidden when nothing is left to unlock).
 	nextLabel: TextLabel,
 	-- Current company goal.
 	goalFrame: Frame,
@@ -66,13 +66,12 @@ local function text(
 	return l
 end
 
-local function column(gui: ScreenGui, name: string, y: number, height: number): Frame
+local function card(stack: Frame, name: string, order: number, height: number): Frame
 	local f = Instance.new("Frame")
 	f.Name = name
-	f.AnchorPoint = Vector2.new(1, 0)
-	f.Position = UDim2.new(1, -16, 0, y)
-	f.Size = UDim2.fromOffset(COLUMN_WIDTH, height)
-	f.Parent = gui
+	f.LayoutOrder = order
+	f.Size = UDim2.new(1, 0, 0, height)
+	f.Parent = stack
 	Widgets.panel(f)
 	return f
 end
@@ -84,8 +83,18 @@ function Hud.create(parent: Instance): Hud
 	gui.IgnoreGuiInset = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
+	local stack = Instance.new("Frame")
+	stack.Name = "Stats"
+	stack.AnchorPoint = Vector2.new(1, 0)
+	stack.Position = UDim2.new(1, -16, 0, 16)
+	stack.Size = UDim2.fromOffset(COLUMN_WIDTH, 0)
+	stack.AutomaticSize = Enum.AutomaticSize.Y
+	stack.BackgroundTransparency = 1
+	stack.Parent = gui
+	Widgets.list(stack, 10)
+
 	-- Cash.
-	local moneyFrame = column(gui, "Money", 16, 52)
+	local moneyFrame = card(stack, "Money", 1, 52)
 	Widgets.padding(moneyFrame, 0, 14)
 	local cashIcon = text(moneyFrame, "Icon", FONTS.display, 26, COLORS.money)
 	cashIcon.Size = UDim2.new(0, 34, 1, 0)
@@ -100,8 +109,10 @@ function Hud.create(parent: Instance): Hud
 	sizeLimit.Parent = moneyLabel
 	Widgets.stroke(moneyLabel, Color3.fromRGB(10, 40, 20), 1.5, 0.3).ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
 
-	-- Company card: level badge, company name, XP bar, next unlock.
-	local companyFrame = column(gui, "Company", 76, 90)
+	-- Company card: level badge, company name, XP bar, next unlock (it shrinks when that is hidden).
+	local companyFrame = card(stack, "Company", 2, 0)
+	companyFrame.AutomaticSize = Enum.AutomaticSize.Y
+	Widgets.padding(companyFrame, 0, 0).PaddingBottom = UDim.new(0, 10)
 	local badge =
 		text(companyFrame, "LevelBadge", FONTS.display, 22, Color3.fromRGB(60, 36, 0), Enum.TextXAlignment.Center)
 	badge.Position = UDim2.fromOffset(12, 12)
@@ -140,21 +151,26 @@ function Hud.create(parent: Instance): Hud
 	nextLabel.TextTruncate = Enum.TextTruncate.AtEnd
 
 	-- Current goal.
-	local goalFrame = column(gui, "Goal", 176, 0)
+	local goalFrame = card(stack, "Goal", 3, 0)
 	goalFrame.AutomaticSize = Enum.AutomaticSize.Y
 	goalFrame.Visible = false
 	Widgets.padding(goalFrame, 10, 12)
 	Widgets.list(goalFrame, 5)
-	local heading = Widgets.label(goalFrame, "🎯  GOAL", 12, true, COLORS.accent)
-	heading.Name = "Heading"
-	heading.LayoutOrder = 1
+	-- Heading and reward share one line.
+	local head = Instance.new("Frame")
+	head.Name = "Head"
+	head.LayoutOrder = 1
+	head.Size = UDim2.new(1, 0, 0, 16)
+	head.BackgroundTransparency = 1
+	head.Parent = goalFrame
+	Widgets.label(head, "🎯  GOAL", 12, true, COLORS.accent).Name = "Heading"
+	local goalReward = Widgets.label(head, "", 12, true, COLORS.money)
+	goalReward.Name = "Reward"
+	goalReward.TextXAlignment = Enum.TextXAlignment.Right
 	local goalText = Widgets.label(goalFrame, "", 14, true)
 	goalText.Name = "Text"
 	goalText.LayoutOrder = 2
 	local _, goalFill = Widgets.bar(goalFrame, 8, COLORS.money, 3)
-	local goalReward = Widgets.label(goalFrame, "", 12, true, COLORS.money)
-	goalReward.Name = "Reward"
-	goalReward.LayoutOrder = 4
 
 	-- Company menu button, left of the cash.
 	local companyButton = Widgets.button(gui, "🏢  Company", COLORS.action, 150, 52)

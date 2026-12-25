@@ -9,7 +9,7 @@ Rig facts this mesh matches:
   * driver seat at (-1.5, 6.3), seat top z = 3.1 (driver on -X)
   * headlights at x = +-2.4, z = 3.2, front at y = +9
 
-Run: blender -b --factory-startup --python StarterTruck.py
+Run: blender -b --factory-startup --python StarterTruck.py (the body of the live map; with ME_STYLE=m7, Fleet.py exports it too)
 """
 
 import os
@@ -41,21 +41,22 @@ PARAMS = {
     "seat_y": 6.3,
 }
 
-K.reset_scene()
-obj = V.box_truck("StarterTruck", PARAMS)
-glb = os.path.join(V.EXPORT, "StarterTruck.glb")
-K.export_glb([obj], glb)
-K.write_manifest(
-    [obj],
-    os.path.join(V.EXPORT, "StarterTruck.json"),
-    extra={
-        "origin": "template origin kept: ground under the StarterTruck template centre (not recentred)",
-        "asymmetric_feature": "driver seat, steering wheel and half-lowered driver window on Roblox -X; fuel tank on -X, battery box on +X; cab at Roblox -Z (front), open cargo door at Roblox +Z (rear)",
-        "cargo_floor_top_y": 2.1,
-        "wheel_centres_roblox": [[-3.6, 1.5, -6], [3.6, 1.5, -6], [-3.6, 1.5, 5.5], [3.6, 1.5, 5.5]],
-        "wheel_radius": 1.5,
-        "wheel_width": 1.2,
-    },
-)
-V.previews([obj], "StarterTruck")
-print("STARTER OK", K.stats(obj))
+if __name__ == "__main__":
+    K.reset_scene()
+    obj = V.box_truck("StarterTruck", PARAMS)
+    glb = os.path.join(V.EXPORT, "StarterTruck.glb")
+    K.export_glb([obj], glb)
+    K.write_manifest(
+        [obj],
+        os.path.join(V.EXPORT, "StarterTruck.json"),
+        extra={
+            "origin": "template origin kept: ground under the StarterTruck template centre (not recentred)",
+            "asymmetric_feature": "driver seat, steering wheel and half-lowered driver window on Roblox -X; fuel tank on -X, battery box on +X; cab at Roblox -Z (front), open cargo door at Roblox +Z (rear)",
+            "cargo_floor_top_y": 2.1,
+            "wheel_centres_roblox": [[-3.6, 1.5, -6], [3.6, 1.5, -6], [-3.6, 1.5, 5.5], [3.6, 1.5, 5.5]],
+            "wheel_radius": 1.5,
+            "wheel_width": 1.2,
+        },
+    )
+    V.previews([obj], "StarterTruck")
+    print("STARTER OK", K.stats(obj))

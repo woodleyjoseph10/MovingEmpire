@@ -7,6 +7,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
@@ -16,11 +17,63 @@ local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local HouseReservations = require(script.Parent.Parent.Logic.HouseReservations)
 
 type Property = District.Property
+type Destination = District.Destination
 
--- property name -> contract id, with a random choice among free houses
+-- Who is using which place, and the choice among the free ones
 local book = HouseReservations.new()
 
+local NAVY = Color3.fromRGB(30, 50, 95)
+local ORANGE = Color3.fromRGB(255, 140, 30)
+
 local PropertySystem = {}
+
+-- What a crew lays out at a home while a job uses it: a runner on the front path and, beside it, strapped
+-- blankets. For show only. A place without a front path (a work site) gets nothing.
+local function layOutProps(model: Model)
+	local shell = model:FindFirstChild("Shell")
+	local path = shell and shell:FindFirstChild("Walkway")
+	if path == nil or not path:IsA("BasePart") then
+		return
+	end
+	local props = Instance.new("Model")
+	props.Name = "MovingProps"
+	local size = path.Size
+	-- On the path's surface at the house end; the street is towards -Z.
+	local door = path.CFrame * CFrame.new(0, size.Y / 2, size.Z / 2)
+	local function add(part: BasePart, cframe: CFrame)
+		part.Anchored = true
+		part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
+		part.CFrame = cframe
+		part.Parent = props
+	end
+	local function strip(partSize: Vector3, color: Color3, cframe: CFrame)
+		local part = Instance.new("Part")
+		part.Material = Enum.Material.SmoothPlastic
+		part.Size, part.Color = partSize, color
+		add(part, cframe)
+	end
+	local length = math.min(size.Z - 3, 14)
+	strip(Vector3.new(3.6, 0.04, length), ORANGE, door * CFrame.new(0, 0.02, -length / 2))
+	strip(Vector3.new(3, 0.06, length), NAVY, door * CFrame.new(0, 0.03, -length / 2))
+
+	local library = ServerStorage:FindFirstChild("AssetLibrary")
+	local equipment = library and library:FindFirstChild("Equipment")
+	local blanket = equipment and equipment:FindFirstChild("ME_MovingBlanket")
+	if blanket and blanket:IsA("BasePart") then
+		-- Measured on all 30 homes: clear of plants, fences and the crew at the path's middle (JobNpcSystem), except
+		-- that it touches a planter at Park2.
+		local pile = path.CFrame * CFrame.new(4, size.Y / 2, if size.Z > 30 then 9 else 4)
+		local height = blanket.Size.Y
+		for layer = 0, 1 do
+			add(blanket:Clone(), pile * CFrame.new(0, height * (layer + 0.5), 0) * CFrame.Angles(0, math.pi * layer, 0))
+		end
+		for _, x in { -0.8, 0.8 } do
+			local strap = Vector3.new(0.22, height * 2 + 0.06, blanket.Size.Z + 0.08)
+			strip(strap, ORANGE, pile * CFrame.new(x, height, 0))
+		end
+	end
+	props.Parent = model
+end
 
 -- True when a property in `district` (any district if nil) is free.
 function PropertySystem.hasFreeProperty(district: string?): boolean
@@ -32,17 +85,57 @@ function PropertySystem.hasFreeProperty(district: string?): boolean
 	return false
 end
 
--- Reserves a random free property in `district` (any district if nil) for `contractId` and
--- marks who is working there.
-function PropertySystem.reserve(contractId: string, ownerUserId: number, district: string?): Property?
-	local properties = District.getProperties()
+local function flatDistance(a: Vector3, b: Vector3): number
+	return Vector2.new(a.X - b.X, a.Z - b.Z).Magnitude
+end
+
+-- Lets `reserve` choose among `places`, or with `nearDepot` offers them one by one from the depot out.
+local function reserveAmong(
+	places: { [string]: Vector3 },
+	nearDepot: boolean?,
+	reserve: (names: { string }) -> string?
+): string?
 	local names: { string } = {}
-	for _, property in properties do
-		if district == nil or property.district == district then
-			table.insert(names, property.name)
+	for name in places do
+		table.insert(names, name)
+	end
+	local depot = District.getReturnPoint()
+	if not nearDepot or depot == nil then
+		table.sort(names)
+		return reserve(names)
+	end
+	table.sort(names, function(a: string, b: string): boolean
+		local distanceA, distanceB = flatDistance(places[a], depot.Position), flatDistance(places[b], depot.Position)
+		return if math.abs(distanceA - distanceB) > 0.01 then distanceA < distanceB else a < b
+	end)
+	for _, name in names do
+		local reserved = reserve({ name })
+		if reserved then
+			return reserved
 		end
 	end
-	local name = HouseReservations.reserve(book, names, contractId)
+	return nil
+end
+
+-- Reserves a free property in `district` (any district if nil) for `contractId` and marks who is
+-- working there: the one missing longest from `recent`, or with `nearDepot` the nearest one.
+function PropertySystem.reserve(
+	contractId: string,
+	ownerUserId: number,
+	district: string?,
+	recent: { string }?,
+	nearDepot: boolean?
+): Property?
+	local properties = District.getProperties()
+	local places: { [string]: Vector3 } = {}
+	for _, property in properties do
+		if district == nil or property.district == district then
+			places[property.name] = property.zone.Position
+		end
+	end
+	local name = reserveAmong(places, nearDepot, function(names: { string }): string?
+		return HouseReservations.reserve(book, names, contractId, recent)
+	end)
 	if name == nil then
 		return nil
 	end
@@ -50,7 +143,38 @@ function PropertySystem.reserve(contractId: string, ownerUserId: number, distric
 		if property.name == name then
 			property.model:SetAttribute("ActiveContractId", contractId)
 			property.model:SetAttribute("ActiveOwnerUserId", ownerUserId)
+			layOutProps(property.model)
 			return property
+		end
+	end
+	return nil
+end
+
+-- Chooses the drop-off for a contract that holds `pickup`, by the same rule. Places closer than
+-- HouseReservations.MIN_DISTANCE are used only when nothing further away is open.
+function PropertySystem.reserveDropOff(
+	contractId: string,
+	pickup: Property,
+	destinations: { Destination },
+	recent: { string }?,
+	nearDepot: boolean?
+): Destination?
+	local far: { [string]: Vector3 } = {}
+	local near: { [string]: Vector3 } = {}
+	for _, destination in destinations do
+		local position = destination.marker.Position
+		local isFar = flatDistance(position, pickup.zone.Position) >= HouseReservations.MIN_DISTANCE
+		local group = if isFar then far else near
+		group[destination.name] = position
+	end
+	local function reserve(names: { string }): string?
+		return HouseReservations.reserveDropOff(book, names, contractId, recent)
+	end
+	local name = reserveAmong(far, nearDepot, reserve) or reserveAmong(near, nearDepot, reserve)
+	for _, destination in destinations do
+		if destination.name == name then
+			layOutProps(destination.model)
+			return destination
 		end
 	end
 	return nil
@@ -78,6 +202,10 @@ function PropertySystem.release(contractId: string)
 	for _, property in District.getProperties() do
 		if table.find(released, property.name) then
 			restoreDecor(property.model, contractId)
+			local props = property.model:FindFirstChild("MovingProps")
+			if props then
+				props:Destroy()
+			end
 			property.model:SetAttribute("ActiveContractId", nil)
 			property.model:SetAttribute("ActiveOwnerUserId", nil)
 		end

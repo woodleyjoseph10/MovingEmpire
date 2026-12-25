@@ -1,0 +1,104 @@
+# Live switch: putting the new city into Moving Empire
+
+Written 2026-12-24. **Status: approved by the owner on 2026-12-24; part A done, part B not started. Nothing in the live game has been changed.**
+Replaces the "set by hand" switch notes in `M8_CITY_PLAN.md`.
+
+**Goal:** the live place "[NEW] Moving Empire" (place 93134686037234, universe 10789235694) runs the city in `citytest-sounds.rbxl` with
+the current code and pay that fits the longer trips. Saved progress is kept, and there is a tested way back.
+
+**Not part of this:** making the game public, the store page, the name, age questions, or Look Test Phone.
+
+## What we know
+
+| Fact | Source |
+| --- | --- |
+| The last recorded published version is 8, from 2026-12-17. It has the old map and none of M3 to M8, so this switch releases all of them at once | `RELEASE_CHECKLIST.md`; not checked again since |
+| The game was private on 2026-12-17, so only the owner and invited people could play it | Same; check again in part B |
+| Saved progress works in both directions: version 8 and the new code both use the store `MovingEmpire_Profiles_v1` and data version 2. The one new field (`recentPlaces`) is filled in when missing, and the old code leaves it alone | `Schema.luau`, `Migrations.luau`, commit `de2d151` |
+| The city file already has streaming at 400 studs and lighting style Realistic, which scripts cannot set. `PrioritizeLightingQuality` could not be read by script: look at it in A2 | Read from the open file, 2026-12-24 |
+| **The city file uses Roblox's old chat system** (`LegacyChatService`), because it was built by Rojo without a chat setting | Same |
+| Trip lengths still match the planned pay rates after the 8 new Downtown places | Measured on the 62 places, 2026-12-24 |
+| The code since M3 has never run on a real Roblox server with real saves, as far as the notes show: Studio tests use made-up saves, and the phone place was used for the frame-rate tour | `RELEASE_CHECKLIST.md` P-1 to P-7 |
+
+## How: publish a finished file over the live place
+
+| Way | For | Against |
+| --- | --- | --- |
+| **Publish a finished file over it (chosen)** | Exactly the file that was tested goes live, in one step, with its settings. Same route as the phone place (versions 13 and 15). The old version stays in Version History | Anything that exists only in the live place is replaced, so part B looks for that first |
+| Rebuild the city inside the live place | Keeps everything else in the place | Team Create saves each half-finished step to Roblox; two settings must be set by hand; what goes live was never tested as a whole |
+
+## Part A: prepare the file (does not touch the live game)
+
+- [x] **A1. Pay rates (done 2026-12-24).** Change `payPerStud` in `src/shared/Config/Contracts.luau` and the job table in `docs/M3_PROGRESSION.md`. Base pay and XP stay the same.
+
+  | Job | Rate now | New rate | Average trip, old and new | Average distance pay, old and new |
+  | --- | --- | --- | --- | --- |
+  | Neighborhood Move | 0.4 | 0.17 | 165, 399 | $66, $68 |
+  | Family Move | 0.5 | 0.21 | 165, 399 | $83, $84 |
+  | Shop Relocation | 0.5 | 0.5 | 300, 293 | $150, $147 |
+  | Office Relocation | 0.6 | 0.385 | 259, 400 | $155, $154 |
+  | Appliance Haul | 0.6 | 0.41 | 256, 371 | $154, $152 |
+  | Estate Move | 0.8 | 0.38 | 287, 616 | $230, $234 |
+
+- [x] **A2. Release file (done 2026-12-24; all points below pass, 143 of 143 scripts equal the repo).** Copy `citytest-sounds.rbxl` to `release-m8.rbxl`, put the new `Contracts` in it, and set `TextChatService.ChatVersion` to
+  `TextChatService` in the Properties window (scripts cannot). Pass: every script equals the repo, no `PhoneTest` script, all 62 job places, 6 truck
+  bays, streaming radius 400, lighting style Realistic, `PrioritizeLightingQuality` off.
+  The chat setting is now also in `tools/city/copy.project.json`, for future rebuilds.
+- [x] **A3. Checks.** Done 2026-12-24: the validation commands and all 291 unit tests pass in the release file.
+  Two-player test 2026-12-24 (trucks moved by script, not driven): Neighborhood Move, Park 1 to Elm 4, 6 pieces, $656; Family Move, Lake 3 to Park 2,
+  10 pieces, $1,155. Each paid once and to the dollar at the new rate; no errors, no violations, nothing left behind.
+  Chat: the current system is on and each player's own message goes out. Roblox does not let two made-up test players chat with each other, so that is checked in part D.
+  **Found and fixed:** a delivered piece was solid and cannot be picked up again, so an armchair put down in a doorway (Elm 4) shut its player in the room; walking and
+  jumping did not help. Delivered pieces no longer block anyone (`FurnitureSystem.restAt`). Tested in a second two-player run: an armchair delivered into a doorway
+  of Elm 2 lets its player walk out in about a second (made solid again for comparison: shut in), it looks the same, and the job paid once ($649).
+- [x] **A4. Commit M8 on `development`** (approved by the owner 2026-12-24, no push), so the live version can always be traced to one commit.
+
+## Part B: look at the live game and back it up (owner's yes to open it; nothing is changed)
+
+- [ ] **B1.** Before opening, make sure Rojo does not connect to that window: its live sync would write new code into the live place. Dismiss its message.
+- [ ] **B2. Full backup.** Open the live place, save a complete copy to `backups/live-full-<date>.rbxl`, and open that copy to prove it works. The backup of
+  2026-12-22 holds only the map, not the scripts or settings.
+- [ ] **B3. Write down** the newest and the newest *published* version numbers (Version History), private or public, max players, chat version and devices.
+  I cannot read these through Roblox's web service at the moment (permission not granted), so they are read in Studio or by the owner in Creator Hub.
+- [ ] **B4. Compare** the copy with `release-m8.rbxl`: every service's contents and settings. Anything found only in the live place is shown to the owner
+  before going on. Expected: the old map, the old asset library and Rojo's leftover `__Rojo_SessionLock`.
+- [ ] **B5.** Close the live window.
+
+**Stop if** the game is public, someone else is editing it, or B4 finds something we do not understand.
+
+## Part C: publish (its own yes from the owner, on the day)
+
+- [ ] **C1.** In the `release-m8.rbxl` window: File, Publish As, choose Moving Empire, choose its existing start place, Overwrite. Version note: "M8 new city" plus the commit.
+- [ ] **C2.** Roblox will probably ask to give Moving Empire access to the uploaded models and images ("Grant Permissions and Publish"), as it did for the phone place.
+  The yes for part C must cover this. Any other question from Roblox (age, audience, price): stop and ask the owner.
+- [ ] **C3.** Close that window without saving. After Publish As it belongs to the live place, so a save would go to Roblox.
+- [ ] **C4.** Restart old servers if any are running (Creator Hub, Server management, "only servers with outdated versions").
+
+## Part D: check the live game (owner plays, about 10 minutes)
+
+| Check | Pass |
+| --- | --- |
+| Join from the Roblox app, not Studio | New city, no missing models or grey shapes |
+| Money, level and trucks | Same as noted before the switch |
+| One full job | Paid once, the amount matches the job card |
+| Leave, wait 10 seconds, join again | Money and XP are kept |
+| F9 console, Server and Client | No red errors and no `[DebugHooks]` line |
+| Settings | Still private, max players still 6, chat works between two real accounts |
+| One full job on the phone | Can be finished with touch controls; runs smoothly |
+
+## Going back
+
+1. Creator Hub: Moving Empire, Configurations, Places, Version History, Restore the published version noted in B3. If that fails, open the full backup from B2.
+2. Restoring does not publish. Open the place in Studio and publish it, then restart the old servers.
+3. Saved progress stays. Money and XP earned in the new city are kept; the old version simply does not show things it does not know.
+
+Go back if players cannot join or lose progress, a job pays wrongly or twice, or the game is unplayable on a normal phone. Smaller faults are fixed forward.
+
+## Still open afterwards, before the game goes public
+
+- A slower phone, and rain on a phone. Neither blocks this switch while the game is private.
+- Touch, tablet and gamepad runs of a full job; saves and locking on a real server (P-1 to P-7 in `RELEASE_CHECKLIST.md`); age questions.
+- `STORE_PAGE.md` describes the old game (four houses, boxes only, $300 a job) and needs a rewrite, with new pictures.
+
+Sources: Roblox documentation on [publishing](https://create.roblox.com/docs/production/publishing/publish-games-and-places),
+[version history](https://create.roblox.com/docs/projects/version-history) and [updates](https://create.roblox.com/docs/projects/update-games).

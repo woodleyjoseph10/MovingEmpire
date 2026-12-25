@@ -1,13 +1,15 @@
 --!strict
--- Frame-rate test for a real phone: a fixed 64-second camera tour, then the numbers on screen.
--- Goes in StarterPlayer.StarterPlayerScripts of the look-test place only.
+-- Frame-rate test for a real phone: a fixed camera tour (64 s in the look-test corner, about 2.5 minutes in the M8 city), then
+-- the numbers on screen. Goes in StarterPlayer.StarterPlayerScripts of the private phone-test place only.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local Workspace = game:GetService("Workspace")
 
-local SECONDS, SETTLE = 8, 1.5 -- per stop; frames in the settle time do not count
+local CITY = Workspace:FindFirstChild("LookTest") == nil and Workspace:WaitForChild("District", 30) ~= nil
+-- Per stop; frames in the settle time do not count. The city streams, so each stop has to load first.
+local SECONDS, SETTLE = if CITY then 12 else 8, if CITY then 6 else 1.5
 local STUTTER = 0.05 -- a frame this long (seconds) is listed on its own
 local TARGET = 30 -- low-end phone target in docs/VISUAL_ROADMAP.md
 
@@ -41,16 +43,47 @@ local STOPS: { Stop } = {
 	{ name = NO_PEOPLE, from = SKY_FROM, to = SKY_FROM, look = SKY_LOOK },
 }
 
+if CITY then
+	-- Same spots and directions as the Studio measurements in docs/M8_CITY_PLAN.md.
+	local function stop(name: string, x: number, z: number, dx: number, dz: number): Stop
+		local from, along = Vector3.new(x, 12, z), Vector3.new(dx, 0, dz).Unit
+		return { name = name, from = from, to = from + along * 15, look = from + along * 300 }
+	end
+	STOPS = {
+		stop("Depot", 0, -40, 0.3, 1),
+		stop("Start", 0, 58, 0, -1),
+		stop("Downtown", 250, 500, 0.5, -0.87),
+		stop("Broadway", 250, 500, 0, 1),
+		stop("Grand Ave", 222, 110, 0.2, -1),
+		stop("City Square", 290, 180, -0.1, 1),
+		stop("Market Row", 320, -250, 1, 0.7),
+		stop("Harbor", 675, 200, -1, -0.6),
+		stop("Industrial", -140, 135, -1, 0.6),
+		stop("Homes", -20, -270, 0.2, -1),
+		stop("Estates", -280, -300, -1, 0.1),
+		stop("West edge", -760, 60, 1, 0.1),
+	}
+end
+
+-- The city loads around the character, so it goes along.
+local function bringCharacter(position: Vector3)
+	local player = Players.LocalPlayer
+	local character = player.Character or player.CharacterAdded:Wait()
+	local root = character:WaitForChild("HumanoidRootPart") :: BasePart
+	root.Anchored = true
+	character:PivotTo(CFrame.new(position.X, 3.3, position.Z))
+end
+
 local gui = Instance.new("ScreenGui")
 gui.Name = "PhoneTest"
 gui.ResetOnSpawn = false
+gui.DisplayOrder = 100 -- over the game's own panels
 gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 local label = Instance.new("TextLabel")
 label.AnchorPoint = Vector2.new(0.5, 0)
 label.Position = UDim2.new(0.5, 0, 0, 8)
 label.AutomaticSize = Enum.AutomaticSize.XY
 label.BackgroundColor3 = Color3.fromRGB(18, 28, 52)
-label.BackgroundTransparency = 0.15
 label.TextColor3 = Color3.new(1, 1, 1)
 label.Font = Enum.Font.RobotoMono
 label.TextSize = 14
@@ -87,6 +120,9 @@ local function tour(): string
 		if stop.name == NO_PEOPLE then
 			Workspace:WaitForChild("LookTest"):WaitForChild("People"):Destroy()
 		end
+		if CITY then
+			bringCharacter(stop.from)
+		end
 		local frames: { number } = {}
 		local stutters: { string } = {}
 		local elapsed, triangles, draws = 0, 0, 0
@@ -106,6 +142,8 @@ local function tour(): string
 		end
 		local average, low = summary(frames)
 		slowest = math.min(slowest, average)
+		-- A shower costs frames. Its times are SHOWER_EVERY and SHOWER in Config/CityLife.
+		local rain = if CITY and Workspace:GetServerTimeNow() % 1100 > 950 then " rain" else ""
 		table.insert(
 			lines,
 			string.format(
@@ -117,12 +155,18 @@ local function tour(): string
 				draws,
 				table.concat(stutters, " ", 1, math.min(5, #stutters))
 					.. (if #stutters > 5 then ` +{#stutters - 5}` else "")
+					.. rain
 			)
 		)
 	end
 	table.insert(lines, string.format("Memory %.0f MB", Stats:GetTotalMemoryUsageMb()))
 	table.insert(lines, if slowest >= TARGET then `PASS: every view is {TARGET} fps or more` else `BELOW {TARGET} fps`)
 	camera.CameraType = Enum.CameraType.Custom
+	if CITY then
+		bringCharacter(STOPS[1].from)
+		local root = (Players.LocalPlayer.Character :: Model):FindFirstChild("HumanoidRootPart") :: BasePart
+		root.Anchored = false
+	end
 	return table.concat(lines, "\n")
 end
 

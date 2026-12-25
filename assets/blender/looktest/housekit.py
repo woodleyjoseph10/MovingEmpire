@@ -17,6 +17,7 @@ SLAB = 1.0
 OUTER, INNER = 1.0, 0.6
 DOOR_H = 8.5
 WALL, IN_G, IN_U, TRIM = "pastel_blue", "offwhite", "wall_cream", "white"
+MUNTINS = True  # False: large panes with a few uprights (modern homes)
 
 
 def win(lo, hi, sill=3.2, head=8.4):
@@ -52,7 +53,7 @@ def along(axis, at, a0, a1, c0, c1):
 
 
 def build_wall(ext, rooms, spec):
-    axis, at, lo, hi, storey, outer, openings, out = spec
+    axis, at, lo, hi, storey, outer, openings, out, *skin = spec  # skin: swatch of the outer face, default WALL
     base = F1 if storey == 1 else F2
     top = base + STOREY - (SLAB if storey == 1 else 0.6)
     room = rooms[storey]
@@ -75,7 +76,7 @@ def build_wall(ext, rooms, spec):
     for a0, a1, h0, h1 in pieces:
         for builder, color, (c0, c1) in layers:
             z0, z1 = (base_out, top_out) if builder is ext else (base, top)
-            color = WALL if color == "paint" else color
+            color = (skin[0] if skin else WALL) if color == "paint" else color
             box = along(axis, at, a0, a1, c0, c1)
             if h0 is None:
                 bounds(builder, *box, z0, z1, color)
@@ -115,12 +116,13 @@ def frame(b, room, axis, at, a0, a1, z0, z1, glass, out, t):
             bounds(room, *along(axis, at, a0 - 0.6, a1 + 0.6, *c), z0 - 0.35, z0, TRIM, 0.08)
     if glass:
         bounds(b, *along(axis, at, a0, a1, -0.06, 0.06), z0, z1, "glass")
-        panes = max(2, round((a1 - a0) / 3))
+        panes = max(2, round((a1 - a0) / 3)) if MUNTINS else max(1, round((a1 - a0) / 5))
         for i in range(1, panes):
             m = a0 + (a1 - a0) * i / panes
             bounds(b, *along(axis, at, m - 0.14, m + 0.14, -0.16, 0.16), z0, z1, TRIM)
         mid = z0 + (z1 - z0) * 0.62
-        bounds(b, *along(axis, at, a0, a1, -0.16, 0.16), mid - 0.14, mid + 0.14, TRIM)
+        if MUNTINS:
+            bounds(b, *along(axis, at, a0, a1, -0.16, 0.16), mid - 0.14, mid + 0.14, TRIM)
         bounds(None, *along(axis, at, a0, a1, -0.2, 0.2), z0, z1, None, solid=True)
 
 

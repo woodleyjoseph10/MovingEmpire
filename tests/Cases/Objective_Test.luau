@@ -76,13 +76,14 @@ return function(t: RunUnitTest.TestContext)
 	end)
 
 	t.test("progress text", function()
-		expect.equal(Objective.progressText(view("Loading", 2)), "Loaded 2/3   ·   Delivered 0/3")
+		expect.equal(Objective.progressText(view("Loading", 2)), "Loaded 2/3   ·   Truck 0% full")
+		expect.equal(Objective.progressText(view("Unloading", 2)), "Delivered 0/3")
 	end)
 
 	t.test("still seated at the house: park and get out", function()
 		local o = Objective.describe(view("Loading", 1), { carrying = false, driving = true, truckNearProperty = true })
 		expect.equal(o.step, 3)
-		expect.equal(o.text, "Park here and get out to load.")
+		expect.equal(o.text, "Park and get out to load.")
 	end)
 
 	t.test("loaded but on foot: back to the truck, not the destination", function()

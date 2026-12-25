@@ -90,7 +90,7 @@ def fence():
 
 def lamp():
     b = K.Builder("StreetLamp")
-    c = "purple"
+    c = "charcoal"
     b.cylinder((0, 0, 0.9), 0.62, 1.8, c, segments=12)
     b.cylinder((0, 0, 1.9), 0.75, 0.35, c, segments=12)
     b.cone((0, 0, 7.4), 0.36, 0.26, 11.2, c, segments=12)

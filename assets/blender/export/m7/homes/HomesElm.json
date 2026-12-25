@@ -1,0 +1,236 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Elm2_Exterior",
+      "triangles": 15560,
+      "size_studs_roblox": [
+        68.36,
+        27.1,
+        48.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Elm2_Exterior_Paint",
+      "triangles": 916,
+      "size_studs_roblox": [
+        39.23,
+        27.2,
+        32.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Elm2_Exterior_Glass",
+      "triangles": 204,
+      "size_studs_roblox": [
+        33.12,
+        17.2,
+        26.12
+      ],
+      "min_z": 3.6
+    },
+    {
+      "name": "ME_Elm2_Roof",
+      "triangles": 832,
+      "size_studs_roblox": [
+        48.45,
+        32.839,
+        37.142
+      ],
+      "min_z": 9.561
+    },
+    {
+      "name": "ME_Elm2_Roof_Paint",
+      "triangles": 8,
+      "size_studs_roblox": [
+        9.2,
+        8.8,
+        9.6
+      ],
+      "min_z": 24.2
+    },
+    {
+      "name": "ME_Elm2_Roof_Tiles",
+      "triangles": 1428,
+      "size_studs_roblox": [
+        48.526,
+        31.541,
+        37.207
+      ],
+      "min_z": 9.959
+    },
+    {
+      "name": "ME_Elm2_Ground",
+      "triangles": 3440,
+      "size_studs_roblox": [
+        34.0,
+        12.6,
+        27.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Elm2_Upper",
+      "triangles": 4608,
+      "size_studs_roblox": [
+        34.0,
+        12.44,
+        27.0
+      ],
+      "min_z": 11.36
+    },
+    {
+      "name": "ME_Elm3_Exterior",
+      "triangles": 10980,
+      "size_studs_roblox": [
+        49.1,
+        24.4,
+        56.62
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Elm3_Exterior_Paint",
+      "triangles": 8,
+      "size_studs_roblox": [
+        10.0,
+        2.5,
+        0.2
+      ],
+      "min_z": 12.1
+    },
+    {
+      "name": "ME_Elm3_Exterior_Glass",
+      "triangles": 264,
+      "size_studs_roblox": [
+        37.12,
+        17.2,
+        28.12
+      ],
+      "min_z": 3.6
+    },
+    {
+      "name": "ME_Elm3_Roof",
+      "triangles": 1964,
+      "size_studs_roblox": [
+        41.4,
+        14.05,
+        32.4
+      ],
+      "min_z": 23.95
+    },
+    {
+      "name": "ME_Elm3_Roof_Tiles",
+      "triangles": 772,
+      "size_studs_roblox": [
+        41.0,
+        8.65,
+        32.0
+      ],
+      "min_z": 24.4
+    },
+    {
+      "name": "ME_Elm3_Ground",
+      "triangles": 4376,
+      "size_studs_roblox": [
+        38.0,
+        12.6,
+        29.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Elm3_Upper",
+      "triangles": 4572,
+      "size_studs_roblox": [
+        38.0,
+        12.44,
+        29.0
+      ],
+      "min_z": 11.36
+    },
+    {
+      "name": "ME_Elm4_Exterior",
+      "triangles": 12240,
+      "size_studs_roblox": [
+        61.413,
+        24.4,
+        42.055
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Elm4_Exterior_Paint",
+      "triangles": 456,
+      "size_studs_roblox": [
+        38.06,
+        13.0,
+        28.6
+      ],
+      "min_z": 11.4
+    },
+    {
+      "name": "ME_Elm4_Exterior_Glass",
+      "triangles": 192,
+      "size_studs_roblox": [
+        37.12,
+        17.2,
+        27.72
+      ],
+      "min_z": 3.6
+    },
+    {
+      "name": "ME_Elm4_Roof",
+      "triangles": 988,
+      "size_studs_roblox": [
+        55.5,
+        37.463,
+        32.304
+      ],
+      "min_z": 10.037
+    },
+    {
+      "name": "ME_Elm4_Roof_Paint",
+      "triangles": 32,
+      "size_studs_roblox": [
+        51.9,
+        26.6,
+        29.05
+      ],
+      "min_z": 11.4
+    },
+    {
+      "name": "ME_Elm4_Roof_Tiles",
+      "triangles": 1584,
+      "size_studs_roblox": [
+        55.2,
+        29.109,
+        32.161
+      ],
+      "min_z": 10.504
+    },
+    {
+      "name": "ME_Elm4_Ground",
+      "triangles": 3648,
+      "size_studs_roblox": [
+        38.0,
+        12.6,
+        27.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Elm4_Upper",
+      "triangles": 4160,
+      "size_studs_roblox": [
+        38.0,
+        12.44,
+        28.5
+      ],
+      "min_z": 11.36
+    }
+  ]
+}

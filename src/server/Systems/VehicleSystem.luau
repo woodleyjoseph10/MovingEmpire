@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local BayOccupancy = require(script.Parent.Parent.Logic.BayOccupancy)
 local CargoLayout = require(ReplicatedStorage.Shared.Logic.CargoLayout)
+local CollisionGroups = require(script.Parent.Parent.World.CollisionGroups)
 local Janitor = require(ReplicatedStorage.Shared.Util.Janitor)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
@@ -246,6 +247,7 @@ local function rig(model: Model, chassis: BasePart)
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = false
+			part.CollisionGroup = CollisionGroups.TRUCK
 			if not part.Massless then
 				mass += part:GetMass()
 			end
@@ -383,7 +385,9 @@ function VehicleSystem.spawnTruck(
 	local id = HttpService:GenerateGUID(false)
 	model.Name = `Truck_{owner.Name}`
 	model.PrimaryPart = chassis
-	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	-- The owner always has their truck loaded, so the arrow back to it works from anywhere.
+	model.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+	model:AddPersistentPlayer(owner)
 	model:SetAttribute("TruckId", id)
 	model:SetAttribute("OwnerUserId", owner.UserId)
 	model:SetAttribute("ContractId", contractId)

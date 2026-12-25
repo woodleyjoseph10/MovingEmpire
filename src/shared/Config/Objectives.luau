@@ -21,9 +21,12 @@ export type ObjectiveDefinition = {
 	rewardXp: number,
 }
 
+-- The goal that is the first job itself: the job card shows its reward, not the goal card.
+local FIRST_JOB = "FirstJob"
+
 local LIST: { ObjectiveDefinition } = {
 	{
-		id = "FirstJob",
+		id = FIRST_JOB,
 		text = "Complete your first moving job",
 		kind = "contracts",
 		goal = 1,
@@ -201,6 +204,7 @@ end
 
 local Objectives = {
 	LIST = LIST,
+	FIRST_JOB = FIRST_JOB,
 }
 
 function Objectives.get(id: string): ObjectiveDefinition?

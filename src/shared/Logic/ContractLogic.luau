@@ -55,6 +55,19 @@ function ContractLogic.nextState(current: ContractState, facts: Facts): Contract
 	return current
 end
 
+-- Whether the job's next move is at the back of the truck: put in what you carry, or take the next item out.
+function ContractLogic.tailgateNext(state: ContractState, carrying: boolean, loaded: number): boolean
+	if ORDER[state] < ORDER.Unloading then
+		return carrying
+	end
+	return state == "Unloading" and not carrying and loaded > 0
+end
+
+-- The part of a job's pay that comes with its `index`-th item; all parts add up to `total`.
+function ContractLogic.itemShare(total: number, count: number, index: number): number
+	return total * index // count - total * (index - 1) // count
+end
+
 function ContractLogic.itemCount(template: Contracts.ContractTemplate): number
 	local count = 0
 	for _, item in template.items do

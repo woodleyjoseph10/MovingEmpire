@@ -37,8 +37,8 @@ local CHECK_INTERVAL = 0.5
 -- At the drop-off, how long to wait for the truck to stop before checking the cast is clear of it.
 local SETTLE_SECONDS = 8
 
--- Crew uniform (style guide): navy sleeves and trousers, a vest in the role's colour, navy cap.
-local NAVY = Color3.fromRGB(30, 50, 95)
+-- Crew uniform (style guide): blue overalls over an orange shirt, a cap in the role's colour.
+local BLUE, ORANGE = Color3.fromRGB(48, 72, 184), Color3.fromRGB(207, 113, 45)
 local ROLE_COLORS: { [string]: Color3 } = {
 	Mover = Color3.fromRGB(90, 200, 120),
 	Packer = Color3.fromRGB(255, 140, 30),
@@ -63,16 +63,26 @@ local function flat(vector: Vector3): Vector3
 	return Vector3.new(vector.X, 0, vector.Z)
 end
 
+-- Beside a walk-in house's front walkway, and a point on the street to face; nil at a curbside site.
+local function walkwaySpots(model: Model): (Vector3?, Vector3)
+	local shell = model:FindFirstChild("Shell")
+	local walkway = shell and shell:FindFirstChild("Walkway")
+	if walkway and walkway:IsA("BasePart") then
+		-- A house's front faces its local -Z (BuildJobHouses.luau), so LookVector points at the street.
+		-- A little towards the house: some front fences meet the walkway at its middle.
+		local spot = (walkway.CFrame * CFrame.new(-4, 0, 2)).Position
+		return spot, spot + walkway.CFrame.LookVector * 20
+	end
+	return nil, Vector3.zero
+end
+
 -- Where the cast stands: at a walk-in house, beside its front walkway facing the street (the
 -- item spots are indoors); at a curbside site, beside the item spots on the side away from the truck.
 local function pickupSpots(contract: Contract): (Vector3, Vector3)
 	local property = contract.property
-	local shell = property.model:FindFirstChild("Shell")
-	local walkway = shell and shell:FindFirstChild("Walkway")
-	if walkway and walkway:IsA("BasePart") then
-		-- A house's front faces its local -Z (BuildJobHouses.luau), so LookVector points at the street.
-		local spot = (walkway.CFrame * CFrame.new(-4, 0, 0)).Position
-		return spot, spot + walkway.CFrame.LookVector * 20
+	local beside, street = walkwaySpots(property.model)
+	if beside then
+		return beside, street
 	end
 	local centre = Vector3.zero
 	for _, spot in property.boxSpots do
@@ -86,9 +96,13 @@ local function pickupSpots(contract: Contract): (Vector3, Vector3)
 	return centre + away.Unit * 4, property.zone.Position
 end
 
--- At the drop-off: on the pad, near its edge on the house side.
+-- At the drop-off: beside a walk-in house's front walkway, or on the pad, near its edge on the house side.
 local function dropOffSpots(contract: Contract): (Vector3, Vector3)
 	local marker = contract.destination.marker
+	local spot = walkwaySpots(contract.destination.model)
+	if spot then
+		return spot, marker.Position
+	end
 	local toward = flat(contract.destination.model:GetPivot().Position - marker.Position)
 	if toward.Magnitude < 0.5 then
 		toward = flat(marker.CFrame.LookVector)
@@ -226,10 +240,10 @@ local function spawnCast(contract: Contract)
 			local roleColor = ROLE_COLORS[employee.role] or ROLE_COLORS.Mover
 			local member = Npc.create(employee.name, {
 				skin = Npc.SKIN_TONES[(seed + index) % #Npc.SKIN_TONES + 1],
-				shirt = roleColor,
-				sleeves = NAVY,
-				pants = NAVY,
-				cap = NAVY,
+				shirt = BLUE,
+				sleeves = ORANGE,
+				pants = BLUE,
+				cap = roleColor,
 			}, employee.role, roleColor)
 			if member then
 				table.insert(crew, member)

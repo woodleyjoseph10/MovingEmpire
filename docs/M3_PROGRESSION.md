@@ -33,12 +33,12 @@ is clamped). No migration step is needed (additive).
 | Tier | Job | Level | Items | Base pay (+distance) | XP |
 | --- | --- | --- | --- | --- | --- |
 | Residential | Starter Move | 1 | 3 | $300 | 25 |
-| Residential | Neighborhood Move | 2 | 6 | $605 + $0.4/stud | 45 |
-| Professional | Family Move | 3 | 10 | $1,100 + $0.5/stud | 80 |
+| Residential | Neighborhood Move | 2 | 6 | $605 + $0.17/stud | 45 |
+| Professional | Family Move | 3 | 10 | $1,100 + $0.21/stud | 80 |
 | Commercial | Shop Relocation (Commercial) | 4 | 9 | $1,140 + $0.5/stud | 100 |
-| Commercial | Office Relocation (Downtown) | 6 | 16 | $1,755 + $0.6/stud | 160 |
-| Commercial | Appliance Haul (Industrial) | 9 | 20 | $2,600 + $0.6/stud | 230 |
-| Premium | Estate Move (Premium Estates) | 12 | 17 | $3,720 + $0.8/stud | 360 |
+| Commercial | Office Relocation (Downtown) | 6 | 16 | $1,755 + $0.385/stud | 160 |
+| Commercial | Appliance Haul (Industrial) | 9 | 20 | $2,600 + $0.41/stud | 230 |
+| Premium | Estate Move (Premium Estates) | 12 | 17 | $3,720 + $0.38/stud | 360 |
 
 | Truck | Level | Price | Cargo floor, boxes high (max with upgrades) | Top speed | Notes |
 | --- | --- | --- | --- | --- | --- |

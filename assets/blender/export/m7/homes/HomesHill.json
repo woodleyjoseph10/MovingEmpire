@@ -1,0 +1,296 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Estate7_Exterior",
+      "triangles": 17556,
+      "size_studs_roblox": [
+        80.3,
+        30.9,
+        67.78
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate7_Exterior_Paint",
+      "triangles": 984,
+      "size_studs_roblox": [
+        40.06,
+        24.4,
+        28.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate7_Exterior_Glass",
+      "triangles": 620,
+      "size_studs_roblox": [
+        73.16,
+        22.6,
+        27.16
+      ],
+      "min_z": 2.0
+    },
+    {
+      "name": "ME_Estate7_Roof",
+      "triangles": 2084,
+      "size_studs_roblox": [
+        46.4,
+        22.6,
+        34.4
+      ],
+      "min_z": 23.0
+    },
+    {
+      "name": "ME_Estate7_Roof_Paint",
+      "triangles": 100,
+      "size_studs_roblox": [
+        32.6,
+        11.0,
+        12.7
+      ],
+      "min_z": 26.2
+    },
+    {
+      "name": "ME_Estate7_Roof_Tiles",
+      "triangles": 1184,
+      "size_studs_roblox": [
+        46.0,
+        17.85,
+        34.0
+      ],
+      "min_z": 24.5
+    },
+    {
+      "name": "ME_Estate7_Ground",
+      "triangles": 9398,
+      "size_studs_roblox": [
+        74.0,
+        12.6,
+        28.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Estate7_Upper",
+      "triangles": 4536,
+      "size_studs_roblox": [
+        40.0,
+        12.44,
+        28.0
+      ],
+      "min_z": 11.36
+    },
+    {
+      "name": "ME_Estate8_Exterior",
+      "triangles": 8122,
+      "size_studs_roblox": [
+        82.5,
+        20.9,
+        65.7
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate8_Exterior_Paint",
+      "triangles": 468,
+      "size_studs_roblox": [
+        56.06,
+        22.0,
+        23.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate8_Exterior_Glass",
+      "triangles": 108,
+      "size_studs_roblox": [
+        55.12,
+        4.8,
+        22.12
+      ],
+      "min_z": 4.4
+    },
+    {
+      "name": "ME_Estate8_Roof",
+      "triangles": 264,
+      "size_studs_roblox": [
+        84.0,
+        20.85,
+        34.6
+      ],
+      "min_z": 9.95
+    },
+    {
+      "name": "ME_Estate8_Roof_Tiles",
+      "triangles": 1776,
+      "size_studs_roblox": [
+        83.6,
+        16.35,
+        34.2
+      ],
+      "min_z": 10.4
+    },
+    {
+      "name": "ME_Estate8_Ground",
+      "triangles": 3000,
+      "size_studs_roblox": [
+        56.0,
+        12.0,
+        23.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Estate9_Exterior",
+      "triangles": 5608,
+      "size_studs_roblox": [
+        83.15,
+        17.0,
+        67.42
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate9_Exterior_Paint",
+      "triangles": 1168,
+      "size_studs_roblox": [
+        79.6,
+        16.4,
+        33.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate9_Exterior_Glass",
+      "triangles": 108,
+      "size_studs_roblox": [
+        51.12,
+        6.6,
+        25.12
+      ],
+      "min_z": 2.8
+    },
+    {
+      "name": "ME_Estate9_Roof",
+      "triangles": 4088,
+      "size_studs_roblox": [
+        70.2,
+        32.984,
+        32.55
+      ],
+      "min_z": 12.8
+    },
+    {
+      "name": "ME_Estate9_Roof_Paint",
+      "triangles": 540,
+      "size_studs_roblox": [
+        47.85,
+        8.8,
+        22.2
+      ],
+      "min_z": 13.0
+    },
+    {
+      "name": "ME_Estate9_Roof_Tiles",
+      "triangles": 1198,
+      "size_studs_roblox": [
+        80.4,
+        32.52,
+        31.644
+      ],
+      "min_z": 10.0
+    },
+    {
+      "name": "ME_Estate9_Ground",
+      "triangles": 5770,
+      "size_studs_roblox": [
+        52.0,
+        12.0,
+        26.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Estate10_Exterior",
+      "triangles": 9144,
+      "size_studs_roblox": [
+        85.35,
+        35.05,
+        64.78
+      ],
+      "min_z": -0.05
+    },
+    {
+      "name": "ME_Estate10_Exterior_Paint",
+      "triangles": 3112,
+      "size_studs_roblox": [
+        75.6,
+        39.0,
+        30.3
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Estate10_Exterior_Glass",
+      "triangles": 120,
+      "size_studs_roblox": [
+        43.16,
+        18.0,
+        25.12
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Estate10_Roof",
+      "triangles": 2848,
+      "size_studs_roblox": [
+        75.2,
+        33.8,
+        26.74
+      ],
+      "min_z": 11.7
+    },
+    {
+      "name": "ME_Estate10_Roof_Paint",
+      "triangles": 152,
+      "size_studs_roblox": [
+        34.5,
+        8.0,
+        13.0
+      ],
+      "min_z": 24.4
+    },
+    {
+      "name": "ME_Estate10_Roof_Tiles",
+      "triangles": 160,
+      "size_studs_roblox": [
+        16.3,
+        7.45,
+        18.2
+      ],
+      "min_z": 37.95
+    },
+    {
+      "name": "ME_Estate10_Ground",
+      "triangles": 4348,
+      "size_studs_roblox": [
+        46.0,
+        12.6,
+        26.0
+      ],
+      "min_z": -0.2
+    },
+    {
+      "name": "ME_Estate10_Upper",
+      "triangles": 3004,
+      "size_studs_roblox": [
+        46.0,
+        12.44,
+        26.0
+      ],
+      "min_z": 11.36
+    }
+  ]
+}

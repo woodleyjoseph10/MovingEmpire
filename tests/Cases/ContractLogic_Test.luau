@@ -131,4 +131,27 @@ return function(t: RunUnitTest.TestContext)
 			expect.truthy(Contracts.get(list[index].id) == list[index])
 		end
 	end)
+
+	t.test("the truck's back is the next step while loading with full hands, and unloading with empty ones", function()
+		expect.truthy(ContractLogic.tailgateNext("Accepted", true, 0))
+		expect.truthy(ContractLogic.tailgateNext("Loading", true, 3))
+		expect.falsy(ContractLogic.tailgateNext("Loading", false, 3))
+		expect.falsy(ContractLogic.tailgateNext("InTransit", false, 5))
+		expect.truthy(ContractLogic.tailgateNext("Unloading", false, 2))
+		expect.falsy(ContractLogic.tailgateNext("Unloading", true, 2))
+		expect.falsy(ContractLogic.tailgateNext("Unloading", false, 0))
+		expect.falsy(ContractLogic.tailgateNext("Completed", false, 0))
+	end)
+
+	t.test("the shares of a job's pay add up to the pay", function()
+		for _, case in { { 1299, 7 }, { 80, 9 }, { 5, 8 }, { 0, 3 } } do
+			local sum = 0
+			for index = 1, case[2] do
+				local share = ContractLogic.itemShare(case[1], case[2], index)
+				expect.truthy(share >= 0 and share <= math.ceil(case[1] / case[2]))
+				sum += share
+			end
+			expect.equal(sum, case[1])
+		end
+	end)
 end

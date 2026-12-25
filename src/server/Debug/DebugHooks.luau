@@ -148,6 +148,7 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 			data.employees = fresh.employees
 			data.districts = fresh.districts
 			data.objectives = fresh.objectives
+			data.recentPlaces = fresh.recentPlaces
 			data.tutorial = fresh.tutorial
 		end)
 		local alsoChanged: { PlayerDataSystem.WritableSection } = { "stats", "fleet", "employees", "objectives" }

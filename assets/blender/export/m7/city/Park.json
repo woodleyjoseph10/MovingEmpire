@@ -1,0 +1,206 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_Gazebo",
+      "triangles": 2068,
+      "size_studs_roblox": [
+        24.021,
+        22.3,
+        24.021
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_PlayTower",
+      "triangles": 2044,
+      "size_studs_roblox": [
+        31.0,
+        17.188,
+        12.174
+      ],
+      "min_z": -0.152
+    },
+    {
+      "name": "ME_Swings",
+      "triangles": 464,
+      "size_studs_roblox": [
+        17.644,
+        10.911,
+        7.484
+      ],
+      "min_z": -0.112
+    },
+    {
+      "name": "ME_Seesaw",
+      "triangles": 252,
+      "size_studs_roblox": [
+        13.498,
+        5.594,
+        2.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Roundabout",
+      "triangles": 520,
+      "size_studs_roblox": [
+        9.2,
+        4.55,
+        9.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SpringDuck",
+      "triangles": 940,
+      "size_studs_roblox": [
+        2.45,
+        5.45,
+        4.925
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Sandbox",
+      "triangles": 608,
+      "size_studs_roblox": [
+        11.2,
+        3.25,
+        11.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_PicnicTable",
+      "triangles": 600,
+      "size_studs_roblox": [
+        7.6,
+        4.09,
+        7.4
+      ],
+      "min_z": -0.09
+    },
+    {
+      "name": "ME_FlowerBed",
+      "triangles": 1316,
+      "size_studs_roblox": [
+        10.0,
+        3.036,
+        10.083
+      ],
+      "min_z": -0.632
+    },
+    {
+      "name": "ME_ParkArch",
+      "triangles": 1172,
+      "size_studs_roblox": [
+        20.2,
+        17.298,
+        3.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Pond",
+      "triangles": 3578,
+      "size_studs_roblox": [
+        57.44,
+        6.709,
+        37.014
+      ],
+      "min_z": -0.893
+    },
+    {
+      "name": "ME_GasStation",
+      "triangles": 3416,
+      "size_studs_roblox": [
+        60.0,
+        26.3,
+        44.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_GasStation_Paint",
+      "triangles": 152,
+      "size_studs_roblox": [
+        40.5,
+        13.0,
+        15.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_WaterTower",
+      "triangles": 1004,
+      "size_studs_roblox": [
+        30.8,
+        76.673,
+        30.8
+      ],
+      "min_z": -4.073
+    },
+    {
+      "name": "ME_HillA",
+      "triangles": 2288,
+      "size_studs_roblox": [
+        297.785,
+        50.239,
+        63.895
+      ],
+      "min_z": 0.761
+    },
+    {
+      "name": "ME_HillA_Paint",
+      "triangles": 432,
+      "size_studs_roblox": [
+        344.801,
+        40.953,
+        130.0
+      ],
+      "min_z": -1.0
+    },
+    {
+      "name": "ME_HillB",
+      "triangles": 2416,
+      "size_studs_roblox": [
+        322.484,
+        69.299,
+        63.034
+      ],
+      "min_z": -1.874
+    },
+    {
+      "name": "ME_HillB_Paint",
+      "triangles": 432,
+      "size_studs_roblox": [
+        365.389,
+        59.141,
+        130.0
+      ],
+      "min_z": -1.0
+    },
+    {
+      "name": "ME_HillC",
+      "triangles": 2496,
+      "size_studs_roblox": [
+        280.498,
+        42.794,
+        63.603
+      ],
+      "min_z": 2.397
+    },
+    {
+      "name": "ME_HillC_Paint",
+      "triangles": 432,
+      "size_studs_roblox": [
+        325.634,
+        36.913,
+        130.0
+      ],
+      "min_z": -1.0
+    }
+  ]
+}

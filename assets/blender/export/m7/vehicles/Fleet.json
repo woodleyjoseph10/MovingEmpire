@@ -1,0 +1,48 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_CargoVan",
+      "triangles": 5856,
+      "size_studs_roblox": [
+        6.84,
+        7.62,
+        15.03
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MediumTruck",
+      "triangles": 8812,
+      "size_studs_roblox": [
+        8.5,
+        10.9,
+        22.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_LargeTruck",
+      "triangles": 10284,
+      "size_studs_roblox": [
+        9.0,
+        12.5,
+        30.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_StarterTruck",
+      "triangles": 8556,
+      "size_studs_roblox": [
+        8.58,
+        9.5,
+        18.0
+      ],
+      "min_z": 0.0
+    }
+  ],
+  "origin": "each model's origin is the bottom centre of its own footprint; models are laid out in a row along X",
+  "asymmetric_feature": "trucks: driver seat, steering wheel and half-lowered driver window on Roblox -X, fuel tank -X; van: sliding side door and rail on Roblox +X only; all: cab at Roblox -Z (front)"
+}

@@ -1,0 +1,1206 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_CityTower_Lit",
+      "triangles": 197,
+      "size_studs_roblox": [
+        34.19,
+        113.633,
+        34.95
+      ],
+      "min_z": 2.4
+    },
+    {
+      "name": "ME_ColdStorage_Lit",
+      "triangles": 16,
+      "size_studs_roblox": [
+        17.47,
+        1.03,
+        0.19
+      ],
+      "min_z": 6.301
+    },
+    {
+      "name": "ME_DepotGarage_Lit",
+      "triangles": 32,
+      "size_studs_roblox": [
+        51.27,
+        0.95,
+        0.19
+      ],
+      "min_z": 5.773
+    },
+    {
+      "name": "ME_FleetGarage_Lit",
+      "triangles": 30,
+      "size_studs_roblox": [
+        80.19,
+        16.348,
+        37.612
+      ],
+      "min_z": 10.789
+    },
+    {
+      "name": "ME_FreightYard_Lit",
+      "triangles": 14,
+      "size_studs_roblox": [
+        11.6,
+        12.2,
+        14.69
+      ],
+      "min_z": 5.2
+    },
+    {
+      "name": "ME_GlassWorks_Lit",
+      "triangles": 284,
+      "size_studs_roblox": [
+        48.77,
+        11.27,
+        34.54
+      ],
+      "min_z": 1.565
+    },
+    {
+      "name": "ME_HarborOffices_Lit",
+      "triangles": 65,
+      "size_studs_roblox": [
+        38.19,
+        50.091,
+        32.635
+      ],
+      "min_z": -0.046
+    },
+    {
+      "name": "ME_HQ_Lit",
+      "triangles": 72,
+      "size_studs_roblox": [
+        58.19,
+        30.4,
+        33.95
+      ],
+      "min_z": 2.0
+    },
+    {
+      "name": "ME_LogisticsCenter_Lit",
+      "triangles": 66,
+      "size_studs_roblox": [
+        59.655,
+        26.09,
+        21.68
+      ],
+      "min_z": -0.045
+    },
+    {
+      "name": "ME_LumberYard_Lit",
+      "triangles": 8,
+      "size_studs_roblox": [
+        11.07,
+        2.27,
+        0.37
+      ],
+      "min_z": 8.965
+    },
+    {
+      "name": "ME_Market_Lit",
+      "triangles": 16,
+      "size_studs_roblox": [
+        37.6,
+        3.2,
+        0.0
+      ],
+      "min_z": 9.6
+    },
+    {
+      "name": "ME_Museum_Lit",
+      "triangles": 106,
+      "size_studs_roblox": [
+        44.19,
+        23.07,
+        34.95
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_NorthWarehouse_Lit",
+      "triangles": 32,
+      "size_studs_roblox": [
+        50.97,
+        12.47,
+        0.84
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_PlazaTower_Lit",
+      "triangles": 62,
+      "size_studs_roblox": [
+        38.69,
+        73.435,
+        30.95
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_PowerPlant_Lit",
+      "triangles": 26,
+      "size_studs_roblox": [
+        46.19,
+        4.6,
+        34.895
+      ],
+      "min_z": 6.0
+    },
+    {
+      "name": "ME_RailDepot_Lit",
+      "triangles": 37,
+      "size_studs_roblox": [
+        41.735,
+        22.575,
+        1.324
+      ],
+      "min_z": 5.265
+    },
+    {
+      "name": "ME_RoundTower_Lit",
+      "triangles": 167,
+      "size_studs_roblox": [
+        31.628,
+        58.591,
+        31.568
+      ],
+      "min_z": 2.454
+    },
+    {
+      "name": "ME_SodaFactory_Lit",
+      "triangles": 24,
+      "size_studs_roblox": [
+        42.645,
+        10.435,
+        34.95
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_TechHub_Lit",
+      "triangles": 247,
+      "size_studs_roblox": [
+        41.19,
+        49.47,
+        29.59
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_ToolWorks_Lit",
+      "triangles": 104,
+      "size_studs_roblox": [
+        52.19,
+        24.67,
+        36.95
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_Arcade_Lit",
+      "triangles": 936,
+      "size_studs_roblox": [
+        32.19,
+        24.935,
+        36.428
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_BikeShop_Lit",
+      "triangles": 22,
+      "size_studs_roblox": [
+        31.19,
+        17.7,
+        28.93
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Clinic_Lit",
+      "triangles": 72,
+      "size_studs_roblox": [
+        34.19,
+        47.7,
+        30.19
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_HarborStore_Lit",
+      "triangles": 46,
+      "size_studs_roblox": [
+        36.19,
+        25.171,
+        30.93
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_LawOffices_Lit",
+      "triangles": 204,
+      "size_studs_roblox": [
+        37.19,
+        48.943,
+        32.93
+      ],
+      "min_z": 2.4
+    },
+    {
+      "name": "ME_Library_Lit",
+      "triangles": 174,
+      "size_studs_roblox": [
+        40.19,
+        40.135,
+        32.93
+      ],
+      "min_z": 2.4
+    },
+    {
+      "name": "ME_NewsStudio_Lit",
+      "triangles": 56,
+      "size_studs_roblox": [
+        41.19,
+        49.343,
+        32.19
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_PetShop_Lit",
+      "triangles": 100,
+      "size_studs_roblox": [
+        25.19,
+        33.671,
+        26.93
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Pharmacy_Lit",
+      "triangles": 102,
+      "size_studs_roblox": [
+        26.19,
+        17.535,
+        28.539
+      ],
+      "min_z": 2.165
+    },
+    {
+      "name": "ME_Supermarket_Lit",
+      "triangles": 22,
+      "size_studs_roblox": [
+        48.19,
+        16.935,
+        28.695
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Tailor_Lit",
+      "triangles": 60,
+      "size_studs_roblox": [
+        21.19,
+        44.024,
+        26.529
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_TeaHouse_Lit",
+      "triangles": 36,
+      "size_studs_roblox": [
+        26.19,
+        27.65,
+        28.19
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_BalconyFlats_Lit",
+      "triangles": 78,
+      "size_studs_roblox": [
+        44.89,
+        72.5,
+        39.89
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_BlueGable_Lit",
+      "triangles": 206,
+      "size_studs_roblox": [
+        44.89,
+        59.97,
+        39.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_BroadwayStore_Lit",
+      "triangles": 282,
+      "size_studs_roblox": [
+        46.9,
+        74.37,
+        44.9
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_ClayStack_Lit",
+      "triangles": 96,
+      "size_studs_roblox": [
+        42.89,
+        69.906,
+        36.89
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_GoldenArcade_Lit",
+      "triangles": 160,
+      "size_studs_roblox": [
+        50.69,
+        53.912,
+        36.69
+      ],
+      "min_z": 2.4
+    },
+    {
+      "name": "ME_MetroOffices_Lit",
+      "triangles": 286,
+      "size_studs_roblox": [
+        66.69,
+        95.835,
+        34.97
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_MintHouse_Lit",
+      "triangles": 56,
+      "size_studs_roblox": [
+        34.63,
+        46.877,
+        35.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_RadioHouse_Lit",
+      "triangles": 432,
+      "size_studs_roblox": [
+        50.63,
+        69.891,
+        37.17
+      ],
+      "min_z": 1.954
+    },
+    {
+      "name": "ME_RubyHouse_Lit",
+      "triangles": 81,
+      "size_studs_roblox": [
+        50.63,
+        59.459,
+        37.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_StoopLofts_Lit",
+      "triangles": 152,
+      "size_studs_roblox": [
+        42.63,
+        67.999,
+        37.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_SunstoneTower_Lit",
+      "triangles": 118,
+      "size_studs_roblox": [
+        44.66,
+        112.935,
+        44.94
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_VioletHouse_Lit",
+      "triangles": 114,
+      "size_studs_roblox": [
+        44.89,
+        88.378,
+        43.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_Academy_Lit",
+      "triangles": 100,
+      "size_studs_roblox": [
+        48.63,
+        63.67,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_ArtStudios_Lit",
+      "triangles": 104,
+      "size_studs_roblox": [
+        42.63,
+        43.0,
+        45.25
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_BayFlats_Lit",
+      "triangles": 182,
+      "size_studs_roblox": [
+        51.1,
+        59.535,
+        47.1
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_Bookbinders_Lit",
+      "triangles": 134,
+      "size_studs_roblox": [
+        40.63,
+        54.078,
+        45.25
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_CopperSpire_Lit",
+      "triangles": 452,
+      "size_studs_roblox": [
+        50.89,
+        100.87,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_CornerGlass_Lit",
+      "triangles": 644,
+      "size_studs_roblox": [
+        49.872,
+        106.635,
+        44.82
+      ],
+      "min_z": 0.365
+    },
+    {
+      "name": "ME_DailyPaper_Lit",
+      "triangles": 228,
+      "size_studs_roblox": [
+        60.63,
+        54.2,
+        44.89
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_DrumHouse_Lit",
+      "triangles": 387,
+      "size_studs_roblox": [
+        27.41,
+        48.07,
+        28.74
+      ],
+      "min_z": 1.365
+    },
+    {
+      "name": "ME_EmpireOffices_Lit",
+      "triangles": 218,
+      "size_studs_roblox": [
+        46.89,
+        100.635,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_FernCourt_Lit",
+      "triangles": 84,
+      "size_studs_roblox": [
+        42.89,
+        60.735,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_FinTower_Lit",
+      "triangles": 314,
+      "size_studs_roblox": [
+        38.17,
+        143.435,
+        40.94
+      ],
+      "min_z": -0.035
+    },
+    {
+      "name": "ME_IvyHouse_Lit",
+      "triangles": 88,
+      "size_studs_roblox": [
+        42.89,
+        64.861,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_LanternHouse_Lit",
+      "triangles": 91,
+      "size_studs_roblox": [
+        42.63,
+        59.335,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_MarketHall_Lit",
+      "triangles": 63,
+      "size_studs_roblox": [
+        46.427,
+        33.731,
+        39.035
+      ],
+      "min_z": 0.6
+    },
+    {
+      "name": "ME_Meridian_Lit",
+      "triangles": 180,
+      "size_studs_roblox": [
+        50.67,
+        109.835,
+        44.95
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_PalaceHall_Lit",
+      "triangles": 74,
+      "size_studs_roblox": [
+        48.63,
+        30.555,
+        45.15
+      ],
+      "min_z": 3.965
+    },
+    {
+      "name": "ME_ParkHouse_Lit",
+      "triangles": 266,
+      "size_studs_roblox": [
+        72.52,
+        57.6,
+        8.485
+      ],
+      "min_z": 1.4
+    },
+    {
+      "name": "ME_PetitHotel_Lit",
+      "triangles": 76,
+      "size_studs_roblox": [
+        42.89,
+        49.435,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_PostOffice_Lit",
+      "triangles": 112,
+      "size_studs_roblox": [
+        48.69,
+        38.05,
+        44.69
+      ],
+      "min_z": 4.55
+    },
+    {
+      "name": "ME_PrintWorks_Lit",
+      "triangles": 126,
+      "size_studs_roblox": [
+        42.63,
+        52.58,
+        44.69
+      ],
+      "min_z": 2.0
+    },
+    {
+      "name": "ME_RiversideClub_Lit",
+      "triangles": 64,
+      "size_studs_roblox": [
+        42.19,
+        40.4,
+        28.19
+      ],
+      "min_z": 4.0
+    },
+    {
+      "name": "ME_SkylineHotel_Lit",
+      "triangles": 292,
+      "size_studs_roblox": [
+        49.3,
+        107.435,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_SlateTower_Lit",
+      "triangles": 260,
+      "size_studs_roblox": [
+        46.67,
+        120.435,
+        44.95
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_TurnHouse_Lit",
+      "triangles": 88,
+      "size_studs_roblox": [
+        29.774,
+        57.0,
+        29.774
+      ],
+      "min_z": 1.8
+    },
+    {
+      "name": "ME_TwinGables_Lit",
+      "triangles": 100,
+      "size_studs_roblox": [
+        48.63,
+        56.335,
+        45.17
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_WaveTower_Lit",
+      "triangles": 222,
+      "size_studs_roblox": [
+        48.475,
+        97.435,
+        40.94
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_WeaveHouse_Lit",
+      "triangles": 168,
+      "size_studs_roblox": [
+        46.66,
+        66.635,
+        43.43
+      ],
+      "min_z": 2.565
+    },
+    {
+      "name": "ME_GasStation_Lit",
+      "triangles": 36,
+      "size_studs_roblox": [
+        34.19,
+        7.0,
+        16.71
+      ],
+      "min_z": 2.4
+    },
+    {
+      "name": "ME_Apartments_Lit",
+      "triangles": 156,
+      "size_studs_roblox": [
+        32.19,
+        47.935,
+        30.539
+      ],
+      "min_z": 2.165
+    },
+    {
+      "name": "ME_Bakery_Lit",
+      "triangles": 60,
+      "size_studs_roblox": [
+        34.495,
+        34.478,
+        30.93
+      ],
+      "min_z": 2.765
+    },
+    {
+      "name": "ME_Bank_Lit",
+      "triangles": 40,
+      "size_studs_roblox": [
+        34.19,
+        26.343,
+        32.93
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Barber_Lit",
+      "triangles": 148,
+      "size_studs_roblox": [
+        20.19,
+        32.18,
+        26.93
+      ],
+      "min_z": 2.163
+    },
+    {
+      "name": "ME_Bookshop_Lit",
+      "triangles": 54,
+      "size_studs_roblox": [
+        28.19,
+        28.65,
+        29.83
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Cinema_Lit",
+      "triangles": 924,
+      "size_studs_roblox": [
+        38.19,
+        36.743,
+        40.428
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Deli_Lit",
+      "triangles": 22,
+      "size_studs_roblox": [
+        24.19,
+        17.1,
+        26.19
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Diner_Lit",
+      "triangles": 12,
+      "size_studs_roblox": [
+        32.19,
+        7.4,
+        22.775
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_FireStation_Lit",
+      "triangles": 50,
+      "size_studs_roblox": [
+        34.19,
+        26.343,
+        32.81
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Florist_Lit",
+      "triangles": 48,
+      "size_studs_roblox": [
+        22.19,
+        34.024,
+        26.93
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Gym_Lit",
+      "triangles": 24,
+      "size_studs_roblox": [
+        30.19,
+        20.0,
+        30.93
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Hardware_Lit",
+      "triangles": 32,
+      "size_studs_roblox": [
+        34.19,
+        18.4,
+        30.93
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Hotel_Lit",
+      "triangles": 236,
+      "size_studs_roblox": [
+        34.38,
+        66.37,
+        32.38
+      ],
+      "min_z": 2.165
+    },
+    {
+      "name": "ME_IceCream_Lit",
+      "triangles": 28,
+      "size_studs_roblox": [
+        20.19,
+        16.9,
+        24.93
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Laundry_Lit",
+      "triangles": 46,
+      "size_studs_roblox": [
+        24.19,
+        31.343,
+        26.19
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Loft_Lit",
+      "triangles": 110,
+      "size_studs_roblox": [
+        36.19,
+        50.935,
+        32.93
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_MusicStore_Lit",
+      "triangles": 102,
+      "size_studs_roblox": [
+        24.19,
+        35.459,
+        28.93
+      ],
+      "min_z": 2.165
+    },
+    {
+      "name": "ME_Pizzeria_Lit",
+      "triangles": 46,
+      "size_studs_roblox": [
+        27.19,
+        32.843,
+        28.93
+      ],
+      "min_z": 3.0
+    },
+    {
+      "name": "ME_Townhouse_Lit",
+      "triangles": 56,
+      "size_studs_roblox": [
+        23.19,
+        38.15,
+        29.83
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_ToyShop_Lit",
+      "triangles": 72,
+      "size_studs_roblox": [
+        30.19,
+        36.335,
+        30.19
+      ],
+      "min_z": 2.6
+    },
+    {
+      "name": "ME_Walkup_Lit",
+      "triangles": 80,
+      "size_studs_roblox": [
+        26.19,
+        38.435,
+        30.93
+      ],
+      "min_z": 2.365
+    },
+    {
+      "name": "ME_House_Lit",
+      "triangles": 96,
+      "size_studs_roblox": [
+        20.82,
+        24.32,
+        4.24
+      ],
+      "min_z": 6.415
+    },
+    {
+      "name": "ME_Cottage_Lit",
+      "triangles": 44,
+      "size_studs_roblox": [
+        0.87,
+        1.37,
+        0.87
+      ],
+      "min_z": 6.515
+    },
+    {
+      "name": "ME_Cedar2_Lit",
+      "triangles": 4,
+      "size_studs_roblox": [
+        2.87,
+        2.87,
+        0.17
+      ],
+      "min_z": 14.765
+    },
+    {
+      "name": "ME_Cedar3_Lit",
+      "triangles": 44,
+      "size_studs_roblox": [
+        0.77,
+        1.17,
+        0.77
+      ],
+      "min_z": 6.815
+    },
+    {
+      "name": "ME_Cedar4_Lit",
+      "triangles": 10,
+      "size_studs_roblox": [
+        38.496,
+        10.581,
+        0.551
+      ],
+      "min_z": 5.763
+    },
+    {
+      "name": "ME_Elm2_Lit",
+      "triangles": 158,
+      "size_studs_roblox": [
+        32.693,
+        25.172,
+        11.823
+      ],
+      "min_z": 3.765
+    },
+    {
+      "name": "ME_Elm3_Lit",
+      "triangles": 96,
+      "size_studs_roblox": [
+        16.12,
+        22.82,
+        2.52
+      ],
+      "min_z": 7.015
+    },
+    {
+      "name": "ME_Elm4_Lit",
+      "triangles": 48,
+      "size_studs_roblox": [
+        35.92,
+        2.02,
+        6.37
+      ],
+      "min_z": 6.015
+    },
+    {
+      "name": "ME_Park2_Lit",
+      "triangles": 28,
+      "size_studs_roblox": [
+        50.67,
+        11.013,
+        28.67
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Park3_Lit",
+      "triangles": 640,
+      "size_studs_roblox": [
+        42.67,
+        30.999,
+        35.822
+      ],
+      "min_z": 2.514
+    },
+    {
+      "name": "ME_Park4_Lit",
+      "triangles": 114,
+      "size_studs_roblox": [
+        38.67,
+        38.613,
+        33.82
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Estate2_Lit",
+      "triangles": 392,
+      "size_studs_roblox": [
+        40.119,
+        19.07,
+        35.27
+      ],
+      "min_z": 3.365
+    },
+    {
+      "name": "ME_Lake1_Lit",
+      "triangles": 14,
+      "size_studs_roblox": [
+        4.874,
+        7.082,
+        0.32
+      ],
+      "min_z": 13.965
+    },
+    {
+      "name": "ME_Lake2_Lit",
+      "triangles": 204,
+      "size_studs_roblox": [
+        41.564,
+        29.371,
+        12.37
+      ],
+      "min_z": 3.365
+    },
+    {
+      "name": "ME_Lake4_Lit",
+      "triangles": 80,
+      "size_studs_roblox": [
+        26.27,
+        31.813,
+        27.57
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lake5_Lit",
+      "triangles": 128,
+      "size_studs_roblox": [
+        39.369,
+        4.486,
+        30.677
+      ],
+      "min_z": 12.166
+    },
+    {
+      "name": "ME_Lake6_Lit",
+      "triangles": 14,
+      "size_studs_roblox": [
+        38.035,
+        6.948,
+        25.437
+      ],
+      "min_z": 11.765
+    },
+    {
+      "name": "ME_Lake7_Lit",
+      "triangles": 32,
+      "size_studs_roblox": [
+        32.47,
+        18.013,
+        21.17
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Lake8_Lit",
+      "triangles": 144,
+      "size_studs_roblox": [
+        48.67,
+        46.509,
+        32.948
+      ],
+      "min_z": 5.826
+    },
+    {
+      "name": "ME_Estate3_Lit",
+      "triangles": 92,
+      "size_studs_roblox": [
+        55.647,
+        26.87,
+        7.99
+      ],
+      "min_z": 3.965
+    },
+    {
+      "name": "ME_Estate4_Lit",
+      "triangles": 156,
+      "size_studs_roblox": [
+        35.97,
+        20.32,
+        32.07
+      ],
+      "min_z": 3.115
+    },
+    {
+      "name": "ME_Estate5_Lit",
+      "triangles": 232,
+      "size_studs_roblox": [
+        57.63,
+        33.67,
+        40.31
+      ],
+      "min_z": 5.965
+    },
+    {
+      "name": "ME_Estate6_Lit",
+      "triangles": 86,
+      "size_studs_roblox": [
+        56.076,
+        6.132,
+        25.54
+      ],
+      "min_z": 11.83
+    },
+    {
+      "name": "ME_Estate10_Lit",
+      "triangles": 176,
+      "size_studs_roblox": [
+        71.593,
+        29.099,
+        22.64
+      ],
+      "min_z": 2.965
+    },
+    {
+      "name": "ME_Estate7_Lit",
+      "triangles": 24,
+      "size_studs_roblox": [
+        10.79,
+        31.013,
+        18.013
+      ],
+      "min_z": 4.822
+    },
+    {
+      "name": "ME_Estate8_Lit",
+      "triangles": 36,
+      "size_studs_roblox": [
+        24.67,
+        4.07,
+        15.67
+      ],
+      "min_z": 16.365
+    },
+    {
+      "name": "ME_Estate9_Lit",
+      "triangles": 348,
+      "size_studs_roblox": [
+        21.368,
+        10.971,
+        27.574
+      ],
+      "min_z": 8.664
+    }
+  ]
+}

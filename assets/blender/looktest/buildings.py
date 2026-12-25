@@ -31,6 +31,7 @@ class Facade:
 
     def __init__(self, b, w, d):
         self.b, self.w, self.d = b, w, d
+        self.x = self.y = 0.0
 
     def box(self, side, u0, u1, d0, d1, z0, z1, c, bevel=None, seg=1):
         hw, hd = self.w / 2, self.d / 2
@@ -42,26 +43,70 @@ class Facade:
         }
         bx(self.b, *spans[side], z0, z1, c, bevel, seg)
 
+    def panel(self, side, u0, u1, d0, d1, z0, z1, c):
+        """A box without its back face, which nobody can see."""
+        hw, hd = self.w / 2, self.d / 2
+        x0, x1, y0, y1 = {"F": (u0, u1, hd + d0, hd + d1), "B": (u0, u1, -hd - d1, -hd - d0), "R": (hw + d0, hw + d1, u0, u1), "L": (-hw - d1, -hw - d0, u0, u1)}[side]
+        x0, x1, y0, y1 = x0 + self.x, x1 + self.x, y0 + self.y, y1 + self.y
+        v = [self.b.bm.verts.new(p) for p in ((x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))]
+        faces = {"down": (0, 3, 2, 1), "up": (4, 5, 6, 7), "B": (0, 1, 5, 4), "F": (2, 3, 7, 6), "R": (1, 2, 6, 5), "L": (3, 0, 4, 7)}
+        hidden = {"F": "B", "B": "F", "R": "L", "L": "R"}[side]
+        self.b._paint([self.b.bm.faces.new([v[i] for i in ring]) for name, ring in faces.items() if name != hidden], c)
+
+    def pane(self, side, u0, u1, d, z0, z1, c):
+        hw, hd = self.w / 2 + d, self.d / 2 + d
+        p = {"F": ((u1, hd), (u0, hd)), "B": ((u0, -hd), (u1, -hd)), "R": ((hw, u0), (hw, u1)), "L": ((-hw, u1), (-hw, u0))}[side]
+        ring = [(p[0], z0), (p[1], z0), (p[1], z1), (p[0], z1)]
+        self.b._paint([self.b.bm.faces.new([self.b.bm.verts.new((x + self.x, y + self.y, z)) for (x, y), z in ring])], c)
+
+    def behind(self, side, u0, u1, z0, z1):
+        """Glass deep in its frame, with a blind or curtains behind it: no two windows in a row are the same."""
+        k = int(abs(u0 * 7.3 + z0 * 3.1 + self.w * 1.7 + "FBRL".index(side) * 5)) % 9
+        w, h = u1 - u0, z1 - z0
+        self.pane(side, u0, u1, 0.06, z0, z1, "glass_dark" if k in (2, 7) else "glass")
+        if k in (1, 4, 6):
+            self.pane(side, u0, u1, 0.09, z0 + h * {1: 0.72, 4: 0.5, 6: 0.84}[k], z1, "offwhite")
+        elif k in (3, 8):
+            for a, b in ((u0, u0 + w * 0.2), (u1 - w * 0.2, u1)):
+                self.pane(side, a, b, 0.09, z0, z1, "fabric_beige" if k == 3 else "gray_light")
+
     def window(self, side, u, z, w, h, arched=False, box_color=None):
-        soft = 0 if side == "B" else 0.14  # the back is never seen close up
-        self.box(side, u - w / 2 - 0.5, u + w / 2 + 0.5, -0.05, 0.22, z, z + h + 0.5, TRIM, 0)
-        self.box(side, u - w / 2, u + w / 2, 0.2, 0.34, z + 0.1, z + h, "glass", 0)
-        # Two reflection streaks, the same cue the cars use.
-        self.box(side, u - w * 0.3, u - w * 0.14, 0.33, 0.4, z + 0.2, z + h - 0.1, "white", 0)
-        self.box(side, u - 0.12, u + 0.12, 0.3, 0.48, z + 0.1, z + h, TRIM, 0)
-        self.box(side, u - w / 2, u + w / 2, 0.3, 0.48, z + h * 0.58, z + h * 0.58 + 0.24, TRIM, 0)
-        self.box(side, u - w / 2 - 0.8, u + w / 2 + 0.8, -0.05, 0.75, z - 0.45, z + 0.05, TRIM, soft)
+        lo, hi, front = u - w / 2, u + w / 2, side == "F"
+        self.behind(side, lo, hi, z, z + h)
+        for a, b in ((lo - 0.45, lo), (hi, hi + 0.45)):
+            self.panel(side, a, b, 0, 0.55, z, z + h, TRIM)
+        self.panel(side, lo - 0.45, hi + 0.45, 0, 0.55, z + h, z + h + 0.5, TRIM)
+        self.panel(side, lo, hi, 0, 0.3, z + h * 0.54, z + h * 0.54 + 0.22, TRIM)
+        if front:
+            self.panel(side, u - 0.11, u + 0.11, 0, 0.26, z, z + h, TRIM)
+            self.panel(side, lo - 0.6, hi + 0.6, 0, 0.6, z - 0.75, z - 0.45, TRIM)
+        self.panel(side, lo - 0.8, hi + 0.8, 0, 0.9, z - 0.45, z, TRIM)
         if arched:
-            self.box(side, u - w / 2 - 0.7, u + w / 2 + 0.7, -0.05, 0.55, z + h + 0.4, z + h + 1.0, TRIM, soft)
-            self.box(side, u - 0.45, u + 0.45, -0.05, 0.7, z + h + 0.3, z + h + 1.5, TRIM, soft)
+            self.panel(side, lo - 0.6, hi + 0.6, 0, 0.65, z + h + 0.5, z + h + 0.85, TRIM)
+            self.panel(side, lo - 1.0, hi + 1.0, 0, 1.0, z + h + 0.85, z + h + 1.2, TRIM)
+            if front:
+                self.panel(side, u - 0.45, u + 0.45, 0, 0.85, z + h, z + h + 1.0, TRIM)
         if box_color:
-            self.box(side, u - w / 2, u + w / 2, 0.3, 1.3, z - 0.1, z + 0.8, "wood", 0.14)
-            for k in range(4):
-                p = u - w / 2 + (k + 0.5) * w / 4
-                self.box(side, p - 0.5, p + 0.5, 0.35, 1.25, z + 0.6, z + 1.4, "green" if k % 2 else "leaf_light", 0.25)
-                self.box(side, p - 0.2, p + 0.2, 0.9, 1.35, z + 1.2, z + 1.6, box_color, 0)
+            self.panel(side, lo, hi, 0.55, 1.6, z - 0.2, z + 0.7, "wood_dark")
+            for k in range(6):
+                p = lo + (k + 0.5) * w / 6
+                self.b.sphere((p, self.d / 2 + 1.15, z + 0.95), 0.5, ("green", "leaf_dark", "leaf_light")[k % 3], segments=6, rings=4)
+                self.b.sphere((p + 0.15, self.d / 2 + 1.45, z + 1.2), 0.2, box_color if k % 2 else "white", segments=5, rings=3)
+
+    def ring(self, u, z, r0, r1, d, c, a0=0, a1=360, seg=20):
+        """A round frame on the front."""
+        n = max(4, round(seg * (a1 - a0) / 360))
+        y = self.d / 2 + self.y
+        at = lambda r, k, o: (u + self.x + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), y + o, z + r * math.sin(math.radians(a0 + (a1 - a0) * k / n)))  # noqa: E731
+        faces = []
+        for k in range(n):
+            for pts in ((at(r1, k, d), at(r0, k, d), at(r0, k + 1, d), at(r1, k + 1, d)), (at(r0, k, d), at(r0, k, 0), at(r0, k + 1, 0), at(r0, k + 1, d)), (at(r1, k, 0), at(r1, k, d), at(r1, k + 1, d), at(r1, k + 1, 0))):
+                faces.append(self.b.bm.faces.new([self.b.bm.verts.new(p) for p in pts]))
+        self.b._paint(faces, c)
 
     def band(self, z0, z1, out, c, bevel=0.15):
+        if c == TRIM and z1 - z0 > 0.8:  # a second, smaller step under a thick one
+            self.band(z0 - 0.4, z0, out * 0.55, c, 0)
         hw, hd = self.w / 2 + out, self.d / 2 + out
         for y in (hd, -hd):
             s = 1 if y > 0 else -1
@@ -94,8 +139,60 @@ def awning(f, side, u0, u1, z, depth, color):
 
 
 def ac_unit(b, x, y, z, s=1.0):
-    bx(b, x - 1.6 * s, x + 1.6 * s, y - 1.2 * s, y + 1.2 * s, z, z + 2.2 * s, "gray_light", 0.2, 2)
-    b.cylinder((x, y, z + 2.25 * s), 0.85 * s, 0.2, "gray_dark", segments=14)
+    """A rooftop unit: louvres, a fan under a guard, a duct into the roof."""
+    w, d, h = 2.1 * s, 1.35 * s, 2.3 * s
+    bx(b, x - w, x + w, y - d * 0.8, y + d * 0.8, z, z + 0.35, "gray_dark", 0)
+    bx(b, x - w, x + w, y - d, y + d, z + 0.3, z + h, "gray_light", 0.06)
+    for side in (-1, 1):
+        for k in range(4):
+            zz = z + 0.6 + k * (h - 1.0) / 4
+            bx(b, x - w * 0.85, x + w * 0.2, *sorted((y + side * d, y + side * (d + 0.08))), zz, zz + 0.16, "gray_dark", 0)
+    b.cylinder((x - w * 0.35, y, z + h + 0.12), d * 0.72, 0.26, "gray", segments=14)
+    b.cylinder((x - w * 0.35, y, z + h + 0.2), d * 0.6, 0.14, "charcoal", segments=14)
+    bx(b, x + w * 0.35, x + w * 0.85, y - d * 0.5, y + d * 0.5, z + h, z + h + 0.7 * s, "steel", 0)
+    bx(b, x + w * 0.35, x + w * 1.7, y - d * 0.5, y + d * 0.5, z + h + 0.2 * s, z + h + 0.9 * s, "steel", 0)
+    bx(b, x + w * 1.35, x + w * 1.7, y - d * 0.5, y + d * 0.5, z, z + h + 0.3 * s, "steel", 0)
+
+
+def services(b, w, d, z, seed):
+    """What stands on a real flat roof, in the back half: stair house, air handling, vents, a skylight, an aerial."""
+    rnd = random.Random(seed)
+    s = -1 if rnd.random() < 0.5 else 1
+    x, y = s * (w / 2 - 5.2), -d / 2 + 5.0
+    bx(b, x - 2.7, x + 2.7, y - 2.4, y + 2.4, z, z + 6.6, PAINT, 0)
+    bx(b, x - 3.0, x + 3.0, y - 2.7, y + 2.7, z + 6.6, z + 7.1, "gray_light", 0)
+    bx(b, x - 1.1, x + 1.1, y + 2.4, y + 2.55, z + 0.1, z + 5.6, "metal_green", 0)
+    ac_unit(b, -s * (w / 2 - 6), -d / 2 + 4.6, z, 1.15)
+    if w > 26:
+        ac_unit(b, -s * 1.0, -d / 2 + 4.2, z, 0.9)
+    for k in range(3):
+        px, py, h = s * (1.5 + k * 1.5), -0.6 - rnd.random() * 1.6, rnd.uniform(1.2, 2.3)
+        b.cylinder((px, py, z + h / 2), 0.2, h, "steel", segments=7)
+        b.cone((px, py, z + h + 0.15), 0.42, 0.12, 0.34, "steel", segments=7)
+    px = -s * (w / 2 - 6.5)
+    bx(b, px - 2.6, px + 2.6, 0.2, 3.8, z, z + 0.7, "gray", 0)
+    b.gable((px, 2.0, z + 1.25), (5.0, 3.4, 1.1), "glass")
+    b.cylinder((x, y, z + 10), 0.1, 6, "steel", segments=5)
+    for k in range(3):
+        bx(b, x - 1.1 + k * 0.25, x + 1.1 - k * 0.25, y - 0.05, y + 0.05, z + 10.4 + k * 0.9, z + 10.5 + k * 0.9, "steel", 0)
+
+
+def hang(f, draw, u, z, size=3.2):
+    """A shop's own emblem on an iron bracket, turned to the people on the sidewalk."""
+    b, before = f.b, set(f.b.bm.verts)
+    draw(b, 0, 0, 0)
+    new = [v for v in b.bm.verts if v not in before]
+    lo = [min(v.co[i] for v in new) for i in range(3)]
+    hi = [max(v.co[i] for v in new) for i in range(3)]
+    k = size / max(hi[0] - lo[0], hi[2] - lo[2])
+    y = f.d / 2 + 0.5 + size / 2
+    for v in new:
+        p = [(v.co[i] - (lo[i] + hi[i]) / 2) * k for i in range(3)]
+        v.co = (u - p[1] * 0.7, y + p[0], z + p[2])
+    top = z + (hi[2] - lo[2]) * k / 2 + 0.35
+    bx(b, u - 0.09, u + 0.09, f.d / 2, y + size / 2, top, top + 0.18, "charcoal", 0)
+    bx(b, u - 0.2, u + 0.2, f.d / 2, f.d / 2 + 0.15, top - 1.1, top + 0.5, "charcoal", 0)
+    bx(b, u - 0.04, u + 0.04, y - 0.05, y + 0.05, top - 0.6, top, "charcoal", 0)
 
 
 def water_tower(b, x, y, z):
@@ -109,7 +206,7 @@ def water_tower(b, x, y, z):
 
 
 def bakery():
-    """Three-storey corner bakery with a giant cupcake on the roof."""
+    """Three-storey corner bakery."""
     b = K.Builder("Bakery")
     w, d, g, fh, floors = 34.0, 30.0, 13.0, 11.0, 2
     top = g + fh * floors
@@ -124,11 +221,9 @@ def bakery():
     for side, half in (("F", w / 2), ("R", d / 2)):
         # Shop front: wood frame, big panes, counter with treats behind the glass.
         f.box(side, -half + 1.6, half - 1.6, 0, 0.35, 1.0, 10.2, "wood_dark", 0.12)
-        panes = [(-half + 2.2, -3.4), (3.4, half - 2.2)] if side == "F" else [(-half + 2.2, half - 2.2)]
-        for u0, u1 in panes:
+        spans = [(-half + 2.2, -3.4), (3.4, half - 2.2)] if side == "F" else [(-half + 2.2, half - 2.2)]
+        for u0, u1 in spans:
             f.box(side, u0, u1, 0.3, 0.4, 2.8, 9.6, "glass", 0)
-            f.box(side, u0 + (u1 - u0) * 0.18, u0 + (u1 - u0) * 0.26, 0.39, 0.42, 2.9, 9.5, "white", 0)
-            f.box(side, u0 + (u1 - u0) * 0.3, u0 + (u1 - u0) * 0.33, 0.39, 0.42, 2.9, 9.5, "white", 0)
             f.box(side, u0, u1, 0.35, 1.2, 1.2, 2.6, "wood", 0.18)
             m = u0 + 3.6
             while m < u1 - 1.5:
@@ -146,27 +241,14 @@ def bakery():
         z = g + fl * fh + 2.6
         for u in (-11.2, -3.75, 3.75, 11.2):
             f.window("F", u, z, 4.2, 5.6, arched=True, box_color="yellow" if fl == 0 else None)
-        for side in ("R", "B"):  # the left wall touches the neighbour
+        for side in "RLB":
             for u in (-9.5, 0, 9.5):
                 f.window(side, u, z, 4.2, 5.6, arched=side == "R")
-    f.box("F", -10, 10, 0.5, 1.1, g - 0.2, g + 2.4, "purple", 0.3, 2)  # sign board (text is a SurfaceGui)
+    for u in (-7.5, 7.5):
+        panes(f, "L", u - 2.7, u + 2.7, 3.0, 9.6, "wood_dark")
+    board(f, 0, g + 1.6, 0.9, board_size(2.8))
     bx(b, -w / 2 + 0.5, w / 2 - 0.5, -d / 2 + 0.5, d / 2 - 0.5, top - 0.2, top + 0.4, "gray", 0)
-    ac_unit(b, -10, -8, top + 0.4)
-    ac_unit(b, 9, -9, top + 0.4, 0.8)
-    # Cupcake: pleated wrapper, three swirls of icing, a cherry and sprinkles.
-    cx, cy, cz = 5.0, 5.5, top + 1.2
-    b.cylinder((cx, cy, cz - 0.4), 3.6, 0.8, "gray_light", segments=20)
-    b.cone((cx, cy, cz + 2.4), 3.0, 4.2, 5.0, "facade_sand", segments=20)
-    for k in range(20):
-        a = 2 * math.pi * k / 20
-        b.box((cx + math.cos(a) * 3.62, cy + math.sin(a) * 3.62, cz + 2.4), (0.45, 0.45, 5.0), "coral" if k % 2 else TRIM, rot=(math.degrees(a), 0, 0), bevel=0)
-    for r, h, zz in ((4.7, 1.0, 5.4), (3.7, 1.0, 7.3), (2.5, 1.05, 9.0)):
-        b.sphere((cx, cy, cz + zz), r, "sign_pink", segments=20, rings=10, scale=(1, 1, 0.42 * h))
-    b.sphere((cx, cy, cz + 10.7), 1.15, "red", segments=14, rings=10)
-    rnd = random.Random(4)
-    for _ in range(26):
-        a, r = rnd.uniform(0, 6.28), rnd.uniform(2.9, 4.3)
-        b.box((cx + math.cos(a) * r, cy + math.sin(a) * r, cz + (6.9 if r < 3.6 else 6.2)), (0.7, 0.24, 0.24), rnd.choice(["yellow", "pastel_blue", "white", "mint"]), rot=(rnd.uniform(0, 180), 0, 0), bevel=0)
+    services(b, w, d, top + 0.4, "Bakery")
     return b.finish_parts({"Paint": [PAINT]})
 
 
@@ -189,7 +271,6 @@ def walkup():
     f.box("F", -w / 2 + 1.5, w / 2 - 1.5, 0, 0.35, 0.8, 9.6, "navy", 0.12)
     for u0, u1 in ((-11, -2.2), (5.4, 11)):
         f.box("F", u0, u1, 0.3, 0.4, 2.4, 8.9, "glass", 0)
-        f.box("F", u0 + 1.0, u0 + 1.7, 0.39, 0.42, 2.5, 8.8, "white", 0)
         f.box("F", u0 - 0.1, u1 + 0.1, 0.35, 0.9, 1.0, 2.4, "brand_blue_light", 0.15)
     f.box("F", -0.9, 4.1, 0.25, 0.6, 0.3, 9.2, TRIM, 0.12)
     f.box("F", -0.4, 3.6, 0.5, 0.75, 0.4, 8.6, "mustard", 0.12)
@@ -199,9 +280,12 @@ def walkup():
         z = g + fl * fh + 2.4
         for u in (-8.2, 0, 8.2):
             f.window("F", u, z, 3.8, 5.4, arched=fl == floors - 1, box_color="coral" if (fl, u) in ((0, -8.2), (1, 8.2)) else None)
-        for side in ("L", "B"):  # the right wall touches the neighbour
+        for side in "LRB":
             for u in (-9, 0, 9):
                 f.window(side, u, z, 3.8, 5.4)
+    for side in "RL":
+        for u in (-7.5, 7.5):
+            panes(f, side, u - 2.7, u + 2.7, 3.0, 8.6, "navy")
     # Fire escape on the street front: landings, rails and zigzag ladders.
     for fl in range(floors):
         z = g + fl * fh + 1.6
@@ -223,18 +307,31 @@ def walkup():
 
 
 # ---------------------------------------------------------------------------------------------
+# Signs: a square picture in a thick white frame
+def board_size(h):
+    """How large the board is, from the height of the building's sign band."""
+    return min(max(h * 1.65, 3.8), 7)
+
+
+def board(f, x, z, out, s):
+    f.box("F", x - s / 2, x + s / 2, out - 0.4, out + 0.45, z - s / 2, z + s / 2, TRIM, 0.3, 2)
+    s -= 0.9
+    f.box("F", x - s / 2, x + s / 2, out + 0.2, out + 0.7, z - s / 2, z + s / 2, "brand_blue", 0.12)
+
+
 # Parts the designs choose from
 # ---------------------------------------------------------------------------------------------
 def panes(f, side, u0, u1, z0, z1, frame, step=3.6):
-    """Shop glass with a frame, reflection streaks and posts."""
-    f.box(side, u0 - 0.4, u1 + 0.4, 0, 0.28, z0 - 0.4, z1 + 0.4, frame, 0.12)
-    f.box(side, u0, u1, 0.25, 0.4, z0, z1, "glass", 0)
-    for a, b0 in ((0.16, 0.24), (0.29, 0.32)):
-        f.box(side, u0 + (u1 - u0) * a, u0 + (u1 - u0) * b0, 0.39, 0.47, z0 + 0.1, z1 - 0.1, "white", 0)
+    """Shop glass set back between posts, with a row of small panes on top."""
+    for a, b0, c0, c1 in ((u0 - 0.4, u0, z0 - 0.4, z1 + 0.4), (u1, u1 + 0.4, z0 - 0.4, z1 + 0.4), (u0, u1, z0 - 0.4, z0), (u0, u1, z1, z1 + 0.4)):
+        f.panel(side, a, b0, 0, 0.6, c0, c1, frame)
+    f.pane(side, u0, u1, 0.06, z0, z1, "glass")
     n = max(1, round((u1 - u0) / step))
     for i in range(1, n):
         m = u0 + (u1 - u0) * i / n
-        f.box(side, m - 0.16, m + 0.16, 0.3, 0.55, z0, z1, frame, 0)
+        f.panel(side, m - 0.14, m + 0.14, 0, 0.5, z0, z1, frame)
+    if z1 - z0 > 4.5:
+        f.panel(side, u0, u1, 0, 0.45, z1 - 1.7, z1 - 1.45, frame)
 
 
 def shop_door(f, u, color, h=9.0, double=False):
@@ -354,32 +451,36 @@ def window(f, kind, side, u, z, box_color, k):
                 f.box(side, p - 0.06, p + 0.06, 1.87, 1.98, z - 2.1, z + 0.5, "gray_dark", 0)
     elif kind == "arch" and side == "F":
         r, top = 2.1, z + 3.6
-        disc(f, u, 0.05, top, r + 0.55, 0.5, TRIM)
-        f.box(side, u - r - 0.55, u + r + 0.55, -0.05, 0.3, z, top, TRIM, 0)
-        disc(f, u, 0.18, top, r, 0.36, "glass")
-        f.box(side, u - r, u + r, 0.2, 0.36, z, top, "glass", 0)
-        f.box(side, u - 1.2, u - 0.6, 0.35, 0.44, z + 0.2, top + 1.2, "white", 0)
+        f.ring(u, top, r, r + 0.55, 0.6, TRIM, 0, 180)
+        for a, c in ((u - r - 0.55, u - r), (u + r, u + r + 0.55)):
+            f.panel(side, a, c, 0, 0.6, z, top, TRIM)
+        disc(f, u, 0, top, r + 0.1, 0.12, "glass")
+        f.behind(side, u - r, u + r, z, top)
+        f.panel(side, u - 0.35, u + 0.35, 0, 0.85, top + r - 0.1, top + r + 1.0, TRIM)
         f.box(side, u - 0.13, u + 0.13, 0.3, 0.46, z, top + r, TRIM, 0)
         f.box(side, u - r, u + r, 0.3, 0.46, top - 0.13, top + 0.13, TRIM, 0)
         f.box(side, u - r - 0.9, u + r + 0.9, -0.05, 0.75, z - 0.5, z, TRIM, 0.14)
     elif kind == "bay" and side == "F":
         f.box(side, u - 2.9, u + 2.9, -0.1, 2.0, z - 1.6, z, TRIM, 0.25, 2)
         f.box(side, u - 2.5, u + 2.5, 0, 1.7, z, z + 5.4, "glass", 0)
-        f.box(side, u - 1.5, u - 0.9, 1.69, 1.78, z + 0.1, z + 5.3, "white", 0)
         for p in (-2.55, -0.9, 0.9, 2.55):
             f.box(side, u + p - 0.17, u + p + 0.17, 1.5, 1.9, z, z + 5.4, TRIM, 0)
         f.box(side, u - 2.9, u + 2.9, -0.1, 2.1, z + 5.4, z + 6.3, TRIM, 0.25, 2)
     elif kind == "factory":
         w, h = 6.2, 6.0
-        f.box(side, u - w / 2 - 0.3, u + w / 2 + 0.3, 0, 0.24, z - 0.6, z + h, "charcoal", 0)
-        f.box(side, u - w / 2, u + w / 2, 0.2, 0.36, z - 0.3, z + h - 0.3, "glass", 0)
+        f.behind(side, u - w / 2, u + w / 2, z - 0.3, z + h - 0.3)
+        for a, c in ((u - w / 2 - 0.3, u - w / 2), (u + w / 2, u + w / 2 + 0.3)):
+            f.panel(side, a, c, 0, 0.45, z - 0.6, z + h, "charcoal")
+        f.panel(side, u - w / 2, u + w / 2, 0, 0.45, z + h - 0.3, z + h, "charcoal")
+        f.panel(side, u - w / 2 - 0.7, u + w / 2 + 0.7, 0, 0.9, z - 0.8, z - 0.3, "concrete")
+        f.panel(side, u - w / 2 - 0.7, u + w / 2 + 0.7, 0, 0.6, z + h, z + h + 0.8, "concrete")
         for i in range(1, 4):
             f.box(side, u - w / 2 + i * w / 4 - 0.1, u - w / 2 + i * w / 4 + 0.1, 0.3, 0.44, z - 0.3, z + h - 0.3, "charcoal", 0)
         for i in range(1, 3):
             f.box(side, u - w / 2, u + w / 2, 0.3, 0.44, z - 0.4 + i * h / 3, z - 0.2 + i * h / 3, "charcoal", 0)
     elif kind == "round" and side == "F":
-        disc(f, u, 0.1, z + 2.8, 2.5, 0.5, TRIM)
-        disc(f, u, 0.25, z + 2.8, 1.95, 0.4, "glass")
+        f.ring(u, z + 2.8, 1.95, 2.55, 0.65, TRIM)
+        disc(f, u, 0, z + 2.8, 2.05, 0.12, "glass")
         f.box(side, u - 0.13, u + 0.13, 0.3, 0.52, z + 0.9, z + 4.7, TRIM, 0)
         f.box(side, u - 1.9, u + 1.9, 0.3, 0.52, z + 2.67, z + 2.93, TRIM, 0)
     elif kind == "shutter":
@@ -633,6 +734,11 @@ def t_none(b, x, y, z):
     pass
 
 
+# Rooftop features that belong on a real roof; every other one hangs beside the shop door, small.
+ON_ROOF = {"t_clock", "t_flags", "t_chimneys", "t_solar", "t_dish", "t_none"}
+FLAT_ROOFS = {"parapet", "cornice", "pediment", "tower"}
+
+
 # ---------------------------------------------------------------------------------------------
 # The designs. Add a row for a new building; never reuse one twice in the city.
 # ---------------------------------------------------------------------------------------------
@@ -713,7 +819,7 @@ def build(spec):
         for i in range(n):
             u = -w / 2 + (i + 0.5) * w / n
             window(f, spec["win"], "F", u, z, spec["boxes"] if fl == 0 else None, i)
-        for side in "B" + spec["sides"]:
+        for side in "BRL":
             m = max(2, round((w if side == "B" else d) / 10))
             half = (w if side == "B" else d) / 2
             for i in range(m):
@@ -722,7 +828,24 @@ def build(spec):
     y = {"barrel": 0.0, "mansard": 0.0}.get(spec["roof"], d / 2 - 6)
     if spec["top"] is t_chimneys:
         y = -4
-    spec["top"](b, spec["topper_at"], y, z)
+    if spec["top"].__name__ in ON_ROOF:
+        spec["top"](b, spec["topper_at"], y, z)
+    else:
+        hang(f, spec["top"], -w / 2 + 2.4, g + 3.6)
+    if spec["roof"] in FLAT_ROOFS:
+        services(b, w, d, z, spec["name"])
+    # Rain pipes on the back corners, a service door and a vent: walls that nobody dressed look like cardboard.
+    for u in (-w / 2 + 0.8, w / 2 - 0.8):
+        f.panel("B", u - 0.2, u + 0.2, 0, 0.4, 0.3, top, "gray")
+    f.panel("B", 1.0, 4.2, 0, 0.3, 0.2, 7.8, "gray_light")
+    f.panel("B", 1.4, 3.8, 0.3, 0.4, 0.2, 7.4, "metal_green")
+    f.panel("B", -6.0, -3.0, 0, 0.35, 4.6, 6.6, "gray")
+    for side in "RL":  # display windows, so a side street does not end at a blank wall
+        for u in (-d * 0.24, d * 0.24):
+            panes(f, side, u - 2.7, u + 2.7, 3.0, g - 4.0, spec["frame"] or TRIM)
+    for u in (-w * 0.28, w * 0.28):  # lamps over the shop sign
+        f.panel("F", u - 0.08, u + 0.08, 0, 1.5, g + 2.75, g + 2.9, "charcoal")
+        b.cone((u, d / 2 + 1.5, g + 2.55), 0.42, 0.14, 0.45, "charcoal", segments=8)
     if spec["name"] == "Barber":  # the pole
         for k in range(8):
             b.cylinder((-w / 2 + 1.0, d / 2 + 1.2, 4.0 + k * 0.6), 0.5, 0.6, ("red", TRIM, "brand_blue_light", TRIM)[k % 4], segments=12)
@@ -737,13 +860,15 @@ def build(spec):
             f.box("F", -sw / 2, sw / 2, out, out + 0.5, sz - 1.2, sz + 1.2, "offwhite", 0.12)
         else:
             sz = g - 0.7 if spec["shop"] == "columns" else sz + 0.6
-            f.box("F", -sw / 2, sw / 2, out - 0.4, out + 0.5, sz - 1.4, sz + 1.4, spec["board"], 0.25, 2)
-        signs.append((spec["sign"], 0.0, sz, d / 2 + out + 0.55, sw - 1, 2.1, "front"))
+            board(f, 0, sz + 0.5, out, board_size(2.8))
+        lit = spec["awning"] == "marquee"
+        signs.append((spec["sign"], 0.0, sz if lit else sz + 0.5, d / 2 + out + (0.55 if lit else 0.75), 2.1 if lit else 3.6, 2.1 if lit else 3.6, "front"))
     if spec["blade"]:
-        h = len(spec["blade"]) * 2.3 + 1
-        zb = min(top - h / 2 - 0.5, g + 1 + h / 2) + (2 if spec["floors"] > 1 else 1)
-        f.box("F", w / 2 - 2.6, w / 2 - 1.8, 0.3, 4.1, zb - h / 2, zb + h / 2, spec["board"], 0.2, 2)
-        signs.append((spec["blade"], w / 2 - 2.2, zb, d / 2 + 2.2, 3.0, h - 0.8, "blade"))
+        zb = g + 5.4
+        f.box("F", w / 2 - 2.35, w / 2 - 2.05, 0, 5.2, zb + 2.4, zb + 2.7, "charcoal", 0.05)
+        f.box("F", w / 2 - 2.6, w / 2 - 1.8, 0.7, 5.1, zb - 2.2, zb + 2.2, TRIM, 0.25, 3)
+        f.box("F", w / 2 - 2.7, w / 2 - 1.7, 1.1, 4.7, zb - 1.8, zb + 1.8, "brand_blue", 0.1, 2)
+        signs.append((spec["blade"], w / 2 - 2.2, zb, d / 2 + 2.9, 3.3, 3.3, "blade"))
     return b.finish_parts({"Paint": [PAINT]}), dict(name=spec["name"], paint=spec["paint"], w=w, d=d, h=top, signs=signs)
 
 
@@ -756,7 +881,7 @@ def main():
     K.reset_scene()
     os.makedirs(OUT, exist_ok=True)
     built = [
-        classic(bakery(), "Bakery", (255, 128, 172), 34, 30, 35, [("SWEET STREET BAKERY", 0.0, 14.1, 16.15, 19, 2.2, "front")]),
+        classic(bakery(), "Bakery", (255, 128, 172), 34, 30, 35, [("SWEET STREET BAKERY", 0.0, 14.6, 16.65, 3.6, 3.6, "front")]),
         classic(walkup(), "Walkup", (255, 188, 72), 26, 30, 43.5, []),
     ] + [build(s) for s in DESIGNS]
     total = 0
@@ -805,4 +930,5 @@ def main():
     print("DONE")
 
 
-main()
+if __name__ == "__main__":
+    main()

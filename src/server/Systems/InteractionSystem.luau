@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
+local CollisionGroups = require(ServerScriptService.Server.World.CollisionGroups)
 local ContractSystem = require(script.Parent.ContractSystem)
 local DeliverySystem = require(script.Parent.DeliverySystem)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
@@ -158,7 +159,7 @@ local function overlapsOtherItem(item: Item, cframe: CFrame): boolean
 end
 
 -- True if `item` resting at `cframe` would sit inside a wall, a piece of decor or a truck. Parts
--- whose top is at the item's base (floors, rugs, lawns) do not count.
+-- whose top is at the item's base (floors, rugs, lawns) do not count, and neither does the kerb beside it.
 local function blockedByWorld(item: Item, cframe: CFrame, character: Model?): boolean
 	local params = OverlapParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -181,7 +182,7 @@ local function blockedByWorld(item: Item, cframe: CFrame, character: Model?): bo
 	local base = cframe.Position.Y - item.definition.restHeight
 	local size = item.root.Size * Vector3.new(0.9, 1, 0.9) - Vector3.new(0, 0.3, 0)
 	for _, part in Workspace:GetPartBoundsInBox(cframe * CFrame.new(0, 0.15, 0), size, params) do
-		if part.Position.Y + part.Size.Y / 2 > base + 0.3 then
+		if part.CollisionGroup ~= CollisionGroups.SIDEWALK and part.Position.Y + part.Size.Y / 2 > base + 0.3 then
 			return true
 		end
 	end

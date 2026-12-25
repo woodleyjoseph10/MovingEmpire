@@ -1,0 +1,646 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_CityTower_Roof_Gravel",
+      "triangles": 8,
+      "size_studs_roblox": [
+        33.986,
+        86.2,
+        33.986
+      ],
+      "min_z": 16.67
+    },
+    {
+      "name": "ME_ColdStorage_Roof_Membrane",
+      "triangles": 92,
+      "size_studs_roblox": [
+        49.869,
+        0.24,
+        33.869
+      ],
+      "min_z": 26.65
+    },
+    {
+      "name": "ME_DepotGarage_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        60.169,
+        0.0,
+        12.169
+      ],
+      "min_z": 14.67
+    },
+    {
+      "name": "ME_FleetGarage_Roof_SeamNavy",
+      "triangles": 4040,
+      "size_studs_roblox": [
+        80.551,
+        6.674,
+        52.2
+      ],
+      "min_z": 22.416
+    },
+    {
+      "name": "ME_FleetGarage_Roof_SeamOrange",
+      "triangles": 2020,
+      "size_studs_roblox": [
+        27.211,
+        6.674,
+        52.2
+      ],
+      "min_z": 22.416
+    },
+    {
+      "name": "ME_FreightYard_Roof_Tar",
+      "triangles": 4,
+      "size_studs_roblox": [
+        14.269,
+        8.0,
+        16.269
+      ],
+      "min_z": 11.87
+    },
+    {
+      "name": "ME_GlassWorks_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        48.069,
+        0.0,
+        34.069
+      ],
+      "min_z": 15.67
+    },
+    {
+      "name": "ME_HarborOffices_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        37.869,
+        0.0,
+        13.869
+      ],
+      "min_z": 53.07
+    },
+    {
+      "name": "ME_HQ_Roof_Gravel",
+      "triangles": 4,
+      "size_studs_roblox": [
+        58.186,
+        11.0,
+        33.186
+      ],
+      "min_z": 24.77
+    },
+    {
+      "name": "ME_LogisticsCenter_Roof_Membrane",
+      "triangles": 156,
+      "size_studs_roblox": [
+        62.357,
+        3.89,
+        40.434
+      ],
+      "min_z": 22.65
+    },
+    {
+      "name": "ME_LumberYard_Roof_SeamRed",
+      "triangles": 940,
+      "size_studs_roblox": [
+        56.152,
+        22.681,
+        33.573
+      ],
+      "min_z": 2.816
+    },
+    {
+      "name": "ME_LumberYard_Roof_Seam",
+      "triangles": 280,
+      "size_studs_roblox": [
+        16.021,
+        5.973,
+        14.121
+      ],
+      "min_z": 12.126
+    },
+    {
+      "name": "ME_Market_Roof_SeamGreen",
+      "triangles": 560,
+      "size_studs_roblox": [
+        44.627,
+        10.65,
+        32.12
+      ],
+      "min_z": 16.095
+    },
+    {
+      "name": "ME_Museum_Roof_Copper",
+      "triangles": 1618,
+      "size_studs_roblox": [
+        24.973,
+        15.778,
+        24.973
+      ],
+      "min_z": 27.008
+    },
+    {
+      "name": "ME_Museum_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        44.069,
+        0.0,
+        34.069
+      ],
+      "min_z": 20.87
+    },
+    {
+      "name": "ME_NorthWarehouse_Roof_Seam",
+      "triangles": 960,
+      "size_studs_roblox": [
+        60.12,
+        10.148,
+        42.07
+      ],
+      "min_z": 20.538
+    },
+    {
+      "name": "ME_PlazaTower_Roof_SeamPurple",
+      "triangles": 184,
+      "size_studs_roblox": [
+        36.949,
+        23.206,
+        22.0
+      ],
+      "min_z": 64.043
+    },
+    {
+      "name": "ME_PlazaTower_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        40.386,
+        0.0,
+        30.386
+      ],
+      "min_z": 12.67
+    },
+    {
+      "name": "ME_PowerPlant_Roof_Tar",
+      "triangles": 2,
+      "size_studs_roblox": [
+        45.869,
+        0.0,
+        35.869
+      ],
+      "min_z": 14.67
+    },
+    {
+      "name": "ME_RailDepot_Roof_Seam",
+      "triangles": 1952,
+      "size_studs_roblox": [
+        36.575,
+        14.323,
+        33.6
+      ],
+      "min_z": 13.806
+    },
+    {
+      "name": "ME_RailDepot_Roof_Slate",
+      "triangles": 20,
+      "size_studs_roblox": [
+        55.563,
+        9.019,
+        10.563
+      ],
+      "min_z": 35.155
+    },
+    {
+      "name": "ME_RoundTower_Roof_Gravel",
+      "triangles": 26,
+      "size_studs_roblox": [
+        26.8,
+        0.0,
+        26.8
+      ],
+      "min_z": 70.37
+    },
+    {
+      "name": "ME_SodaFactory_Roof_Membrane",
+      "triangles": 72,
+      "size_studs_roblox": [
+        46.069,
+        0.24,
+        34.069
+      ],
+      "min_z": 18.65
+    },
+    {
+      "name": "ME_TechHub_Roof_Sedum",
+      "triangles": 6,
+      "size_studs_roblox": [
+        41.786,
+        24.0,
+        30.186
+      ],
+      "min_z": 13.67
+    },
+    {
+      "name": "ME_ToolWorks_Roof_Seam",
+      "triangles": 660,
+      "size_studs_roblox": [
+        51.14,
+        7.495,
+        34.4
+      ],
+      "min_z": 20.641
+    },
+    {
+      "name": "ME_Arcade_Roof_SeamMagenta",
+      "triangles": 448,
+      "size_studs_roblox": [
+        30.6,
+        4.802,
+        28.929
+      ],
+      "min_z": 24.042
+    },
+    {
+      "name": "ME_BikeShop_Roof_SeamTeal",
+      "triangles": 1584,
+      "size_studs_roblox": [
+        32.0,
+        5.473,
+        28.547
+      ],
+      "min_z": 22.817
+    },
+    {
+      "name": "ME_Clinic_Roof_Membrane",
+      "triangles": 52,
+      "size_studs_roblox": [
+        33.0,
+        0.24,
+        29.0
+      ],
+      "min_z": 53.65
+    },
+    {
+      "name": "ME_HarborStore_Roof_SeamRed",
+      "triangles": 560,
+      "size_studs_roblox": [
+        38.28,
+        7.873,
+        32.32
+      ],
+      "min_z": 24.061
+    },
+    {
+      "name": "ME_LawOffices_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        36.0,
+        0.0,
+        31.0
+      ],
+      "min_z": 49.57
+    },
+    {
+      "name": "ME_Library_Roof_Copper",
+      "triangles": 740,
+      "size_studs_roblox": [
+        41.14,
+        7.255,
+        33.14
+      ],
+      "min_z": 37.439
+    },
+    {
+      "name": "ME_Library_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        33.451,
+        0.0,
+        25.451
+      ],
+      "min_z": 44.92
+    },
+    {
+      "name": "ME_NewsStudio_Roof_Membrane",
+      "triangles": 72,
+      "size_studs_roblox": [
+        40.0,
+        0.24,
+        31.0
+      ],
+      "min_z": 50.55
+    },
+    {
+      "name": "ME_PetShop_Roof_Clay",
+      "triangles": 40,
+      "size_studs_roblox": [
+        27.254,
+        7.816,
+        28.32
+      ],
+      "min_z": 32.452
+    },
+    {
+      "name": "ME_Pharmacy_Roof_Deck",
+      "triangles": 2,
+      "size_studs_roblox": [
+        25.0,
+        0.0,
+        27.0
+      ],
+      "min_z": 22.67
+    },
+    {
+      "name": "ME_Supermarket_Roof_SeamWhite",
+      "triangles": 688,
+      "size_studs_roblox": [
+        46.6,
+        4.809,
+        32.917
+      ],
+      "min_z": 16.044
+    },
+    {
+      "name": "ME_Tailor_Roof_SlatePurple",
+      "triangles": 4,
+      "size_studs_roblox": [
+        20.688,
+        8.436,
+        24.6
+      ],
+      "min_z": 42.054
+    },
+    {
+      "name": "ME_TeaHouse_Roof_Deck",
+      "triangles": 2,
+      "size_studs_roblox": [
+        25.0,
+        0.0,
+        27.0
+      ],
+      "min_z": 33.67
+    },
+    {
+      "name": "ME_GasStation_Roof_Membrane",
+      "triangles": 240,
+      "size_studs_roblox": [
+        45.804,
+        4.64,
+        39.096
+      ],
+      "min_z": 13.85
+    },
+    {
+      "name": "ME_Apartments_Roof_Deck",
+      "triangles": 2,
+      "size_studs_roblox": [
+        31.0,
+        0.0,
+        29.0
+      ],
+      "min_z": 52.67
+    },
+    {
+      "name": "ME_Bakery_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        33.0,
+        0.0,
+        29.0
+      ],
+      "min_z": 35.47
+    },
+    {
+      "name": "ME_Bank_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        33.0,
+        0.0,
+        31.0
+      ],
+      "min_z": 27.57
+    },
+    {
+      "name": "ME_Bank_Roof_Copper",
+      "triangles": 224,
+      "size_studs_roblox": [
+        8.101,
+        4.994,
+        8.101
+      ],
+      "min_z": 36.1
+    },
+    {
+      "name": "ME_Barber_Roof_Tar",
+      "triangles": 2,
+      "size_studs_roblox": [
+        19.0,
+        0.0,
+        25.0
+      ],
+      "min_z": 32.57
+    },
+    {
+      "name": "ME_Bookshop_Roof_Slate",
+      "triangles": 40,
+      "size_studs_roblox": [
+        30.266,
+        7.768,
+        30.32
+      ],
+      "min_z": 34.488
+    },
+    {
+      "name": "ME_Cinema_Roof_Tar",
+      "triangles": 2,
+      "size_studs_roblox": [
+        37.0,
+        0.0,
+        33.0
+      ],
+      "min_z": 37.57
+    },
+    {
+      "name": "ME_Deli_Roof_Deck",
+      "triangles": 2,
+      "size_studs_roblox": [
+        23.0,
+        0.0,
+        25.0
+      ],
+      "min_z": 22.67
+    },
+    {
+      "name": "ME_Diner_Roof_Steel",
+      "triangles": 1584,
+      "size_studs_roblox": [
+        33.0,
+        5.474,
+        26.551
+      ],
+      "min_z": 12.816
+    },
+    {
+      "name": "ME_FireStation_Roof_Tar",
+      "triangles": 2,
+      "size_studs_roblox": [
+        33.0,
+        0.0,
+        31.0
+      ],
+      "min_z": 27.57
+    },
+    {
+      "name": "ME_Florist_Roof_Clay",
+      "triangles": 4,
+      "size_studs_roblox": [
+        21.686,
+        8.433,
+        24.6
+      ],
+      "min_z": 32.055
+    },
+    {
+      "name": "ME_Gym_Roof_SeamPurple",
+      "triangles": 1344,
+      "size_studs_roblox": [
+        31.0,
+        5.472,
+        30.542
+      ],
+      "min_z": 25.818
+    },
+    {
+      "name": "ME_Hardware_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        33.0,
+        0.0,
+        29.0
+      ],
+      "min_z": 23.57
+    },
+    {
+      "name": "ME_Hotel_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        31.0,
+        0.0,
+        29.0
+      ],
+      "min_z": 63.57
+    },
+    {
+      "name": "ME_Hotel_Roof_Copper",
+      "triangles": 258,
+      "size_studs_roblox": [
+        11.501,
+        9.155,
+        11.501
+      ],
+      "min_z": 71.126
+    },
+    {
+      "name": "ME_IceCream_Roof_Shingle",
+      "triangles": 10,
+      "size_studs_roblox": [
+        20.709,
+        7.025,
+        24.709
+      ],
+      "min_z": 22.45
+    },
+    {
+      "name": "ME_IceCream_Roof_Tar",
+      "triangles": 2,
+      "size_studs_roblox": [
+        13.451,
+        0.0,
+        17.451
+      ],
+      "min_z": 29.92
+    },
+    {
+      "name": "ME_Laundry_Roof_Membrane",
+      "triangles": 32,
+      "size_studs_roblox": [
+        23.0,
+        0.24,
+        25.0
+      ],
+      "min_z": 32.55
+    },
+    {
+      "name": "ME_Loft_Roof_Seam",
+      "triangles": 528,
+      "size_studs_roblox": [
+        34.6,
+        4.806,
+        30.923
+      ],
+      "min_z": 50.043
+    },
+    {
+      "name": "ME_MusicStore_Roof_Slate",
+      "triangles": 4,
+      "size_studs_roblox": [
+        23.681,
+        8.429,
+        26.6
+      ],
+      "min_z": 33.057
+    },
+    {
+      "name": "ME_Pizzeria_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        26.0,
+        0.0,
+        27.0
+      ],
+      "min_z": 34.07
+    },
+    {
+      "name": "ME_Townhouse_Roof_Slate",
+      "triangles": 10,
+      "size_studs_roblox": [
+        23.709,
+        7.025,
+        28.709
+      ],
+      "min_z": 43.95
+    },
+    {
+      "name": "ME_Townhouse_Roof_Tar",
+      "triangles": 2,
+      "size_studs_roblox": [
+        16.451,
+        0.0,
+        21.451
+      ],
+      "min_z": 51.42
+    },
+    {
+      "name": "ME_ToyShop_Roof_SeamRed",
+      "triangles": 448,
+      "size_studs_roblox": [
+        28.6,
+        4.802,
+        28.929
+      ],
+      "min_z": 35.042
+    },
+    {
+      "name": "ME_Walkup_Roof_Gravel",
+      "triangles": 2,
+      "size_studs_roblox": [
+        25.0,
+        0.0,
+        29.0
+      ],
+      "min_z": 43.87
+    }
+  ]
+}

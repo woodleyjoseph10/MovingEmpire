@@ -54,7 +54,7 @@
     },
     {
       "name": "ME_DiningTable",
-      "triangles": 264,
+      "triangles": 440,
       "size_studs_roblox": [
         6.0,
         3.0,
@@ -74,7 +74,7 @@
     },
     {
       "name": "ME_Refrigerator",
-      "triangles": 528,
+      "triangles": 540,
       "size_studs_roblox": [
         3.2,
         7.0,
@@ -104,7 +104,7 @@
     },
     {
       "name": "ME_Bookshelf",
-      "triangles": 2244,
+      "triangles": 876,
       "size_studs_roblox": [
         3.2,
         6.0,
@@ -124,7 +124,7 @@
     },
     {
       "name": "ME_CoffeeTable",
-      "triangles": 352,
+      "triangles": 484,
       "size_studs_roblox": [
         4.0,
         1.5,
@@ -139,6 +139,26 @@
         1.95,
         2.21,
         1.805
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_Wardrobe",
+      "triangles": 732,
+      "size_studs_roblox": [
+        3.8,
+        6.6,
+        2.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_FilingCabinet",
+      "triangles": 532,
+      "size_studs_roblox": [
+        1.8,
+        4.4,
+        2.0
       ],
       "min_z": 0.0
     }

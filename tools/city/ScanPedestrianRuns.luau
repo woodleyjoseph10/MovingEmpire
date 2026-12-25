@@ -1,101 +1,108 @@
 --!strict
--- Finds the sidewalk runs ambient pedestrians may walk (Shared.Config.Pedestrians.RUNS).
--- Run in Studio with execute_luau (Edit or a test server); it changes nothing and returns the
--- runs as Luau table rows to paste into the config.
+-- Finds the sidewalk runs ambient pedestrians may walk on the M8 map (Shared.Config.Pedestrians.M8_RUNS).
+-- Run in the city copy (Edit): return require(game.ServerStorage.CityTools.ScanPedestrianRuns)()
+-- It changes nothing and returns the runs as Luau table rows to paste into the config.
 --
--- A run is a straight line 18.5 studs from a road's centre (the building-side half of the
--- 8-stud sidewalk), kept off the block corners. Every 4 studs it must be over a sidewalk part,
--- 1.6 studs clear of props, buildings and district parts, 6 studs outside every job zone and
--- 45 studs from the depot spawns. Clear stretches of 40 studs or more become runs.
+-- A run follows a straight stretch of road between the things at the kerb and the benches (INSET studs in, WIDE_INSET on
+-- the wide sidewalks of avenues and streets). Every 4 studs it must be on the raised sidewalk (not at a driveway), clear of
+-- the other roads, 1.6 studs clear of anything standing there, 6 studs outside every loading bay and front garden and 45 studs from where players spawn. Clear stretches of 40 studs or more become runs.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local AVENUES = { -560, -280, 0, 280, 560 }
-local STREETS = { -560, -220, -5, 100, 330, 560 }
-local OFFSET = 18.5
-local CORNER_MARGIN = 12
-local STEP = 4
-local MIN_LENGTH = 40
+local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
+local CityPath = require(ReplicatedStorage.Shared.Logic.CityPath)
 
-local city = Workspace:WaitForChild("City")
-local district = Workspace:WaitForChild("District")
-local sidewalks = city:WaitForChild("Grid"):WaitForChild("Sidewalks")
+local INSET, WIDE_INSET = 5, 6.5
+local STEP, MIN_LENGTH = 4, 40
 
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Include
-rayParams.FilterDescendantsInstances = { sidewalks }
-local overlapParams = OverlapParams.new()
-overlapParams.FilterType = Enum.RaycastFilterType.Include
-overlapParams.FilterDescendantsInstances = { city:WaitForChild("Props"), city:WaitForChild("Buildings"), district }
+return function(): (number, string)
+	local city = assert(Workspace:FindFirstChild("City"), "City")
+	local district = assert(Workspace:FindFirstChild("District"), "District")
+	assert(district:GetAttribute("Layout") == CityLayout.ID, "this is not the M8 map")
+	local overlap = OverlapParams.new()
+	overlap.FilterType = Enum.RaycastFilterType.Include
+	overlap.FilterDescendantsInstances =
+		{ assert(city:FindFirstChild("Props"), "Props"), (assert(city:FindFirstChild("Buildings"), "Buildings")) }
 
-local zones: { BasePart } = {}
-local avoid: { Vector3 } = {}
-for _, part in district:GetDescendants() do
-	if part:IsA("BasePart") then
-		if part.Name == "Zone" then
-			table.insert(zones, part)
-		elseif string.match(part.Name, "Spawn") or string.match(part.Name, "Return") then
-			table.insert(avoid, part.Position)
+	local onto = RaycastParams.new()
+	onto.FilterType = Enum.RaycastFilterType.Include
+	onto.FilterDescendantsInstances = { (assert(city:FindFirstChild("Sidewalks"), "Sidewalks")) }
+
+	local lines: { { CityPath.Piece } } = {}
+	for index, road in CityLayout.ROADS do
+		lines[index] = CityPath.centreline(road.points, road.bend)
+	end
+	local zones: { BasePart } = {}
+	for _, item in district:GetDescendants() do
+		if item:IsA("BasePart") and item.Name == "Zone" then
+			table.insert(zones, item)
 		end
 	end
-end
+	local spawn = assert(district:FindFirstChildWhichIsA("SpawnLocation", true), "SpawnLocation").Position
 
-local function isClear(point: Vector3): boolean
-	if Workspace:Raycast(Vector3.new(point.X, 5, point.Z), Vector3.new(0, -10, 0), rayParams) == nil then
-		return false
-	end
-	for _, zone in zones do
-		local localPoint = zone.CFrame:PointToObjectSpace(Vector3.new(point.X, zone.Position.Y, point.Z))
-		if math.abs(localPoint.X) < zone.Size.X / 2 + 6 and math.abs(localPoint.Z) < zone.Size.Z / 2 + 6 then
+	local function isClear(road: number, point: Vector3): boolean
+		local flat = Vector2.new(point.X, point.Z)
+		for index, other in CityLayout.ROADS do
+			if
+				index ~= road
+				and CityPath.distance(lines[index], flat) < CityLayout.CLASSES[other.class].width / 2 + 2
+			then
+				return false
+			end
+		end
+		for _, circle in CityLayout.TURNING_CIRCLES do
+			if (circle - flat).Magnitude < CityLayout.TURNING_RADIUS + 2 then
+				return false
+			end
+		end
+		for _, zone in zones do
+			local at = zone.CFrame:PointToObjectSpace(Vector3.new(point.X, zone.Position.Y, point.Z))
+			if math.abs(at.X) < zone.Size.X / 2 + 6 and math.abs(at.Z) < zone.Size.Z / 2 + 6 then
+				return false
+			end
+		end
+		if Vector2.new(spawn.X - point.X, spawn.Z - point.Z).Magnitude < 45 then
 			return false
 		end
-	end
-	for _, position in avoid do
-		if Vector3.new(position.X - point.X, 0, position.Z - point.Z).Magnitude < 45 then
+		local ground = Workspace:Raycast(point + Vector3.new(0, 1.5, 0), Vector3.new(0, -3, 0), onto)
+		if ground == nil or ground.Position.Y < CityLayout.SIDEWALK_TOP - 0.01 then
 			return false
 		end
+		return #Workspace:GetPartBoundsInRadius(point + Vector3.new(0, 3, 0), 1.6, overlap) == 0
 	end
-	for _, part in Workspace:GetPartBoundsInRadius(Vector3.new(point.X, 2.5, point.Z), 1.6, overlapParams) do
-		if part.Name ~= "Zone" and part.Transparency < 1 then
-			return false
+
+	local rows: { string } = {}
+	for index, road in CityLayout.ROADS do
+		local class = CityLayout.CLASSES[road.class]
+		for _, piece in lines[index] do
+			if class.sidewalk == 0 or piece.curved then
+				continue
+			end
+			local along = (piece.to - piece.from).Unit
+			for _, sign in { 1, -1 } do
+				local inset = if class.sidewalk > 8 then WIDE_INSET else INSET
+				local side = Vector2.new(-along.Y, along.X) * sign * (class.width / 2 + inset)
+				local start: Vector2?, last = nil, piece.from
+				local function close()
+					if start and (last - start).Magnitude >= MIN_LENGTH then
+						local row = string.format("{ %d, %d, %d, %d },", start.X, start.Y, last.X, last.Y)
+						table.insert(rows, row)
+					end
+					start = nil
+				end
+				for distance = 0, (piece.to - piece.from).Magnitude, STEP do
+					local point = piece.from + along * distance + side
+					if isClear(index, Vector3.new(point.X, 0, point.Y)) then
+						start = start or point
+						last = point
+					else
+						close()
+					end
+				end
+				close()
+			end
 		end
 	end
-	return true
+	return #rows, table.concat(rows, "\n")
 end
-
-local rows: { string } = {}
-local function scan(from: Vector3, to: Vector3)
-	local direction = (to - from).Unit
-	local start: Vector3? = nil
-	local last = from
-	local function close()
-		if start and (last - start).Magnitude >= MIN_LENGTH then
-			table.insert(rows, string.format("{ %d, %d, %d, %d },", start.X, start.Z, last.X, last.Z))
-		end
-		start = nil
-	end
-	for distance = 0, (to - from).Magnitude, STEP do
-		local point = from + direction * distance
-		if isClear(point) then
-			start = start or point
-			last = point
-		else
-			close()
-		end
-	end
-	close()
-end
-
-for i = 1, #AVENUES - 1 do
-	for j = 1, #STREETS - 1 do
-		local x1, x2 = AVENUES[i] + OFFSET, AVENUES[i + 1] - OFFSET
-		local z1, z2 = STREETS[j] + OFFSET, STREETS[j + 1] - OFFSET
-		local m = CORNER_MARGIN
-		scan(Vector3.new(x1 + m, 0, z1), Vector3.new(x2 - m, 0, z1))
-		scan(Vector3.new(x1 + m, 0, z2), Vector3.new(x2 - m, 0, z2))
-		scan(Vector3.new(x1, 0, z1 + m), Vector3.new(x1, 0, z2 - m))
-		scan(Vector3.new(x2, 0, z1 + m), Vector3.new(x2, 0, z2 - m))
-	end
-end
-
-return table.concat(rows, "\n")

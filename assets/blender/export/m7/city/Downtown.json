@@ -1,0 +1,336 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_BroadwayStore",
+      "triangles": 6758,
+      "size_studs_roblox": [
+        50.1,
+        96.5,
+        48.1
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BroadwayStore_Paint",
+      "triangles": 288,
+      "size_studs_roblox": [
+        47.5,
+        79.0,
+        45.5
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_VioletHouse",
+      "triangles": 5200,
+      "size_studs_roblox": [
+        45.75,
+        103.18,
+        46.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_VioletHouse_Paint",
+      "triangles": 660,
+      "size_studs_roblox": [
+        48.0,
+        95.7,
+        46.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BlueGable",
+      "triangles": 7326,
+      "size_studs_roblox": [
+        47.4,
+        75.6,
+        43.5
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BlueGable_Paint",
+      "triangles": 152,
+      "size_studs_roblox": [
+        44.0,
+        55.1,
+        39.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ClayStack",
+      "triangles": 4032,
+      "size_studs_roblox": [
+        43.75,
+        73.006,
+        40.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ClayStack_Paint",
+      "triangles": 476,
+      "size_studs_roblox": [
+        42.0,
+        76.0,
+        37.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_StoopLofts",
+      "triangles": 5746,
+      "size_studs_roblox": [
+        46.4,
+        87.6,
+        42.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_StoopLofts_Paint",
+      "triangles": 152,
+      "size_studs_roblox": [
+        45.0,
+        74.8,
+        39.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SunstoneTower",
+      "triangles": 6424,
+      "size_studs_roblox": [
+        45.6,
+        153.4,
+        50.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SunstoneTower_Paint",
+      "triangles": 476,
+      "size_studs_roblox": [
+        44.0,
+        118.0,
+        45.7
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BalconyFlats",
+      "triangles": 8412,
+      "size_studs_roblox": [
+        49.616,
+        91.4,
+        44.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BalconyFlats_Paint",
+      "triangles": 164,
+      "size_studs_roblox": [
+        44.0,
+        85.0,
+        40.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MintHouse",
+      "triangles": 2658,
+      "size_studs_roblox": [
+        35.6,
+        54.0,
+        38.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MintHouse_Paint",
+      "triangles": 208,
+      "size_studs_roblox": [
+        34.0,
+        53.1,
+        35.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MetroOffices",
+      "triangles": 5470,
+      "size_studs_roblox": [
+        67.75,
+        113.32,
+        40.2
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_MetroOffices_Paint",
+      "triangles": 152,
+      "size_studs_roblox": [
+        66.0,
+        89.2,
+        35.7
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_RubyHouse",
+      "triangles": 3672,
+      "size_studs_roblox": [
+        54.4,
+        64.6,
+        42.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_RubyHouse_Paint",
+      "triangles": 246,
+      "size_studs_roblox": [
+        53.0,
+        58.5,
+        39.1
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_RadioHouse",
+      "triangles": 5666,
+      "size_studs_roblox": [
+        51.6,
+        121.5,
+        41.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_RadioHouse_Paint",
+      "triangles": 340,
+      "size_studs_roblox": [
+        50.0,
+        85.5,
+        36.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_GoldenArcade",
+      "triangles": 5740,
+      "size_studs_roblox": [
+        54.4,
+        77.71,
+        40.4
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_GoldenArcade_Paint",
+      "triangles": 196,
+      "size_studs_roblox": [
+        53.0,
+        60.2,
+        39.3
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BallTree",
+      "triangles": 570,
+      "size_studs_roblox": [
+        8.6,
+        15.128,
+        8.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_BallTreeLime",
+      "triangles": 570,
+      "size_studs_roblox": [
+        8.6,
+        15.128,
+        8.6
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_ShrubPot",
+      "triangles": 194,
+      "size_studs_roblox": [
+        3.939,
+        5.5,
+        4.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CloudA",
+      "triangles": 1440,
+      "size_studs_roblox": [
+        139.0,
+        35.65,
+        55.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CloudB",
+      "triangles": 1152,
+      "size_studs_roblox": [
+        106.5,
+        28.75,
+        45.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_CloudC",
+      "triangles": 1728,
+      "size_studs_roblox": [
+        164.0,
+        34.5,
+        54.0
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SkylineA",
+      "triangles": 1840,
+      "size_studs_roblox": [
+        209.0,
+        220.0,
+        51.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SkylineB",
+      "triangles": 1608,
+      "size_studs_roblox": [
+        209.0,
+        312.4,
+        53.8
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_SkylineC",
+      "triangles": 1840,
+      "size_studs_roblox": [
+        213.0,
+        283.6,
+        49.8
+      ],
+      "min_z": 0.0
+    }
+  ]
+}

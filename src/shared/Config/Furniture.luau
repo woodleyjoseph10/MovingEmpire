@@ -12,6 +12,9 @@
 export type Size = "Small" | "Medium" | "Large"
 export type Tool = "Dolly" | "HandTruck"
 
+-- A sticker on the sides of a box.
+export type Label = { text: string, color: Color3 }
+
 export type FurnitureDefinition = {
 	id: string,
 	displayName: string,
@@ -35,6 +38,8 @@ export type FurnitureDefinition = {
 	color: Color3?,
 	-- A matching decor piece inside a house that this item replaces while a job uses the house.
 	decor: string?,
+	-- Boxes: each new one takes the next of these stickers.
+	labels: { Label }?,
 }
 
 local function box(
@@ -43,7 +48,8 @@ local function box(
 	noun: string,
 	icon: string,
 	template: string,
-	mesh: string?
+	mesh: string?,
+	labels: { Label }
 ): FurnitureDefinition
 	return {
 		id = id,
@@ -56,6 +62,7 @@ local function box(
 		payWeight = 1,
 		template = template,
 		mesh = mesh,
+		labels = labels,
 	}
 end
 
@@ -90,11 +97,36 @@ end
 local WOOD = Color3.fromRGB(150, 105, 70)
 local STEEL = Color3.fromRGB(150, 155, 165)
 
+local RED = Color3.fromRGB(214, 48, 49)
+local BLUE = Color3.fromRGB(43, 108, 210)
+local ROOMS: { Label } = {
+	{ text = "KITCHEN", color = Color3.fromRGB(222, 104, 20) },
+	{ text = "BEDROOM", color = Color3.fromRGB(122, 74, 190) },
+	{ text = "BATHROOM", color = Color3.fromRGB(20, 128, 140) },
+	{ text = "LIVING ROOM", color = Color3.fromRGB(38, 132, 70) },
+	{ text = "KIDS' ROOM", color = Color3.fromRGB(204, 58, 122) },
+}
+
 local DEFINITIONS: { [string]: FurnitureDefinition } = {
-	CardboardBox = box("CardboardBox", "Cardboard Box", "box", "📦", "CardboardBox", "ME_BoxSmall"),
-	OfficeCrate = box("OfficeCrate", "Office Crate", "crate", "🗄️", "OfficeCrate"),
-	-- Keeps its red tape on top of the box mesh.
-	FragileBox = box("FragileBox", "Fragile Box", "fragile box", "🥚", "FragileBox", "ME_BoxSmall"),
+	CardboardBox = box("CardboardBox", "Cardboard Box", "box", "📦", "CardboardBox", "ME_BoxSmall", ROOMS),
+	OfficeCrate = box(
+		"OfficeCrate",
+		"Office Crate",
+		"crate",
+		"🗄️",
+		"OfficeCrate",
+		"ME_OfficeCrate",
+		{ { text = "OFFICE", color = BLUE } }
+	),
+	FragileBox = box(
+		"FragileBox",
+		"Fragile Box",
+		"fragile box",
+		"🥚",
+		"FragileBox",
+		"ME_BoxFragile",
+		{ { text = "FRAGILE", color = RED } }
+	),
 
 	DiningChair = piece(
 		"DiningChair",
@@ -127,7 +159,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		Vector3.new(1.8, 4.4, 2),
 		"HandTruck",
 		1.5,
-		nil,
+		"ME_FilingCabinet",
 		STEEL
 	),
 	CoffeeTable = piece(
@@ -196,7 +228,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		Vector3.new(2, 6.6, 3.8),
 		"Dolly",
 		2.5,
-		nil,
+		"ME_Wardrobe",
 		WOOD
 	),
 	WashingMachine = piece(

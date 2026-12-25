@@ -4,7 +4,7 @@
 -- items. It knows nothing about contracts, trucks or delivery; those systems call it.
 --
 -- Physics policy:
---   resting (AtProperty/Dropped/Delivered): anchored, collidable
+--   resting (AtProperty/Dropped/Delivered): anchored, collidable (Delivered: not collidable)
 --   Carried: welded to the carrier's root part, non-collidable, massless (a dolly or hand truck
 --            prop is welded under/behind it when the company's tool is used)
 --   Loaded: welded to the truck chassis, collidable, massless
@@ -39,7 +39,7 @@ export type Item = {
 	moved: boolean,
 	-- Taken off its truck while the truck was at the destination (required for delivery).
 	unloadedAtDestination: boolean,
-	weld: WeldConstraint?,
+	weld: (WeldConstraint | Weld)?,
 	carryConnection: RBXScriptConnection?,
 	-- Dolly / hand truck model shown while the item is rolled.
 	toolProp: BasePart?,
@@ -48,6 +48,9 @@ export type Item = {
 -- AssetLibrary groups searched for item meshes, in order.
 local MESH_GROUPS = { "Furniture", "Equipment", "BuildingParts" }
 local TOOL_MESHES: { [string]: string } = { Dolly = "ME_FurnitureDolly", HandTruck = "ME_HandTruck" }
+
+-- Stickers handed out so far, so the boxes of one job differ.
+local labelCount = 0
 
 local items: { [string]: Item } = {}
 local carrying: { [Player]: Item } = {}
@@ -162,7 +165,7 @@ function FurnitureSystem.isTurned(a: Vector3, b: Vector3): boolean
 	return (a.X > a.Z) ~= (b.X > b.Z)
 end
 
--- Welds the definition's mesh over the root and hides the root; without the mesh the template shows.
+-- Welds the definition's mesh over the root and hides the template's parts; without the mesh the template shows.
 local function attachMesh(model: Model, root: BasePart, meshName: string?)
 	local source = if meshName then findMesh(meshName) else nil
 	if source == nil then
@@ -184,8 +187,41 @@ local function attachMesh(model: Model, root: BasePart, meshName: string?)
 	mesh.CanCollide = false
 	mesh.CanQuery = false
 	mesh.CanTouch = false
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Transparency = 1
+		end
+	end
 	mesh.Parent = model
-	root.Transparency = 1
+end
+
+-- The next of the box's stickers, on every side: boxes stand close together. Between the tape and the shipping label.
+local function stickLabel(root: BasePart, labels: { Furniture.Label })
+	labelCount += 1
+	local label = labels[labelCount % #labels + 1]
+	for _, face in { Enum.NormalId.Left, Enum.NormalId.Right, Enum.NormalId.Front, Enum.NormalId.Back } do
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = "Label"
+		gui.Face, gui.SizingMode, gui.PixelsPerStud = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 60
+		gui.LightInfluence = 1
+		gui.MaxDistance = 80
+		local sticker = Instance.new("TextLabel")
+		sticker.AnchorPoint, sticker.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.48)
+		sticker.Size = UDim2.fromScale(0.86, 0.24)
+		sticker.BackgroundColor3, sticker.BorderSizePixel = label.color, 0
+		sticker.FontFace = Font.fromEnum(Enum.Font.FredokaOne)
+		sticker.Text, sticker.TextScaled, sticker.TextColor3 = label.text, true, Color3.new(1, 1, 1)
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft, padding.PaddingRight = UDim.new(0.06, 0), UDim.new(0.06, 0)
+		padding.PaddingTop, padding.PaddingBottom = UDim.new(0.12, 0), UDim.new(0.12, 0)
+		padding.Parent = sticker
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color, edge.Thickness = Color3.new(1, 1, 1), 3
+		edge.Parent = sticker
+		sticker.Parent = gui
+		gui.Parent = root
+	end
 end
 
 -- Spawns an item resting at `cframe` (the centre of the template's "Root" part). Returns nil if the definition or
@@ -227,6 +263,9 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 	end
 	model.PrimaryPart = root
 	attachMesh(model, root, definition.mesh)
+	if definition.labels then
+		stickLabel(root, definition.labels)
+	end
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") and part ~= root then
 			local weld = Instance.new("WeldConstraint")
@@ -274,7 +313,8 @@ end
 -- Rests the item, anchored, at `cframe` in the given state.
 function FurnitureSystem.restAt(item: Item, cframe: CFrame, state: ItemState)
 	removeWeld(item)
-	setPhysics(item, true, true, false)
+	-- A delivered piece cannot be picked up again: solid in a doorway, it would lock its player in the room.
+	setPhysics(item, true, state ~= "Delivered", false)
 	item.model:PivotTo(cframe)
 	item.restCFrame = cframe
 	item.restState = state
@@ -375,7 +415,10 @@ function FurnitureSystem.beginCarry(player: Player, item: Item, hold: Handling.H
 	removeWeld(item)
 	setPhysics(item, true, false, true)
 	item.model:PivotTo(root.CFrame * hold.offset)
-	local weld = Instance.new("WeldConstraint")
+	-- Not a WeldConstraint: each client sways the item through C0 (MotionController).
+	local weld = Instance.new("Weld")
+	weld.Name = "CarryWeld"
+	weld.C0 = hold.offset
 	weld.Part0 = root
 	weld.Part1 = item.root
 	weld.Parent = item.root

@@ -11,6 +11,7 @@
 --       <Model> (attributes DisplayName, optional District: Shared.Config.Districts id)
 --         Zone (Part; the house and its driveway)
 --         BoxSpots (Folder of Parts; where contract items spawn)
+--         Marker (optional Part, as below: the place is also a drop-off)
 --     Destinations
 --       <Model> (attributes DisplayName, optional District)
 --         Zone (Part; where the truck parks and boxes are dropped off)
@@ -115,10 +116,14 @@ function District.getDestinations(): { Destination }
 	local result: { Destination } = {}
 	local folder = getFolder()
 	local destinations = folder and folder:FindFirstChild("Destinations")
-	if destinations == nil then
-		return result
+	local properties = folder and folder:FindFirstChild("Properties")
+	local models = if destinations then destinations:GetChildren() else {}
+	for _, model in if properties then properties:GetChildren() else {} do
+		if childPart(model, "Marker") then
+			table.insert(models, model)
+		end
 	end
-	for _, model in destinations:GetChildren() do
+	for _, model in models do
 		if model:IsA("Model") then
 			local zone = childPart(model, "Zone")
 			local marker = childPart(model, "Marker")

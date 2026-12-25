@@ -4,20 +4,11 @@
 -- NPCs never collide, block raycasts or take part in physics, so they cannot get in the way of
 -- trucks, items or prompts. Look: docs/STYLE_GUIDE.md (Characters).
 
-local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
--- The Humanoid turns CanCollide back on for its body parts, so rigs also go in a collision group
--- that collides with nothing: players and carried furniture walk through the crew.
-local NPC_GROUP = "JobNpcs"
-if not PhysicsService:IsCollisionGroupRegistered(NPC_GROUP) then
-	PhysicsService:RegisterCollisionGroup(NPC_GROUP)
-end
-for _, group in PhysicsService:GetRegisteredCollisionGroups() do
-	PhysicsService:CollisionGroupSetCollidable(NPC_GROUP, group.name, false)
-end
+local CollisionGroups = require(script.Parent.CollisionGroups)
 
 export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry"
 
@@ -152,7 +143,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 			part.CanQuery = false
 			part.CanTouch = false
 			part.Massless = true
-			part.CollisionGroup = NPC_GROUP
+			part.CollisionGroup = CollisionGroups.NPC
 		end
 	end
 	root.Anchored = true

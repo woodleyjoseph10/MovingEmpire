@@ -91,12 +91,18 @@ local function darker(color: Color3, amount: number): Color3
 end
 Widgets.darker = darker
 
--- Styles a frame as a main panel: deep navy, outline, top-light.
+-- Styles a frame as a main panel: deep navy, outline, light inner edge, soft shadow, top-light.
 function Widgets.panel(frame: GuiObject, radius: number?): GuiObject
 	frame.BackgroundColor3 = Widgets.COLORS.panel
 	frame.BackgroundTransparency = 0.06
 	Widgets.corner(frame, radius or 12)
 	Widgets.stroke(frame, Widgets.COLORS.panelStroke, 2, 0.1)
+	Widgets.stroke(frame, Widgets.COLORS.rowStroke, 1, 0.35).BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	local shadow = Instance.new("UIShadow")
+	shadow.BlurRadius = UDim.new(0, 12)
+	shadow.Offset = UDim2.fromOffset(0, 4)
+	shadow.Transparency = 0.65
+	shadow.Parent = frame
 	Widgets.shade(frame, 0.18)
 	return frame
 end

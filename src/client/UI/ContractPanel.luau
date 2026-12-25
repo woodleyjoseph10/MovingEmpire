@@ -78,19 +78,24 @@ function ContractPanel.cargoText(templateId: string): string
 	return table.concat(parts, "  ")
 end
 
--- One line per furniture type of the active job: "🛋️ Sofa 1/1 ✔  📦 Cardboard Box 2/4".
+-- The active job's furniture types, icons as on the job board: "🛋️ ✅    📦 2/4".
 -- Counts are loaded (before the drive) or delivered (while unloading).
 function ContractPanel.checklistText(view: Types.ContractView): string
 	local unloading = view.state == "Unloading" or view.state == "Completed"
 	local parts: { string } = {}
 	for _, line in view.cargo do
-		local definition = Furniture.get(line.furnitureId)
 		local done = if unloading then line.delivered else line.loaded + line.delivered
-		local name = if definition then definition.displayName else line.furnitureId
-		local mark = if done >= line.total then " ✔" else ""
-		table.insert(parts, `{iconOf(line.furnitureId)} {name} {done}/{line.total}{mark}`)
+		local count = if done >= line.total then "✅" else `{done}/{line.total}`
+		-- A no-break space keeps an icon and its count on one line.
+		table.insert(parts, `{iconOf(line.furnitureId)}\u{A0}{count}`)
 	end
-	return table.concat(parts, "\n")
+	return table.concat(parts, "    ")
+end
+
+-- "$1,299 · 80 XP", saying so when crew wages were already taken off.
+function ContractPanel.rewardText(view: Types.ContractView): string
+	local wages = if view.wages > 0 then ` (after {Widgets.money(view.wages)} wages)` else ""
+	return `{Widgets.money(view.payout)} · {view.xp} XP{wages}`
 end
 
 function ContractPanel.stars(count: number): string

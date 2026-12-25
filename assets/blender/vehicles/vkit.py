@@ -6,14 +6,17 @@ Coplanar detail layers are offset by at least 0.03 so nothing z-fights.
 
 from __future__ import annotations
 
+import math
 import os
 import sys
+
+import bpy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 import me_kit as K  # noqa: E402
 
-EXPORT = os.path.normpath(os.path.join(HERE, "..", "export", "vehicles"))
+EXPORT = os.path.join(K.EXPORT_ROOT, "vehicles")
 L = 0.03  # one detail layer
 
 
@@ -60,26 +63,87 @@ def side_wall(b, x0, x1, y0, y1, z0, z1, zc, gaps, c):
         mbx(b, x0, x1, a, bb, z0, zc, c)
 
 
-def wheel(b, x, y, R, W, side, seg=16, hub="chrome"):
-    """Tyre with its axle along X, touching the ground; hub and cap on the face at side (+1/-1)."""
-    b.cylinder((x, y, R), R, W, "rubber", segments=seg, axis="X")
-    b.cylinder((x + side * (W / 2 - 0.02), y, R), R * 0.58, 0.1, hub, segments=seg, axis="X")
-    b.cylinder((x + side * (W / 2 + 0.04), y, R), R * 0.22, 0.1, "gray_dark", segments=8, axis="X")
+def wheel(b, x, y, R, W, side, simple=False):
+    """Tyre with its axle along X, touching the ground; rim, hub and nuts on the face at side (+1/-1).
+    `simple`: the inner wheel of a pair, of which only the tyre shows."""
+    if simple:
+        b.cylinder((x, y, R), R, W, "rubber", segments=16, axis="X")
+        return
+    b.cylinder((x, y, R), R, W * 0.74, "rubber", segments=24, axis="X")  # tread
+    b.cylinder((x, y, R), R * 0.94, W, "rubber", segments=24, axis="X")  # shoulders
+    face = x + side * W / 2
+    b.cylinder((face, y, R), R * 0.64, 0.06, "gray_light", segments=18, axis="X")  # rim
+    b.cylinder((face + side * 0.02, y, R), R * 0.52, 0.06, "gray_dark", segments=18, axis="X")  # dish
+    b.cylinder((face + side * 0.03, y, R), R * 0.38, 0.08, "gray_light", segments=14, axis="X")
+    b.cylinder((face + side * 0.04, y, R), R * 0.15, 0.1, "chrome", segments=8, axis="X")  # cap
+    for i in range(6):
+        t = math.radians(60 * i)
+        b.cylinder((face + side * 0.05, y + math.cos(t) * R * 0.27, R + math.sin(t) * R * 0.27), R * 0.045, 0.07, "chrome", segments=5, axis="X")
+
+
+def arch(b, x0, x1, ga, gb, zc, cut, c):
+    """Turns the square cut-out ga..gb below zc into a wheel arch: filled corners and a dark lip, on both sides."""
+    for side in (1, -1):
+        for y, way in ((ga, 1), (gb, -1)):
+            b.extrude_x([(y, zc - cut), (y + way * cut, zc), (y, zc)], x1 - x0, c, x=side * (x0 + x1) / 2)
+    lip = [(ga, zc - cut * 1.6), (ga, zc - cut), (ga + cut, zc), (gb - cut, zc), (gb, zc - cut), (gb, zc - cut * 1.6)]
+    for (ya, za), (yb, zb) in zip(lip, lip[1:]):
+        size = (0.3, math.hypot(yb - ya, zb - za) + 0.1, 0.2)
+        for side in (1, -1):
+            b.box((side * (x1 - 0.09), (ya + yb) / 2, (za + zb) / 2), size, "charcoal", (0, math.degrees(math.atan2(zb - za, yb - ya)), 0), bevel=0.05)
+
+
+def lettering(b, lines, x, y0, y1, z0, z1, color):
+    """Flat text inside y0..y1, z0..z1 on both sides at x = +-x, readable from outside and close to y1 (the logo)."""
+    curve = bpy.data.curves.new("Lettering", "FONT")
+    curve.body, curve.resolution_u, curve.offset = "\n".join(lines), 4, 0.022  # offset: bolder
+    curve.space_line, curve.space_character, curve.align_x = 0.85, 1.06, "CENTER"
+    text = bpy.data.objects.new("Lettering", curve)
+    mesh = text.to_mesh()
+    xs, ys = [v.co.x for v in mesh.vertices], [v.co.y for v in mesh.vertices]
+    w, h = max(xs) - min(xs), max(ys) - min(ys)
+    fit = min((y1 - y0) / w, (z1 - z0) / h)
+    mid = (y1 - w * fit / 2, (z0 + z1) / 2)
+    for side in (1, -1):
+        start = len(b.bm.verts)
+        b.bm.from_mesh(mesh)
+        b.bm.verts.ensure_lookup_table()
+        verts = b.bm.verts[start:]
+        for v in verts:
+            across, up = (v.co.x - (max(xs) + min(xs)) / 2) * fit, (v.co.y - (max(ys) + min(ys)) / 2) * fit
+            v.co = (side * x, mid[0] + side * across, mid[1] + up)
+        faces = list({f for v in verts for f in v.link_faces})
+        for f in faces:
+            f.normal_update()
+            if f.normal.x * side < 0:
+                f.normal_flip()
+        b._paint(faces, color)
+    text.to_mesh_clear()
+    bpy.data.objects.remove(text)
+    bpy.data.curves.remove(curve)
+
+
+def seal(b, axis, at, a0, a1, z0, z1, w=0.09, d=0.06):
+    """Rubber window seal: a frame just inside an opening. axis "Y": a front window at y = at; "X": both sides at x = at."""
+    for p, q, r, t in ((a0, a1, z0, z0 + w), (a0, a1, z1 - w, z1), (a0, a0 + w, z0, z1), (a1 - w, a1, z0, z1)):
+        if axis == "Y":
+            bx(b, p, q, at - d, at, r, t, "rubber")
+        else:
+            mbx(b, at - d, at, p, q, r, t, "rubber")
 
 
 def logo(b, OUT, y0, y1, z0, z1):
-    """Moving Empire side logo (blue panel, white house, orange door), on both sides at x = +-OUT."""
+    """Moving Empire side logo (white frame, blue panel, moving box), on both sides at x = +-OUT."""
     w, lh = y1 - y0, z1 - z0
-    lyc = (y0 + y1) / 2
-    mbx(b, OUT, OUT + L, y0, y1, z0, z1, "brand_blue")
-    hw, hh = w * 0.42, lh * 0.32
-    hz0 = z0 + lh * 0.18
-    mbx(b, OUT + L, OUT + 2 * L, lyc - hw / 2, lyc + hw / 2, hz0, hz0 + hh, "white")  # house
-    rw, rh = hw * 1.35, lh * 0.26
-    for side in (1, -1):
-        b.gable((side * (OUT + 1.5 * L), lyc, hz0 + hh + rh / 2), (L, rw, rh), "white")
-    mbx(b, OUT + 2 * L, OUT + 3 * L, lyc - hw * 0.13, lyc + hw * 0.13, hz0, hz0 + hh * 0.62, "brand_orange")
-    mbx(b, OUT + L, OUT + 2 * L, lyc - hw * 0.62, lyc + hw * 0.62, z0 + lh * 0.08, z0 + lh * 0.12, "brand_orange")
+    m = (y0 + y1) / 2
+    r = min(w, lh) * 0.08
+    mbx(b, OUT, OUT + L, y0, y1, z0, z1, "white")
+    mbx(b, OUT + L, OUT + 2 * L, y0 + r, y1 - r, z0 + r, z1 - r, "brand_blue")
+    s = min(w, lh)
+    c = (z0 + z1) / 2
+    mbx(b, OUT + 2 * L, OUT + 3 * L, m - s * 0.27, m + s * 0.27, c - s * 0.27, c + s * 0.18, "cardboard")
+    mbx(b, OUT + 2 * L, OUT + 4 * L, m - s * 0.31, m + s * 0.31, c + s * 0.12, c + s * 0.27, "wood")
+    mbx(b, OUT + 3 * L, OUT + 5 * L, m - s * 0.05, m + s * 0.05, c - s * 0.1, c + s * 0.27, "tape")
 
 
 def cargo_van(name):
@@ -100,25 +164,31 @@ def cargo_van(name):
         b.cylinder((0, y, R), 0.18, 2 * WX - WW, "charcoal", segments=8, axis="X")
     # core and lower body
     bx(b, -CORE, CORE, yRr + 0.3, yFr - 0.3, 0.75, 3.0, "gray_dark")
-    bx(b, -CORE, CORE, yFr - 0.3, yFr, 0.9, 3.0, "brand_blue")  # front fascia
-    bx(b, -CORE, CORE, yRr, yRr + 0.3, 0.9, zBelt, "brand_blue")  # rear lower
-    side_wall(b, CORE, OUT, yWs + 1.4, yFr, 0.9, 3.0, zc, gaps, "brand_blue")  # under the hood
-    side_wall(b, CORE, OUT, yRr, yWs + 1.4, 0.9, zBelt, zc, gaps, "brand_blue")
-    bx(b, -CORE, CORE, yRr + 0.3, yWs + 1.4, 3.0, zBelt, "brand_blue")
+    bx(b, -CORE, CORE, yFr - 0.3, yFr, 0.9, 3.0, "brand_orange")  # front fascia
+    bx(b, -CORE, CORE, yRr, yRr + 0.3, 0.9, zBelt, "brand_orange")  # rear lower
+    side_wall(b, CORE, OUT, yWs + 1.4, yFr, 0.9, 3.0, zc, gaps, "brand_orange")  # under the hood
+    side_wall(b, CORE, OUT, yRr, yWs + 1.4, 0.9, zBelt, zc, gaps, "brand_orange")
+    bx(b, -CORE, CORE, yRr + 0.3, yWs + 1.4, 3.0, zBelt, "brand_orange")
     for ga, gb in gaps:
-        mbx(b, OUT - 0.2, OUT + 0.06, ga - 0.05, gb + 0.05, zc - 0.1, zc + 0.1, "charcoal")
+        arch(b, CORE, OUT, ga, gb, zc, R * 0.55, "brand_orange")
     # hood and cowl
-    b.wedge((0, (yWs + 1.4 + yFr) / 2, 3.3), (2 * OUT, yFr - yWs - 1.4, 0.6), "brand_blue")
-    bx(b, -OUT, OUT, yWs, yWs + 1.4, zBelt, 3.6, "brand_blue")
+    b.wedge((0, (yWs + 1.4 + yFr) / 2, 3.3), (2 * OUT, yFr - yWs - 1.4, 0.6), "brand_orange")
+    bx(b, -OUT, OUT, yWs, yWs + 1.4, zBelt, 3.6, "brand_orange")
     # upper body
-    bx(b, -OUT, OUT, yRr, yWs, zBelt, zRoof + 0.3, "white")
+    bx(b, -OUT, OUT, yRr, yWs, zBelt, zRoof + 0.3, "yellow")
     b.wedge((0, yWs + 0.7, 3.6 + 1.5), (2 * OUT - 0.1, 1.4, 3.0), "glass")  # raked windshield
     ang = 25.0
+    for z, y in ((3.66, yWs + 1.37), (6.5, yWs + 0.07)):  # rubber along the glass, bottom and top
+        bx(b, -OUT + 0.12, OUT - 0.12, y - 0.06, y + 0.06, z - 0.05, z + 0.06, "rubber")
     for side in (1, -1):
-        bx(b, side * (OUT - 0.17), side * (OUT + 0.02), yWs + 0.7 - 0.09, yWs + 0.7 + 0.09, 3.45, 6.75, "white", rot=(0, ang, 0))
+        bx(b, side * (OUT - 0.17), side * (OUT + 0.02), yWs + 0.7 - 0.09, yWs + 0.7 + 0.09, 3.45, 6.75, "yellow", rot=(0, ang, 0))
     bx(b, -OUT + 0.1, OUT - 0.1, yWs - 0.06, yWs + 0.18, 3.5, 3.62, "charcoal")  # wiper bar
     # side windows (front doors) and door lines
     mbx(b, OUT, OUT + L, 1.7, yWs - 0.12, 4.0, 6.4, "glass")
+    seal(b, "X", OUT + 0.05, 1.62, yWs - 0.04, 3.92, 6.48, d=0.05)
+    mbx(b, OUT, OUT + 0.06, 4.2, 4.26, 2.8, 3.5, "charcoal")  # front door leading edge
+    mbx(b, OUT, OUT + 0.06, -7.1, -1.0, 2.98, 3.14, "charcoal")  # rub strip
+    mbx(b, OUT, OUT + 0.06, 1.55, 3.2, 2.98, 3.14, "charcoal")
     mbx(b, OUT, OUT + 0.06, 1.42, 1.48, 1.0, zRoof - 0.1, "charcoal")  # front door rear edge
     bx(b, OUT, OUT + 0.06, -2.66, -2.6, 1.0, zRoof - 0.1, "charcoal")  # sliding door rear edge (+X)
     bx(b, OUT, OUT + 0.06, -7.0, -2.66, 6.42, 6.56, "charcoal")  # sliding door rail
@@ -126,21 +196,21 @@ def cargo_van(name):
     bx(b, OUT, OUT + 0.07, 0.75, 1.25, 3.7, 3.85, "gray_light")
     bx(b, CORE, OUT - 0.1, -2.5, 1.3, 0.7, 0.92, "gray_dark")  # side step
     # livery
-    mbx(b, OUT, OUT + L, yRr + 0.1, 5.5, 3.36, 3.56, "brand_orange")
-    logo(b, OUT, -6.9, -3.2, 3.95, 6.25)
-    mbx(b, OUT, OUT + L, -2.3, 1.1, 5.1, 5.45, "brand_blue")
-    mbx(b, OUT, OUT + L, -2.3, 0.2, 4.45, 4.72, "brand_blue")
+    logo(b, OUT, -4.6, -1.9, 3.75, 6.45)
     mbx(b, OUT, OUT + 0.05, 6.3, 6.6, 1.9, 2.15, "brand_orange")  # side markers
     mbx(b, OUT, OUT + 0.05, -7.2, -6.9, 1.9, 2.15, "brand_orange")
     # roof rack
     for y in (-5.5, -2.0, 1.5):
         bx(b, -2.5, 2.5, y - 0.15, y + 0.15, zRoof + 0.3, zRoof + 0.42, "gray_light")
     mbx(b, 2.2, 2.35, -6.0, 2.0, zRoof + 0.42, zRoof + 0.52, "gray_light")
+    for y in axles:  # mud flaps
+        mbx(b, WX - WW / 2, OUT - 0.05, y - R - 0.24, y - R - 0.18, 0.4, 1.2, "rubber")
     # front
-    bx(b, -1.3, 1.3, yFr, yFr + 0.04, 1.75, 2.85, "gray_dark")
-    for z in (1.95, 2.3, 2.65):
-        bx(b, -1.2, 1.2, yFr + 0.04, yFr + 0.07, z - 0.05, z + 0.05, "charcoal")
-    mbx(b, 1.5, 2.75, yFr, yFr + 0.04, 2.15, 2.95, "gray_dark")
+    bx(b, -1.38, 1.38, yFr, yFr + 0.05, 1.68, 2.92, "chrome")
+    bx(b, -1.28, 1.28, yFr, yFr + 0.07, 1.77, 2.83, "charcoal")
+    for z in (1.95, 2.17, 2.43, 2.65):
+        bx(b, -1.24, 1.24, yFr + 0.05, yFr + 0.11, z - 0.035, z + 0.035, "gray_light")
+    mbx(b, 1.48, 2.78, yFr, yFr + 0.05, 2.12, 2.98, "chrome")
     mbx(b, 1.58, 2.5, yFr + 0.04, yFr + 0.08, 2.25, 2.85, "headlight")
     mbx(b, 2.5, 2.7, yFr + 0.04, yFr + 0.08, 2.25, 2.85, "brand_orange")
     bx(b, -2.98, 2.98, yFr - 0.4, yFr + 0.2, 0.65, 1.6, "charcoal")
@@ -152,8 +222,10 @@ def cargo_van(name):
     mbx(b, 3.14, 3.38, 4.81, 4.85, 3.98, 5.02, "glass_dark")
     # rear doors
     yb = yRr
-    mbx(b, 0.2, 2.3, yb - L, yb, 4.7, 6.6, "glass")
-    bx(b, -2.9, 2.9, yb - L, yb, 3.36, 3.56, "brand_orange")
+    mbx(b, 0.12, 2.38, yb - 0.02, yb, 4.62, 6.68, "rubber")
+    mbx(b, 0.2, 2.3, yb - L - 0.01, yb, 4.7, 6.6, "glass")
+    for z in (1.7, 4.2, 6.75):
+        mbx(b, 2.55, OUT + 0.03, yb - 0.05, yb + 0.05, z - 0.1, z + 0.1, "gray_light")  # hinges
     bx(b, -0.03, 0.03, yb - 0.06, yb, 1.1, zRoof + 0.1, "charcoal")
     mbx(b, 0.12, 0.55, yb - 0.09, yb - 0.03, 3.9, 4.05, "gray_light")
     mbx(b, 2.4, 2.85, yb - 0.07, yb, 2.6, 4.7, "taillight")
@@ -192,7 +264,7 @@ def box_truck(name, P):
         for side in (1, -1):
             wheel(b, side * WX, y, R, WW, side)
             if is_dual:
-                wheel(b, side * (WX - WW - 0.08), y, R, WW, side, hub="gray_light")
+                wheel(b, side * (WX - WW - 0.08), y, R, WW, side, simple=True)
         b.cylinder((0, y, R), 0.22 * s, 2 * WX - WW, "charcoal", segments=8, axis="X")
         if y in rears:
             b.sphere((0, y, R), 0.5 * s, "gray_dark", segments=8, rings=6)
@@ -220,13 +292,22 @@ def box_truck(name, P):
             merged.append((ga, gb, ie))
     for ga, gb, ie in merged:
         mbx(b, ie - 0.06, IN, ga, gb, zF - 0.3, zc, "gray")
-        mbx(b, OUT - 0.25, OUT + 0.06, ga - 0.05, gb + 0.05, zc - 0.14, zc + 0.12, "charcoal")
+        arch(b, IN, OUT, ga, gb, zc, R * 0.55, "brand_orange" if ga > yBF - R else "yellow")
     # fuel tank (driver side) and battery box (passenger side) between the axles
     ymid = (min(g[0] for g in gaps_f) + max(g[1] for g in gaps_r)) / 2
     b.cylinder((-(OUT - 0.75 * s), ymid, zF - 0.85), 0.5 * s, 2.4 * s, "chrome", segments=12, axis="Y")
     for dy in (-0.8 * s, 0.8 * s):
         bx(b, -(OUT - 0.2 * s), -(OUT - 1.3 * s), ymid + dy - 0.08, ymid + dy + 0.08, zF - 1.4, zF - 0.3, "charcoal")
     bx(b, OUT - 1.1 * s, OUT - 0.2, ymid - 1.0, ymid + 1.0, zF - 1.25, zF - 0.35, "gray_dark")
+
+    # side guards between the axles and mud flaps behind the last one
+    g0, g1 = max(g[1] for g in gaps_r) + 0.15, min(g[0] for g in gaps_f) - 0.15
+    for dz in (0.55, 1.05):
+        mbx(b, OUT - 0.12, OUT - 0.02, g0, g1, zF - dz - 0.12, zF - dz + 0.06, "gray_light")
+    for y in (g0 + 0.4, (g0 + g1) / 2, g1 - 0.4):
+        mbx(b, OUT - 0.2, OUT - 0.12, y - 0.07, y + 0.07, zF - 1.17, zF - 0.3, "charcoal")
+    y = min(g[0] for g in gaps_r)
+    mbx(b, inner_edge(dual), WX + WW / 2 - 0.05, y - 0.1, y - 0.04, 0.45, zF - 0.3, "rubber")
 
     # ---- cargo box ----------------------------------------------------------------------
     zOpen = zBR - 0.6
@@ -238,36 +319,43 @@ def box_truck(name, P):
         ie = inner_edge(dual)
         bx(b, -(ie - 0.06), ie - 0.06, a, c2, zF - 0.1, zF, "wood_light")
     bx(b, -OUT, OUT, yR, yR + 0.4, zF - 0.3, zF, "gray_light")  # rear sill
-    side_wall(b, IN, OUT, yR + 0.4, yBF - 0.3, zF, zBR, zc, gaps_r, "white")
-    bx(b, -OUT, OUT, yR + 0.4, yBF - 0.3, zBR, zBR + 0.3, "white")  # roof
-    mbx(b, OUT, OUT + 0.04, yR + 0.4, yBF - 0.3, zBR - 0.12, zBR + 0.3, "gray_light")  # top rail
-    bx(b, -IN, IN, yBF - 0.3, yBF, zF, zBR + 0.3, "white")  # front wall
-    mbx(b, IN, OUT, yBF - 0.3, yBF, zF, zBR + 0.3, "gray_light")  # front corner posts
-    mbx(b, OUT - 0.36, OUT, yR + 0.05, yR + 0.4, zF, zOpen, "gray_light")  # rear posts
-    bx(b, -OUT, OUT, yR + 0.05, yR + 0.4, zOpen, zBR + 0.3, "gray_light")  # rear header
+    side_wall(b, IN, OUT, yR + 0.4, yBF - 0.3, zF, zBR, zc, gaps_r, "yellow")
+    bx(b, -OUT, OUT, yR + 0.4, yBF - 0.3, zBR, zBR + 0.3, "yellow")  # roof
+    mbx(b, OUT, OUT + 0.04, yR + 0.4, yBF - 0.3, zBR - 0.12, zBR + 0.3, "mustard")  # top rail
+    bx(b, -IN, IN, yBF - 0.3, yBF, zF, zBR + 0.3, "yellow")  # front wall
+    mbx(b, IN, OUT, yBF - 0.3, yBF, zF, zBR + 0.3, "mustard")  # front corner posts
+    mbx(b, OUT - 0.36, OUT, yR + 0.05, yR + 0.4, zF, zOpen, "mustard")  # rear posts
+    bx(b, -OUT, OUT, yR + 0.05, yR + 0.4, zOpen, zBR + 0.3, "mustard")  # rear header
     # rolled-up door inside the top of the opening
     b.cylinder((0, yR + 0.85, zBR - 0.45), 0.4, 2 * (OUT - 0.42), "gray_light", segments=12, axis="X")
     bx(b, -(OUT - 0.42), OUT - 0.42, yR + 0.42, yR + 0.56, zOpen - 0.4, zOpen + 0.1, "gray")
     bx(b, -0.45, 0.45, yR + 0.38, yR + 0.42, zOpen - 0.32, zOpen - 0.2, "charcoal")
     bx(b, -0.1, 0.1, yR + 0.45, yR + 0.52, zOpen - 1.8, zOpen - 0.4, "brand_orange")  # pull strap
     mbx(b, IN - 0.1, IN, yR + 0.4, yR + 0.62, zF, zBR, "gray")  # door tracks
-    # interior tie-down rails
+    # plywood lining and tie-down rails
+    mbx(b, IN - 0.02, IN, yR + 0.62, yBF - 0.4, zF, zF + 2.3 * s, "wood_light")
+    bx(b, -IN + 0.05, IN - 0.05, yBF - 0.34, yBF - 0.3, zF, zF + 2.3 * s, "wood_light")
     for zr in (zF + 2.3 * s, zF + 4.3 * s):
         mbx(b, IN - L, IN, yR + 0.62, yBF - 0.45, zr, zr + 0.15, "gray_light")
+    # panel seams, and red and white reflective tape along the floor
+    n = round((yBF - yR) / 2.6)
+    for i in range(1, n):
+        y = yR + (yBF - yR) * i / n
+        mbx(b, OUT, OUT + 0.02, y - 0.05, y + 0.05, zc + 0.15, zBR - 0.12, "mustard")
+    for a, c2 in split(yR + 0.45, yBF - 0.35, gaps_r)[0]:
+        mbx(b, OUT, OUT + 0.02, a, c2, zF + 0.05, zF + 0.23, "white")
+        k = max(1, round((c2 - a) / 1.6))
+        for i in range(k):
+            y = a + (c2 - a) * i / k
+            mbx(b, OUT, OUT + 0.03, y, y + (c2 - a) / k / 2, zF + 0.05, zF + 0.23, "taillight")
     # livery (both sides)
     band0, band1 = zc + 0.25, zc + 1.05
-    mbx(b, OUT, OUT + L, yR + 0.45, yBF - 0.35, band0, band1, "brand_blue")
-    mbx(b, OUT, OUT + L, yR + 0.45, yBF - 0.35, band1 + 0.15, band1 + 0.35, "brand_orange")
-    logo_y1 = yBF - 0.6
+    logo_y1 = (yR + yBF) / 2 + (zBR - zc - 1.6) * 0.575
     lz0, lz1 = band1 + 0.95, zBR - 0.6
     logo_w = P.get("logo_w", (lz1 - lz0) * 1.15)
     logo_y0 = logo_y1 - logo_w
     lh = lz1 - lz0
     logo(b, OUT, logo_y0, logo_y1, lz0, lz1)
-    # "lettering" bars behind the logo
-    t0 = yR + 1.4
-    mbx(b, OUT, OUT + L, t0, logo_y0 - 0.8, lz0 + lh * 0.55, lz0 + lh * 0.75, "brand_blue")
-    mbx(b, OUT, OUT + L, t0, t0 + (logo_y0 - 0.8 - t0) * 0.7, lz0 + lh * 0.3, lz0 + lh * 0.44, "brand_blue")
     # side marker lights (amber)
     mbx(b, OUT, OUT + 0.05, yR + 0.6, yR + 1.0, zF + 0.5, zF + 0.8, "brand_orange")
     mbx(b, OUT, OUT + 0.05, yBF - 0.8, yBF - 0.4, zF + 0.5, zF + 0.8, "brand_orange")
@@ -286,25 +374,29 @@ def box_truck(name, P):
     # ---- cab ----------------------------------------------------------------------------
     zSB, zST = zWB + 0.5, zWT - 0.3
     ySW0, ySW1 = yCB + 1.2, yF - 0.65
-    bx(b, -OUT, OUT, yCB, yCB + T, zF - 0.1, zCR, "brand_blue")  # back wall
+    bx(b, -OUT, OUT, yCB, yCB + T, zF - 0.1, zCR, "brand_orange")  # back wall
     bx(b, -IN, IN, yCB + T, yF - 0.4, zF - 0.1, zF + 0.3, "charcoal")  # floor
-    side_wall(b, IN, OUT, yCB + T, yF - 0.4, zF - 0.1, zSB, zc, gaps_f, "brand_blue")
-    mbx(b, IN, OUT, yCB + T, ySW0, zSB, zST, "brand_blue")  # B pillar
-    mbx(b, IN, OUT, ySW1, yF - 0.4, zSB, zST, "brand_blue")
-    mbx(b, IN, OUT, yCB + T, yF - 0.4, zST, zCR, "brand_blue")
-    bx(b, -OUT, OUT, yF - 0.4, yF, zF - 0.1, zWB, "brand_blue")  # front lower panel
-    mbx(b, IN, OUT, yF - 0.4, yF, zWB, zWT, "brand_blue")  # A pillars
-    bx(b, -OUT, OUT, yF - 0.4, yF, zWT, zCR, "brand_blue")  # header
-    bx(b, -OUT, OUT, yCB, yF, zCR, zCR + 0.3, "brand_blue")  # roof
+    side_wall(b, IN, OUT, yCB + T, yF - 0.4, zF - 0.1, zSB, zc, gaps_f, "brand_orange")
+    mbx(b, IN, OUT, yCB + T, ySW0, zSB, zST, "brand_orange")  # B pillar
+    mbx(b, IN, OUT, ySW1, yF - 0.4, zSB, zST, "brand_orange")
+    mbx(b, IN, OUT, yCB + T, yF - 0.4, zST, zCR, "brand_orange")
+    bx(b, -OUT, OUT, yF - 0.4, yF, zF - 0.1, zWB, "brand_orange")  # front lower panel
+    mbx(b, IN, OUT, yF - 0.4, yF, zWB, zWT, "brand_orange")  # A pillars
+    bx(b, -OUT, OUT, yF - 0.4, yF, zWT, zCR, "brand_orange")  # header
+    bx(b, -OUT, OUT, yCB, yF, zCR, zCR + 0.3, "brand_orange")  # roof
     # roof fairing up to the box roof
     hF = (zBR + 0.3) - (zCR + 0.3) - 0.1
     if hF > 0.2:
         Lf = (yF - yCB) * 0.65
-        b.wedge((0, yCB + Lf / 2 + 0.05, zCR + 0.3 + hF / 2), (2 * OUT - 0.4, Lf, hF), "white")
+        fairing = [(yCB + 0.05, zCR + 0.3), (yCB + Lf, zCR + 0.3), (yCB + Lf * 0.86, zCR + 0.3 + hF * 0.3), (yCB + Lf * 0.3, zCR + 0.3 + hF), (yCB + 0.05, zCR + 0.3 + hF)]
+        b.extrude_x(fairing, 2 * OUT - 0.4, "brand_orange", bevel=0.12, taper=(zCR + 0.3, zCR + 0.3 + hF, 0.94))
     # glass
     bx(b, -IN, IN, yF - 0.3, yF - 0.1, zWB, zWT, "glass")  # windshield
     bx(b, OUT - 0.2, OUT - 0.1, ySW0, ySW1, zSB, zST, "glass")  # passenger window
     bx(b, -(OUT - 0.1), -(OUT - 0.2), ySW0, ySW1, zSB, zSB + (zST - zSB) * 0.45, "glass")  # driver window half down
+    seal(b, "Y", yF - 0.03, -IN, IN, zWB, zWT)
+    seal(b, "X", OUT - 0.02, ySW0, ySW1, zSB, zST)
+    bx(b, -IN, IN, yF - 0.05, yF + 0.13, zWT - 0.04, zWT + 0.09, "charcoal")  # sun visor
     # interior: seats, dashboard, steering wheel (driver on -X)
     sy = P.get("seat_y", yCB + 2.1)
     for x0, x1 in ((-2.45 * s, -0.55 * s), (0.55 * s, 2.45 * s)):
@@ -313,26 +405,29 @@ def box_truck(name, P):
     bx(b, -IN, IN, yF - 1.2, yF - 0.4, zWB - 0.6, zWB + 0.2, "gray_dark")
     b.cylinder((-1.5 * s, yF - 1.55, zWB + 0.75), 0.55 * s, 0.12, "rubber", segments=12, axis="Y", rot=(0, 35, 0))
     # cab accents
-    mbx(b, OUT, OUT + L, yCB, yF - 0.4, zc + 0.45, zc + 1.0, "white")
-    mbx(b, OUT, OUT + L, yCB, yF - 0.4, band1 + 0.15, band1 + 0.35, "brand_orange")
     mbx(b, OUT, OUT + L, ySW0 - 0.16, ySW0 - 0.1, zc + 0.1, zCR - 0.15, "charcoal")  # door seam
+    mbx(b, OUT, OUT + L, ySW1 + 0.1, ySW1 + 0.16, zc + 0.35, zCR - 0.15, "charcoal")
+    mbx(b, OUT, OUT + L, ySW0 - 0.13, ySW1 + 0.13, zCR - 0.21, zCR - 0.15, "charcoal")
     mbx(b, OUT, OUT + 0.07, ySW0 + 0.1, ySW0 + 0.6, zc + 0.12, zc + 0.3, "gray_light")  # handle
     gf_end = max(g[1] for g in gaps_f)
     if yF - 0.5 - gf_end > 0.3:
         mbx(b, OUT - 0.5, OUT, gf_end + 0.05, yF - 0.5, zF - 0.65, zF - 0.45, "gray_dark")  # step
     # front face
-    bx(b, -OUT, OUT, yF, yF + L, zWB - 0.32, zWB - 0.04, "white")
-    bx(b, -1.6 * s, 1.6 * s, yF, yF + 0.05, zF + 0.45, zWB - 0.4, "gray_dark")  # grille
-    gz0, gz1 = zF + 0.6, zWB - 0.55
-    for k in range(4):
-        z = gz0 + (gz1 - gz0) * k / 3
-        bx(b, -1.45 * s, 1.45 * s, yF + 0.05, yF + 0.08, z - 0.06, z + 0.06, "charcoal")
+    bx(b, -OUT, OUT, yF, yF + L, zWB - 0.32, zWB - 0.04, "brand_orange")
+    gz0, gz1 = zF + 0.45, zWB - 0.4
+    bx(b, -1.6 * s, 1.6 * s, yF, yF + 0.06, gz0, gz1, "chrome")  # grille
+    bx(b, -1.5 * s, 1.5 * s, yF, yF + 0.08, gz0 + 0.1, gz1 - 0.1, "charcoal")
+    for k in range(5):
+        z = gz0 + 0.28 + (gz1 - gz0 - 0.56) * k / 4
+        bx(b, -1.45 * s, 1.45 * s, yF + 0.06, yF + 0.12, z - 0.04, z + 0.04, "gray_light")
     hz = zF + 1.1
-    mbx(b, 1.72 * s, 3.08 * s, yF, yF + 0.05, hz - 0.4, hz + 0.4, "gray_dark")
-    mbx(b, 1.8 * s, 3.0 * s, yF + 0.05, yF + 0.1, hz - 0.3, hz + 0.3, "headlight")
-    mbx(b, 3.12 * s, OUT - 0.04, yF, yF + 0.08, hz - 0.3, hz + 0.3, "brand_orange")
+    mbx(b, 1.72 * s, 3.08 * s, yF, yF + 0.06, hz - 0.4, hz + 0.4, "chrome")
+    mbx(b, 1.8 * s, 3.0 * s, yF, yF + 0.08, hz - 0.32, hz + 0.32, "charcoal")
+    mbx(b, 1.85 * s, 2.38 * s, yF + 0.05, yF + 0.11, hz - 0.26, hz + 0.26, "headlight")
+    mbx(b, 2.44 * s, 2.95 * s, yF + 0.05, yF + 0.11, hz - 0.26, hz + 0.26, "headlight")
+    mbx(b, 3.12 * s, OUT - 0.04, yF, yF + 0.08, hz - 0.3, hz + 0.3, "yellow")
     for x in (-0.6, 0.0, 0.6):
-        bx(b, x - 0.15, x + 0.15, yF, yF + 0.05, zWT + 0.12, zWT + 0.32, "brand_orange")
+        bx(b, x - 0.15, x + 0.15, yF, yF + 0.05, zWT + 0.12, zWT + 0.32, "yellow")
     # bumper, plate, fog lights
     bx(b, -(OUT + 0.05), OUT + 0.05, yF - 0.45, yF + 0.12, zF - 0.75, zF + 0.25, "charcoal")
     bx(b, -0.7, 0.7, yF + 0.12, yF + 0.15, zF - 0.6, zF - 0.05, "white")
