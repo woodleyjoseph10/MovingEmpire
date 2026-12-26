@@ -155,6 +155,9 @@ return function(t: RunUnitTest.TestContext)
 		-- Free looks need not be owned.
 		local company = Schema.normalize({ cosmetics = { worn = { Sign = "SignRed", Logo = "LogoCrown" } } })
 		expect.deepEqual(company.cosmetics.worn, { Sign = "SignRed" })
+		-- Roblox is asked about passes later: until then their looks stay on, but are not owned.
+		local vip = Schema.normalize({ cosmetics = { worn = { Sign = "SignVip", Hat = "PaintVip" } } })
+		expect.deepEqual(vip.cosmetics, { owned = {}, worn = { Sign = "SignVip" } })
 	end)
 
 	-- Equipment, districts and goals keep only known ids set to true.

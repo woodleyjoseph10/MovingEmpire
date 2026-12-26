@@ -18,7 +18,8 @@ local StateController = require(script.Parent.StateController)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
 
--- What the shop knows about a look: is it for sale, its price as text, and has it been paid but not arrived yet.
+-- What the shop knows about a look: is it for sale, its price as text (or the pass it comes with), and has it been paid
+-- but not arrived yet. `buy` for a look of a pass shows the passes.
 export type Offer = { shown: boolean, price: string, arriving: boolean }
 export type Desk = {
 	offer: (id: string) -> Offer,
@@ -89,7 +90,23 @@ local function copyTruck(): Model?
 	body.Name = "Body"
 	body.CFrame = CFrame.Angles(0, math.pi, 0) -- meshes come in turned round
 	body.Anchored = true
+	body:SetAttribute("Vehicle", if definition then definition.id else nil)
 	body.Parent = model
+	return model
+end
+
+-- The hand truck in the look that is tried.
+local function copyTool(): Model?
+	local models = ReplicatedStorage:FindFirstChild("LookModels")
+	local source = models and models:FindFirstChild("ME_HandTruck")
+	if source == nil or not source:IsA("BasePart") then
+		return nil
+	end
+	local model = Instance.new("Model")
+	local tool = source:Clone()
+	tool.CFrame, tool.Anchored = CFrame.identity, true
+	Dress.tool(tool, trying.Tools)
+	tool.Parent = model
 	return model
 end
 
@@ -129,12 +146,15 @@ local function setStage(current: LooksPanel.LooksPanel, fresh: boolean)
 		setCompanyStage(current)
 		return
 	end
-	local kind = if slotId == "Paint" then "Truck" else "Person"
+	local kind = if slotId == "Paint" or slotId == "Extra"
+		then "Truck"
+		elseif slotId == "Tools" then "Tool"
+		else "Person"
 	local model = current.world:FindFirstChildOfClass("Model")
-	if fresh or kind ~= shownKind or model == nil then
+	if fresh or kind ~= shownKind or model == nil or kind == "Tool" then
 		current.world:ClearAllChildren()
 		shownKind = kind
-		model = if kind == "Truck" then copyTruck() else copyCharacter()
+		model = if kind == "Truck" then copyTruck() elseif kind == "Tool" then copyTool() else copyCharacter()
 		if model then
 			model.Parent = current.world
 		end
@@ -144,8 +164,12 @@ local function setStage(current: LooksPanel.LooksPanel, fresh: boolean)
 		return
 	end
 	if kind == "Truck" then
-		Dress.paint(model, trying.Paint)
 		focus, radius = Vector3.zero, model:GetExtentsSize().Magnitude * 0.44
+		Dress.paint(model, trying.Paint)
+		Brand.trucks(model, trying)
+		return
+	elseif kind == "Tool" then
+		focus, radius = Vector3.zero, model:GetExtentsSize().Magnitude * 0.5
 		return
 	end
 	Dress.wear(model, trying)
@@ -172,6 +196,16 @@ local function turn(current: LooksPanel.LooksPanel)
 	camera.CFrame = CFrame.new(focus) * from * CFrame.new(0, 0, away)
 end
 
+-- A kind is on the page once there is something to choose in it.
+local function hasChoice(slot: Looks.SlotDefinition, owned: { [string]: boolean }, sales: Desk): boolean
+	for _, look in Looks.LIST do
+		if look.slot == slot.id and (sales.offer(look.id).shown or Looks.owns(owned, look.id)) then
+			return true
+		end
+	end
+	return false
+end
+
 function LooksController.render(fresh: boolean)
 	local current, sales = panel, desk
 	if current == nil or sales == nil or not current.root.Visible then
@@ -181,7 +215,7 @@ function LooksController.render(fresh: boolean)
 	Widgets.clear(current.slotBar)
 	Widgets.clear(current.tiles)
 	for index, slot in Looks.SLOTS do
-		if slot.group ~= group then
+		if slot.group ~= group or not hasChoice(slot, owned, sales) then
 			continue
 		end
 		LooksPanel.addSlot(current, slot, index, slot.id == slotId).Activated:Connect(function()
@@ -215,7 +249,7 @@ function LooksController.render(fresh: boolean)
 		if look.slot == slotId and (offer.shown or own) then
 			local status = if worn[slotId] == look.id
 				then "✓ On"
-				elseif look.plannedPrice == 0 then "Free"
+				elseif Looks.isFree(look) then "Free"
 				elseif own then "Yours"
 				else offer.price
 			add(look.id, look.displayName, status, look.color, index)

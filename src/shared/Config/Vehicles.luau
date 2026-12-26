@@ -37,8 +37,9 @@ export type VehicleDefinition = {
 	-- template's length so its wheels stay round.
 	bodyScale: number?,
 	-- Where the body has the panel for the company logo on both sides, as shares of its size: how far from the middle
-	-- towards the cab and up, how long and high it is, and the width of the truck there (assets/blender/vehicles).
-	logo: { along: number, up: number, long: number, high: number, wide: number }?,
+	-- towards the cab and up, how long and high it is, and the width of the truck there (assets/blender/vehicles); `roof`:
+	-- the front edge of the roof, for the lights on it.
+	logo: { along: number, up: number, long: number, high: number, wide: number, roof: number }?,
 	-- Fleet (M3): shop order, price, company level needed to buy, and a one-line pitch.
 	order: number,
 	price: number,
@@ -63,10 +64,10 @@ local MEDIUM_FIT = 18 / 22
 local LARGE_FIT = 0.68
 
 local LOGO = {
-	Starter = { along = -0.1097, up = 0.2316, long = 0.2108, high = 0.3474, wide = 0.8298 },
-	Van = { along = -0.2172, up = 0.1693, long = 0.1796, high = 0.3543, wide = 0.8918 },
-	Medium = { along = -0.1034, up = 0.2156, long = 0.23, high = 0.4037, wide = 0.8965 },
-	Large = { along = -0.0975, up = 0.2, long = 0.2185, high = 0.456, wide = 0.9022 },
+	Starter = { along = -0.1097, up = 0.2316, long = 0.2108, high = 0.3474, wide = 0.8298, roof = 0.205 },
+	Van = { along = -0.2172, up = 0.1693, long = 0.1796, high = 0.3543, wide = 0.8918, roof = 0.12 },
+	Medium = { along = -0.1034, up = 0.2156, long = 0.23, high = 0.4037, wide = 0.8965, roof = 0.285 },
+	Large = { along = -0.0975, up = 0.2, long = 0.2185, high = 0.456, wide = 0.9022, roof = 0.305 },
 }
 
 local DEFINITIONS: { [string]: VehicleDefinition } = {

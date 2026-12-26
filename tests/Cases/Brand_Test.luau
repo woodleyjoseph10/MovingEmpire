@@ -41,6 +41,23 @@ return function(t: RunUnitTest.TestContext)
 		truck:Destroy()
 	end)
 
+	t.test("truck extras replace each other and stay off the logo", function()
+		local truck = Instance.new("Model")
+		local body = Instance.new("Part")
+		body.Name = "Body"
+		body:SetAttribute("Vehicle", Vehicles.STARTER_ID)
+		body.Parent = truck
+		Brand.trucks(truck, { Extra = "RoofLights", Logo = "LogoTruck" })
+		expect.truthy(#body:QueryDescendants("> #TruckExtra") > 1)
+		Brand.trucks(truck, { Extra = "GlowBlue" })
+		expect.equal(#body:GetChildren(), 1)
+		local glow = body:FindFirstChild("TruckExtra")
+		expect.truthy(glow and glow:IsA("BasePart") and glow.Massless and not glow.CanCollide and not glow.CanQuery)
+		Brand.trucks(truck, {})
+		expect.equal(#body:GetChildren(), 0)
+		truck:Destroy()
+	end)
+
 	t.test("every truck with a body has a place for the logo", function()
 		for _, definition in Vehicles.list() do
 			expect.equal(definition.body ~= nil, definition.logo ~= nil)

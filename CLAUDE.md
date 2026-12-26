@@ -64,6 +64,8 @@ profile has loaded (`SpawnSystem`).
 - Company looks (logo, sign, gate figure, lights) are looks too, slots with `group = "Company"`; `Shared.Util.Brand` puts them on lots
   (`LotSystem`) and trucks (`FleetSystem`; the place of the logo is `logo` in `Vehicles`, measured from the Blender model). A look with price 0
   is everybody's and no product: ask `Looks.owns`, never `cosmetics.owned` alone.
+- Passes are sets of looks (`pass` in `Shared.Config.Looks`; `Shop` category "Passes"). `PassSystem` asks Roblox on every join and never saves the answer: for what a player may wear use
+  `PassSystem.ownedLooks`. Test: `MovingEmpireDebug:Invoke("pass", userId, passId, true)`.
 - The company's name goes through `CompanySystem.rename` (Roblox's text filter). Show others only `CompanySystem.getName`, never `company.name` from the profile.
 - An XP boost counts down only while its owner plays (`BoostEndsAt` on the player is for the display). The tow (`ContractAction` "Tow") is free every 5 minutes; a bought one skips the wait.
 - Windows are made with `client/UI/Window.luau` (one open at a time); icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.

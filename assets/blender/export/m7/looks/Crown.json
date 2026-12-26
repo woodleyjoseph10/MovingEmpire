@@ -1,0 +1,17 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_VipCrown",
+      "triangles": 2312,
+      "size_studs_roblox": [
+        1.723,
+        0.785,
+        1.825
+      ],
+      "min_z": 0.3
+    }
+  ],
+  "origin": "the middle of a 1.2 stud head"
+}

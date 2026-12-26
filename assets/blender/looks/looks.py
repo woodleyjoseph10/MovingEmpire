@@ -2,7 +2,7 @@
 
 Paints: copies of the shared colour sheet (palette_m7.png) in which the truck's own colours are changed.
 Uniforms: Roblox clothing pictures (585 x 559), one shirt and one pair of trousers each.
-Hats: Hats.glb, every hat at its place around a head of 1.2 x 1.2 x 1.2 studs whose middle is the origin (Dress.luau).
+Hats: Hats.glb and Crown.glb (of the VIP pass, also on the gate), every hat at its place around a head of 1.2 x 1.2 x 1.2 studs whose middle is the origin (Dress.luau).
 
 Writes to assets/blender/export/m7/looks/, with preview pictures of everything worn (preview_*.png, not for upload).
 Run: ME_STYLE=m7 blender -b --factory-startup --python looks.py
@@ -34,18 +34,23 @@ def save(name, rgba):
     img.save()
 
 
-# ---- truck paints: cab, cargo box, trim of the box, panel behind the logo ------------------------------------------
+# ---- truck paints: cab, cargo box, trim of the box, panel behind the logo; those of the passes also rims and chrome --
 PAINTS = {
     "PaintOcean": ((36, 104, 196), (222, 233, 244), (112, 160, 208), (226, 120, 40)),
     "PaintForest": ((44, 120, 78), (233, 222, 192), (166, 142, 92), (122, 74, 46)),
     "PaintCherry": ((196, 44, 52), (238, 236, 231), (204, 104, 98), (44, 52, 92)),
     "PaintBubblegum": ((232, 104, 164), (249, 214, 230), (224, 146, 188), (122, 86, 202)),
     "PaintMidnight": ((38, 43, 64), (56, 63, 90), (222, 172, 60), (222, 172, 60)),
+    "PaintVip": ((92, 44, 168), (62, 34, 118), (232, 182, 62), (232, 182, 62), (232, 182, 62), (250, 214, 110)),
+    "PaintGold": ((222, 164, 40), (248, 214, 118), (176, 116, 22), (112, 66, 18), (248, 206, 84), (255, 232, 150)),
+    "PaintSilver": ((130, 142, 160), (222, 228, 238), (92, 102, 122), (44, 52, 74), (236, 240, 248), (250, 252, 255)),
+    "PaintRuby": ((150, 20, 44), (44, 34, 46), (206, 48, 72), (222, 172, 60), (222, 172, 60), (246, 206, 100)),
+    "PaintEmerald": ((10, 104, 82), (238, 234, 216), (214, 166, 62), (8, 72, 60), (222, 172, 60), (246, 206, 100)),
 }
 
 
 def paint(name):
-    colours = dict(zip(("brand_orange", "yellow", "mustard", "brand_blue"), PAINTS[name]))
+    colours = dict(zip(("brand_orange", "yellow", "mustard", "brand_blue", "gray_light", "chrome"), PAINTS[name]))
     sheet = np.full((K.GRID * K.SWATCH, K.GRID * K.SWATCH, 4), 255.0)
     for i, (swatch, rgb) in enumerate(K.PALETTE):
         r, c = divmod(i, K.GRID)
@@ -226,7 +231,114 @@ def royal():
     return s, t
 
 
-UNIFORMS = {"UniformSafety": safety, "UniformStripes": stripes, "UniformRoyal": royal}
+def vip():
+    purple, dark, gold, white = (92, 44, 168), (62, 28, 118), (240, 192, 70), (246, 243, 238)
+    s, t = Cloth(), Cloth()
+    s.all(TORSO, purple)
+    f, b, u = TORSO["F"], TORSO["B"], TORSO["U"]
+    s.poly(f, [(38, 0), (90, 0), (64, 62)], white)
+    s.poly(f, [(26, 0), (42, 0), (66, 60), (62, 70), (30, 30)], dark)
+    s.poly(f, [(102, 0), (86, 0), (62, 60), (66, 70), (98, 30)], dark)
+    for x in (52, 76):  # bow tie
+        s.poly(f, [(64, 12), (x, 4), (x, 20)], gold)
+    s.disc(f, 64, 12, 4, (196, 138, 30))
+    s.rect(f, 63, 70, 65, 128, dark)
+    for y in (80, 98):
+        s.disc(f, 72, y, 4, gold)
+    s.poly(f, [(88, 38), (108, 38), (106, 50), (90, 50)], gold)  # handkerchief
+    # Crown on the back.
+    s.poly(b, [(34, 34), (47, 50), (64, 26), (81, 50), (94, 34), (88, 74), (40, 74)], gold)
+    s.rect(b, 40, 66, 88, 74, (196, 138, 30))
+    for x, y in ((34, 32), (64, 24), (94, 32)):
+        s.disc(b, x, y, 5, gold)
+    s.disc(b, 64, 58, 6, (214, 60, 90))
+    s.band(TORSO, 122, 128, gold)
+    sleeves(s, purple, white)
+    for arm in (RIGHT, LEFT):
+        s.band(arm, 94, 100, gold)
+    trousers(t, dark, (40, 18, 82), (34, 26, 46), (240, 192, 70))
+    t.rect(RIGHT["R"], 28, 0, 36, 104, gold)
+    t.rect(LEFT["L"], 28, 0, 36, 104, gold)
+    return s, t
+
+
+def pro():
+    teal, dark, white, brown, amber = (28, 120, 130), (30, 42, 58), (240, 243, 245), (142, 92, 52), (244, 160, 40)
+    s, t = Cloth(), Cloth()
+    s.all(TORSO, white)
+    f, b, u = TORSO["F"], TORSO["B"], TORSO["U"]
+    s.rect(u, 0, 0, 128, 64, teal)
+    for p in (f, b):
+        s.poly(p, [(0, 0), (128, 0), (128, 34), (64, 48), (0, 34)], teal)
+        s.poly(p, [(0, 34), (64, 48), (128, 34), (128, 40), (64, 54), (0, 40)], amber)
+    for p in (TORSO["R"], TORSO["L"]):
+        s.rect(p, 0, 0, 64, 34, teal)
+        s.rect(p, 0, 34, 64, 40, amber)
+    s.poly(f, [(48, 0), (80, 0), (64, 24)], dark)
+    s.rect(f, 84, 60, 108, 76, teal)  # badge
+    s.rect(f, 87, 63, 105, 73, white)
+    # A box with an arrow on the back.
+    s.rect(b, 42, 62, 86, 100, (214, 156, 92))
+    s.rect(b, 60, 62, 68, 100, (250, 222, 150))
+    s.poly(b, [(46, 84), (66, 84), (66, 76), (84, 88), (66, 100), (66, 92), (46, 92)], teal)
+    s.band(TORSO, 118, 128, dark)
+    s.band(TORSO, 108, 122, brown)  # tool belt
+    s.rect(f, 54, 105, 74, 125, amber)
+    s.rect(f, 58, 109, 70, 121, brown)
+    sleeves(s, white, teal, 64)
+    for arm in (RIGHT, LEFT):
+        s.band(arm, 0, 16, teal)
+        s.band(arm, 96, 128, dark)  # gloves
+        s.band(arm, 96, 101, amber)
+        s.rect(arm["D"], 0, 0, 64, 64, dark)
+    trousers(t, dark, dark, (150, 92, 56), (60, 42, 34))
+    for leg in (RIGHT, LEFT):
+        t.rect(leg["F"], 12, 42, 52, 70, teal)
+        t.rect(leg["F"], 16, 46, 48, 66, (44, 150, 160))
+    t.rect(RIGHT["R"], 14, 12, 50, 36, (44, 58, 78))
+    t.rect(LEFT["L"], 14, 12, 50, 36, (44, 58, 78))
+    return s, t
+
+
+def harness():
+    gray, dark, orange, black, silver = (74, 80, 94), (46, 50, 62), (240, 118, 30), (30, 32, 40), (206, 212, 222)
+    s, t = Cloth(), Cloth()
+    s.all(TORSO, gray)
+    f, b, u = TORSO["F"], TORSO["B"], TORSO["U"]
+    s.poly(f, [(46, 0), (82, 0), (64, 18)], dark)
+    for p in (f, b):  # lifting straps, crossed on the back
+        if p is f:
+            for x in (22, 90):
+                s.rect(p, x, 0, x + 16, 128, orange)
+                s.rect(p, x + 6, 0, x + 10, 128, (255, 196, 120))
+        else:
+            s.poly(p, [(22, 0), (40, 0), (106, 96), (106, 128), (88, 96)], orange)
+            s.poly(p, [(106, 0), (88, 0), (22, 96), (22, 128), (40, 96)], orange)
+            s.disc(p, 64, 50, 13, silver)
+            s.disc(p, 64, 50, 7, dark)
+    for x in (22, 90):
+        s.rect(u, x, 0, x + 16, 64, orange)
+    s.rect(f, 22, 44, 106, 58, orange)
+    s.rect(f, 54, 40, 74, 62, silver)
+    s.rect(f, 59, 45, 69, 57, dark)
+    s.band(TORSO, 98, 120, black)
+    s.rect(f, 50, 96, 78, 122, silver)
+    s.rect(f, 56, 102, 72, 116, black)
+    sleeves(s, gray, dark, 72)
+    for arm in (RIGHT, LEFT):
+        s.band(arm, 88, 128, black)  # gloves
+        s.band(arm, 88, 94, orange)
+        s.rect(arm["D"], 0, 0, 64, 64, black)
+    trousers(t, dark, black, (196, 140, 70), (52, 42, 40))
+    for leg in (RIGHT, LEFT):
+        t.rect(leg["F"], 10, 40, 54, 72, black)
+        t.disc(leg["F"], 32, 56, 12, orange)
+        t.disc(leg["F"], 32, 56, 7, black)
+        t.band(leg, 88, 92, orange)
+    return s, t
+
+
+UNIFORMS = {"UniformSafety": safety, "UniformStripes": stripes, "UniformRoyal": royal, "UniformVip": vip, "UniformPro": pro, "UniformHarness": harness}
 
 
 # ---- hats -----------------------------------------------------------------------------------------------------------
@@ -323,7 +435,36 @@ def box_hat():
     return b.finish()
 
 
+def vip_crown():
+    b = K.Builder("VipCrown")
+    lathe(b, [(0.62, 0.3), (0.74, 0.3), (0.76, 0.34), (0.74, 0.38), (0.72, 0.5), (0.72, 0.54), (0.64, 0.54), (0.62, 0.3)], "yellow", 32)
+    n = 8
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        high = 0.98 if i % 2 == 0 else 0.84
+        # A point: a slab that gets narrow towards the top and leans out a little.
+        out, along = Vector((math.sin(a), math.cos(a) * 1.06, 0)), Vector((math.cos(a), -math.sin(a) * 1.06, 0))
+        verts = []
+        for r in (0.66, 0.74):
+            low = r - 0.01
+            verts += [b.bm.verts.new(out * low + along * w + Vector((0, 0, 0.5))) for w in (-0.29, 0.29)]
+            verts.append(b.bm.verts.new(out * (r + 0.07) + Vector((0, 0, high))))
+        i0, i1, i2, o0, o1, o2 = verts
+        faces = [b.bm.faces.new(q) for q in ((o0, o1, o2), (i1, i0, i2), (o1, i1, i2, o2), (i0, o0, o2, i2), (i0, i1, o1, o0))]
+        centre = out * 0.72 + Vector((0, 0, 0.65))
+        for face in faces:
+            face.normal_update()
+            if face.normal.dot(face.calc_center_median() - centre) < 0:
+                face.normal_flip()
+        b._paint(faces, "yellow")
+        b.sphere(out * 0.79 + Vector((0, 0, high + 0.03)), 0.075, "red" if i % 2 == 0 else "yellow", segments=10, rings=6)
+        b.sphere(out * 0.735 + Vector((0, 0, 0.43)), 0.055, "white" if i % 2 else "brand_blue", segments=8, rings=6)
+    lathe(b, [(0.55, 0.42)] + dome(0.62, 0.44, 0.86), "maroon", 24)
+    return b.finish()
+
+
 HATS = [hard_hat, beanie, cowboy_hat, box_hat]
+CROWN = [vip_crown]
 
 
 # ---- previews -------------------------------------------------------------------------------------------------------
@@ -390,20 +531,23 @@ def make():
         shirt, pants = sew()
         shirt.save(f"{name}_Shirt")
         pants.save(f"{name}_Pants")
-    K.reset_scene()
-    hats = [hat() for hat in HATS]
-    K.export_glb(hats, os.path.join(OUT, "Hats.glb"))
-    K.write_manifest(hats, os.path.join(OUT, "Hats.json"), extra={"origin": "the middle of a 1.2 stud head"})
-    for h in hats:
-        print("HAT", K.stats(h))
+    for file, designs in (("Hats", HATS), ("Crown", CROWN)):
+        K.reset_scene()
+        hats = [hat() for hat in designs]
+        K.export_glb(hats, os.path.join(OUT, f"{file}.glb"))
+        K.write_manifest(hats, os.path.join(OUT, f"{file}.json"), extra={"origin": "the middle of a 1.2 stud head"})
+        for h in hats:
+            print("HAT", K.stats(h))
 
 
 def preview_people():
-    for i, hat in enumerate(HATS):
+    hats = [*HATS, *CROWN]
+    for i, uniform in enumerate(UNIFORMS):
+        hat = CROWN[0] if uniform == "UniformVip" else hats[i % len(HATS)]
         K.reset_scene()
-        shown = person(list(UNIFORMS)[i % len(UNIFORMS)]) + [hat()]
+        shown = person(uniform) + [hat()]
         for name, side in (("", 1.0), ("_back", -1.0)):
-            K.render_preview(shown, os.path.join(OUT, f"preview_{hat.__name__}{name}.png"), (560, 760), (-0.5 * side, side, 0.25))
+            K.render_preview(shown, os.path.join(OUT, f"preview_{uniform}{name}.png"), (560, 760), (-0.5 * side, side, 0.25))
 
 
 def preview_trucks():

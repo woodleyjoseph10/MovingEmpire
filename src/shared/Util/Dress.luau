@@ -5,6 +5,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Icons = require(script.Parent.Parent.Config.Icons)
 local Looks = require(script.Parent.Parent.Config.Looks)
 
 -- Worn look id per slot.
@@ -146,6 +147,23 @@ function Dress.wear(character: Model, worn: Worn)
 	end
 end
 
+-- One plain, slightly mirroring colour instead of a mesh's own colours.
+function Dress.plain(part: BasePart, color: Color3)
+	part:ClearAllChildren()
+	if part:IsA("MeshPart") then
+		part.TextureID = ""
+	end
+	part.Color, part.Material, part.Reflectance = color, Enum.Material.SmoothPlastic, 0.08
+end
+
+-- A fresh copy of the dolly or hand truck in the chosen look.
+function Dress.tool(part: BasePart, id: string?)
+	local look = Looks.get(id)
+	if look and look.slot == "Tools" then
+		Dress.plain(part, look.color)
+	end
+end
+
 -- Paints every truck body below `root`; nil gives it back its own colours.
 function Dress.paint(root: Instance, id: string?)
 	local look = Looks.get(id)
@@ -159,6 +177,7 @@ function Dress.paint(root: Instance, id: string?)
 			body:SetAttribute("OwnSheet", own)
 		end
 		body.TextureID = if look and look.sheet and look.sheet ~= "" then look.sheet else own :: string
+		body.Reflectance = if look and look.shine then look.shine else 0
 	end
 end
 
@@ -206,8 +225,17 @@ function Dress.plate(parent: Instance, name: string, worn: Worn): Frame?
 		label.BackgroundTransparency = 0
 		label.BackgroundColor3 = plate.color
 		local padding = Instance.new("UIPadding")
-		padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+		padding.PaddingLeft, padding.PaddingRight = UDim.new(0, if plate.logo then 36 else 12), UDim.new(0, 12)
 		padding.Parent = label
+		if plate.logo then
+			local badge = Instance.new("ImageLabel")
+			badge.Name = "Badge"
+			badge.AnchorPoint, badge.Position = Vector2.new(1, 0.5), UDim2.new(0, -5, 0.5, 0)
+			badge.Size = UDim2.fromOffset(26, 26)
+			badge.BackgroundTransparency = 1
+			badge.Image = Icons.LIST[plate.logo].image
+			badge.Parent = label
+		end
 		local corner = Instance.new("UICorner")
 		corner.CornerRadius = UDim.new(0, 6)
 		corner.Parent = label

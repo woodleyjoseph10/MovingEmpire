@@ -9,6 +9,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local ContractSystem = require(script.Parent.ContractSystem)
 local CrewPlaces = require(ReplicatedStorage.Shared.Logic.CrewPlaces)
 local District = require(script.Parent.Parent.World.District)
+local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local JobNpcSystem = require(script.Parent.JobNpcSystem)
 local LotSystem = require(script.Parent.LotSystem)
 local Npc = require(script.Parent.Parent.World.Npc)
@@ -65,6 +66,9 @@ local function showEquipment(player: Player)
 			if source and source:IsA("BasePart") then
 				local item = source:Clone()
 				item.Anchored = true
+				if id == "Dolly" or id == "HandTruck" then
+					Dress.tool(item, data.cosmetics.worn.Tools)
+				end
 				item.CanCollide, item.CanQuery, item.CanTouch = false, false, false
 				item.CFrame = rack.CFrame
 					* CFrame.new(slot.x, slot.y + (item.Size.Y - rack.Size.Y) / 2, 0)
@@ -166,7 +170,7 @@ function LotLifeSystem.init()
 		task.spawn(show, player)
 	end)
 	PlayerDataSystem.DataChanged:Connect(function(player: Player, section: string)
-		if section == "equipment" then
+		if section == "equipment" or section == "cosmetics" then
 			showEquipment(player)
 		elseif section == "employees" or section == "base" then
 			-- After LotSystem has put the new office there.

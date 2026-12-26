@@ -835,10 +835,22 @@
       "UniformStripes_Shirt.png": "123091564194186",
       "UniformStripes_Pants.png": "101982052677920",
       "UniformRoyal_Shirt.png": "73361956678912",
-      "UniformRoyal_Pants.png": "136686120016075"
+      "UniformRoyal_Pants.png": "136686120016075",
+      "PaintVip.png": "82560378032109",
+      "PaintGold.png": "124928472445488",
+      "PaintSilver.png": "93456125611036",
+      "PaintRuby.png": "104369260518766",
+      "PaintEmerald.png": "135124098625798",
+      "UniformVip_Shirt.png": "77037187093618",
+      "UniformVip_Pants.png": "107001266784473",
+      "UniformPro_Shirt.png": "95211219179246",
+      "UniformPro_Pants.png": "123883200356809",
+      "UniformHarness_Shirt.png": "75669769892478",
+      "UniformHarness_Pants.png": "113486835510928"
     },
     "models": {
-      "Hats.glb": "75546739570718"
+      "Hats.glb": "75546739570718",
+      "Crown.glb": "133729888242682"
     }
   },
   "ui": {

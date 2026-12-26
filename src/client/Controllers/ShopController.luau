@@ -25,8 +25,8 @@ local ShopController = {}
 local shop: ShopWindow.ShopWindow? = nil
 local currentTab = Shop.CATEGORIES[1].id
 local tabs: { [string]: TextButton } = {}
--- What Roblox answered per product id: the price, or false when it is not for sale.
-local prices: { [number]: number | false } = {}
+-- What Roblox answered per item: the price, or false when it is not for sale.
+local prices: { [string]: number | false } = {}
 -- Looks paid on Roblox that the server has not handed out yet: nobody should pay for one twice.
 local arriving: { [number]: boolean } = {}
 
@@ -35,7 +35,7 @@ local function isShown(product: ProductDefinition): boolean
 	if product.productId == 0 then
 		return RunService:IsStudio()
 	end
-	return prices[product.productId] ~= false
+	return prices[product.id] ~= false
 end
 
 function ShopController.sells(id: string): boolean
@@ -54,14 +54,18 @@ end
 
 local function buy(product: ProductDefinition)
 	if product.productId == 0 then
-		warn(`[ShopController] {product.id} has no product on Roblox yet; test it with the debug hook "buy"`)
+		warn(`[ShopController] {product.id} has no product on Roblox yet; test it with the debug hook "buy" or "pass"`)
 		return
 	end
-	MarketplaceService:PromptProductPurchase(Players.LocalPlayer, product.productId)
+	if product.grant.pass then
+		MarketplaceService:PromptGamePassPurchase(Players.LocalPlayer, product.productId)
+	else
+		MarketplaceService:PromptProductPurchase(Players.LocalPlayer, product.productId)
+	end
 end
 
 local function priceOf(product: ProductDefinition): number?
-	local answer = prices[product.productId]
+	local answer = prices[product.id]
 	if product.productId == 0 then
 		return product.plannedPrice
 	end
@@ -102,13 +106,21 @@ local function render()
 
 	local state = StateController.get()
 	local tows = if state then state.contracts.tows else 0
+	local passes = if state then state.business.looks.passes else {}
 	Widgets.clear(current.items)
 	for index, product in Shop.PRODUCTS do
-		if group == nil and product.category == currentTab and isShown(product) then
+		local has = product.grant.pass ~= nil and table.find(passes, product.id) ~= nil
+		if group == nil and product.category == currentTab and (has or isShown(product)) then
 			local owned = if product.grant.tows and tows > 0 then `You have {tows}` else nil
-			ShopWindow.addCard(current, product, index, priceOf(product), owned).Activated:Connect(function()
-				buy(product)
-			end)
+			local button = ShopWindow.addCard(current, product, index, priceOf(product), owned)
+			if has then
+				button.Text = "✓ Yours"
+				Widgets.recolor(button, COLORS.disabled)
+			else
+				button.Activated:Connect(function()
+					buy(product)
+				end)
+			end
 		end
 	end
 end
@@ -117,14 +129,17 @@ end
 local function loadPrices()
 	for _, product in Shop.PRODUCTS do
 		local id = product.productId
-		if id ~= 0 and prices[id] == nil then
+		if id ~= 0 and prices[product.id] == nil then
 			task.spawn(function()
 				local ok, info = pcall(function()
-					return MarketplaceService:GetProductInfoAsync(id, Enum.InfoType.Product)
+					return MarketplaceService:GetProductInfoAsync(
+						id,
+						if product.grant.pass then Enum.InfoType.GamePass else Enum.InfoType.Product
+					)
 				end)
 				if ok then
 					local price: number? = info.PriceInRobux
-					prices[id] = if info.IsForSale and price then price else false
+					prices[product.id] = if info.IsForSale and price then price else false
 					render()
 				end -- otherwise asked again the next time the shop opens
 			end)
@@ -152,10 +167,12 @@ function ShopController.start()
 	shop = created
 	created.setPage(LooksController.mount(created.window.body, {
 		offer = function(id: string): LooksController.Offer
-			local product = Shop.get(id)
+			local look = Looks.get(id)
+			local pass = look and look.pass
+			local product = Shop.get(pass or id)
 			return {
 				shown = product ~= nil and isShown(product),
-				price = ShopWindow.price(if product then priceOf(product) else nil),
+				price = if pass then `{pass} pass` else ShopWindow.price(if product then priceOf(product) else nil),
 				arriving = product ~= nil and arriving[product.productId] == true,
 			}
 		end,
@@ -163,6 +180,8 @@ function ShopController.start()
 			local product = Shop.get(id)
 			if product then
 				buy(product)
+			else
+				ShopController.show("Passes")
 			end
 		end,
 		close = function()
@@ -185,7 +204,10 @@ function ShopController.start()
 		end
 	end)
 	StateController.Changed:Connect(function(_state, sections)
-		if table.find(sections, "contracts" :: Types.StateSection) and currentTab == "Help" then
+		if
+			(currentTab == "Help" and table.find(sections, "contracts" :: Types.StateSection))
+			or (currentTab == "Passes" and table.find(sections, "business" :: Types.StateSection))
+		then
 			render()
 		elseif
 			table.find(sections, "business" :: Types.StateSection)

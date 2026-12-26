@@ -1,6 +1,6 @@
 # Shop and new screens: plan
 
-Status 2026-12-26: approved by the owner. Steps 1 to 4 of the order of work are built and tested: purchases, cash packs,
+Status 2026-12-26: approved by the owner. Steps 1 to 5 of the order of work are built and tested: purchases, cash packs,
 XP boosts, tow and all screens. The 18 icons and 2 patterns are uploaded (ids in `assets/AssetManifest.json`, "ui"); the live game has no
 access to them yet. Two-player test on 2026-12-26: purchases (same receipt again, three times at once, after a reload), XP boost, free and
 bought tow, windows, buttons and keys pass. Found, fixed and replayed the same day: messages were hidden behind open windows, the job-done
@@ -146,6 +146,22 @@ Seasonal items come after launch. Subscription and random crates stay out.
    uploaded icons, figures are models the game has. Pictures: `ui/pc-company.jpg`, `ui/company-gate.jpg`, `ui/company-truck.jpg`.
    Not built: decorations inside the office or on the ground of the lot.
 5. **Passes**: VIP, Premium Fleet, Professional Mover, Branding Pack; Expanded Garage if it has something to give.
+   Built on 2026-12-26 (`PassSystem`, shop tab "Passes"); the 11 pictures and the crown were uploaded the same day
+   (ids in `AssetManifest.json`, `looks`). Two-player test on 2026-12-26, nothing to fix: looks are refused without their pass,
+   getting and losing each pass, all 32 looks worn, seen by the other player, kept after a reload, a respawn and a truck switch, also on
+   parked trucks, crew and rack; shop buttons; a whole job with the golden dolly and the gold shower, paid as usual. Not tried: a real
+   purchase (the passes do not exist on Roblox yet), a real phone.
+   A pass is a set of looks (`pass` in `Shared.Config.Looks`), nothing with an effect on jobs, money or XP:
+
+   | Pass | What is in it |
+   |---|---|
+   | Company VIP | purple truck, suit, crown (hat), name plate with a crown badge, title "VIP Boss", crown effect, sign, giant crown and lights for the gate |
+   | Premium Fleet | gold, silver, ruby and emerald paint with shine and matching rims; blue or pink light below the trucks; roof lights |
+   | Professional Mover | 2 uniforms, golden and chrome dolly and hand truck, title "Pro Mover", gold shower effect |
+   | Branding Pack | 4 logos, 4 signs, giant hand truck for the gate, ice lights |
+
+   Pictures: `ui/pc-passes.jpg`, `ui/ph-passes.jpg`, `ui/passes-trucks.jpg`. Left out: Expanded Garage (nothing to sell yet), carry
+   animations, rims on their own (they come with the paint), decorations inside the office or on the ground of the lot.
 6. **Create on Roblox, two-player test, store page and questionnaire, publish.** Each needs the owner.
 
 Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

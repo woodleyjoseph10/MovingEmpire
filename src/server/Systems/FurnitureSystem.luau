@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Handling = require(ReplicatedStorage.Shared.Logic.Handling)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
@@ -358,7 +359,7 @@ function FurnitureSystem.endCarry(player: Player): Item?
 end
 
 -- Welds the tool's mesh under (dolly) or behind (hand truck) the carried item.
-local function addToolProp(item: Item, tool: string, carrier: BasePart)
+local function addToolProp(item: Item, tool: string, carrier: BasePart, toolLook: string?)
 	local meshName = TOOL_MESHES[tool]
 	local source = if meshName then findMesh(meshName) else nil
 	if source == nil then
@@ -366,6 +367,7 @@ local function addToolProp(item: Item, tool: string, carrier: BasePart)
 	end
 	local prop = source:Clone()
 	prop.Name = "CarryTool"
+	Dress.tool(prop, toolLook)
 	prop.Anchored = false
 	prop.CanCollide = false
 	prop.CanQuery = false
@@ -425,7 +427,7 @@ function FurnitureSystem.beginCarry(player: Player, item: Item, hold: Handling.H
 	item.weld = weld
 	local tool = hold.tool
 	if tool then
-		addToolProp(item, tool, root)
+		addToolProp(item, tool, root, player:GetAttribute("ToolLook") :: string?)
 	end
 	setPhysics(item, false, false, true)
 	player:SetAttribute("CarryTool", tool)

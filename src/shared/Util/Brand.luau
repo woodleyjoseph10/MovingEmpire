@@ -1,5 +1,6 @@
 --!strict
--- Puts the company looks (Shared.Config.Looks: logo, sign, gate) on a lot's sign, over its gate and on trucks. The server
+-- Puts the company looks (Shared.Config.Looks: logo, sign, gate) and the truck extras on a lot's sign, over its gate and
+-- on trucks. The server
 -- uses it for the real ones, the shop for its try-on view.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,7 @@ local OUTLINE = Color3.fromRGB(18, 22, 46)
 local WHITE = Color3.new(1, 1, 1)
 local STANDARD = Color3.fromRGB(52, 92, 168)
 local GOLD = Color3.fromRGB(255, 176, 0)
+local ROOF_LIGHTS = 5
 -- The gate, measured from the middle of its sign (buildCompanyLot in tools/city/BuildCityRoads.luau).
 local SIGN = Vector3.new(40, 5, 0.8)
 local BEAM_TOP, POST_X, POST_FOOT = 2.3, 31.5, -17
@@ -100,35 +102,70 @@ function Brand.panel(parent: Instance, worn: Worn): Frame?
 	return frame
 end
 
--- The logo on both sides of every truck body below `root` (VehicleSystem marks those with their Vehicle).
+-- A part that rides on a truck body and gets in nobody's way.
+local function fix(body: BasePart, name: string, size: Vector3, at: Vector3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Massless = true
+	part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = false, false, false, false
+	part.Size, part.CFrame = size, body.CFrame * CFrame.new(at)
+	part.Anchored = body.Anchored
+	if not body.Anchored then
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = body, part
+		weld.Parent = part
+	end
+	part.Parent = body
+	return part
+end
+
+-- Light below the truck, or a row of lamps on the front edge of its roof.
+local function addExtra(body: BasePart, look: Looks.Look, wide: number, roof: number)
+	if look.glow then
+		local size = Vector3.new(body.Size.X * wide + 0.8, 0.1, body.Size.Z + 0.8)
+		local glow = fix(body, "TruckExtra", size, Vector3.new(0, 0.3 - body.Size.Y / 2, 0))
+		glow.Material, glow.Color, glow.Transparency = Enum.Material.Neon, look.glow, 0.45
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness = look.glow, 16, 1.5
+		light.Parent = glow
+	end
+	for index = 1, if look.bulbs then ROOF_LIGHTS else 0 do
+		local bulbs = look.bulbs :: { Color3 }
+		local x = (index - (ROOF_LIGHTS + 1) / 2) * body.Size.X * wide / ROOF_LIGHTS
+		local at = Vector3.new(x, body.Size.Y / 2 + 0.12, body.Size.Z * roof)
+		local lamp = fix(body, "TruckExtra", Vector3.new(0.8, 0.4, 0.5), at)
+		lamp.Material, lamp.Color = Enum.Material.Neon, bulbs[(index - 1) % #bulbs + 1]
+	end
+end
+
+-- The logo on both sides of every truck body below `root` (VehicleSystem marks those with their Vehicle), and the extra.
 function Brand.trucks(root: Instance, worn: Worn)
+	local extra = Looks.get(worn.Extra)
 	for _, body in root:GetDescendants() do
 		local definition = if body:IsA("BasePart") then Vehicles.get(body:GetAttribute("Vehicle") :: any) else nil
 		if definition == nil or not body:IsA("BasePart") then
 			continue
 		end
-		local old = body:FindFirstChild("LogoPanel")
-		if old then
-			old:Destroy()
+		for _, old in body:GetChildren() do
+			if old.Name == "LogoPanel" or old.Name == "TruckExtra" then
+				old:Destroy()
+			end
 		end
 		local spot = definition.logo
+		if spot and extra then
+			addExtra(body, extra, spot.wide, spot.roof)
+		end
 		if spot == nil or Looks.get(worn.Logo) == nil then
 			continue
 		end
 		-- One see-through part across the truck: its two ends are the panels.
-		local part = Instance.new("Part")
-		part.Name = "LogoPanel"
+		local part = fix(
+			body,
+			"LogoPanel",
+			body.Size * Vector3.new(spot.wide, spot.high, spot.long) + Vector3.new(0.04, 0, 0),
+			body.Size * Vector3.new(0, spot.up, spot.along)
+		)
 		part.Transparency = 1
-		part.Massless = true
-		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
-		part.Size = body.Size * Vector3.new(spot.wide, spot.high, spot.long) + Vector3.new(0.04, 0, 0)
-		part.CFrame = body.CFrame * CFrame.new(body.Size * Vector3.new(0, spot.up, spot.along))
-		part.Anchored = body.Anchored
-		if not body.Anchored then
-			local weld = Instance.new("WeldConstraint")
-			weld.Part0, weld.Part1 = body, part
-			weld.Parent = part
-		end
 		for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
 			local gui = Instance.new("SurfaceGui")
 			gui.Face, gui.SizingMode, gui.PixelsPerStud = face, Enum.SurfaceGuiSizingMode.PixelsPerStud, 40
@@ -137,7 +174,6 @@ function Brand.trucks(root: Instance, worn: Worn)
 			Brand.panel(gui, worn)
 			gui.Parent = part
 		end
-		part.Parent = body
 	end
 end
 
@@ -164,9 +200,7 @@ local function addFigure(parent: Instance, gate: CFrame, look: Looks.Look)
 	figure.CanCollide, figure.CanQuery, figure.CanTouch = false, false, false
 	figure.Size *= (look.height or source.Size.Y) / source.Size.Y
 	if look.golden then
-		figure:ClearAllChildren()
-		figure.TextureID, figure.Color = "", GOLD
-		figure.Material, figure.Reflectance = Enum.Material.SmoothPlastic, 0.08
+		Dress.plain(figure, GOLD)
 	end
 	-- Meshes come in turned round.
 	local turn = CFrame.Angles(0, math.pi + math.rad(look.turn or 0), 0)

@@ -92,6 +92,27 @@ local EFFECTS: { [string]: Burst } = {
 		above = 9,
 		times = 4,
 	},
+	EffectCrowns = {
+		image = Icons.LIST.crown.image,
+		size = 1.5,
+		count = 26,
+		speed = NumberRange.new(16, 26),
+		fall = 34,
+	},
+	EffectGold = {
+		size = 0.9,
+		colors = {
+			Color3.fromRGB(255, 176, 0),
+			Color3.fromRGB(255, 214, 90),
+			Color3.fromRGB(255, 176, 0),
+			Color3.fromRGB(255, 236, 170),
+		},
+		count = 90,
+		speed = NumberRange.new(3, 10),
+		fall = 14,
+		above = 9,
+		times = 4,
+	},
 	EffectFireworks = {
 		size = 1.8,
 		colors = {

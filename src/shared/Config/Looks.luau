@@ -1,10 +1,22 @@
 --!strict
 -- Looks for the player's truck, crew and character, and for their company (docs/SHOP_AND_UI_PLAN.md, steps 3 and 4).
 -- They change nothing but how things look. A look is bought once and saved in the profile (`cosmetics`); Config.Shop lists each one as a product;
--- one with a price of 0 is everybody's and never a product.
+-- one with a price of 0 is everybody's and never a product, unless it has a `pass`: then it comes with that pass of Config.Shop.
 -- The pictures and hats are made by assets/blender/looks/looks.py. `productId` 0: not created on Roblox yet.
 
-export type Slot = "Paint" | "Uniform" | "Hat" | "Plate" | "Title" | "Effect" | "Logo" | "Sign" | "Figure" | "Lights"
+export type Slot =
+	"Paint"
+	| "Extra"
+	| "Uniform"
+	| "Hat"
+	| "Tools"
+	| "Plate"
+	| "Title"
+	| "Effect"
+	| "Logo"
+	| "Sign"
+	| "Figure"
+	| "Lights"
 -- The tab of the shop it is on.
 export type Group = "Looks" | "Company"
 
@@ -18,8 +30,11 @@ export type Look = {
 	color: Color3,
 	productId: number,
 	plannedPrice: number,
-	-- Paint: the colour sheet of the truck in these colours.
+	-- Only with this pass (its id in Config.Shop).
+	pass: string?,
+	-- Paint: the colour sheet of the truck in these colours, and how much it mirrors.
 	sheet: string?,
+	shine: number?,
 	-- Uniform: clothing pictures.
 	shirt: string?,
 	pants: string?,
@@ -27,22 +42,26 @@ export type Look = {
 	mesh: string?,
 	-- Name plate and sign: colour of the letters.
 	ink: Color3?,
-	-- Logo: name in Config.Icons.
+	-- Logo, and the badge on a name plate: name in Config.Icons.
 	logo: string?,
 	-- Gate figure: studs high, turned by so many degrees, and all in gold.
 	height: number?,
 	turn: number?,
 	golden: boolean?,
-	-- Gate lights: colours of the bulbs, one after the other.
+	-- Gate lights and the lights on a truck's roof: colours of the bulbs, one after the other.
 	bulbs: { Color3 }?,
+	-- Truck: colour of the light below it.
+	glow: Color3?,
 }
 
 local rgb = Color3.fromRGB
 
 local SLOTS: { SlotDefinition } = {
 	{ id = "Paint", group = "Looks", displayName = "Paint", icon = "roller", who = "On all your trucks" },
+	{ id = "Extra", group = "Looks", displayName = "Extras", icon = "truck", who = "On all your trucks" },
 	{ id = "Uniform", group = "Looks", displayName = "Uniforms", icon = "vest", who = "For you and your crew" },
 	{ id = "Hat", group = "Looks", displayName = "Hats", icon = "cap", who = "For you and your crew" },
+	{ id = "Tools", group = "Looks", displayName = "Tools", icon = "dolly", who = "Your dolly and hand truck" },
 	{ id = "Plate", group = "Looks", displayName = "Name plates", icon = "sign", who = "Over your head" },
 	{ id = "Title", group = "Looks", displayName = "Titles", icon = "crown", who = "Under your name" },
 	{ id = "Effect", group = "Looks", displayName = "Effects", icon = "trophy", who = "When you finish a job" },
@@ -139,6 +158,7 @@ local function lights(id: string, name: string, color: Color3, price: number, bu
 end
 
 local WHITE = rgb(255, 255, 255)
+local GOLD = rgb(255, 176, 0)
 
 local LIST: { Look } = {
 	paint("PaintOcean", "Ocean Blue", rgb(36, 104, 196), 49, "rbxassetid://87577541452734"),
@@ -208,6 +228,97 @@ local LIST: { Look } = {
 	),
 }
 
+-- What comes with a pass and is not sold on its own.
+local function inPass(pass: string, looks: { Look })
+	for _, look in looks do
+		look.pass = pass
+		table.insert(LIST, look)
+	end
+end
+
+local function shiny(look: Look, shine: number): Look
+	look.shine = shine
+	return look
+end
+
+local function extra(id: string, name: string, color: Color3, glow: Color3?, bulbs: { Color3 }?): Look
+	local look = simple("Extra", id, name, color, 0)
+	look.glow, look.bulbs = glow, bulbs
+	return look
+end
+
+-- The mesh is the one on the try-on stage; the game puts the colour on both tools.
+local function tools(id: string, name: string, color: Color3): Look
+	local look = simple("Tools", id, name, color, 0)
+	look.mesh = "ME_HandTruck"
+	return look
+end
+
+local vipHat, vipPlate =
+	hat("VipCrown", "Crown", rgb(214, 150, 20), 0), plate("PlateVip", "VIP", rgb(92, 44, 168), rgb(255, 208, 84), 0)
+vipPlate.logo = "crown"
+inPass("VIP", {
+	shiny(paint("PaintVip", "VIP Purple", rgb(92, 44, 168), 0, "rbxassetid://82560378032109"), 0.12),
+	uniform(
+		"UniformVip",
+		"VIP Suit",
+		rgb(92, 44, 168),
+		0,
+		"rbxassetid://77037187093618",
+		"rbxassetid://107001266784473"
+	),
+	vipHat,
+	vipPlate,
+	simple("Title", "TitleVip", "VIP Boss", rgb(255, 208, 84), 0),
+	simple("Effect", "EffectCrowns", "Crown Burst", rgb(214, 150, 20), 0),
+	sign("SignVip", "VIP Purple", rgb(92, 44, 168), rgb(255, 208, 84), 0),
+	figure("FigureCrown", "Giant Crown", rgb(214, 150, 20), 0, "ME_VipCrown", 8, 0, false),
+	lights("LightsVip", "Royal Lights", rgb(128, 72, 230), 0, { rgb(170, 90, 255), rgb(255, 200, 60) }),
+})
+inPass("Fleet", {
+	shiny(paint("PaintGold", "Solid Gold", rgb(222, 164, 40), 0, "rbxassetid://124928472445488"), 0.2),
+	shiny(paint("PaintSilver", "Silver", rgb(130, 142, 160), 0, "rbxassetid://93456125611036"), 0.2),
+	shiny(paint("PaintRuby", "Ruby Night", rgb(150, 20, 44), 0, "rbxassetid://104369260518766"), 0.15),
+	shiny(paint("PaintEmerald", "Emerald", rgb(10, 104, 82), 0, "rbxassetid://135124098625798"), 0.15),
+	extra("GlowBlue", "Blue Glow", rgb(30, 130, 230), rgb(40, 160, 255)),
+	extra("GlowPink", "Pink Glow", rgb(220, 60, 160), rgb(255, 60, 180)),
+	extra("RoofLights", "Roof Lights", rgb(226, 140, 20), nil, { rgb(255, 170, 30) }),
+})
+inPass("Pro", {
+	uniform(
+		"UniformPro",
+		"Pro Crew",
+		rgb(28, 120, 130),
+		0,
+		"rbxassetid://95211219179246",
+		"rbxassetid://123883200356809"
+	),
+	uniform(
+		"UniformHarness",
+		"Heavy Lifter",
+		rgb(52, 56, 66),
+		0,
+		"rbxassetid://75669769892478",
+		"rbxassetid://113486835510928"
+	),
+	tools("ToolsGold", "Golden Tools", GOLD),
+	tools("ToolsChrome", "Chrome Tools", rgb(176, 188, 204)),
+	simple("Title", "TitlePro", "Pro Mover", rgb(110, 232, 200), 0),
+	simple("Effect", "EffectGold", "Gold Shower", rgb(214, 150, 20), 0),
+})
+inPass("Branding", {
+	logo("LogoOffice", "Office", "office", rgb(66, 120, 190), 0),
+	logo("LogoCap", "Cap", "cap", rgb(52, 92, 190), 0),
+	logo("LogoHook", "Tow Hook", "hook", rgb(220, 110, 30), 0),
+	logo("LogoMoney", "Money", "money", rgb(40, 150, 76), 0),
+	sign("SignBlack", "Black", rgb(28, 30, 38), WHITE, 0),
+	sign("SignSnow", "Snow", rgb(236, 240, 246), rgb(36, 60, 130), 0),
+	sign("SignTeal", "Teal", rgb(20, 128, 130), rgb(255, 232, 150), 0),
+	sign("SignSunset", "Sunset", rgb(240, 96, 80), rgb(255, 240, 190), 0),
+	figure("FigureHandTruck", "Giant Hand Truck", rgb(196, 62, 58), 0, "ME_HandTruck", 9, 0, false),
+	lights("LightsIce", "Ice Lights", rgb(90, 160, 220), 0, { WHITE, rgb(110, 200, 255) }),
+})
+
 local BY_ID: { [string]: Look } = {}
 for _, look in LIST do
 	BY_ID[look.id] = look
@@ -223,9 +334,34 @@ function Looks.get(id: string?): Look?
 end
 
 -- A free look belongs to everybody.
+function Looks.isFree(look: Look): boolean
+	return look.plannedPrice == 0 and look.pass == nil
+end
+
 function Looks.owns(owned: { [string]: boolean }, id: string?): boolean
 	local look = Looks.get(id)
-	return look ~= nil and (look.plannedPrice == 0 or owned[look.id] == true)
+	return look ~= nil and (Looks.isFree(look) or owned[look.id] == true)
+end
+
+-- The bought looks plus those of the passes in `held`.
+function Looks.withPasses(owned: { [string]: boolean }, held: { [string]: boolean }): { [string]: boolean }
+	local all = table.clone(owned)
+	for _, look in LIST do
+		if look.pass and held[look.pass] then
+			all[look.id] = true
+		end
+	end
+	return all
+end
+
+-- Takes off everything that came with a pass.
+function Looks.takeOff(worn: { [string]: string }, pass: string)
+	for slot, id in worn do
+		local look = Looks.get(id)
+		if look and look.pass == pass then
+			worn[slot] = nil
+		end
+	end
 end
 
 function Looks.isSlot(id: string): boolean

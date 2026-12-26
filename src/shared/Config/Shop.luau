@@ -14,6 +14,8 @@ export type Grant = {
 	tows: number?,
 	-- A look of Config.Looks, bought once.
 	look: string?,
+	-- A pass: everything in Config.Looks that names it (PassSystem).
+	pass: string?,
 }
 
 export type ProductDefinition = {
@@ -24,6 +26,7 @@ export type ProductDefinition = {
 	details: { string },
 	-- Name in Config.Icons.
 	icon: string,
+	-- For a pass its pass id, which is another kind of number.
 	productId: number,
 	plannedPrice: number,
 	grant: Grant,
@@ -114,6 +117,41 @@ local PRODUCTS: { ProductDefinition } = {
 	},
 }
 
+local function pass(id: string, name: string, icon: string, price: number, details: { string })
+	table.insert(PRODUCTS, {
+		id = id,
+		category = "Passes",
+		displayName = name,
+		details = details,
+		icon = icon,
+		productId = 0,
+		plannedPrice = price,
+		grant = { pass = id },
+	})
+end
+
+-- Passes: bought once and kept by Roblox. Looks only, never an advantage in the game.
+pass("VIP", "Company VIP", "crown", 299, {
+	"VIP suit, crown and purple truck",
+	"VIP name plate, title and effect",
+	"Giant crown, sign and lights for your gate",
+})
+pass("Fleet", "Premium Fleet", "truck", 399, {
+	"4 shiny paints with matching rims",
+	"Blue and pink glow below your trucks",
+	"Roof lights",
+})
+pass("Pro", "Professional Mover", "vest", 149, {
+	"2 pro uniforms for you and your crew",
+	"Golden and chrome tools",
+	"Pro title and Gold Shower effect",
+})
+pass("Branding", "Branding Pack", "sign", 99, {
+	"4 more logos and 4 more signs",
+	"Giant hand truck for your gate",
+	"Ice lights for your gate",
+})
+
 -- The looks that cost something are products like the others; the shop shows them on their own pages.
 for _, look in Looks.LIST do
 	for _, slot in Looks.SLOTS do
@@ -136,6 +174,7 @@ local Shop = {
 	CATEGORIES = {
 		{ id = "Looks", displayName = "Looks", icon = "roller" },
 		{ id = "Company", displayName = "Company", icon = "office" },
+		{ id = "Passes", displayName = "Passes", icon = "crown" },
 		{ id = "Cash", displayName = "Cash", icon = "money" },
 		{ id = "Boosts", displayName = "Boosts", icon = "bolt" },
 		{ id = "Help", displayName = "Help", icon = "hook" },
@@ -150,9 +189,10 @@ local Shop = {
 	FREE_TOW_SECONDS = 300,
 }
 
+-- The repeatable product or look of a receipt. Passes have no receipts.
 function Shop.byProductId(productId: number): ProductDefinition?
 	for _, product in PRODUCTS do
-		if product.productId ~= 0 and product.productId == productId then
+		if product.productId ~= 0 and product.productId == productId and product.grant.pass == nil then
 			return product
 		end
 	end

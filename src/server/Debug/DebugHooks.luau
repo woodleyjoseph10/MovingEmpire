@@ -11,6 +11,7 @@
 --   "transactions", userId       -> recent transactions
 --   "buy", userId, productId, purchaseId -> a paid receipt for that Config.Shop id, handled as on a live server
 --                                   (the same purchaseId again must not pay twice); returns when it is saved
+--   "pass", userId, passId, has  -> has (true) or takes away (false) a pass, as if Roblox had said so
 --   "xp", userId, amount         -> CompanySystem.addXp result (same path as a contract award)
 --   "holdProperties", count      -> reserve `count` free properties (chosen at random, like real
 --                                   jobs) with placeholder ids; returns the ids and house names.
@@ -36,6 +37,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local CompanySystem = require(ServerScriptService.Server.Systems.CompanySystem)
 local EconomySystem = require(ServerScriptService.Server.Systems.EconomySystem)
 local LotSystem = require(ServerScriptService.Server.Systems.LotSystem)
+local PassSystem = require(ServerScriptService.Server.Systems.PassSystem)
 local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSystem)
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
 local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
@@ -119,12 +121,19 @@ local function handle(command: unknown, a: unknown, b: unknown, c: unknown): unk
 		return EconomySystem.trySpend(player, b :: number, "Debug:Spend")
 	elseif command == "buy" then
 		local product = if type(b) == "string" then Shop.get(b) else nil
-		if product == nil or type(c) ~= "string" then
+		if product == nil or product.grant.pass or type(c) ~= "string" then
 			return { ok = false, err = "needs a Config.Shop id and a purchase id" }
 		end
 		local saved = ShopSystem.process(player.UserId, product, c)
 		local data = PlayerDataSystem.getData(player)
 		return { ok = saved, purchases = if data then table.clone(data.purchases) else nil }
+	elseif command == "pass" then
+		local product = if type(b) == "string" then Shop.get(b) else nil
+		if product == nil or product.grant.pass == nil then
+			return { ok = false, err = "needs a pass of Config.Shop" }
+		end
+		PassSystem.set(player, product.id, c == true)
+		return { ok = true, passes = PassSystem.get(player) }
 	elseif command == "xp" then
 		return { ok = CompanySystem.addXp(player, b :: number) }
 	elseif command == "transactions" then

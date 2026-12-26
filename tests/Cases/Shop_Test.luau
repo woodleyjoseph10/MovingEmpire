@@ -20,20 +20,22 @@ return function(t: RunUnitTest.TestContext)
 			categories[category.id] = true
 		end
 		local ids: { [string]: boolean } = {}
-		local products: { [number]: boolean } = {}
+		-- Passes and products are numbered apart, so the same number may come up in both.
+		local products: { [string]: boolean } = {}
 		for _, product in Shop.PRODUCTS do
 			expect.falsy(ids[product.id])
 			ids[product.id] = true
 			if product.productId ~= 0 then
-				expect.falsy(products[product.productId])
-				products[product.productId] = true
+				local number = `{product.grant.pass ~= nil} {product.productId}`
+				expect.falsy(products[number])
+				products[number] = true
 			end
 			expect.truthy(categories[product.category])
 			expect.truthy(product.plannedPrice > 0)
 			expect.truthy(#product.details > 0)
 			local goods = product.grant
 			local amount = (goods.money or 0) + (goods.boostMinutes or 0) + (goods.tows or 0)
-			expect.truthy(amount > 0 or Looks.get(goods.look) ~= nil)
+			expect.truthy(amount > 0 or Looks.get(goods.look) ~= nil or goods.pass == product.id)
 		end
 	end)
 
@@ -41,6 +43,14 @@ return function(t: RunUnitTest.TestContext)
 	t.test("looks are complete", function()
 		for _, look in Looks.LIST do
 			local product = Shop.get(look.id)
+			if look.pass then
+				local pass = Shop.get(look.pass)
+				expect.truthy(pass ~= nil and pass.grant.pass == look.pass)
+				-- A pass goes on sale only with all its pictures.
+				if pass and pass.productId ~= 0 then
+					expect.truthy(look.sheet ~= "" and look.shirt ~= "" and look.pants ~= "")
+				end
+			end
 			if look.plannedPrice == 0 then
 				expect.equal(product, nil)
 			else
@@ -63,6 +73,31 @@ return function(t: RunUnitTest.TestContext)
 		expect.truthy(Looks.owns({ SignGold = true }, "SignGold"))
 		expect.falsy(Looks.owns({ Nothing = true }, "Nothing"))
 		expect.falsy(Looks.owns({}, nil))
+	end)
+
+	t.test("a pass gives its looks and takes them away again", function()
+		expect.falsy(Looks.owns({}, "SignVip"))
+		local bought = { SignGold = true }
+		local owned = Looks.withPasses(bought, { VIP = true, Fleet = false })
+		expect.truthy(Looks.owns(owned, "SignVip") and Looks.owns(owned, "SignGold"))
+		expect.falsy(Looks.owns(owned, "PaintRuby"))
+		expect.deepEqual(bought, { SignGold = true })
+
+		local worn = { Sign = "SignVip", Paint = "PaintRuby", Hat = "Beanie", Logo = "LogoTruck" }
+		Looks.takeOff(worn, "VIP")
+		expect.deepEqual(worn, { Paint = "PaintRuby", Hat = "Beanie", Logo = "LogoTruck" })
+	end)
+
+	t.test("every pass has looks", function()
+		for _, product in Shop.PRODUCTS do
+			if product.grant.pass then
+				local count = 0
+				for _, look in Looks.LIST do
+					count += if look.pass == product.id then 1 else 0
+				end
+				expect.truthy(count >= 6)
+			end
+		end
 	end)
 
 	-- 0 means "not created on Roblox yet"; a receipt can never match it.

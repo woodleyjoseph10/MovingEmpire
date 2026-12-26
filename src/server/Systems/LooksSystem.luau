@@ -1,6 +1,6 @@
 --!strict
 -- Looks (Shared.Config.Looks): what a player wears goes on their character, their crew and over their head. Trucks are
--- painted by FleetSystem, lots by LotSystem, owned looks come from ShopSystem. The job effect is played by every client
+-- painted by FleetSystem, lots by LotSystem, owned looks come from ShopSystem and PassSystem. The job effect is played by every client
 -- (FeedbackController), which follows two attributes of the player: JobEffect and JobsDone.
 
 local Players = game:GetService("Players")
@@ -10,6 +10,7 @@ local Workspace = game:GetService("Workspace")
 
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
+local PassSystem = require(script.Parent.PassSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 
 local PLATE_DISTANCE = 60
@@ -50,6 +51,7 @@ local function refresh(player: Player)
 		return
 	end
 	player:SetAttribute("JobEffect", data.cosmetics.worn.Effect)
+	player:SetAttribute("ToolLook", data.cosmetics.worn.Tools) -- for FurnitureSystem
 	dressCharacter(player)
 	local crew = Workspace:FindFirstChild("JobNpcs")
 	for _, member in if crew then crew:GetChildren() else {} do
@@ -63,7 +65,11 @@ end
 function LooksSystem.wear(player: Player, id: string)
 	local data = PlayerDataSystem.getData(player)
 	local look = Looks.get(id)
-	if data == nil or (look and not Looks.owns(data.cosmetics.owned, id)) or (look == nil and not Looks.isSlot(id)) then
+	if
+		data == nil
+		or (look and not Looks.owns(PassSystem.ownedLooks(player), id))
+		or (look == nil and not Looks.isSlot(id))
+	then
 		return
 	end
 	PlayerDataSystem.update(player, "cosmetics", function(d)

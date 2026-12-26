@@ -117,8 +117,8 @@ export type BusinessView = {
 	-- Step reached on the office and the yard (Shared.Config.Base).
 	base: { [string]: number },
 	districts: { string },
-	-- Looks (Shared.Config.Looks): ids owned, and the one worn per slot.
-	looks: { owned: { string }, worn: { [string]: string } },
+	-- Looks (Shared.Config.Looks): ids owned (with those of the passes), the one worn per slot, and the passes held.
+	looks: { owned: { string }, worn: { [string]: string }, passes: { string } },
 	bonuses: Bonuses.Totals,
 	objective: ObjectiveView?,
 	objectivesDone: number,

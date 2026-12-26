@@ -109,7 +109,7 @@ function LooksPanel.create(parent: Instance): LooksPanel
 	slotBar.Name = "Kinds"
 	slotBar.BackgroundTransparency = 1
 	slotBar.Parent = side
-	local bar = Widgets.list(slotBar, 8, true)
+	local bar = Widgets.list(slotBar, 6, true)
 	bar.HorizontalFlex = Enum.UIFlexAlignment.Fill
 	Widgets.padding(slotBar, 0, 5)
 

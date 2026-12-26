@@ -22,6 +22,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local ObjectiveLogic = require(ReplicatedStorage.Shared.Logic.ObjectiveLogic)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local PassSystem = require(script.Parent.PassSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local Schema = require(ServerScriptService.Server.Data.Schema)
@@ -126,7 +127,7 @@ function BusinessSystem.objectiveFacts(data: ProfileData): ObjectiveLogic.Facts
 	}
 end
 
-function BusinessSystem.buildView(_player: Player, data: ProfileData): Types.BusinessView
+function BusinessSystem.buildView(player: Player, data: ProfileData): Types.BusinessView
 	local objective: Types.ObjectiveView? = nil
 	local current = ObjectiveLogic.current(data.objectives)
 	if current then
@@ -152,7 +153,11 @@ function BusinessSystem.buildView(_player: Player, data: ProfileData): Types.Bus
 		employeeCapacity = Business.employeeCapacity(levelOf(data), Base.crew(data.base)),
 		base = table.clone(data.base),
 		districts = sortedIds(openDistricts(data)),
-		looks = { owned = sortedIds(data.cosmetics.owned), worn = table.clone(data.cosmetics.worn) },
+		looks = {
+			owned = sortedIds(PassSystem.ownedLooks(player)),
+			worn = table.clone(data.cosmetics.worn),
+			passes = sortedIds(PassSystem.get(player)),
+		},
 		bonuses = BusinessSystem.bonusesFor(data),
 		objective = objective,
 		objectivesDone = ObjectiveLogic.countDone(data.objectives),

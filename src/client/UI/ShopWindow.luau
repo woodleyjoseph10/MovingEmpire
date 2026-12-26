@@ -19,6 +19,7 @@ export type ShopWindow = {
 -- Roblox's own Robux sign, part of its fonts.
 local ROBUX = utf8.char(0xE002)
 local CARD_COLORS: { [string]: Color3 } = {
+	Passes = Color3.fromRGB(116, 62, 206),
 	Cash = Color3.fromRGB(40, 176, 76),
 	Boosts = Color3.fromRGB(138, 71, 238),
 	Help = Color3.fromRGB(47, 123, 240),
@@ -40,7 +41,8 @@ function ShopWindow.create(parent: Instance): ShopWindow
 	tabBar.Name = "Tabs"
 	tabBar.BackgroundTransparency = 1
 	tabBar.Parent = window.body
-	Widgets.list(tabBar, 10, true)
+	local bar = Widgets.list(tabBar, 8, true)
+	bar.HorizontalFlex = Enum.UIFlexAlignment.Fill
 
 	local items = Widgets.scroll(window.body, UDim2.new())
 	items.Name = "Items"
@@ -96,10 +98,10 @@ end
 
 function ShopWindow.addTab(shop: ShopWindow, category: Shop.CategoryDefinition, order: number): TextButton
 	local compact = Widgets.isCompact()
-	local tab = Widgets.button(shop.tabBar, "", COLORS.tab, if compact then 116 else 150, if compact then 42 else 50)
+	local tab = Widgets.button(shop.tabBar, "", COLORS.tab, if compact then 90 else 120, if compact then 42 else 50)
 	tab.Name = category.id
 	tab.LayoutOrder = order
-	Widgets.iconText(tab, category.icon, category.displayName, if compact then 28 else 36, if compact then 16 else 21)
+	Widgets.iconText(tab, category.icon, category.displayName, if compact then 24 else 34, if compact then 15 else 20)
 	return tab
 end
 
