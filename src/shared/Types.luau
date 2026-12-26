@@ -90,6 +90,9 @@ export type ContractOfferView = {
 export type ContractsView = {
 	active: ContractView?,
 	offers: { ContractOfferView },
+	-- Server time when the next free tow is ready (0 = now), and bought tows left.
+	freeTowAt: number,
+	tows: number,
 }
 
 export type EmployeeView = Bonuses.EmployeeRecord
@@ -114,6 +117,8 @@ export type BusinessView = {
 	-- Step reached on the office and the yard (Shared.Config.Base).
 	base: { [string]: number },
 	districts: { string },
+	-- Looks (Shared.Config.Looks): ids owned, and the one worn per slot.
+	looks: { owned: { string }, worn: { [string]: string } },
 	bonuses: Bonuses.Totals,
 	objective: ObjectiveView?,
 	objectivesDone: number,
@@ -171,11 +176,11 @@ export type ContractActionArgs =
 		contractId: string,
 	}
 	| {
-		action: "Abandon" | "ReturnToBase",
+		action: "Abandon" | "ReturnToBase" | "Tow",
 	}
 
 -- Client -> server: CompanyAction. `id` names a catalog entry (vehicle, equipment, role or
--- district id) or, for Train/Fire, an employee id. The server checks everything else.
+-- district id), for Train/Fire an employee id, for WearLook a look or a slot to clear. The server checks everything else.
 export type CompanyActionKind =
 	"BuyVehicle"
 	| "SelectVehicle"
@@ -185,6 +190,7 @@ export type CompanyActionKind =
 	| "Fire"
 	| "UnlockDistrict"
 	| "UpgradeBase"
+	| "WearLook"
 
 export type CompanyActionArgs = {
 	action: CompanyActionKind,

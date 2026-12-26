@@ -1,108 +1,74 @@
 --!strict
--- Builds the company management window: a header, a row of tabs and a scrolling content
--- area. CompanyController fills the content; this module only lays it out. Scales to the
--- screen (fits phones in landscape) and caps its size on large displays.
+-- Builds the company management window: a row of tabs and a scrolling content area in the game's window frame.
+-- CompanyController fills the content; this module only lays it out. Goals and Settings are pages of the same window
+-- with their own tile on the main screen, so they have no tab.
 
 local Widgets = require(script.Parent.Widgets)
+local Window = require(script.Parent.Window)
 
 export type TabName = "Overview" | "Base" | "Fleet" | "Crew" | "Equipment" | "Districts"
+export type PageName = TabName | "Goals" | "Settings"
 
 export type CompanyMenu = {
-	gui: ScreenGui,
-	window: Frame,
-	closeButton: TextButton,
+	window: Window.Window,
 	tabs: { [TabName]: TextButton },
 	content: ScrollingFrame,
+	showTabs: (visible: boolean) -> (),
 }
 
-local CompanyMenu = {
-	TABS = { "Overview", "Base", "Fleet", "Crew", "Equipment", "Districts" } :: { TabName },
+local TABS: { { name: TabName, icon: string } } = {
+	{ name = "Overview", icon = "office" },
+	{ name = "Base", icon = "garage" },
+	{ name = "Fleet", icon = "truck" },
+	{ name = "Crew", icon = "cap" },
+	{ name = "Equipment", icon = "dolly" },
+	{ name = "Districts", icon = "sign" },
 }
 
-local TAB_ICONS: { [TabName]: string } = {
-	Overview = "📊",
-	Base = "🏢",
-	Fleet = "🚚",
-	Crew = "👷",
-	Equipment = "🧰",
-	Districts = "🗺️",
-}
+local CompanyMenu = {}
 
 function CompanyMenu.create(parent: Instance): CompanyMenu
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "CompanyMenu"
-	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
-	gui.Enabled = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-
-	local window = Instance.new("Frame")
-	window.Name = "Window"
-	window.AnchorPoint = Vector2.new(0.5, 0.5)
-	window.Position = UDim2.fromScale(0.5, 0.52)
-	window.Size = UDim2.fromScale(0.94, 0.84)
-	window.Parent = gui
-	Widgets.panel(window, 16)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(780, 580)
-	limit.MinSize = Vector2.new(300, 260)
-	limit.Parent = window
-	Widgets.padding(window, 12, 14)
-
-	local header = Instance.new("Frame")
-	header.Name = "Header"
-	header.Size = UDim2.new(1, 0, 0, 36)
-	header.BackgroundTransparency = 1
-	header.Parent = window
-
-	local title = Instance.new("TextLabel")
-	title.Size = UDim2.new(1, -50, 1, 0)
-	title.BackgroundTransparency = 1
-	title.FontFace = Widgets.FONTS.display
-	title.TextSize = 28
-	title.TextXAlignment = Enum.TextXAlignment.Left
-	title.TextColor3 = Widgets.COLORS.text
-	title.Text = "🏢  Company HQ"
-	title.Parent = header
-
-	local closeButton = Widgets.button(header, "✕", Widgets.COLORS.danger, 40, 36)
-	closeButton.Name = "Close"
-	closeButton.AnchorPoint = Vector2.new(1, 0)
-	closeButton.Position = UDim2.fromScale(1, 0)
+	local window = Window.create(parent, "CompanyMenu", "Company HQ", "office")
 
 	local tabBar = Instance.new("Frame")
 	tabBar.Name = "Tabs"
-	tabBar.Position = UDim2.fromOffset(0, 44)
-	tabBar.Size = UDim2.new(1, 0, 0, 34)
 	tabBar.BackgroundTransparency = 1
-	tabBar.Parent = window
-	Widgets.list(tabBar, 6, true)
-
+	tabBar.Parent = window.body
+	Widgets.list(tabBar, 8, true)
 	local tabs: { [TabName]: TextButton } = {}
-	for index, name in CompanyMenu.TABS do
-		local tab = Widgets.button(tabBar, `{TAB_ICONS[name]} {name}`, Widgets.COLORS.tab)
-		tab.Name = name
+	local labels: { TextLabel } = {}
+	for index, entry in TABS do
+		local tab = Widgets.button(tabBar, "", Widgets.COLORS.tab)
+		tab.Name = entry.name
 		tab.LayoutOrder = index
-		tab.Size = UDim2.new(1 / #CompanyMenu.TABS, -6, 1, 0)
-		tab.TextSize = 14
-		local textLimit = Instance.new("UITextSizeConstraint")
-		textLimit.MaxTextSize = 15
-		textLimit.Parent = tab
-		tab.TextScaled = true
-		tabs[name] = tab
+		tab.Size = UDim2.new(1 / #TABS, -7, 1, -6)
+		table.insert(labels, Widgets.iconText(tab, entry.icon, entry.name, 26, 17))
+		tabs[entry.name] = tab
 	end
 
-	local content = Widgets.scroll(window, UDim2.new(1, 0, 1, -88))
+	local content = Widgets.scroll(window.body, UDim2.new())
 	content.Name = "Content"
-	content.Position = UDim2.fromOffset(0, 88)
+	local function arrange()
+		local compact = Widgets.isCompact()
+		local tabHeight = if compact then 48 else 56
+		tabBar.Size = UDim2.new(1, 0, 0, tabHeight)
+		for _, label in labels do
+			label.TextSize = if compact then 13 else 18
+		end
+		local top = if tabBar.Visible then tabHeight + 4 else 0
+		content.Position = UDim2.fromOffset(0, top)
+		content.Size = UDim2.new(1, 0, 1, -top)
+	end
+	Widgets.onLayout(arrange)
 
-	gui.Parent = parent
 	return {
-		gui = gui,
 		window = window,
-		closeButton = closeButton,
 		tabs = tabs,
 		content = content,
+		showTabs = function(visible: boolean)
+			tabBar.Visible = visible
+			arrange()
+		end,
 	}
 end
 

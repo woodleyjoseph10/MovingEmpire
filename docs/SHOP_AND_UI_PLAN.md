@@ -1,0 +1,146 @@
+# Shop and new screens: plan
+
+Status 2026-12-26: approved by the owner. Steps 1 and 2 of the order of work are built in the repo (not committed): purchases, cash packs,
+XP boosts, tow and all screens. The 18 icons and 2 patterns are uploaded (ids in `assets/AssetManifest.json`, "ui"); the live game has no
+access to them yet. Two-player test on 2026-12-26: purchases (same receipt again, three times at once, after a reload), XP boost, free and
+bought tow, windows, buttons and keys pass. Found, fixed and replayed the same day: messages were hidden behind open windows, the job-done
+screens showed the XP without the boost, the level-up banner lay under the messages, presses on a button's edge got lost. Changed after the
+replay, seen in the preview only: no big "Job complete!" text (the message and job card say it), level-up banner lower on big screens.
+Not done: a real Robux purchase, the products on Roblox (`productId = 0`), steps 3 to 6.
+The pictures in `docs/ui/` are drawings of the look (a web page over a game picture), not the game.
+
+## 1. The look
+
+From the owner's three reference pictures: thick dark outlines, small square corners, strong colour steps, a pattern on
+every surface, big outlined letters, cartoon icons that stick out of their frame. Made ours:
+
+| In the references | In Moving Empire |
+|---|---|
+| Stud pattern | Stitched moving-blanket pattern on windows, cards and tiles |
+| Studded title bar | Orange truck-side bar with slanted stripes |
+| Shopping basket | Open moving box |
+| Ribbons and "new" labels | Strips of packing tape |
+| Sell / Base / Shop buttons | Jobs / Base on top, Shop as the first tile |
+
+- Letters: Fredoka One with a dark outline for titles, buttons and numbers; Builder Sans for longer text.
+- Colours: orange = main and shop, green = go and buy, blue = company, purple = crew and VIP, yellow = level, red = close.
+- Phone rules stay: text 12 px or more, buttons 42 px or more, the thumb areas and Roblox's top bar stay free.
+- No pop-ups that offer a purchase. The shop opens only when the player opens it.
+- The look lives in `client/UI/Widgets.luau`; the screens keep their code and get the new parts from there.
+
+Samples: `ui/pc-main.jpg`, `ui/pc-shop.jpg`, `ui/ph-main.jpg`, `ui/ph-shop.jpg`.
+
+## 2. Icons: reference and description
+
+Reference: `ui/icons-sheet.jpg`. The samples are our own renders (trucks, office and hand truck are the game's models).
+
+Description for every icon, to give to an image tool together with the reference sheet:
+
+> Simple 2D cartoon game icon of ONE object, slightly turned to the left and seen a little from above. Chunky rounded
+> shapes, soft light from the top left, two or three colour steps, one even thick dark navy outline (#12162E) around the
+> whole object. Bright colours: orange #FF8A14, blue #2670F0, yellow #FFC41E, green #34C846, cardboard #D69C5C. No text,
+> no letters, no background, no ground shadow. Transparent PNG, 512 x 512, the object fills 88% of the picture and nothing
+> important sits in the corners (Roblox cuts shop icons to a circle).
+
+| Icon | What it shows | Used for |
+|---|---|---|
+| shop | Open cardboard box, tape down the front, gold star and two balls coming out | Shop tile, shop title |
+| office | Our three-floor headquarters with the giant box on the roof | Company, base items |
+| garage | White garage, blue roof with gold star, orange roller door | Base button, Bigger Garage pass |
+| truck / van | Our orange and yellow box truck / van, seen from the front left | Trucks, Premium Fleet pass |
+| cap | Blue cap, orange peak, white badge with a small box | Crew |
+| clipboard | Clipboard with two green ticks and one orange line | Jobs |
+| trophy | Gold cup with white star on a wooden foot | Goals |
+| gear | Grey gear with orange centre | Settings |
+| money | Three stacks of green bills with white bands, one gold coin | Cash, money display |
+| crown | Gold crown, red balls, blue stone | VIP pass |
+| vest | Blue overalls with orange star and hem | Uniforms, Professional Mover pass |
+| roller | Paint roller with light blue paint running down | Truck paint |
+| sign | Sign on two posts, purple board, gold star | Branding Pack, signs and logos |
+| hook | Steel tow hook on a cable with an orange block | Tow |
+| bolt | Gold lightning bolt on a purple star badge | XP boosts |
+| boxes | Two taped boxes with a red "fragile" label | Job items, bundles |
+| dolly | Red hand truck | Tools and tool skins |
+
+Still to draw after approval: hats, rims, stickers, lamp, plant, name plate, title, confetti, four cash pack sizes, padlock,
+map pin, star, tick.
+
+## 3. What every item on the list needs
+
+"Small" = the game already has the part it works on. "New part" = a feature has to be built first.
+
+### Passes (bought once)
+
+| Pass | R$ | Needs | Remark |
+|---|---|---|---|
+| Company VIP | 299 | New parts: uniform, name badge, base decorations | After those exist |
+| Premium Fleet Access | 399 | New parts: paint finishes, rims, stickers | Looks only |
+| Professional Mover | 149 | New parts: player uniforms, carry animations, tool skins | |
+| Company Branding Pack | 99 | New part: choosing name, logo and colour. A basic choice stays free | Players can't name their company today |
+| Expanded Garage | 199 | **Nothing to sell today**: five trucks exist and the yard upgrades already hold five | Makes sense once a player can own several of the same truck in different paint |
+
+### Looks (bought once each, 29 to 299)
+
+| Item | Needs |
+|---|---|
+| Truck paint | Small: all trucks take their colours from one small colour sheet, so a paint is one more sheet |
+| Crew uniforms | Small: colours are already set per crew member |
+| Delivery and money effects | Small |
+| Name plate styles, player titles | Small new part above the player |
+| Player uniforms, hats | New part: clothing pictures, a choice screen |
+| Premium finishes, stickers, truck accessories | New part: pieces on the truck |
+| Base decorations, signs, lighting | New part: decoration places on all six lots |
+| Rims, truck interiors | New models: wheels and cab are one piece with the truck today |
+| Carry animations, emotes, gloves, footwear | New animations and models: after launch |
+| Premium office designs | Six lots with four steps each: after launch |
+
+### Help (5 to 10) and repeatable products
+
+| Item | R$ | Verdict |
+|---|---|---|
+| Company Funds small / medium / large / premium | 19 / 49 / 99 / 199 | Small. Proposal: $400 / $1,200 / $2,800 / $6,000 (first job $300, trucks $1,500 to $24,000) |
+| XP Boost short / extended / premium | 19 / 29 / 49 | Small new part. Proposal: +25% XP for 15 / 30 / 60 minutes of play |
+| Emergency Tow | 10 or 19 | Small. During a job there is no way to free a stuck truck today. A free tow with a waiting time comes with it |
+| Vehicle Retrieval, Vehicle Recovery | 5 / 10 / 19 | Free today: "Return to base" does this at once. Selling it would take something away |
+| Contract Refresh, Reroll, Board Refresh | 5 / 5 / 9 | Nothing to refresh: the board always shows every job |
+| Equipment Restock | 5 | Nothing runs out |
+| Company Dispatch | 5 | There is no wait to skip |
+| Route Refresh | 10 | There is a marker, no route |
+| Loading Assistance | 10 | Players carry, the server already places. Later, as a helper for one job |
+| Convenience Bundle | 10 | Only when there are two help items |
+| Vehicle Rental | 29 | After launch; only trucks whose level the player has reached |
+
+The list names tow, board refresh and recovery twice with different prices. One item gets one price: the lower one is proposed.
+
+Seasonal items come after launch. Subscription and random crates stay out.
+
+## 4. Rules for the purchases
+
+- One catalogue (`Shared.Config.Shop`) with id, what the player gets, icon and place in the shop. An item without its
+  feature is not in it.
+- Prices are read from Roblox, never written in our code: Roblox may show lower prices per region, and new items take part
+  in that by default.
+- A repeatable purchase is written into the profile together with its receipt number, and Roblox gets its "done" only
+  after the profile is saved. A receipt that comes twice pays once.
+- Money goes through `EconomySystem`, XP boosts through `CompanySystem`, looks into a new `cosmetics` part of the profile.
+- Looks bought once are products saved in the profile, kept out of Roblox's own shop list so nobody buys one twice.
+- Passes are asked from Roblox every time, never saved: a refund or a trial ends by itself.
+- Roblox always shows a pass in its own shop menu, so a pass is created only when everything it promises works.
+- Creating passes and products cannot be undone. Each batch needs the owner's yes, and starts off sale.
+
+## 5. Order of work
+
+1. **Purchases and the first items**: catalogue, receipts, passes, profile part, tests; cash packs, XP boosts, tow (free and paid).
+2. **New screens**: `Widgets`, main screen, job board, company menu, shop, messages; the icons (one upload, its own yes).
+3. **Truck and crew looks**: paint, uniforms, hats, name plates, titles, effects, with a try-before-you-buy view.
+   Built 2026-12-26 with 21 looks (`Shared.Config.Looks`); pictures: `ui/pc-looks.jpg`, `ui/ph-looks.jpg`, `ui/looks-people.jpg`,
+   `ui/looks-trucks.jpg`. Files uploaded the same day (ids in `AssetManifest.json`, `looks`). Two-player test on 2026-12-26: buying,
+   switching, refused requests, crew and trucks, effects seen by the other player, save and reload, old receipts, respawn: all good. Changed
+   afterwards, not yet in a play test as built (hats and effects were tried by script, the name tags not looked at): hats are bigger over hair, stronger fireworks, effect pictures load before
+   they play, name tags of the crew sit higher. Open: once in that test a parked truck slid about 20 studs into a house while being unloaded
+   by script; five repeats with its position recorded did not show it again.
+4. **Company looks**: name, logo, colours, signs, base decorations.
+5. **Passes**: VIP, Premium Fleet, Professional Mover, Branding Pack; Expanded Garage if it has something to give.
+6. **Create on Roblox, two-player test, store page and questionnaire, publish.** Each needs the owner.
+
+Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

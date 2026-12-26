@@ -1,6 +1,6 @@
 # Company base: your trucks, your office, your yard
 
-Written 2026-12-24. **Status: design approved by the owner on 2026-12-24 ("Yes, own lots"). Pieces 1 to 5 are done (piece 5 on 2026-12-25, in `citytest-lotlife.rbxl`); piece 6 is next.**
+Written 2026-12-24. **Status: design approved by the owner on 2026-12-24 ("Yes, own lots"). Pieces 1 to 5 are done; piece 6 is published as version 118 (2026-12-25) and the owner's live check is good. The design is finished.**
 
 ## Why
 
@@ -49,7 +49,7 @@ Each piece is tested with two players in Studio before the next one. The live ga
   `BusinessSystem`, tab in the Company menu, sign on the lot. Prices follow the M3 rule: 4 to 10 jobs of the tier where a step unlocks. Plain shapes stand in for the buildings.
 - [x] **Piece 4. The buildings.** Done 2026-12-25 (two-player test below). Six designs with four office steps and a yard each, from Blender. Look first: the owner approves lot 1 before the other five. Uploading needs its own yes.
 - [x] **Piece 5. Life on the lot.** Parked trucks you own (anchored, no physics), crew at work, equipment on shelves, a desk that opens the Company menu.
-- [ ] **Piece 6. Phone test and release**, each with its own yes.
+- [x] **Piece 6. Phone test and release**, each with its own yes. Done 2026-12-25: version 118.
 
 ## Piece 1: the truck stays
 
@@ -179,6 +179,43 @@ On lot 5's upper floor the gap between the two rows of desks is too narrow to wa
 
 **Not checked:** speed on a phone (piece 6), driving out of the other five garages by hand (all 30 bays pass `CheckCityRoads`).
 
+## Piece 6: phone test and release
+
+1. **Phone test file** `cityphone-lots.rbxl`: the city built new from the repo, plus the camera tour (`tools/looktest/PhoneTest.client.luau`: the 12 old views and four of the lots) and
+   `PhoneLots.server.luau`, which fills all six lots: last steps, five trucks, crew of eight, all equipment each.
+2. **Publish to the private "Look Test Phone" place** (its own yes), also for access to the seven lot files and `LotLife.glb`. The owner runs the tour twice: the second visit also shows whether a
+   saved company comes back on a real server.
+   **Published 2026-12-25 as version 18**, with the owner's yes, also for that access: place still private, all 2,153 models and 21 sounds load in Studio in that place, the live game is
+   still version 117.
+   **Phone runs 2026-12-25: passed.** Owner's phone, two visits, dry and by day: 60 fps on average in all 16 views both times, no stutters, and the second visit found the saved company.
+
+   | | First visit | Second visit |
+   | --- | --- | --- |
+   | Slowest 1% of frames | 51 to 57 fps, Depot 44, Estates 47 | 54 to 57 fps |
+   | Lots street | 763k triangles, 436 draw calls | 750k, 440 |
+   | Lots back (heaviest) | 837k, 459 | 817k, 459 |
+   | Memory | 1,057 MB | 929 MB |
+
+   The view "Start" showed almost nothing (68k): its camera spot is on the office plot of lot 5 now. It is out of the tour; the two lot views cover that street.
+   Not measured: rain, dusk, other real players in the server, a weaker phone.
+3. **Pass:** 60 fps on average in every view on the owner's phone (the rule of this design), no company lost between the two visits.
+4. **Release** (its own yes): release file without the two test scripts, checks, two-player test, then publish over the live game the way `M8_LIVE_SWITCH.md` did it. The way back is version 117.
+   - [x] **File** (2026-12-25): `release-base.rbxl`, the city built new from the game code of commit `cad7f62`, without the test scripts. Exact copy: `backups/release-base-cad7f62-2026-12-25.rbxl` (sha256 `6114f901…`).
+   - [x] **Checks:** 302 of 302 unit tests; 12,174 road spots, 0 problems; 550 jobs with the known 11 tight squeezes; 62 job places, 6 lots. All settings a script can read equal those of the file
+     published as version 117 (chat, respawn, zoom, jump, lighting; streaming radius 400).
+   - [x] **Saves** (read in the code, not tried on a real server): a company from version 117 starts with the small office and a bay for every truck it owns. Going back to 117 loses nothing: it leaves the base steps alone.
+   - [x] **Two-player test** in this file (2026-12-25, Local Server): passed, nothing had to be fixed, no errors or warnings on the server.
+     - Both players got their own lot and truck and took a job with the real buttons; player 1 drove out of the gate with real keys. Loading and unloading went through the game's own requests, both to the same home; each was paid once ($300 + $150 first-job bonus) and both trucks stayed.
+     - All office and yard steps, five trucks, equipment and eight crew bought: each charged once (also with three requests at once); full yard, skipped step and swapping during a job are refused.
+     - The other player cannot take your boxes, unload or drive your truck, or use your sign and desk. The Heavy Hauler leaves the full yard past the crew member at the gate.
+     - Player 2 left in the middle of a job: job, boxes, truck, crew and lot released, player 1's job went on. Player 1's company was the same after a save and load (Studio's stand-in storage).
+     - Trucks were moved across town by script, not driven the whole way.
+   - [x] **Publish** (2026-12-25, 8:50 PM, with the owner's yes): **version 118** is the published version, made from a byte-for-byte copy of `release-base.rbxl`; access to the lot models granted.
+     Checked afterwards on Roblox: still private, max players 6, same devices. All 2,153 models and 21 sounds load for this game. Studio's log has 160 refused requests to `publish/v1/Scripts`, as with version 117.
+     While a Local Server test runs, its Studio window hides Publish As: publish from a second window. The way back is version 117.
+   - [x] **After it:** the owner checked the live game. Asked whether money, level and trucks came back and whether the truck stayed after a job: "Yes, all good".
+     Not confirmed one by one: leaving and joining again, and buying an upgrade in the live game.
+
 ## Piece 5: life on the lot
 
 | What | How | Where |
@@ -203,7 +240,7 @@ Changed after it: one crew place stood in front of the UPGRADES sign and is now 
 
 A save and reload in the running test left everything as it was, once each.
 
-**Not checked:** speed on a phone (piece 6), joining fresh with a saved company (local tests keep no saves).
+Speed on a phone and joining with a saved company: checked in piece 6.
 
 ## Piece 3: upgrades
 

@@ -35,12 +35,10 @@ return function(t: RunUnitTest.TestContext)
 		}
 	end
 
-	-- Level and XP text for the progress display.
-	t.test("formats level and XP", function()
-		expect.equal(Hud.formatLevel(company(3, 40, 250, 250, false)), "Level 3")
+	-- XP text for the progress display.
+	t.test("formats XP", function()
 		expect.equal(Hud.formatXp(company(3, 40, 250, 250, false)), "40 / 250 XP")
 		expect.equal(Hud.formatXp(company(12, 1200, 1500, 9000, false)), "1,200 / 1,500 XP")
-		expect.equal(Hud.formatLevel(company(100, 0, 0, 1234567, true)), "Level 100 (max)")
 		expect.equal(Hud.formatXp(company(100, 0, 0, 1234567, true)), "1,234,567 XP")
 	end)
 

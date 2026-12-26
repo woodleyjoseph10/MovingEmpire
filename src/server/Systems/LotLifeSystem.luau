@@ -117,7 +117,7 @@ local function arrange(player: Player, crew: Crew)
 				continue
 			end
 			wanted[employee.id] = true
-			local member = crew.members[employee.id] or Npc.createCrew(employee)
+			local member = crew.members[employee.id] or Npc.createCrew(employee, player, data.cosmetics.worn)
 			if member then
 				crew.members[employee.id] = member
 				placeMember(member, place, lot)

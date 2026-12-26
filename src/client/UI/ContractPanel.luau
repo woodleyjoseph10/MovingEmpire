@@ -1,35 +1,43 @@
 --!strict
--- Builds the contract panel (left side of the screen): the job board when no job is active,
--- otherwise the job title, objective, progress, the Abandon button and the Drop button.
+-- Everything about jobs on screen: the job card on the right while a job runs (what to do now, progress), the Job
+-- Board window (offers, or the details of the running job with Tow and Abandon) and the Put down button.
 -- Holds no state beyond the last board it drew. Look: docs/STYLE_GUIDE.md.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Hud = require(script.Parent.Hud)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Widgets)
+local Window = require(script.Parent.Window)
 
 export type ContractPanel = {
 	gui: ScreenGui,
-	frame: Frame,
-	-- "STEP 2 OF 5" during the first job (hidden otherwise).
-	step: TextLabel,
-	title: TextLabel,
+	-- Job card. Its tape says "JOB", or "STEP 2 OF 5" during the first one.
+	card: Frame,
+	tag: TextLabel,
 	objective: TextLabel,
 	-- How-to line for the current step (first job only).
 	hint: TextLabel,
 	progress: TextLabel,
-	-- Job progress bar (items loaded and delivered); hidden with `progress`.
-	progressBar: Frame,
 	progressFill: Frame,
-	reward: TextLabel,
-	actionButton: TextButton,
 	dropButton: TextButton,
 	banner: TextLabel,
-	-- Job board (offers), shown instead of the job details when no job is active.
+	window: Window.Window,
+	-- The window without a job: the offers.
 	board: ScrollingFrame,
 	boardSignature: string,
+	-- The window during a job.
+	detail: ScrollingFrame,
+	jobTitle: TextLabel,
+	checklist: TextLabel,
+	reward: TextLabel,
+	towText: TextLabel,
+	towButton: TextButton,
+	-- Opens the shop at the tow; only while there is nothing left to tow with.
+	getTowButton: TextButton,
+	abandonButton: TextButton,
 }
 
 local COLORS = Widgets.COLORS
@@ -120,59 +128,31 @@ local function label(name: string, parent: Instance, order: number, size: number
 end
 
 function ContractPanel.create(parent: Instance): ContractPanel
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "ContractPanel"
-	gui.ResetOnSpawn = false
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	local gui = Hud.screen("ContractPanel")
 
-	local frame = Instance.new("Frame")
-	frame.Name = "Panel"
-	frame.AnchorPoint = Vector2.new(0, 0.5)
-	frame.Position = UDim2.new(0, 16, 0.45, 0)
-	frame.Size = UDim2.fromOffset(320, 0)
-	frame.AutomaticSize = Enum.AutomaticSize.Y
-	frame.Parent = gui
-	Widgets.panel(frame)
-	Widgets.padding(frame, 14, 14)
-	Widgets.list(frame, 7)
-
-	local step = label("Step", frame, 1, 12, FONTS.heavy)
-	step.TextColor3 = COLORS.accent
-	step.Visible = false
-	local title = label("Title", frame, 2, 24, FONTS.display)
-	local objective = label("Objective", frame, 3, 17, FONTS.heavy)
-	objective.TextColor3 = COLORS.gold
-	local hint = label("Hint", frame, 4, 14, FONTS.body)
-	hint.TextColor3 = Color3.fromRGB(190, 215, 255)
+	local card, body, tag = Widgets.tagCard(gui, "Job", "JOB")
+	card.AnchorPoint = Vector2.new(1, 0)
+	card.Visible = false
+	Widgets.padding(body, 12, 12).PaddingTop = UDim.new(0, 18)
+	local objective = label("Objective", body, 1, 18, FONTS.display)
+	Widgets.outlined(objective)
+	local hint = label("Hint", body, 2, 14, FONTS.bold)
+	hint.TextColor3 = COLORS.gold
 	hint.Visible = false
-	local progress = label("Progress", frame, 5, 14, FONTS.bold)
+	local progress = label("Progress", body, 3, 14, FONTS.bold)
 	progress.TextColor3 = COLORS.muted
-	local progressBar, progressFill = Widgets.bar(frame, 10, COLORS.money, 6)
-	progressBar.Name = "ProgressBar"
-	local reward = label("Reward", frame, 7, 15, FONTS.heavy)
-	reward.TextColor3 = COLORS.money
+	local _, progressFill = Widgets.bar(body, 14, COLORS.money, 4)
 
-	local actionButton = Widgets.button(frame, "", COLORS.danger, nil, 42)
-	actionButton.Name = "Action"
-	actionButton.LayoutOrder = 8
-
-	local board = Widgets.scroll(frame, UDim2.new(1, 0, 0, 330))
-	board.Name = "Board"
-	board.LayoutOrder = 9
-	board.Visible = false
-
-	-- Drop sits bottom-centre so it is easy to reach on touch screens.
+	-- Put down sits bottom-centre, or beside the jump button on phones.
 	local dropButton = Widgets.button(gui, "Put down  [G]", COLORS.accent, 220, 54)
 	dropButton.Name = "Drop"
-	dropButton.AnchorPoint = Vector2.new(0.5, 1)
-	dropButton.Position = UDim2.new(0.5, 0, 1, -110)
-	dropButton.TextSize = 20
+	dropButton.TextSize = 22
 	dropButton.Visible = false
 
 	local banner = Instance.new("TextLabel")
 	banner.Name = "Banner"
 	banner.AnchorPoint = Vector2.new(0.5, 0.5)
-	banner.Position = UDim2.fromScale(0.5, 0.3)
+	banner.Position = UDim2.fromScale(0.5, 0.34)
 	banner.Size = UDim2.fromOffset(700, 80)
 	banner.BackgroundTransparency = 1
 	banner.FontFace = FONTS.display
@@ -180,29 +160,99 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	banner.TextColor3 = COLORS.money
 	banner.TextStrokeTransparency = 0
 	banner.TextTransparency = 1
-	banner.TextStrokeColor3 = Color3.fromRGB(8, 40, 18)
+	banner.TextStrokeColor3 = COLORS.outline
 	banner.Text = ""
 	banner.Parent = gui
+	local bannerScale = Instance.new("UIScale")
+	bannerScale.Parent = banner
 
-	Widgets.autoScale(gui)
+	Widgets.onLayout(function(compact: boolean)
+		local position, width = Hud.sideSpot(compact)
+		card.Position = position
+		card.Size = UDim2.fromOffset(width, 0)
+		Widgets.setTextSize(objective, if compact then 15 else 19)
+		Widgets.setTextSize(hint, if compact then 12 else 15)
+		Widgets.setTextSize(progress, if compact then 12 else 15)
+		bannerScale.Scale = if compact then 0.6 else 1
+		dropButton.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 1)
+		if compact then
+			-- Roblox's jump button is 70 px on phones and 120 px on tablets.
+			local camera = workspace.CurrentCamera
+			local short = if camera then math.min(camera.ViewportSize.X, camera.ViewportSize.Y) else 0
+			dropButton.Position = UDim2.new(1, if short <= 500 then -110 else -185, 1, -28)
+			dropButton.Size = UDim2.fromOffset(150, 54)
+		else
+			dropButton.Position = UDim2.new(0.5, 0, 1, -110)
+			dropButton.Size = UDim2.fromOffset(220, 54)
+		end
+	end)
+
+	local window = Window.create(parent, "Jobs", "Job Board", "clipboard")
+	local board = Widgets.scroll(window.body, UDim2.fromScale(1, 1))
+	board.Name = "Board"
+
+	local detail = Widgets.scroll(window.body, UDim2.fromScale(1, 1))
+	detail.Name = "Detail"
+	detail.Visible = false
+	local job = Widgets.card(detail, 1)
+	local jobTitle = Widgets.title(job, "", 24)
+	jobTitle.LayoutOrder = 1
+	local checklist = label("Checklist", job, 2, 20, FONTS.heavy)
+	local reward = label("Reward", job, 3, 18, FONTS.heavy)
+	reward.TextColor3 = COLORS.money
+	local help = Widgets.card(detail, 2)
+	Widgets.title(help, "Truck stuck?", 20).LayoutOrder = 1
+	local towText = label("TowText", help, 2, 15, FONTS.bold)
+	towText.TextColor3 = COLORS.muted
+	local towRow = Instance.new("Frame")
+	towRow.LayoutOrder = 3
+	towRow.Size = UDim2.new(1, 0, 0, 48)
+	towRow.BackgroundTransparency = 1
+	towRow.Parent = help
+	Widgets.list(towRow, 12, true)
+	local towButton = Widgets.button(towRow, "Tow to base", COLORS.action, 220, 44)
+	towButton.Name = "Tow"
+	towButton.LayoutOrder = 1
+	towButton.TextSize = 18
+	local getTowButton = Widgets.button(towRow, "Get a tow", COLORS.accept, 150, 44)
+	getTowButton.Name = "GetTow"
+	getTowButton.LayoutOrder = 2
+	getTowButton.TextSize = 18
+	getTowButton.Visible = false
+	local abandonButton = Widgets.button(detail, "Abandon job", COLORS.danger, 220, 44)
+	abandonButton.Name = "Abandon"
+	abandonButton.LayoutOrder = 3
+	abandonButton.TextSize = 18
+
 	gui.Parent = parent
 	return {
 		gui = gui,
-		frame = frame,
-		step = step,
-		title = title,
+		card = card,
+		tag = tag,
 		objective = objective,
 		hint = hint,
 		progress = progress,
-		progressBar = progressBar,
 		progressFill = progressFill,
-		reward = reward,
-		actionButton = actionButton,
 		dropButton = dropButton,
 		banner = banner,
+		window = window,
 		board = board,
 		boardSignature = "",
+		detail = detail,
+		jobTitle = jobTitle,
+		checklist = checklist,
+		reward = reward,
+		towText = towText,
+		towButton = towButton,
+		getTowButton = getTowButton,
+		abandonButton = abandonButton,
 	}
+end
+
+-- "3:05"
+function ContractPanel.clock(seconds: number): string
+	local whole = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", whole // 60, whole % 60)
 end
 
 local function offerSignature(offers: { Types.ContractOfferView }, highlightTemplate: string?): string
@@ -213,62 +263,43 @@ local function offerSignature(offers: { Types.ContractOfferView }, highlightTemp
 	return table.concat(parts, ";")
 end
 
--- Pay shown on the board: base pay, plus "+" when distance adds to it.
-function ContractPanel.payText(offer: Types.ContractOfferView): string
-	local suffix = if offer.payPerStud > 0 then "+" else ""
-	return `{Widgets.money(offer.basePay)}{suffix} · {offer.xp} XP · {offer.total} items`
-end
-
 -- Rebuilds the job board rows when the offers changed. `onAccept` gets the offer id.
--- `highlightTemplate` marks one job as the place to start (new players).
+-- `highlightTemplate` marks one job as the place to start (new players); `bonus` is what that first job pays on top.
 function ContractPanel.renderBoard(
 	panel: ContractPanel,
 	offers: { Types.ContractOfferView },
 	onAccept: (string) -> (),
-	highlightTemplate: string?
+	highlightTemplate: string?,
+	bonus: string?
 )
-	local signature = offerSignature(offers, highlightTemplate)
+	local signature = `{offerSignature(offers, highlightTemplate)};{Widgets.isCompact()}`
 	if signature == panel.boardSignature then
 		return
 	end
 	panel.boardSignature = signature
 	Widgets.clear(panel.board)
+	local buttonWidth = if Widgets.isCompact() then 130 else 160
 	for index, offer in offers do
 		local locked = offer.locked
 		local card = Widgets.card(panel.board, index, if locked then COLORS.rowLocked else nil)
 		card.Name = offer.templateId
-		if offer.templateId == highlightTemplate and not locked then
-			local stroke = card:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Color = COLORS.gold
-				stroke.Thickness = 3
-				stroke.Transparency = 0
-			end
-			local start = Widgets.label(card, "★ START HERE", 12, true, COLORS.gold)
-			start.FontFace = FONTS.heavy
-			start.LayoutOrder = 0
+		local first = offer.templateId == highlightTemplate and not locked
+
+		-- What the job is on the left; pay and the button on the right.
+		local list = card:FindFirstChildOfClass("UIListLayout")
+		if list then
+			list:Destroy()
 		end
-
-		-- Title and pay on one line.
-		local head = Instance.new("Frame")
-		head.Name = "Head"
-		head.LayoutOrder = 1
-		head.Size = UDim2.new(1, 0, 0, 24)
-		head.BackgroundTransparency = 1
-		head.Parent = card
-		local title = Widgets.title(head, offer.title, 18, if locked then COLORS.muted else nil)
-		title.Size = UDim2.fromScale(0.62, 1)
-		title.AutomaticSize = Enum.AutomaticSize.None
-		title.TextTruncate = Enum.TextTruncate.AtEnd
-		local payText = `{Widgets.money(offer.basePay)}{if offer.payPerStud > 0 then "+" else ""}`
-		local pay = Widgets.title(head, payText, 18, if locked then COLORS.muted else COLORS.money)
-		pay.AnchorPoint = Vector2.new(1, 0)
-		pay.Position = UDim2.fromScale(1, 0)
-		pay.Size = UDim2.fromScale(0.38, 1)
-		pay.AutomaticSize = Enum.AutomaticSize.None
-		pay.TextXAlignment = Enum.TextXAlignment.Right
-
-		local chips = Widgets.chipRow(card, 2)
+		local left = Instance.new("Frame")
+		left.Name = "Left"
+		left.Size = UDim2.new(1, -buttonWidth - 14, 0, 0)
+		left.AutomaticSize = Enum.AutomaticSize.Y
+		left.BackgroundTransparency = 1
+		left.Parent = card
+		Widgets.list(left, 6)
+		Widgets.title(left, offer.title, 20, if locked then COLORS.muted elseif first then COLORS.gold else nil).LayoutOrder =
+			1
+		local chips = Widgets.chipRow(left, 2)
 		local function tone(color: Color3): Color3
 			return if locked then COLORS.disabled else color
 		end
@@ -277,27 +308,39 @@ function ContractPanel.renderBoard(
 		Widgets.chip(chips, `🗺️ {offer.districtName}`, tone(COLORS.action), 2)
 		Widgets.chip(chips, ContractPanel.cargoText(offer.templateId), tone(COLORS.accent), 3)
 		Widgets.chip(chips, `⭐ {offer.xp} XP`, tone(COLORS.gold), 4)
+		local note = if locked
+			then `🔒 {locked}`
+			elseif first and bonus then `{offer.description}\n{bonus}`
+			else offer.description
+		Widgets.label(left, note, 14, true, COLORS.muted).LayoutOrder = 4
 
-		if locked then
-			local reason = Widgets.label(card, `🔒 {locked}`, 13, true, COLORS.muted)
-			reason.LayoutOrder = 4
-		else
-			local description = Widgets.label(card, offer.description, 13, false, COLORS.muted)
-			description.LayoutOrder = 4
+		local payText = `{Widgets.money(offer.basePay)}{if offer.payPerStud > 0 then "+" else ""}`
+		local pay = Widgets.title(card, payText, 24, if locked then COLORS.muted else COLORS.money)
+		pay.AnchorPoint = Vector2.new(1, 0)
+		pay.Position = UDim2.fromScale(1, 0)
+		pay.Size = UDim2.fromOffset(buttonWidth, 28)
+		pay.TextXAlignment = Enum.TextXAlignment.Center
+		if not locked then
 			local accept = Widgets.button(
 				card,
-				if offer.available then "Accept job" else "All sites busy, please wait",
+				if offer.available then "Accept" else "All sites busy",
 				if offer.available then COLORS.accept else COLORS.disabled,
-				nil,
-				36
+				buttonWidth,
+				44
 			)
 			accept.Name = "Accept"
-			accept.LayoutOrder = 5
+			accept.TextSize = if offer.available then 20 else 14
+			accept.AnchorPoint = Vector2.new(1, 0)
+			accept.Position = UDim2.new(1, 0, 0, 34)
 			accept.Activated:Connect(function()
 				if offer.available then
 					onAccept(offer.id)
 				end
 			end)
+			if first then
+				local start = Widgets.tape(card, "START HERE", 13)
+				start.Position = UDim2.new(1, -buttonWidth - 130, 0, -4)
+			end
 		end
 	end
 end

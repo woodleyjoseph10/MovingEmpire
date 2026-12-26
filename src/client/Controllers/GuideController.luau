@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local CompanyController = require(script.Parent.CompanyController)
+local ContractController = require(script.Parent.ContractController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
@@ -18,36 +19,29 @@ local CELEBRATE_DELAY = 2.5
 
 local GuideController = {}
 
-local function makeCard(gui: ScreenGui, heading: string, headingColor: Color3): Frame
-	local frame = Instance.new("Frame")
+local function makeCard(gui: ScreenGui, heading: string, headingColor: Color3): GuiObject
+	local frame = Instance.new("ImageLabel")
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
 	frame.Position = UDim2.fromScale(0.5, 0.5)
-	frame.Size = UDim2.fromOffset(440, 0)
+	local compact = Widgets.isCompact()
+	frame.Size = UDim2.fromOffset(if compact then 500 else 440, 0)
 	frame.AutomaticSize = Enum.AutomaticSize.Y
 	frame.Parent = gui
 	Widgets.panel(frame, 16)
-	Widgets.padding(frame, 18, 22)
-	Widgets.list(frame, 10)
-	local stroke = frame:FindFirstChildOfClass("UIStroke")
-	if stroke then
-		stroke.Color = headingColor
-		stroke.Thickness = 3
-		stroke.Transparency = 0
-	end
-	local title = Widgets.label(frame, heading, 26, true, headingColor)
-	title.FontFace = Widgets.FONTS.display
-	title.TextSize = 30
+	Widgets.padding(frame, if compact then 10 else 18, 22)
+	Widgets.list(frame, if compact then 6 else 10)
+	local title = Widgets.title(frame, heading, if compact then 24 else 32, headingColor)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.LayoutOrder = 1
 	return frame
 end
 
-local function line(frame: Frame, text: string, order: number, color: Color3?)
-	local l = Widgets.label(frame, text, 17, false, color)
+local function line(frame: GuiObject, text: string, order: number, color: Color3?)
+	local l = Widgets.label(frame, text, if Widgets.isCompact() then 15 else 17, false, color)
 	l.LayoutOrder = order
 end
 
-local function popIn(frame: Frame)
+local function popIn(frame: GuiObject)
 	local scale = Instance.new("UIScale")
 	scale.Scale = 0.8
 	scale.Parent = frame
@@ -59,11 +53,12 @@ function GuideController.start()
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "Guide"
 	gui.ResetOnSpawn = false
-	gui.DisplayOrder = 5
+	gui.DisplayOrder = 6 -- over the windows
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	Widgets.autoScale(gui)
 	gui.Parent = playerGui
 
-	local open: Frame? = nil
+	local open: GuiObject? = nil
 	local function close()
 		if open then
 			open:Destroy()
@@ -75,14 +70,17 @@ function GuideController.start()
 		close()
 		local frame = makeCard(gui, "Welcome to Moving Empire!", COLORS.gold)
 		line(frame, "You just opened your own moving company. Here's the job:", 2, COLORS.muted)
-		line(frame, "📋  Take a job from the Job Board", 3)
+		line(frame, "📋  Take a job with the green Jobs button", 3)
 		line(frame, "📦  Load the items into your truck", 4)
 		line(frame, "🚚  Drive them to their new home", 5)
 		line(frame, "💰  Get paid, earn XP and grow your company", 6)
 		local go = Widgets.button(frame, "Let's move!", COLORS.accept, nil, 44)
 		go.TextSize = 20
 		go.LayoutOrder = 7
-		go.Activated:Connect(close)
+		go.Activated:Connect(function()
+			close()
+			ContractController.openBoard()
+		end)
 		open = frame
 		popIn(frame)
 	end
@@ -105,14 +103,17 @@ function GuideController.start()
 		row.Size = UDim2.new(1, 0, 0, 44)
 		row.BackgroundTransparency = 1
 		row.Parent = frame
-		Widgets.list(row, 10, true)
+		Widgets.list(row, 10, true).HorizontalFlex = Enum.UIFlexAlignment.Fill
 		local company = Widgets.button(row, "Open Company", COLORS.action, 210, 44)
 		company.Activated:Connect(function()
 			close()
-			CompanyController.setOpen(true)
+			CompanyController.show("Overview")
 		end)
 		local later = Widgets.button(row, "Next job", COLORS.tab, 170, 44)
-		later.Activated:Connect(close)
+		later.Activated:Connect(function()
+			close()
+			ContractController.openBoard()
+		end)
 		open = frame
 		popIn(frame)
 	end

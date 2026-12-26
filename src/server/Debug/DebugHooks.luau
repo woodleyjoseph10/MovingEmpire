@@ -9,6 +9,8 @@
 --   "grant", userId, amount      -> EconomySystem.grant result
 --   "spend", userId, amount      -> EconomySystem.trySpend result
 --   "transactions", userId       -> recent transactions
+--   "buy", userId, productId, purchaseId -> a paid receipt for that Config.Shop id, handled as on a live server
+--                                   (the same purchaseId again must not pay twice); returns when it is saved
 --   "xp", userId, amount         -> CompanySystem.addXp result (same path as a contract award)
 --   "holdProperties", count      -> reserve `count` free properties (chosen at random, like real
 --                                   jobs) with placeholder ids; returns the ids and house names.
@@ -38,6 +40,8 @@ local PlayerDataSystem = require(ServerScriptService.Server.Systems.PlayerDataSy
 local ProfileRepository = require(ServerScriptService.Server.Data.ProfileRepository)
 local PropertySystem = require(ServerScriptService.Server.Systems.PropertySystem)
 local Schema = require(ServerScriptService.Server.Data.Schema)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopSystem = require(ServerScriptService.Server.Systems.ShopSystem)
 local VehicleSystem = require(ServerScriptService.Server.Systems.VehicleSystem)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local WorldProbe = require(script.Parent.WorldProbe)
@@ -51,7 +55,7 @@ local function findPlayer(userId: unknown): Player?
 	return Players:GetPlayerByUserId(userId)
 end
 
-local function handle(command: unknown, a: unknown, b: unknown): unknown
+local function handle(command: unknown, a: unknown, b: unknown, c: unknown): unknown
 	if command == "status" then
 		local players = {}
 		for _, player in Players:GetPlayers() do
@@ -113,6 +117,14 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 		return EconomySystem.grant(player, b :: number, "Debug:Grant")
 	elseif command == "spend" then
 		return EconomySystem.trySpend(player, b :: number, "Debug:Spend")
+	elseif command == "buy" then
+		local product = if type(b) == "string" then Shop.get(b) else nil
+		if product == nil or type(c) ~= "string" then
+			return { ok = false, err = "needs a Config.Shop id and a purchase id" }
+		end
+		local saved = ShopSystem.process(player.UserId, product, c)
+		local data = PlayerDataSystem.getData(player)
+		return { ok = saved, purchases = if data then table.clone(data.purchases) else nil }
 	elseif command == "xp" then
 		return { ok = CompanySystem.addXp(player, b :: number) }
 	elseif command == "transactions" then
@@ -151,10 +163,12 @@ local function handle(command: unknown, a: unknown, b: unknown): unknown
 			data.districts = fresh.districts
 			data.objectives = fresh.objectives
 			data.recentPlaces = fresh.recentPlaces
+			data.purchases = fresh.purchases
+			data.cosmetics = fresh.cosmetics
 			data.tutorial = fresh.tutorial
 		end)
 		local alsoChanged: { PlayerDataSystem.WritableSection } =
-			{ "stats", "fleet", "employees", "base", "objectives" }
+			{ "stats", "fleet", "employees", "base", "objectives", "purchases", "cosmetics" }
 		for _, section in alsoChanged do
 			PlayerDataSystem.update(player, section, function() end)
 		end

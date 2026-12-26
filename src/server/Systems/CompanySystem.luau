@@ -5,7 +5,6 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
@@ -32,12 +31,6 @@ function CompanySystem.addXp(player: Player, amount: number): boolean
 	end)
 	if ok and newLevel > oldLevel then
 		CompanySystem.LevelUp:Fire(player, oldLevel, newLevel)
-		-- Deferred so it follows any toast the caller sends for the same event (e.g. "Job complete").
-		task.defer(function()
-			if player.Parent ~= nil then
-				NotificationSystem.notify(player, "Success", `Company level up! You are now level {newLevel}.`)
-			end
-		end)
 	end
 	return ok
 end

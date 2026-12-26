@@ -1,0 +1,47 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_HardHat",
+      "triangles": 2340,
+      "size_studs_roblox": [
+        1.72,
+        0.933,
+        2.099
+      ],
+      "min_z": 0.118
+    },
+    {
+      "name": "ME_Beanie",
+      "triangles": 1728,
+      "size_studs_roblox": [
+        1.53,
+        1.16,
+        1.614
+      ],
+      "min_z": 0.16
+    },
+    {
+      "name": "ME_CowboyHat",
+      "triangles": 1016,
+      "size_studs_roblox": [
+        2.304,
+        1.019,
+        2.544
+      ],
+      "min_z": 0.177
+    },
+    {
+      "name": "ME_BoxHat",
+      "triangles": 124,
+      "size_studs_roblox": [
+        1.567,
+        1.027,
+        1.327
+      ],
+      "min_z": 0.467
+    }
+  ],
+  "origin": "the middle of a 1.2 stud head"
+}

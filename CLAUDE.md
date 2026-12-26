@@ -53,6 +53,18 @@ profile has loaded (`SpawnSystem`).
 - Upgrades: steps in `Shared.Config.Base`, saved as `base`, bought through `BusinessSystem` (`UpgradeBase`). What a step looks like is `ServerStorage.CompanyLots.<lot>.<Office|Yard><n>`,
   made by `BuildCityRoads` from the models of `assets/blender/base/` (`lots.py` checks, renders and exports, one design per lot in `lot1.py` to `lot6.py`, made with the home kit); `LotSystem` puts the owner's steps on the lot. `CheckCityRoads` returns `(count, problems)`: read both.
 
+### Shop and screens
+
+- Plan, rules for purchases and order of work: `docs/SHOP_AND_UI_PLAN.md`; the look: "UI" in `docs/STYLE_GUIDE.md`.
+- What is for sale: `Shared.Config.Shop`. A product with `productId = 0` does not exist on Roblox yet: players never see it, Studio shows it with `plannedPrice`. Prices come from Roblox.
+- `ShopSystem` is the only receipt handler: it writes the goods and the receipt number into the profile together (`purchases`) and tells Roblox "done" only after a save.
+  Test without Robux: `MovingEmpireDebug:Invoke("buy", userId, productName, purchaseId)`.
+- Looks (paint, uniforms, hats, name plates, titles, job effects): list in `Shared.Config.Looks`, saved as `cosmetics`, each one a product of the shop.
+  `Shared.Util.Dress` puts them on trucks, players, crew and the try-on stage (`LooksController`); `LooksSystem` decides who wears what. Files: `assets/blender/looks/looks.py`.
+- An XP boost counts down only while its owner plays (`BoostEndsAt` on the player is for the display). The tow (`ContractAction` "Tow") is free every 5 minutes; a bought one skips the wait.
+- Windows are made with `client/UI/Window.luau` (one open at a time); icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.
+  Main screen: `UI/Hud.luau`; job card and Job Board window: `UI/ContractPanel.luau`; Goals and Settings are pages of the company window.
+
 ### City and imported assets
 
 - Blender sources: `assets/blender/` (shared kit `lib/me_kit.py`; one script folder per model group). Exports
@@ -132,7 +144,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`); version 8, with the old grid, is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118); version 117 is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;

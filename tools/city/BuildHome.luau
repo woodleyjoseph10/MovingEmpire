@@ -39,6 +39,7 @@ export type Plan = {
 -- Library folder -> uploaded pack (assets/AssetManifest.json).
 local PACKS: { [string]: number } = {
 	VehicleBodies = 102749863820037,
+	Hats = 75546739570718,
 	Furniture = 90363446696542,
 	Equipment = 110446387359789,
 	BuildingParts = 113770653892829,
@@ -77,7 +78,7 @@ local PACKS: { [string]: number } = {
 	LotLife = 124351040589794,
 }
 -- The game copies these while playing (trucks, job items) and cannot add surfaces then: their library copies have them.
-local IN_GAME = { "VehicleBodies", "Furniture", "Equipment", "BuildingParts", "LotLife" }
+local IN_GAME = { "VehicleBodies", "Furniture", "Equipment", "BuildingParts", "LotLife", "Hats" }
 -- The older pack repeats names of the newer ones (Bench): take only these from it.
 local ONLY: { [string]: { string } } = { StreetProps = { "ME_StopSign", "ME_BusStopShelter" } }
 local FLOORS = { 0.4, 12.4 }

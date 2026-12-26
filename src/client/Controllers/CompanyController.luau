@@ -1,14 +1,12 @@
 --!strict
--- The company management window, opened with the HUD's Company button (every device), the upgrade sign or the
--- reception desk on the player's own lot, C or the gamepad's D-pad left (which also selects a tab, so the D-pad and A work the window).
+-- The company management window, opened with the tiles on the main screen (every device), the upgrade sign or the
+-- reception desk on the player's own lot, C or the gamepad's D-pad left. Goals and Settings are pages of it.
 -- Shows the mirrored state against the shared catalogs and sends CompanyAction
 -- requests; the server re-checks every one (prices, levels, roster size, ownership).
 
 local CollectionService = game:GetService("CollectionService")
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local UserInputService = game:GetService("UserInputService")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
@@ -19,12 +17,14 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
+local Window = require(script.Parent.Parent.UI.Window)
 
-type TabName = CompanyMenu.TabName
+type PageName = CompanyMenu.PageName
 
 local CONFIRM_SECONDS = 3
 local SIGN_TAG = "UpgradePrompt"
@@ -35,7 +35,7 @@ local COLORS = Widgets.COLORS
 local CompanyController = {}
 
 local menu: CompanyMenu.CompanyMenu? = nil
-local currentTab: TabName = "Overview"
+local currentPage: PageName = "Overview"
 local confirmFireId: string? = nil
 local confirmFireUntil = 0
 
@@ -55,7 +55,7 @@ end
 local function buttonRow(card: Frame, order: number): Frame
 	local row = Instance.new("Frame")
 	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, 32)
+	row.Size = UDim2.new(1, 0, 0, 46)
 	row.BackgroundTransparency = 1
 	row.Parent = card
 	Widgets.list(row, 8, true)
@@ -63,8 +63,7 @@ local function buttonRow(card: Frame, order: number): Frame
 end
 
 local function statusButton(row: Frame, text: string, color: Color3, onClick: (() -> ())?): TextButton
-	local b = Widgets.button(row, text, color, 150, 30)
-	b.AutoButtonColor = onClick ~= nil
+	local b = Widgets.button(row, text, color, 160, 42)
 	if onClick then
 		b.Activated:Connect(function()
 			onClick()
@@ -79,7 +78,8 @@ local function heading(content: Instance, text: string, order: number)
 end
 
 local function line(card: Instance, text: string, order: number, size: number?, color: Color3?, bold: boolean?)
-	local l = Widgets.label(card, text, size or 13, bold, color or COLORS.muted)
+	local fontSize = (size or 13) + (if Widgets.isCompact() then 0 else 2)
+	local l = Widgets.label(card, text, fontSize, bold, color or COLORS.muted)
 	if bold and (size or 13) >= 16 then
 		-- Card titles use the display font.
 		l.FontFace = Widgets.FONTS.display
@@ -130,7 +130,6 @@ end
 local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateView)
 	local company = state.company
 	local business = state.business
-	heading(content, "Overview", 1)
 
 	local level = Widgets.card(content, 2)
 	line(level, `Company level {company.level}`, 1, 18, COLORS.text, true)
@@ -157,23 +156,6 @@ local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateV
 	line(stats, `Jobs completed: {company.contractsCompleted}`, 2)
 	line(stats, `Lifetime earnings: {Widgets.money(company.lifetimeEarnings)}`, 3)
 
-	local goal = Widgets.card(content, 4)
-	line(goal, `Goals completed: {business.objectivesDone} / {business.objectivesTotal}`, 1, 13)
-	local objective = business.objective
-	if objective then
-		line(goal, `Current goal: {objective.text} ({objective.progress}/{objective.goal})`, 2, 15, COLORS.text, true)
-		line(
-			goal,
-			`Reward: {Widgets.money(objective.rewardMoney)}`
-				.. (if objective.rewardXp > 0 then ` + {objective.rewardXp} XP` else ""),
-			3,
-			13,
-			COLORS.money
-		)
-	else
-		line(goal, "All goals complete!", 2, 15, COLORS.text, true)
-	end
-
 	local ops = Widgets.card(content, 5)
 	local truck = Vehicles.get(business.selectedVehicle)
 	local cargo = Business.truckCargo(business.selectedVehicle, business.bonuses.extraStack)
@@ -197,7 +179,6 @@ local TRACK_NAMES = { Office = "Office", Yard = "Truck yard" }
 
 local function renderBase(content: ScrollingFrame, state: Types.PlayerStateView)
 	local base = state.business.base
-	heading(content, "Company base", 1)
 	line(content, "Build up your lot on Depot Avenue. Everyone in the city sees it.", 2)
 	for index, track in Base.TRACKS do
 		local current, upgrade = Base.current(base, track), Base.next(base, track)
@@ -210,7 +191,7 @@ local function renderBase(content: ScrollingFrame, state: Types.PlayerStateView)
 		end
 		local row = buttonRow(card, 4)
 		if upgrade == nil then
-			statusButton(row, "✔ Complete", COLORS.positive, nil)
+			statusButton(row, "✓ Complete", COLORS.positive, nil)
 		elseif state.company.level < upgrade.requiredLevel then
 			statusButton(row, `Level {upgrade.requiredLevel}`, COLORS.disabled, nil)
 		else
@@ -229,7 +210,6 @@ end
 local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView)
 	local business = state.business
 	local owned = toSet(business.ownedVehicles)
-	heading(content, "Fleet", 1)
 	local bays = Base.bays(business.base)
 	line(
 		content,
@@ -253,7 +233,7 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		)
 		local row = buttonRow(card, 4)
 		if isOwned and business.selectedVehicle == vehicle.id then
-			statusButton(row, "✔ Selected", COLORS.positive, nil)
+			statusButton(row, "✓ Selected", COLORS.positive, nil)
 		elseif isOwned then
 			statusButton(row, "Select", COLORS.action, function()
 				send("SelectVehicle", vehicle.id)
@@ -284,7 +264,6 @@ end
 
 local function renderCrew(content: ScrollingFrame, state: Types.PlayerStateView)
 	local business = state.business
-	heading(content, "Crew", 1)
 	line(
 		content,
 		`Roster {#business.employees} / {business.employeeCapacity}. Wages ({Widgets.money(business.bonuses.wagesPerJob)} per job) come out of each job's pay.`,
@@ -365,7 +344,6 @@ end
 
 local function renderEquipment(content: ScrollingFrame, state: Types.PlayerStateView)
 	local owned = toSet(state.business.equipment)
-	heading(content, "Equipment", 1)
 	line(content, "One-time purchases. Every bonus applies to all your jobs and trucks.", 2)
 	for index, item in Equipment.list() do
 		local locked = state.company.level < item.requiredLevel
@@ -375,7 +353,7 @@ local function renderEquipment(content: ScrollingFrame, state: Types.PlayerState
 		line(card, item.description, 2, 13, COLORS.gold)
 		local row = buttonRow(card, 3)
 		if owned[item.id] then
-			statusButton(row, "✔ Owned", COLORS.positive, nil)
+			statusButton(row, "✓ Owned", COLORS.positive, nil)
 		elseif locked then
 			statusButton(row, `Level {item.requiredLevel}`, COLORS.disabled, nil)
 		else
@@ -393,7 +371,6 @@ end
 
 local function renderDistricts(content: ScrollingFrame, state: Types.PlayerStateView)
 	local open = toSet(state.business.districts)
-	heading(content, "Districts", 1)
 	line(content, "Buy an operating permit to take jobs in a new part of the city.", 2)
 	for index, district in Districts.list() do
 		local isOpen = open[district.id] == true
@@ -427,87 +404,118 @@ local function renderDistricts(content: ScrollingFrame, state: Types.PlayerState
 	end
 end
 
-local RENDERERS: { [TabName]: (ScrollingFrame, Types.PlayerStateView) -> () } = {
+local function renderGoals(content: ScrollingFrame, state: Types.PlayerStateView)
+	local objective = state.business.objective
+	line(content, "One goal at a time. Each one pays when you reach it.", 1, 15)
+	local reached = true
+	for index, goal in Objectives.LIST do
+		-- Goals come in a fixed order: everything before the current one is done.
+		local isCurrent = objective ~= nil and objective.id == goal.id
+		if isCurrent then
+			reached = false
+		end
+		local later = not reached and not isCurrent
+		-- The current one on top, then what comes next, then what is done.
+		local order = if isCurrent then 2 elseif later then 10 + index else 100 + index
+		local card = Widgets.card(content, order, if later then COLORS.rowLocked else nil)
+		card.Name = goal.id
+		line(
+			card,
+			`{if reached then "✅  " else ""}{goal.text}`,
+			1,
+			17,
+			if isCurrent then COLORS.gold else COLORS.text,
+			true
+		)
+		local reward = Widgets.money(goal.rewardMoney) .. (if goal.rewardXp > 0 then ` · {goal.rewardXp} XP` else "")
+		line(card, if reached then `Paid: {reward}` else `Reward: {reward}`, 2, 14, COLORS.money, true)
+		if isCurrent and objective then
+			local bar, fill = Widgets.bar(card, 22, COLORS.gold, 3)
+			fill.Size = UDim2.fromScale(math.clamp(objective.progress / math.max(objective.goal, 1), 0, 1), 1)
+			local count = Widgets.title(bar, `{objective.progress} / {objective.goal}`, 15)
+			count.AutomaticSize = Enum.AutomaticSize.None
+			count.Size = UDim2.fromScale(1, 1)
+			count.TextXAlignment = Enum.TextXAlignment.Center
+		end
+	end
+end
+
+local VOLUMES = { 0, 0.25, 0.5, 0.75, 1 }
+
+local function renderSettings(content: ScrollingFrame, state: Types.PlayerStateView)
+	local card = Widgets.card(content, 1)
+	line(card, "Sound", 1, 18, COLORS.text, true)
+	local row = buttonRow(card, 2)
+	for index, volume in VOLUMES do
+		local chosen = math.abs(state.settings.sfxVolume - volume) < 0.125
+		local button = Widgets.button(
+			row,
+			if volume == 0 then "Off" else `{volume * 100}%`,
+			if chosen then COLORS.tabActive else COLORS.tab,
+			88,
+			42
+		)
+		button.LayoutOrder = index
+		button.Activated:Connect(function()
+			ClientNet.firePlayerAction({ action = "SetSetting", key = "sfxVolume", value = volume })
+		end)
+	end
+end
+
+local RENDERERS: { [PageName]: (ScrollingFrame, Types.PlayerStateView) -> () } = {
 	Overview = renderOverview,
 	Base = renderBase,
 	Fleet = renderFleet,
 	Crew = renderCrew,
 	Equipment = renderEquipment,
 	Districts = renderDistricts,
+	Goals = renderGoals,
+	Settings = renderSettings,
 }
 
 function CompanyController.render()
 	local current = menu
 	local state = StateController.get()
-	if current == nil or not current.gui.Enabled then
+	if current == nil or not current.window.gui.Enabled then
 		return
 	end
 	for name, tab in current.tabs do
-		Widgets.recolor(tab, if name == currentTab then COLORS.tabActive else COLORS.tab)
+		Widgets.recolor(tab, if name == currentPage then COLORS.tabActive else COLORS.tab)
 	end
 	local position = current.content.CanvasPosition
 	Widgets.clear(current.content)
 	if state then
-		RENDERERS[currentTab](current.content, state)
+		RENDERERS[currentPage](current.content, state)
 	end
 	current.content.CanvasPosition = position
 end
 
-function CompanyController.setOpen(open: boolean)
+-- Opens the window on a page, or switches to it.
+function CompanyController.show(page: PageName)
 	local current = menu
 	if current == nil then
 		return
 	end
-	current.gui.Enabled = open
-	if open then
-		Widgets.popIn(current.window)
+	currentPage = page
+	local own = page == "Goals" or page == "Settings"
+	current.window.title.Text = if own then page else "Company HQ"
+	Window.setIcon(current.window, if page == "Goals" then "trophy" elseif page == "Settings" then "gear" else "office")
+	current.showTabs(not own)
+	current.content.CanvasPosition = Vector2.zero
+	if current.window.gui.Enabled then
 		CompanyController.render()
-		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-			GuiService.SelectedObject = current.tabs[currentTab]
-		end
-	elseif GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(current.gui) then
-		GuiService.SelectedObject = nil
-	end
-end
-
--- Opens the window on a tab, or switches to it.
-function CompanyController.show(tab: TabName)
-	currentTab = tab
-	if menu then
-		menu.content.CanvasPosition = Vector2.zero
-		if menu.gui.Enabled then
-			CompanyController.render()
-		else
-			CompanyController.setOpen(true)
-		end
+	else
+		Window.setOpen(current.window, true)
 	end
 end
 
 function CompanyController.toggle()
 	local current = menu
-	if current then
-		CompanyController.setOpen(not current.gui.Enabled)
+	if current and current.window.gui.Enabled then
+		Window.setOpen(current.window, false)
+	else
+		CompanyController.show("Overview")
 	end
-end
-
-local function createToggleAction()
-	local context = Instance.new("InputContext")
-	context.Name = "MovingEmpireMenus"
-	context.Priority = 1500
-	local action = Instance.new("InputAction")
-	action.Name = "ToggleCompany"
-	action.Type = Enum.InputActionType.Bool
-	action.Parent = context
-	local keyboard = Instance.new("InputBinding")
-	keyboard.Name = "KeyboardBinding"
-	keyboard.KeyCode = Enum.KeyCode.C
-	keyboard.Parent = action
-	local gamepad = Instance.new("InputBinding")
-	gamepad.Name = "GamepadBinding"
-	gamepad.KeyCode = Enum.KeyCode.DPadLeft
-	gamepad.Parent = action
-	context.Parent = localPlayer:WaitForChild("PlayerScripts")
-	action.Pressed:Connect(CompanyController.toggle)
 end
 
 -- The sign and the reception desk on a lot work for the lot's owner only. One that streams out and in again comes back switched off.
@@ -537,29 +545,22 @@ local function watchSign(prompt: Instance)
 end
 
 function CompanyController.start()
-	local playerGui = localPlayer:WaitForChild("PlayerGui")
-	local created = CompanyMenu.create(playerGui)
+	local created = CompanyMenu.create(localPlayer:WaitForChild("PlayerGui"))
 	menu = created
-	created.closeButton.Activated:Connect(function()
-		CompanyController.setOpen(false)
+	created.window.Toggled:Connect(function(open: boolean)
+		if open then
+			CompanyController.render()
+		end
 	end)
 	for name, tab in created.tabs do
 		tab.Activated:Connect(function()
 			CompanyController.show(name)
 		end)
 	end
-
-	task.spawn(function()
-		local hud = playerGui:WaitForChild("Hud", 30)
-		local button = hud and hud:WaitForChild("CompanyButton", 30)
-		if button and button:IsA("TextButton") then
-			button.Activated:Connect(CompanyController.toggle)
-		end
+	Widgets.onLayout(function()
+		CompanyController.render()
 	end)
-	local ok, err = pcall(createToggleAction)
-	if not ok then
-		warn(`[CompanyController] Input Action System unavailable, using the HUD button only: {err}`)
-	end
+	Window.bind("Company", Enum.KeyCode.C, Enum.KeyCode.DPadLeft, CompanyController.toggle)
 
 	StateController.Changed:Connect(function()
 		CompanyController.render()

@@ -1,6 +1,6 @@
 --!strict
--- Frame-rate test for a real phone: a fixed camera tour (64 s in the look-test corner, about 2.5 minutes in the M8 city), then
--- the numbers on screen. Goes in StarterPlayer.StarterPlayerScripts of the private phone-test place only.
+-- Frame-rate test for a real phone: a fixed camera tour (64 s in the look-test corner, about 3.5 minutes in the M8 city), then
+-- the numbers on screen. In the city PhoneLots.server.luau fills the company lots first. Goes in StarterPlayer.StarterPlayerScripts of the private phone-test place only.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -51,7 +51,6 @@ if CITY then
 	end
 	STOPS = {
 		stop("Depot", 0, -40, 0.3, 1),
-		stop("Start", 0, 58, 0, -1),
 		stop("Downtown", 250, 500, 0.5, -0.87),
 		stop("Broadway", 250, 500, 0, 1),
 		stop("Grand Ave", 222, 110, 0.2, -1),
@@ -62,6 +61,21 @@ if CITY then
 		stop("Homes", -20, -270, 0.2, -1),
 		stop("Estates", -280, -300, -1, 0.1),
 		stop("West edge", -760, 60, 1, 0.1),
+		-- The company lots, all six fully built.
+		stop("Lots street", -475, -22, 1, 0.12),
+		stop("Lots back", 215, 112, -1, -0.18),
+		{
+			name = "Own yard",
+			from = Vector3.new(-372, 9, 16),
+			to = Vector3.new(-380, 7, 24),
+			look = Vector3.new(-396, 4, 56),
+		},
+		{
+			name = "In office",
+			from = Vector3.new(-414, 6, 24),
+			to = Vector3.new(-416, 6, 25),
+			look = Vector3.new(-430, 4, 42),
+		},
 	}
 end
 
@@ -142,6 +156,7 @@ local function tour(): string
 		end
 		local average, low = summary(frames)
 		slowest = math.min(slowest, average)
+		local dusk = if game:GetService("Lighting"):GetAttribute("LampsOn") then " dusk" else ""
 		-- A shower costs frames. Its times are SHOWER_EVERY and SHOWER in Config/CityLife.
 		local rain = if CITY and Workspace:GetServerTimeNow() % 1100 > 950 then " rain" else ""
 		table.insert(
@@ -156,6 +171,7 @@ local function tour(): string
 				table.concat(stutters, " ", 1, math.min(5, #stutters))
 					.. (if #stutters > 5 then ` +{#stutters - 5}` else "")
 					.. rain
+					.. dusk
 			)
 		)
 	end
@@ -163,6 +179,10 @@ local function tour(): string
 	table.insert(lines, if slowest >= TARGET then `PASS: every view is {TARGET} fps or more` else `BELOW {TARGET} fps`)
 	camera.CameraType = Enum.CameraType.Custom
 	if CITY then
+		table.insert(
+			lines,
+			`Saved company came back: {if Workspace:GetAttribute("SavedCompany") then "yes" else "no (first visit)"}`
+		)
 		bringCharacter(STOPS[1].from)
 		local root = (Players.LocalPlayer.Character :: Model):FindFirstChild("HumanoidRootPart") :: BasePart
 		root.Anchored = false
@@ -174,4 +194,11 @@ if not game:IsLoaded() then
 	game.Loaded:Wait()
 end
 task.wait(5) -- textures and meshes finish arriving
+if CITY then
+	label.Text = "Building the company lots..."
+	local deadline = os.clock() + 90
+	while not Workspace:GetAttribute("PhoneLots") and os.clock() < deadline do
+		task.wait(0.5)
+	end
+end
 label.Text = tour() .. "\nPlease take a screenshot. You can walk around now."

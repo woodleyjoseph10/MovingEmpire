@@ -1,6 +1,6 @@
 --!strict
 -- Company management: buying and selecting trucks, buying equipment, hiring, training and
--- letting go of employees, building the base up and buying district permits. Owns the CompanyAction remote.
+-- letting go of employees, building the base up, buying district permits and wearing looks. Owns the CompanyAction remote.
 --
 -- Every request is re-checked here against the saved profile (Shared.Logic.Business) before
 -- money moves. Money is only spent through EconomySystem.trySpend; the purchase is written
@@ -16,6 +16,7 @@ local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local EconomySystem = require(script.Parent.EconomySystem)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
+local LooksSystem = require(script.Parent.LooksSystem)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local ObjectiveLogic = require(ReplicatedStorage.Shared.Logic.ObjectiveLogic)
@@ -150,6 +151,7 @@ function BusinessSystem.buildView(_player: Player, data: ProfileData): Types.Bus
 		employeeCapacity = Business.employeeCapacity(levelOf(data), Base.crew(data.base)),
 		base = table.clone(data.base),
 		districts = sortedIds(openDistricts(data)),
+		looks = { owned = sortedIds(data.cosmetics.owned), worn = table.clone(data.cosmetics.worn) },
 		bonuses = BusinessSystem.bonusesFor(data),
 		objective = objective,
 		objectivesDone = ObjectiveLogic.countDone(data.objectives),
@@ -351,6 +353,8 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 		then
 			NotificationSystem.notify(player, "Success", `{step.displayName} built! {step.description}`)
 		end
+	elseif action == "WearLook" then
+		LooksSystem.wear(player, id)
 	end
 end
 

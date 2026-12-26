@@ -1,6 +1,6 @@
 --!strict
--- Contract panel, objective line, waypoint and the Drop action. Reads the mirrored state; the
--- only things it sends are Accept/Abandon/ReturnToBase and Drop requests, which the server validates.
+-- Job card, Job Board window, waypoint and the Drop action. Reads the mirrored state; the only things it sends
+-- are Accept/Abandon/ReturnToBase/Tow and Drop requests, which the server validates.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,10 +14,13 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Objective = require(script.Parent.Parent.UI.Objective)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopController = require(script.Parent.ShopController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Waypoint = require(script.Parent.Parent.UI.Waypoint)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
+local Window = require(script.Parent.Parent.UI.Window)
 
 local REFRESH_SECONDS = 0.25
 local NEAR_PROPERTY_DISTANCE = 70
@@ -26,6 +29,31 @@ local ABANDON_CONFIRM_SECONDS = 3
 local localPlayer = Players.LocalPlayer
 
 local ContractController = {}
+
+local shownPanel: ContractPanel.ContractPanel? = nil
+
+-- Opens the Job Board window: the offers, or the running job.
+function ContractController.openBoard()
+	if shownPanel then
+		Window.setOpen(shownPanel.window, true)
+	end
+end
+
+local function toggleBoard()
+	if shownPanel then
+		Window.setOpen(shownPanel.window, not shownPanel.window.gui.Enabled)
+	end
+end
+
+-- The Base button: free between jobs. During one the board window offers a tow, which takes the load along.
+function ContractController.goToBase()
+	local state = StateController.get()
+	if state and state.contracts.active then
+		ContractController.openBoard()
+	else
+		ClientNet.fireContractAction({ action = "ReturnToBase" })
+	end
+end
 
 -- The local player's own truck model (always streamed in for its owner, once it has arrived).
 function ContractController.findTruck(truckId: string): Model?
@@ -120,11 +148,9 @@ end
 function ContractController.start()
 	local playerGui = localPlayer:WaitForChild("PlayerGui")
 	local panel = ContractPanel.create(playerGui)
+	shownPanel = panel
 	local waypoint = Waypoint.create()
 	local abandonArmedUntil = 0
-	-- New players see "Return to base" only once they have been out on a job.
-	local hasLeftJob = false
-
 	local function contracts(): Types.ContractsView?
 		local state = StateController.get()
 		return if state then state.contracts else nil
@@ -176,18 +202,17 @@ function ContractController.start()
 				input = input,
 			})
 
-			panel.frame.Visible = true
-			panel.board.Visible = false
-			panel.progress.Visible = true
-			panel.reward.Visible = true
-			panel.title.Text = active.title
+			panel.card.Visible = true
 			panel.objective.Text = objective.text
 			-- Step count and how-to line only while learning (the first job).
 			local guiding = firstJob and active.state ~= "Completed"
-			panel.step.Visible = guiding
-			panel.step.Text = `FIRST JOB · STEP {objective.step} OF {Objective.STEPS}`
+			panel.tag.Text = if guiding then `STEP {objective.step} OF {Objective.STEPS}` else "JOB"
 			panel.hint.Visible = guiding
 			panel.hint.Text = objective.hint
+			panel.progress.Text = Objective.progressText(active)
+				.. (if Widgets.isCompact() then "" else `\n{ContractPanel.checklistText(active)}`)
+			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
+			panel.dropButton.Visible = active.carrying
 
 			if objective.target == "truck" and not driving then
 				setHighlight(truck)
@@ -195,20 +220,6 @@ function ContractController.start()
 				setHighlight(nearestItem(active.propertyPosition))
 			else
 				setHighlight(nil)
-			end
-			panel.progress.Text = `{Objective.progressText(active)}\n{ContractPanel.checklistText(active)}`
-			panel.progressBar.Visible = true
-			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
-			panel.reward.Text = ContractPanel.rewardText(active) .. (if firstBonus then `\n{firstBonus}` else "")
-			panel.dropButton.Visible = active.carrying
-			if active.state == "Completed" then
-				panel.actionButton.Visible = false
-			else
-				panel.actionButton.Visible = true
-				Widgets.recolor(panel.actionButton, Widgets.COLORS.danger)
-				panel.actionButton.Text = if os.clock() < abandonArmedUntil
-					then "Tap again to abandon"
-					else "Abandon job"
 			end
 
 			local target = objective.target
@@ -226,56 +237,66 @@ function ContractController.start()
 			else
 				Waypoint.hide(waypoint)
 			end
-		elseif #offers > 0 then
-			panel.frame.Visible = true
-			panel.title.Text = "Job Board"
-			panel.objective.Text = if firstJob then "Accept the Starter Move." else "Pick a job."
-			panel.step.Visible = false
-			panel.hint.Visible = firstJob
-			panel.hint.Text = "Your truck waits on your lot. We'll guide you."
-			panel.progress.Visible = false
-			panel.progressBar.Visible = false
-			panel.reward.Visible = firstBonus ~= nil
-			panel.reward.Text = firstBonus or ""
-			panel.dropButton.Visible = false
-			panel.actionButton.Visible = not firstJob or hasLeftJob
-			Widgets.recolor(panel.actionButton, Widgets.COLORS.action)
-			panel.actionButton.Text = "Return to base"
-			panel.board.Visible = true
-			ContractPanel.renderBoard(panel, offers, function(offerId: string)
-				ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
-			end, if firstJob then Contracts.STARTER.id else nil)
-			Waypoint.hide(waypoint)
-			setHighlight(nil)
 		else
-			panel.frame.Visible = false
+			panel.card.Visible = false
 			panel.dropButton.Visible = false
 			Waypoint.hide(waypoint)
 			setHighlight(nil)
+		end
+
+		if not panel.window.gui.Enabled then
+			return
+		end
+		panel.board.Visible = active == nil
+		panel.detail.Visible = active ~= nil
+		panel.window.title.Text = if active then "Your Job" else "Job Board"
+		if active and view then
+			panel.jobTitle.Text = active.title
+			panel.checklist.Text = ContractPanel.checklistText(active)
+			panel.reward.Text = ContractPanel.rewardText(active) .. (if firstBonus then `\n{firstBonus}` else "")
+			local wait = view.freeTowAt - Workspace:GetServerTimeNow()
+			local canTow = wait <= 0 or view.tows > 0
+			panel.towText.Text =
+				`A tow brings your truck, its load and you back to your base. Free every {Shop.FREE_TOW_SECONDS // 60} minutes.`
+			panel.towButton.Text = if wait <= 0
+				then "Free tow to base"
+				elseif view.tows > 0 then `Use a tow ({view.tows} left)`
+				else `Free tow in {ContractPanel.clock(wait)}`
+			Widgets.recolor(panel.towButton, if canTow then Widgets.COLORS.action else Widgets.COLORS.disabled)
+			panel.getTowButton.Visible = not canTow and ShopController.sells("Tow")
+			panel.abandonButton.Visible = active.state ~= "Completed"
+			panel.abandonButton.Text = if os.clock() < abandonArmedUntil then "Tap again to abandon" else "Abandon job"
+		else
+			ContractPanel.renderBoard(panel, offers, function(offerId: string)
+				Window.setOpen(panel.window, false)
+				ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
+			end, if firstJob then Contracts.STARTER.id else nil, firstBonus)
 		end
 	end
 
-	panel.actionButton.Activated:Connect(function()
-		local view = contracts()
-		if view == nil then
-			return
-		end
-		local active = view.active
-		if active then
-			if active.state == "Completed" then
-				return
-			end
-			if os.clock() < abandonArmedUntil then
-				abandonArmedUntil = 0
-				hasLeftJob = true
-				ClientNet.fireContractAction({ action = "Abandon" })
-			else
-				abandonArmedUntil = os.clock() + ABANDON_CONFIRM_SECONDS
-			end
-			render()
+	panel.window.Toggled:Connect(render)
+	Widgets.onLayout(render)
+	Window.bind("Jobs", Enum.KeyCode.J, Enum.KeyCode.DPadRight, toggleBoard)
+
+	panel.abandonButton.Activated:Connect(function()
+		if os.clock() < abandonArmedUntil then
+			abandonArmedUntil = 0
+			Window.setOpen(panel.window, false)
+			ClientNet.fireContractAction({ action = "Abandon" })
 		else
-			ClientNet.fireContractAction({ action = "ReturnToBase" })
+			abandonArmedUntil = os.clock() + ABANDON_CONFIRM_SECONDS
+			render()
 		end
+	end)
+	panel.towButton.Activated:Connect(function()
+		local view = contracts()
+		if view and (view.tows > 0 or Workspace:GetServerTimeNow() >= view.freeTowAt) then
+			Window.setOpen(panel.window, false)
+			ClientNet.fireContractAction({ action = "Tow" })
+		end
+	end)
+	panel.getTowButton.Activated:Connect(function()
+		ShopController.show("Help")
 	end)
 
 	local function drop()

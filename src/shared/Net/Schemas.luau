@@ -103,12 +103,13 @@ function Schemas.ContractAction(value: unknown): Result<Types.ContractActionArgs
 		end
 		local args: Types.ContractActionArgs = { action = "Accept", contractId = t.contractId :: string }
 		return { ok = true, value = args }
-	elseif t.action == "Abandon" or t.action == "ReturnToBase" then
+	elseif t.action == "Abandon" or t.action == "ReturnToBase" or t.action == "Tow" then
 		if t.contractId ~= nil then
 			return { ok = false, err = "unexpected contract id" }
 		end
 		local args: Types.ContractActionArgs = if t.action == "Abandon"
 			then { action = "Abandon" }
+			elseif t.action == "Tow" then { action = "Tow" }
 			else { action = "ReturnToBase" }
 		return { ok = true, value = args }
 	end
@@ -125,6 +126,7 @@ local COMPANY_ACTIONS: { [string]: Types.CompanyActionKind } = {
 	Fire = "Fire",
 	UnlockDistrict = "UnlockDistrict",
 	UpgradeBase = "UpgradeBase",
+	WearLook = "WearLook",
 }
 
 -- Only the shape is checked here; BusinessSystem decides whether the id names something the

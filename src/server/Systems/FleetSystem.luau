@@ -10,6 +10,7 @@ local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
+local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local LotSystem = require(script.Parent.LotSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local VehicleSystem = require(script.Parent.VehicleSystem)
@@ -27,6 +28,21 @@ local function unpark(player: Player)
 	if trucks then
 		parked[player] = nil
 		trucks:Destroy()
+	end
+end
+
+-- Gives the player's trucks the paint they chose.
+local function paint(player: Player)
+	local data = PlayerDataSystem.getData(player)
+	local truck, trucks = fleet[player], parked[player]
+	if data == nil then
+		return
+	end
+	if truck then
+		Dress.paint(truck.model, data.cosmetics.worn.Paint)
+	end
+	if trucks then
+		Dress.paint(trucks, data.cosmetics.worn.Paint)
 	end
 end
 
@@ -51,6 +67,7 @@ local function park(player: Player)
 	end
 	trucks.Parent = lot.folder
 	parked[player] = trucks
+	paint(player)
 	LotSystem.clearOut(trucks)
 end
 
@@ -95,6 +112,7 @@ function FleetSystem.ensure(player: Player): (Truck?, string?)
 	})
 	if spawned then
 		fleet[player] = spawned
+		paint(player)
 		park(player)
 	end
 	return spawned, err
@@ -137,6 +155,8 @@ function FleetSystem.init()
 	PlayerDataSystem.DataChanged:Connect(function(player: Player, section: string)
 		if section == "fleet" or section == "equipment" or section == "employees" or section == "base" then
 			refresh(player, section)
+		elseif section == "cosmetics" then
+			paint(player)
 		end
 	end)
 	Players.PlayerRemoving:Connect(remove)

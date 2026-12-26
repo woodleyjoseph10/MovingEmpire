@@ -134,6 +134,26 @@ return function(t: RunUnitTest.TestContext)
 		expect.deepEqual(Schema.normalize({ base = { Office = 2, Yard = 5 } }).base, { Office = 2, Yard = 5 })
 	end)
 
+	-- Purchases: a profile from before the shop gets an empty record; broken entries are repaired, paid ones kept.
+	t.test("repairs purchases", function()
+		expect.deepEqual(Schema.normalize({}).purchases, { receipts = {}, boostSeconds = 0, tows = 0 })
+		local data = Schema.normalize({ purchases = { receipts = { "a", 5, "b" }, boostSeconds = -3, tows = 2 } })
+		expect.deepEqual(data.purchases, { receipts = { "a", "b" }, boostSeconds = 0, tows = 2 })
+	end)
+
+	-- Looks are paid for: owned ones stay, even unknown ones. Worn ones must be owned and fit their slot.
+	t.test("repairs looks", function()
+		expect.deepEqual(Schema.normalize({}).cosmetics, { owned = {}, worn = {} })
+		local data = Schema.normalize({
+			cosmetics = {
+				owned = { Beanie = true, PaintOcean = true, FromALaterVersion = true, HardHat = 1 },
+				worn = { Hat = "Beanie", Uniform = "PaintOcean", Paint = "PaintForest", Title = 5 },
+			},
+		})
+		expect.deepEqual(data.cosmetics.owned, { Beanie = true, PaintOcean = true, FromALaterVersion = true })
+		expect.deepEqual(data.cosmetics.worn, { Hat = "Beanie" })
+	end)
+
 	-- Equipment, districts and goals keep only known ids set to true.
 	t.test("repairs id sets", function()
 		local data = Schema.normalize({

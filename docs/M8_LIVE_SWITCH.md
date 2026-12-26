@@ -127,7 +127,7 @@ Go back if players cannot join or lose progress, a job pays wrongly or twice, or
 ## Still open afterwards, before the game goes public
 
 - A slower phone, and rain on a phone. Neither blocks this switch while the game is private.
-- Touch, tablet and gamepad runs of a full job; saves and locking on a real server (P-1 to P-7 in `RELEASE_CHECKLIST.md`); age questions.
+- Touch, tablet and gamepad runs of a full job; saves and locking on a real server (B2 and B3 in `RELEASE_CHECKLIST.md`); age questions.
 - `STORE_PAGE.md` describes the old game (four houses, boxes only, $300 a job) and needs a rewrite, with new pictures.
 
 Sources: Roblox documentation on [publishing](https://create.roblox.com/docs/production/publishing/publish-games-and-places),

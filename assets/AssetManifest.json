@@ -821,6 +821,52 @@
       "Cottage": "78689223110445"
     }
   },
+  "looks": {
+    "note": "Truck paints, uniforms and hats for sale, made by assets/blender/looks/looks.py; ids are used in Shared.Config.Looks, the hats in PACKS of tools/city/BuildHome.luau.",
+    "uploaded": "2026-12-26, moderation Approved",
+    "images": {
+      "PaintOcean.png": "87577541452734",
+      "PaintForest.png": "88896782835141",
+      "PaintCherry.png": "96426994224787",
+      "PaintBubblegum.png": "99980545963999",
+      "PaintMidnight.png": "80221884911071",
+      "UniformSafety_Shirt.png": "93849254359093",
+      "UniformSafety_Pants.png": "79560067162686",
+      "UniformStripes_Shirt.png": "123091564194186",
+      "UniformStripes_Pants.png": "101982052677920",
+      "UniformRoyal_Shirt.png": "73361956678912",
+      "UniformRoyal_Pants.png": "136686120016075"
+    },
+    "models": {
+      "Hats.glb": "75546739570718"
+    }
+  },
+  "ui": {
+    "note": "Icons and patterns of the screens, made by assets/blender/ui/icons.py; ids are used in Shared.Config.Icons. crown, roller, van and vest are for shop items that are not built yet.",
+    "uploaded": "2026-12-26, moderation Approved",
+    "images": {
+      "shop.png": "133171366579212",
+      "office.png": "116933222411738",
+      "garage.png": "107548120119353",
+      "truck.png": "73707292312045",
+      "cap.png": "118442767643665",
+      "clipboard.png": "107156065191362",
+      "trophy.png": "114093130607518",
+      "gear.png": "125506926820162",
+      "money.png": "113638912212127",
+      "sign.png": "113550413569494",
+      "hook.png": "90404196158480",
+      "bolt.png": "127327705165120",
+      "boxes.png": "94818727592314",
+      "dolly.png": "127812327897197",
+      "crown.png": "117587163800132",
+      "roller.png": "130044797938521",
+      "van.png": "90912988391992",
+      "vest.png": "94544714305490",
+      "quilt.png": "78489522298311",
+      "stripes.png": "136493035851235"
+    }
+  },
   "homes": {
     "note": "M8 walk-in homes, placed by tools/city/BuildHome.luau; the two M7 houses are under lookTest. In the local city copy only. Per-mesh sizes and triangles are in the .json next to each .glb.",
     "uploaded": "2026-12-22, moderation Approved",

@@ -1,31 +1,38 @@
 --!strict
 -- Small builders for plain-Instance UI (no framework) and the game's visual theme
--- (docs/STYLE_GUIDE.md). Every builder returns the Instance it made, parented to `parent`.
+-- (docs/STYLE_GUIDE.md): thick navy outlines, glossy colours, a stitched moving-blanket pattern, strips of packing
+-- tape. Every builder returns the Instance it made, parented to `parent`.
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 
 local Widgets = {}
 
 Widgets.COLORS = {
-	panel = Color3.fromRGB(18, 28, 52),
-	panelStroke = Color3.fromRGB(8, 14, 30),
-	row = Color3.fromRGB(30, 44, 78),
-	rowStroke = Color3.fromRGB(58, 78, 124),
-	rowLocked = Color3.fromRGB(32, 36, 48),
-	track = Color3.fromRGB(10, 18, 38),
+	outline = Color3.fromRGB(18, 22, 46),
+	panel = Color3.fromRGB(34, 57, 127),
+	row = Color3.fromRGB(24, 38, 92),
+	rowStroke = Color3.fromRGB(77, 116, 214),
+	rowLocked = Color3.fromRGB(40, 46, 74),
+	track = Color3.fromRGB(20, 26, 58),
 	text = Color3.new(1, 1, 1),
-	muted = Color3.fromRGB(170, 184, 214),
-	money = Color3.fromRGB(70, 215, 110),
-	gold = Color3.fromRGB(255, 200, 60),
-	brand = Color3.fromRGB(30, 79, 160),
-	accent = Color3.fromRGB(255, 140, 30),
-	accept = Color3.fromRGB(255, 140, 30),
-	positive = Color3.fromRGB(46, 170, 90),
-	action = Color3.fromRGB(56, 128, 235),
-	danger = Color3.fromRGB(220, 68, 72),
-	disabled = Color3.fromRGB(70, 78, 96),
-	tab = Color3.fromRGB(34, 50, 88),
-	tabActive = Color3.fromRGB(255, 140, 30),
+	muted = Color3.fromRGB(200, 212, 245),
+	money = Color3.fromRGB(109, 255, 90),
+	gold = Color3.fromRGB(255, 200, 40),
+	accent = Color3.fromRGB(255, 138, 20),
+	accept = Color3.fromRGB(46, 190, 66),
+	positive = Color3.fromRGB(34, 150, 70),
+	action = Color3.fromRGB(47, 123, 240),
+	danger = Color3.fromRGB(230, 60, 52),
+	purple = Color3.fromRGB(128, 72, 230),
+	cyan = Color3.fromRGB(40, 176, 216),
+	disabled = Color3.fromRGB(92, 102, 132),
+	tab = Color3.fromRGB(52, 70, 138),
+	tabActive = Color3.fromRGB(255, 176, 16),
+	tape = Color3.fromRGB(246, 220, 154),
+	tapeText = Color3.fromRGB(90, 52, 19),
 }
 
 -- Display type (titles, numbers) and body type. See docs/STYLE_GUIDE.md.
@@ -39,24 +46,42 @@ Widgets.FONTS = {
 local QUICK = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local POP = TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
--- Shrinks an offset-sized ScreenGui on short screens (phones) so panels fit; full size from
--- AUTO_SCALE_HEIGHT pixels tall up.
+-- Screens whose short side is at most this (phones, small tablets) are "compact": they get their own arrangement
+-- at full size, because shrinking the big one makes text and buttons too small to use.
+local COMPACT_SIZE = 620
+-- Larger screens shrink an offset-sized ScreenGui a little until this many pixels tall.
 local AUTO_SCALE_HEIGHT = 800
-local AUTO_SCALE_MIN = 0.6
+-- The widest thing on a large screen (a window with its title bar) needs this much room.
+local AUTO_SCALE_WIDTH = 1010
 
-function Widgets.autoScale(gui: ScreenGui): UIScale
+function Widgets.isCompact(): boolean
+	local camera = workspace.CurrentCamera
+	local size = if camera then camera.ViewportSize else Vector2.zero
+	local short = math.min(size.X, size.Y)
+	-- The viewport is 1 x 1 until the window is ready.
+	return short > 1 and short <= COMPACT_SIZE
+end
+
+-- Calls `apply` now and whenever the screen size changes.
+function Widgets.onLayout(apply: (compact: boolean) -> ())
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			apply(Widgets.isCompact())
+		end)
+	end
+	apply(Widgets.isCompact())
+end
+
+function Widgets.autoScale(gui: ScreenGui)
 	local scale = Instance.new("UIScale")
 	scale.Parent = gui
-	local camera = workspace.CurrentCamera
-	local function update()
-		local height = if camera then camera.ViewportSize.Y else AUTO_SCALE_HEIGHT
-		scale.Scale = math.clamp(height / AUTO_SCALE_HEIGHT, AUTO_SCALE_MIN, 1)
-	end
-	if camera then
-		camera:GetPropertyChangedSignal("ViewportSize"):Connect(update)
-	end
-	update()
-	return scale
+	Widgets.onLayout(function(compact: boolean)
+		local camera = workspace.CurrentCamera
+		local size = if camera then camera.ViewportSize else Vector2.new(AUTO_SCALE_WIDTH, AUTO_SCALE_HEIGHT)
+		local fit = math.min(size.X / AUTO_SCALE_WIDTH, size.Y / AUTO_SCALE_HEIGHT)
+		scale.Scale = if compact then 1 else math.clamp(fit, 0.6, 1)
+	end)
 end
 
 function Widgets.corner(parent: Instance, radius: number): UICorner
@@ -91,20 +116,39 @@ local function darker(color: Color3, amount: number): Color3
 end
 Widgets.darker = darker
 
--- Styles a frame as a main panel: deep navy, outline, light inner edge, soft shadow, top-light.
+-- Repeats a pattern over an ImageLabel; `strength` is how strongly it shows.
+function Widgets.pattern(label: ImageLabel, name: "quilt" | "stripes", size: number, strength: number?)
+	label.Image = Icons.PATTERNS[name]
+	label.ScaleType = Enum.ScaleType.Tile
+	label.TileSize = UDim2.fromOffset(size, size)
+	label.ImageTransparency = 1 - (strength or 1)
+end
+
+-- Styles a frame as a panel: blanket blue, navy outline, light inner edge, a hard drop edge. An ImageLabel also gets
+-- the stitched pattern (its own picture, so lists and padding inside it don't mind).
 function Widgets.panel(frame: GuiObject, radius: number?): GuiObject
 	frame.BackgroundColor3 = Widgets.COLORS.panel
-	frame.BackgroundTransparency = 0.06
-	Widgets.corner(frame, radius or 12)
-	Widgets.stroke(frame, Widgets.COLORS.panelStroke, 2, 0.1)
-	Widgets.stroke(frame, Widgets.COLORS.rowStroke, 1, 0.35).BorderStrokePosition = Enum.BorderStrokePosition.Inner
-	local shadow = Instance.new("UIShadow")
-	shadow.BlurRadius = UDim.new(0, 12)
-	shadow.Offset = UDim2.fromOffset(0, 4)
-	shadow.Transparency = 0.65
-	shadow.Parent = frame
-	Widgets.shade(frame, 0.18)
+	frame.BackgroundTransparency = 0
+	frame.BorderSizePixel = 0
+	Widgets.corner(frame, radius or 10)
+	Widgets.stroke(frame, Widgets.COLORS.outline, 3)
+	Widgets.stroke(frame, Widgets.COLORS.rowStroke, 2).BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	Widgets.dropEdge(frame, 4)
+	if frame:IsA("ImageLabel") then
+		Widgets.pattern(frame, "quilt", 28, 0.5) -- faint: small text lies on it
+	end
 	return frame
+end
+
+-- A hard navy edge under a control, so it looks thick.
+function Widgets.dropEdge(target: Instance, depth: number)
+	local shadow = Instance.new("UIShadow")
+	shadow.BlurRadius = UDim.new(0, 0)
+	shadow.Color = Widgets.COLORS.outline
+	shadow.Offset = UDim2.fromOffset(0, depth)
+	shadow.Transparency = 0
+	shadow.Spread = UDim2.fromOffset(3, 3)
+	shadow.Parent = target
 end
 
 function Widgets.padding(parent: Instance, vertical: number, horizontal: number): UIPadding
@@ -145,11 +189,58 @@ function Widgets.label(parent: Instance, text: string, size: number, bold: boole
 	return l
 end
 
+-- Changes the text size of a label together with the room it takes.
+function Widgets.setTextSize(label: TextLabel, size: number)
+	label.TextSize = size
+	label.Size = UDim2.new(label.Size.X, UDim.new(0, size + 2))
+end
+
+-- A navy line around the letters.
+function Widgets.outlined(text: GuiObject, thickness: number?): UIStroke
+	local s = Widgets.stroke(text, Widgets.COLORS.outline, thickness or 2)
+	s.Name = "TextOutline"
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+	return s
+end
+
 -- A heading in the display font.
 function Widgets.title(parent: Instance, text: string, size: number, color: Color3?): TextLabel
 	local l = Widgets.label(parent, text, size, true, color)
 	l.FontFace = Widgets.FONTS.display
+	Widgets.outlined(l, if size >= 26 then 3 else 2)
 	return l
+end
+
+-- One line in the display font that is as wide as its text.
+function Widgets.inline(parent: Instance, text: string, size: number, color: Color3?): TextLabel
+	local l = Widgets.title(parent, text, size, color)
+	l.Size = UDim2.fromOffset(0, size + 4)
+	l.AutomaticSize = Enum.AutomaticSize.X
+	l.TextWrapped = false
+	return l
+end
+
+-- One of the game's icons (Shared.Config.Icons), square.
+function Widgets.icon(parent: Instance, name: string, size: number): GuiObject
+	local icon = Icons.LIST[name]
+	assert(icon, `[Widgets] no icon '{name}'`)
+	local made: GuiObject
+	if icon.image ~= "" then
+		local picture = Instance.new("ImageLabel")
+		picture.Image = icon.image
+		picture.ScaleType = Enum.ScaleType.Fit
+		made = picture
+	else
+		local emoji = Instance.new("TextLabel")
+		emoji.Text = icon.emoji
+		emoji.TextScaled = true
+		made = emoji
+	end
+	made.Name = "Icon"
+	made.Size = UDim2.fromOffset(size, size)
+	made.BackgroundTransparency = 1
+	made.Parent = parent
+	return made
 end
 
 -- Called on every button press (the audio controller plugs a click sound in here).
@@ -158,27 +249,33 @@ function Widgets.setClickHandler(handler: () -> ())
 	clickHandler = handler
 end
 
--- Hover grows the control a little, pressing squashes it: tactile feedback on mouse and touch.
+-- Hover grows the control a little, pressing turns its shine over so it looks pushed in. It never shrinks: a press on
+-- the very edge would end up beside the button and be lost.
 function Widgets.feedback(button: GuiButton)
 	local scale = button:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 	scale.Parent = button
-	local hovered = false
+	local shine = button:FindFirstChild("Shine")
+	local gradient = shine and shine:FindFirstChildOfClass("UIGradient")
+	local function press(down: boolean)
+		if gradient then
+			gradient.Rotation = if down then 270 else 90
+		end
+	end
 	local function to(value: number)
 		TweenService:Create(scale, QUICK, { Scale = value }):Play()
 	end
 	button.MouseEnter:Connect(function()
-		hovered = true
 		to(1.04)
 	end)
 	button.MouseLeave:Connect(function()
-		hovered = false
 		to(1)
+		press(false)
 	end)
 	button.MouseButton1Down:Connect(function()
-		to(0.95)
+		press(true)
 	end)
 	button.MouseButton1Up:Connect(function()
-		to(if hovered then 1.04 else 1)
+		press(false)
 	end)
 	button.Activated:Connect(function()
 		if clickHandler then
@@ -187,38 +284,173 @@ function Widgets.feedback(button: GuiButton)
 	end)
 end
 
+local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
+
+-- See-through shine: a light edge on top, clear in the middle, a dark edge at the bottom.
+local GLOSS_COLOR = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, WHITE),
+	ColorSequenceKeypoint.new(0.5, WHITE),
+	ColorSequenceKeypoint.new(0.51, BLACK),
+	ColorSequenceKeypoint.new(1, BLACK),
+})
+local GLOSS_TRANSPARENCY = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 0.45),
+	NumberSequenceKeypoint.new(0.07, 0.45),
+	NumberSequenceKeypoint.new(0.08, 0.8),
+	NumberSequenceKeypoint.new(0.5, 1),
+	NumberSequenceKeypoint.new(0.87, 1),
+	NumberSequenceKeypoint.new(0.88, 0.7),
+	NumberSequenceKeypoint.new(1, 0.7),
+})
+
+local function cover(parent: GuiObject, radius: number, pattern: "quilt" | "stripes")
+	local picture = Instance.new("ImageLabel")
+	picture.Name = "Pattern"
+	picture.ZIndex = 0
+	picture.Size = UDim2.fromScale(1, 1)
+	picture.BackgroundTransparency = 1
+	picture.Parent = parent
+	Widgets.corner(picture, radius)
+	Widgets.pattern(picture, pattern, if pattern == "stripes" then 96 else 28)
+end
+
+-- Gives a control its glossy surface, navy outline and thick lower edge. The shine is a layer of its own: a gradient
+-- on the control itself would colour its text as well.
+function Widgets.face(parent: GuiObject, color: Color3, radius: number, pattern: ("quilt" | "stripes")?)
+	parent.BackgroundColor3 = color
+	parent.BackgroundTransparency = 0
+	parent.BorderSizePixel = 0
+	Widgets.corner(parent, radius)
+	Widgets.stroke(parent, Widgets.COLORS.outline, 3)
+	Widgets.dropEdge(parent, 4)
+	if pattern then
+		cover(parent, radius, pattern)
+	end
+	local shine = Instance.new("Frame")
+	shine.Name = "Shine"
+	shine.ZIndex = 0
+	shine.Size = UDim2.fromScale(1, 1)
+	shine.BackgroundColor3 = WHITE
+	shine.BorderSizePixel = 0
+	shine.Parent = parent
+	Widgets.corner(shine, radius)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Color = GLOSS_COLOR
+	gradient.Transparency = GLOSS_TRANSPARENCY
+	gradient.Parent = shine
+end
+
 -- Restyles an existing button in a theme colour (used when a button changes role).
 function Widgets.recolor(button: GuiButton, color: Color3)
 	button.BackgroundColor3 = color
-	local outline = button:FindFirstChild("Outline")
-	if outline and outline:IsA("UIStroke") then
-		outline.Color = darker(color, 0.45)
-	end
 end
 
 function Widgets.button(parent: Instance, text: string, color: Color3, width: number?, height: number?): TextButton
 	local b = Instance.new("TextButton")
 	b.Size = if width then UDim2.fromOffset(width, height or 36) else UDim2.new(1, 0, 0, height or 36)
-	b.BackgroundColor3 = color
-	b.AutoButtonColor = true
-	b.FontFace = Widgets.FONTS.heavy
+	b.AutoButtonColor = false
+	b.FontFace = Widgets.FONTS.display
 	b.TextSize = 16
-	b.TextColor3 = Color3.new(1, 1, 1)
+	b.TextColor3 = WHITE
 	b.TextWrapped = true
 	b.Text = text
 	b.Parent = parent
-	Widgets.corner(b, 10)
-	Widgets.shade(b, 0.22)
-	local outline = Widgets.stroke(b, darker(color, 0.45), 2)
-	outline.Name = "Outline"
-	local textStroke = Instance.new("UIStroke")
-	textStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
-	textStroke.Color = Color3.new(0, 0, 0)
-	textStroke.Transparency = 0.75
-	textStroke.Thickness = 1
-	textStroke.Parent = b
+	Widgets.face(b, color, 8)
+	Widgets.outlined(b)
 	Widgets.feedback(b)
 	return b
+end
+
+-- Puts an icon and a text side by side in the middle of a button. Returns the text.
+function Widgets.iconText(button: TextButton, icon: string, text: string, iconSize: number, textSize: number): TextLabel
+	button.Text = ""
+	local row = Instance.new("Frame")
+	row.Name = "Content"
+	row.Size = UDim2.fromScale(1, 1)
+	row.BackgroundTransparency = 1
+	row.Parent = button
+	Widgets.list(row, 4, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+	Widgets.icon(row, icon, iconSize).LayoutOrder = 1
+	local label = Widgets.inline(row, text, textSize)
+	label.Name = "Label"
+	label.LayoutOrder = 2
+	return label
+end
+
+-- A square menu button: icon with its name over the lower edge. The caller sizes it.
+function Widgets.tile(parent: Instance, icon: string, text: string, color: Color3): TextButton
+	local b = Widgets.button(parent, "", color)
+	b.Name = text
+	cover(b, 8, "quilt")
+	local picture = Widgets.icon(b, icon, 0)
+	picture.AnchorPoint = Vector2.new(0.5, 0)
+	picture.Position = UDim2.fromScale(0.5, 0.03)
+	picture.Size = UDim2.fromScale(0.72, 0.72)
+	local label = Widgets.inline(b, text, 14)
+	label.Name = "Label"
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	label.Position = UDim2.new(0.5, 0, 1, -3)
+	label.TextXAlignment = Enum.TextXAlignment.Center
+	return b
+end
+
+-- A small red mark on a button's corner ("!").
+function Widgets.badge(parent: GuiObject, text: string): TextLabel
+	local b = Instance.new("TextLabel")
+	b.Name = "Badge"
+	b.AnchorPoint = Vector2.new(0.5, 0.5)
+	b.Position = UDim2.new(1, -3, 0, 3)
+	b.Size = UDim2.fromOffset(20, 20)
+	b.Rotation = 8
+	b.BackgroundColor3 = Widgets.COLORS.danger
+	b.FontFace = Widgets.FONTS.display
+	b.TextSize = 14
+	b.TextColor3 = WHITE
+	b.Text = text
+	b.Parent = parent
+	Widgets.corner(b, 5)
+	Widgets.stroke(b, Widgets.COLORS.outline, 2)
+	return b
+end
+
+-- A strip of packing tape with a word on it.
+function Widgets.tape(parent: Instance, text: string, size: number): TextLabel
+	local t = Instance.new("TextLabel")
+	t.Name = "Tape"
+	t.Size = UDim2.fromOffset(0, size + 10)
+	t.AutomaticSize = Enum.AutomaticSize.X
+	t.Rotation = -3
+	t.BackgroundColor3 = Widgets.COLORS.tape
+	t.FontFace = Widgets.FONTS.heavy
+	t.TextSize = size
+	t.TextColor3 = Widgets.COLORS.tapeText
+	t.Text = text
+	t.Parent = parent
+	Widgets.padding(t, 0, 12)
+	Widgets.stroke(t, Widgets.COLORS.outline, 2)
+	return t
+end
+
+-- A panel with a tape label over its top left corner. Returns the holder to place, the panel to fill (top to bottom)
+-- and the label.
+function Widgets.tagCard(parent: Instance, name: string, tag: string): (Frame, ImageLabel, TextLabel)
+	local holder = Instance.new("Frame")
+	holder.Name = name
+	holder.AutomaticSize = Enum.AutomaticSize.Y
+	holder.BackgroundTransparency = 1
+	holder.Parent = parent
+	local card = Instance.new("ImageLabel")
+	card.Name = "Card"
+	card.Position = UDim2.fromOffset(0, 12)
+	card.Size = UDim2.fromScale(1, 0)
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.Parent = holder
+	Widgets.panel(card)
+	Widgets.list(card, 5)
+	local tape = Widgets.tape(holder, tag, 13)
+	tape.Position = UDim2.fromOffset(-6, 0)
+	return holder, card, tape
 end
 
 -- A rounded card that grows with its content, laid out top to bottom.
@@ -229,10 +461,11 @@ function Widgets.card(parent: Instance, order: number, color: Color3?): Frame
 	f.AutomaticSize = Enum.AutomaticSize.Y
 	f.BackgroundColor3 = color or Widgets.COLORS.row
 	f.Parent = parent
-	Widgets.corner(f, 10)
-	Widgets.stroke(f, Widgets.COLORS.rowStroke, 1, if color == Widgets.COLORS.rowLocked then 0.7 else 0.35)
-	Widgets.shade(f, 0.12)
-	Widgets.padding(f, 10, 12)
+	Widgets.corner(f, 9)
+	Widgets.stroke(f, Widgets.COLORS.outline, 3)
+	Widgets.stroke(f, Widgets.COLORS.rowStroke, 2, if color == Widgets.COLORS.rowLocked then 0.75 else 0.4).BorderStrokePosition =
+		Enum.BorderStrokePosition.Inner
+	Widgets.padding(f, 10, 14)
 	Widgets.list(f, 4)
 	return f
 end
@@ -246,7 +479,7 @@ function Widgets.chip(parent: Instance, text: string, color: Color3, order: numb
 	c.BackgroundColor3 = color
 	c.BackgroundTransparency = 0.75
 	c.FontFace = Widgets.FONTS.bold
-	c.TextSize = 12
+	c.TextSize = if Widgets.isCompact() then 12 else 13
 	c.TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.55)
 	c.Text = text
 	c.Parent = parent
@@ -277,14 +510,15 @@ function Widgets.bar(parent: Instance, height: number, color: Color3, order: num
 	track.Size = UDim2.new(1, 0, 0, height)
 	track.BackgroundColor3 = Widgets.COLORS.track
 	track.Parent = parent
-	Widgets.corner(track, math.ceil(height / 2))
+	Widgets.corner(track, 6)
+	Widgets.stroke(track, Widgets.COLORS.outline, 2)
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.Size = UDim2.fromScale(0, 1)
 	fill.BackgroundColor3 = color
 	fill.Parent = track
-	Widgets.corner(fill, math.ceil(height / 2))
-	Widgets.shade(fill, 0.2)
+	Widgets.corner(fill, 6)
+	Widgets.shade(fill, 0.25)
 	return track, fill
 end
 
@@ -315,8 +549,8 @@ function Widgets.scroll(parent: Instance, size: UDim2): ScrollingFrame
 	s.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	s.ScrollingDirection = Enum.ScrollingDirection.Y
 	s.Parent = parent
-	Widgets.list(s, 8)
-	Widgets.padding(s, 3, 3)
+	Widgets.list(s, 12)
+	Widgets.padding(s, 5, 5)
 	return s
 end
 

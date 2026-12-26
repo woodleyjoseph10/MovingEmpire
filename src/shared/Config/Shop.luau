@@ -1,0 +1,170 @@
+--!strict
+-- What the Company Shop sells for Robux (docs/SHOP_AND_UI_PLAN.md). Only things the game can deliver belong here.
+-- `productId` is the developer product on Roblox; 0 means it was not created yet, so players don't see the item.
+-- Players see Roblox's own price (it can differ per region); `plannedPrice` is only shown in Studio before the
+-- product exists.
+
+local Looks = require(script.Parent.Looks)
+
+export type Grant = {
+	money: number?,
+	-- Minutes of play with more job XP (XP_BOOST).
+	boostMinutes: number?,
+	-- Tows kept on the profile until the player uses them.
+	tows: number?,
+	-- A look of Config.Looks, bought once.
+	look: string?,
+}
+
+export type ProductDefinition = {
+	id: string,
+	category: string,
+	displayName: string,
+	-- What the player gets, in plain words.
+	details: { string },
+	-- Name in Config.Icons.
+	icon: string,
+	productId: number,
+	plannedPrice: number,
+	grant: Grant,
+}
+
+export type CategoryDefinition = { id: string, displayName: string, icon: string }
+
+local PRODUCTS: { ProductDefinition } = {
+	{
+		id = "FundsSmall",
+		category = "Cash",
+		displayName = "Small Funds",
+		details = { "$400 for your company" },
+		icon = "money",
+		productId = 0,
+		plannedPrice = 19,
+		grant = { money = 400 },
+	},
+	{
+		id = "FundsMedium",
+		category = "Cash",
+		displayName = "Medium Funds",
+		details = { "$1,200 for your company" },
+		icon = "money",
+		productId = 0,
+		plannedPrice = 49,
+		grant = { money = 1200 },
+	},
+	{
+		id = "FundsLarge",
+		category = "Cash",
+		displayName = "Large Funds",
+		details = { "$2,800 for your company" },
+		icon = "money",
+		productId = 0,
+		plannedPrice = 99,
+		grant = { money = 2800 },
+	},
+	{
+		id = "FundsPremium",
+		category = "Cash",
+		displayName = "Premium Funds",
+		details = { "$6,000 for your company" },
+		icon = "money",
+		productId = 0,
+		plannedPrice = 199,
+		grant = { money = 6000 },
+	},
+	{
+		id = "BoostShort",
+		category = "Boosts",
+		displayName = "Short XP Boost",
+		details = { "+25% job XP", "15 minutes of play" },
+		icon = "bolt",
+		productId = 0,
+		plannedPrice = 19,
+		grant = { boostMinutes = 15 },
+	},
+	{
+		id = "BoostExtended",
+		category = "Boosts",
+		displayName = "Long XP Boost",
+		details = { "+25% job XP", "30 minutes of play" },
+		icon = "bolt",
+		productId = 0,
+		plannedPrice = 29,
+		grant = { boostMinutes = 30 },
+	},
+	{
+		id = "BoostPremium",
+		category = "Boosts",
+		displayName = "Mega XP Boost",
+		details = { "+25% job XP", "60 minutes of play" },
+		icon = "bolt",
+		productId = 0,
+		plannedPrice = 49,
+		grant = { boostMinutes = 60 },
+	},
+	{
+		id = "Tow",
+		category = "Help",
+		displayName = "Emergency Tow",
+		details = { "One tow without the wait", "Kept until you use it", "Free tow every 5 minutes" },
+		icon = "hook",
+		productId = 0,
+		plannedPrice = 10,
+		grant = { tows = 1 },
+	},
+}
+
+-- The looks are products like the others; the shop shows them on their own page.
+for _, look in Looks.LIST do
+	for _, slot in Looks.SLOTS do
+		if slot.id == look.slot then
+			table.insert(PRODUCTS, {
+				id = look.id,
+				category = "Looks",
+				displayName = look.displayName,
+				details = { slot.who },
+				icon = slot.icon,
+				productId = look.productId,
+				plannedPrice = look.plannedPrice,
+				grant = { look = look.id },
+			})
+		end
+	end
+end
+
+local Shop = {
+	CATEGORIES = {
+		{ id = "Looks", displayName = "Looks", icon = "roller" },
+		{ id = "Cash", displayName = "Cash", icon = "money" },
+		{ id = "Boosts", displayName = "Boosts", icon = "bolt" },
+		{ id = "Help", displayName = "Help", icon = "hook" },
+	} :: { CategoryDefinition },
+	PRODUCTS = PRODUCTS,
+	-- Share added to job XP while a boost runs.
+	XP_BOOST = 0.25,
+	-- Tows and boost time a profile can hold; far above what anybody uses.
+	MAX_TOWS = 1000,
+	MAX_BOOST_SECONDS = 1000 * 3600,
+	-- After a free tow the next free one takes this long.
+	FREE_TOW_SECONDS = 300,
+}
+
+function Shop.byProductId(productId: number): ProductDefinition?
+	for _, product in PRODUCTS do
+		if product.productId ~= 0 and product.productId == productId then
+			return product
+		end
+	end
+	return nil
+end
+
+function Shop.get(id: string): ProductDefinition?
+	for _, product in PRODUCTS do
+		if product.id == id then
+			return product
+		end
+	end
+	return nil
+end
+
+return Shop

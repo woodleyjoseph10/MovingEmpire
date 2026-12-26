@@ -1,0 +1,79 @@
+--!strict
+-- Tests for ReplicatedStorage.Shared.Config.Shop and ServerScriptService.Server.Logic.Receipts.
+-- Contract: every item gives something and stands in a real category, a Roblox product belongs to one item only, items
+-- without a product are never matched, and a purchase number is remembered so it can't be paid twice.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Looks = require(ReplicatedStorage.Shared.Config.Looks)
+local Receipts = require(ServerScriptService.Server.Logic.Receipts)
+local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+
+return function(t: RunUnitTest.TestContext)
+	local expect = t.expect
+
+	t.test("items are complete and unique", function()
+		local categories: { [string]: boolean } = {}
+		for _, category in Shop.CATEGORIES do
+			categories[category.id] = true
+		end
+		local ids: { [string]: boolean } = {}
+		local products: { [number]: boolean } = {}
+		for _, product in Shop.PRODUCTS do
+			expect.falsy(ids[product.id])
+			ids[product.id] = true
+			if product.productId ~= 0 then
+				expect.falsy(products[product.productId])
+				products[product.productId] = true
+			end
+			expect.truthy(categories[product.category])
+			expect.truthy(product.plannedPrice > 0)
+			expect.truthy(#product.details > 0)
+			local goods = product.grant
+			local amount = (goods.money or 0) + (goods.boostMinutes or 0) + (goods.tows or 0)
+			expect.truthy(amount > 0 or Looks.get(goods.look) ~= nil)
+		end
+	end)
+
+	-- A look on sale must have its pictures; before that it only shows in Studio.
+	t.test("looks are complete", function()
+		for _, look in Looks.LIST do
+			local product = Shop.get(look.id)
+			expect.truthy(product ~= nil and product.grant.look == look.id)
+			expect.truthy(Looks.isSlot(look.slot))
+			expect.falsy(Looks.isSlot(look.id))
+			if look.productId ~= 0 then
+				expect.truthy(look.sheet ~= "" and look.shirt ~= "" and look.pants ~= "")
+			end
+		end
+	end)
+
+	-- 0 means "not created on Roblox yet"; a receipt can never match it.
+	t.test("no product for id 0", function()
+		expect.equal(Shop.byProductId(0), nil)
+	end)
+
+	t.test("bigger packs give more for each Robux", function()
+		local last = 0
+		for _, product in Shop.PRODUCTS do
+			local money = product.grant.money
+			if money then
+				local value = money / product.plannedPrice
+				expect.truthy(value > last)
+				last = value
+			end
+		end
+	end)
+
+	t.test("receipts are remembered, the oldest forgotten", function()
+		local list: { string } = {}
+		expect.falsy(Receipts.has(list, "p1"))
+		for index = 1, Receipts.KEEP + 1 do
+			Receipts.add(list, `p{index}`)
+		end
+		expect.equal(#list, Receipts.KEEP)
+		expect.falsy(Receipts.has(list, "p1"))
+		expect.truthy(Receipts.has(list, `p{Receipts.KEEP + 1}`))
+	end)
+end

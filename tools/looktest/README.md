@@ -10,6 +10,7 @@ One finished street corner in its own place, `looktest.rbxl` (gitignored). It ne
 | `VehicleRig.luau` | Wheels that roll and steer, body lean, brake and reverse lights, roll-up door |
 | `StairTest.luau` | Searches for a route that carries an item from its room to the street |
 | `PhoneTest.client.luau` | Frame-rate test for a real phone: a camera tour, then the numbers on screen. A LocalScript in `StarterPlayerScripts` |
+| `PhoneLots.server.luau` | Fills all six company lots for that test. A Script in `ServerScriptService` of the phone-test place only |
 | `sky.js` | Paints the skybox images: `node tools/looktest/sky.js` |
 
 New place: `rojo build tools/looktest/looktest.project.json -o looktest.rbxl` (this overwrites the file). Models come from

@@ -10,6 +10,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
+local Workspace = game:GetService("Workspace")
 
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
@@ -33,6 +34,8 @@ local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local PropertySystem = require(script.Parent.PropertySystem)
 local Schemas = require(ReplicatedStorage.Shared.Net.Schemas)
 local ServerNet = require(ServerScriptService.Server.Net.ServerNet)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local ShopSystem = require(script.Parent.ShopSystem)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local StateSyncSystem = require(script.Parent.StateSyncSystem)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -75,6 +78,8 @@ local active: { [Player]: Contract } = {}
 local byId: { [string]: Contract } = {}
 -- One offer per template on each player's job board.
 local offers: { [Player]: { Offer } } = {}
+-- Server time from which the player's next tow is free again.
+local freeTowAt: { [Player]: number } = {}
 local districtReady = false
 
 local ContractSystem = {
@@ -190,7 +195,11 @@ local function cargoLines(contract: Contract): { Types.CargoLine }
 end
 
 function ContractSystem.buildView(player: Player): Types.ContractsView
-	local view: Types.ContractsView = { offers = {} }
+	local view: Types.ContractsView = {
+		offers = {},
+		freeTowAt = freeTowAt[player] or 0,
+		tows = ShopSystem.getTows(player),
+	}
 	local contract = active[player]
 	if contract then
 		local collected, loaded, delivered = countItems(contract)
@@ -279,6 +288,8 @@ local function complete(contract: Contract)
 		then EconomySystem.grant(owner, contract.payout, `contract:{contract.template.id}`)
 		else { ok = true, value = EconomySystem.getBalance(owner) or 0 }
 	if result.ok then
+		-- Kept on the contract: the completion screens show what was really given.
+		contract.xp = ShopSystem.boostXp(owner, contract.xp)
 		CompanySystem.addXp(owner, contract.xp)
 		CompanySystem.recordContractCompleted(owner, contract.payout, contract.template.id)
 		local details = ""
@@ -472,6 +483,33 @@ local function abandon(player: Player)
 	NotificationSystem.notify(player, "Info", "Job abandoned.")
 end
 
+-- Brings a stuck truck and its driver back to the base during a job, load included. Free once in a while; in between
+-- it takes a tow from the shop.
+local function tow(player: Player)
+	local contract = active[player]
+	if contract == nil or contract.state == "Completed" then
+		return
+	end
+	if FurnitureSystem.getCarried(player) then
+		NotificationSystem.notify(player, "Error", "Put the item down first.")
+		return
+	end
+	if FleetSystem.isHome(player) then
+		NotificationSystem.notify(player, "Info", "Your truck is already at your base.")
+		return
+	end
+	local now = Workspace:GetServerTimeNow()
+	if now >= (freeTowAt[player] or 0) then
+		freeTowAt[player] = now + Shop.FREE_TOW_SECONDS
+	elseif not ShopSystem.useTow(player) then
+		NotificationSystem.notify(player, "Error", "Your next free tow isn't ready yet.")
+		return
+	end
+	FleetSystem.returnToBase(player)
+	NotificationSystem.notify(player, "Info", "Your truck was towed to your base.")
+	StateSyncSystem.markDirty(player, "contracts")
+end
+
 function ContractSystem.init()
 	StateSyncSystem.setContractsProvider(ContractSystem.buildView)
 	BusinessSystem.setActiveJobCheck(function(player: Player): boolean
@@ -486,6 +524,8 @@ function ContractSystem.init()
 				accept(player, args.contractId)
 			elseif args.action == "Abandon" then
 				abandon(player)
+			elseif args.action == "Tow" then
+				tow(player)
 			elseif args.action == "ReturnToBase" then
 				if active[player] then
 					NotificationSystem.notify(player, "Error", "Finish or abandon your current job first.")
@@ -506,6 +546,7 @@ function ContractSystem.init()
 	PlayerDataSystem.PlayerReady:Connect(makeOffer)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		offers[player] = nil
+		freeTowAt[player] = nil
 		local contract = active[player]
 		if contract then
 			teardown(contract)

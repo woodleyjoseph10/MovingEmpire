@@ -36,6 +36,11 @@ return function(t: RunUnitTest.TestContext)
 		)
 	end)
 
+	t.test("tow takes no fields", function()
+		expect.deepEqual(Schemas.ContractAction({ action = "Tow" }), { ok = true, value = { action = "Tow" } })
+		contractRejects({ action = "Tow", contractId = GUID })
+	end)
+
 	-- No client message can complete or advance a contract.
 	t.test("unknown contract actions rejected", function()
 		contractRejects({ action = "Complete", contractId = GUID })
@@ -99,7 +104,9 @@ return function(t: RunUnitTest.TestContext)
 			expect.equal(ok.value.action, "BuyVehicle")
 			expect.equal(ok.value.id, "BoxTruck")
 		end
-		for _, action in { "SelectVehicle", "BuyEquipment", "Hire", "Train", "Fire", "UnlockDistrict", "UpgradeBase" } do
+		for _, action in
+			{ "SelectVehicle", "BuyEquipment", "Hire", "Train", "Fire", "UnlockDistrict", "UpgradeBase", "WearLook" }
+		do
 			expect.truthy(Schemas.CompanyAction({ action = action, id = GUID }).ok)
 		end
 		expect.falsy(Schemas.CompanyAction({ action = "GrantMoney", id = "x" }).ok)

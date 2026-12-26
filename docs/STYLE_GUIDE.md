@@ -32,7 +32,7 @@ from "Look from M7", this section counts.
   At dusk a glass wall lights up pane by pane (`WALL` in `lit.py`).
 - Old lanterns downtown and on the estates, tall street lights elsewhere, all charcoal. Small street things stand within 2.6 studs of the kerb or
   behind the buildings, never on the road.
-- Budget: at most about 360k triangles in view within the 400 studs a player has loaded (658k ran at 60 fps on the test phone on 2026-12-24; a
+- Budget: at most about 360k triangles in view within the 400 studs a player has loaded (837k ran at 60 fps on the test phone on 2026-12-25; a
   low-end phone has not been tried). The cartoon look adds about 54k triangles of wall details and 2,273 tufts over the whole map and is
   part of that run. If a weaker phone is slow, thin out `SHARE` in `DressLawns.luau` first.
 - What stands in long rows (fences, wheels, books) has only the faces a player can see: at most about 220 triangles a piece.
@@ -67,9 +67,6 @@ The company livery (already on every truck mesh) is the brand: navy, white, oran
 | Role | RGB | Use |
 |---|---|---|
 | Brand navy | 30, 79, 160 | Truck livery, uniforms, secondary buttons |
-| Deep navy (panel) | 18, 28, 52 | UI panels (8% transparent) |
-| Card navy | 30, 44, 78 | Cards and rows inside panels |
-| Stroke navy | 8, 14, 30 | Panel and card outlines |
 | Accent orange | 255, 140, 30 | Primary actions (Accept, Let's move), highlights, safety gear |
 | Money green | 70, 215, 110 | Cash, pay, success |
 | XP gold | 255, 200, 60 | Level, XP bars, "start here", rewards |
@@ -115,22 +112,27 @@ Standard Roblox R15 proportions (no custom rigs) so default animations work.
 
 ## UI
 
-- **Type:** headings and numbers in *Fredoka One*; body in *Builder Sans* (Medium / Bold /
-  ExtraBold). Minimum 12 pt, body 14–16 pt.
-- **Panels:** deep navy, 12 px corners, 2 px stroke navy outline, 1 px light inner edge, soft shadow, subtle top-light gradient.
-- **Cards:** card navy, 10 px corners, 1 px light stroke; locked cards desaturated with a lock.
-- **Buttons:** solid colour with a top-light gradient and a darker 2 px outline, 10 px corners.
-  Hover grows 4%, press shrinks to 95%, click sound. Primary = orange, positive = green,
-  navigation = blue, destructive = red.
-- **Chips:** pill-shaped tags for district, tier, difficulty and cargo.
-- **Icons:** one emoji set, used consistently: 💵 money, ⭐ level/XP, 🚚 truck, 📦 box,
-  🗄️ crate, 🥚 fragile, 👷 crew, 🧰 equipment, 🗺️ district, 🏢 company, 🔒 locked, 🎯 goal.
-- **Motion:** windows pop in (scale 0.9 → 1, back-out, 0.25 s); numbers count up; toasts
-  slide in from the top. Nothing loops except attention pulses.
-- **One place per message:** the first job and its bonus show on the job card only; the goal card starts with the next goal.
-  Status lines with nothing to say ("everything unlocked") are hidden. Job hints are a place and a key: "Back of the truck: press E."
-- **Layout:** stats top-right, active job left, actions bottom-centre (thumb reach on phones).
-  Every GUI uses `Widgets.autoScale` (0.6–1 by screen height).
+The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.md`). It lives in `client/UI/Widgets.luau`; windows come from
+`client/UI/Window.luau`. No screen sets its own colours or fonts.
+
+- **Type:** titles, buttons and numbers in *Fredoka One*, white with a navy outline; longer text in *Builder Sans* (Medium / Bold / ExtraBold).
+  12 px or more. Small text lies on a plain card, or on the faint pattern of a panel.
+- **Surfaces:** 3 px navy outline (18, 22, 46) and a hard navy edge below, no soft shadows. Windows, cards and tiles carry the stitched
+  moving-blanket pattern (`Widgets.pattern`), title bars the slanted stripes, labels like GOAL are strips of packing tape (`Widgets.tape`).
+- **Buttons:** `Widgets.button`: glossy, light upper and dark lower edge. Hover grows 4%, a press turns the shine over (never shrink: presses on the edge got lost), click sound.
+  Green = go and buy, orange = shop and main action, blue = company and navigation, purple = crew, red = close and abandon, grey = not now.
+- **Colours:** `Widgets.COLORS` is the list; the table above is the brand (trucks, uniforms).
+- **Icons:** names in `Shared.Config.Icons`, pictures made by `assets/blender/ui/icons.py`. Without an uploaded picture the emoji of that name shows.
+  Emojis stay for the furniture kinds and small marks: 📦 box, ⭐ XP, 🗺️ district, 🔒 locked, ✅ done.
+- **Motion:** windows pop in (0.25 s); numbers count up; messages slide in below the top buttons, above an open window. Nothing loops except attention pulses.
+- **One place per message:** the goal card gives its place to the job card while a job runs. Job hints are a place and a key: "Back of the truck: press E."
+- **Red "!":** on Jobs without a job, on Company when the goal is bought there. Never on the shop, and the shop never opens by itself.
+- **Layout:** six tiles on the left, Jobs and Base on top, money and level bottom left, goal or job card on the right.
+  Touch screens keep the lower left corner free for the thumbstick: tiles in a row under Roblox's top bar, money and level top right.
+  Phones (short side up to 620 px, `Widgets.isCompact`) get their own sizes in `Widgets.onLayout`: text 12 px or more, buttons 42 px or more.
+  Studio's edit view leaves out Roblox's own buttons (top left, x 8 to 104) and its jump button: keep both places free.
+- **Looks for sale:** round shapes must face outwards (Roblox does not draw the back of a face, Blender does). The stage in the shop shows the
+  player's own truck or character; a name plate shows there only while plates or titles are being tried.
 
 ## Detail and optimisation standards
 

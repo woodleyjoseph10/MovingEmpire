@@ -29,6 +29,8 @@ export type WritableSection =
 	| "districts"
 	| "objectives"
 	| "recentPlaces"
+	| "purchases"
+	| "cosmetics"
 
 export type MoneyWriter = (player: Player, newBalance: number) -> boolean
 
@@ -83,6 +85,12 @@ function PlayerDataSystem.update(player: Player, section: WritableSection, mutat
 	mutate(data)
 	PlayerDataSystem.DataChanged:Fire(player, section)
 	return true
+end
+
+-- Saves a ready player's profile now and waits until a save that passes `isSaved` is stored. Yields.
+function PlayerDataSystem.saveUntil(player: Player, isSaved: (saved: ProfileData) -> boolean): boolean
+	local entry = entries[player]
+	return entry ~= nil and entry.session ~= nil and entry.session.saveUntil(isSaved)
 end
 
 -- Hands out the only function that can set a player's money. Errors if claimed twice, so a

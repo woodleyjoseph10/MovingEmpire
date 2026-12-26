@@ -11,9 +11,11 @@ local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
 local HouseReservations = require(script.Parent.Parent.Logic.HouseReservations)
+local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local SettingsConfig = require(ReplicatedStorage.Shared.Config.Settings)
+local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 export type ProfileData = {
@@ -53,6 +55,17 @@ export type ProfileData = {
 	objectives: { [string]: boolean },
 	-- Names of the places this player's jobs went to, the latest last (HouseReservations).
 	recentPlaces: { string },
+	-- Bought with Robux (ShopSystem): purchase numbers already paid out, XP boost time left, tows left.
+	purchases: {
+		receipts: { string },
+		boostSeconds: number,
+		tows: number,
+	},
+	-- Looks (Shared.Config.Looks): ids bought, and the one worn per slot (always an owned one).
+	cosmetics: {
+		owned: { [string]: boolean },
+		worn: { [string]: string },
+	},
 	tutorial: {
 		step: number,
 		completed: boolean,
@@ -95,6 +108,8 @@ function Schema.defaults(): ProfileData
 		districts = {},
 		objectives = {},
 		recentPlaces = {},
+		purchases = { receipts = {}, boostSeconds = 0, tows = 0 },
+		cosmetics = { owned = {}, worn = {} },
 		tutorial = {
 			step = 1,
 			completed = false,
@@ -276,6 +291,23 @@ local function fixRecentPlaces(t: RawTable, repairs: { string })
 	t.recentPlaces = kept
 end
 
+local function fixReceipts(t: RawTable, repairs: { string })
+	local value = t.receipts
+	local kept: { string } = {}
+	if type(value) == "table" then
+		for _, id in value :: RawTable do
+			if type(id) == "string" then
+				table.insert(kept, id :: string)
+			else
+				table.insert(repairs, "purchases.receipts: dropped an invalid entry")
+			end
+		end
+	elseif value ~= nil then
+		table.insert(repairs, "purchases.receipts: not a table, reset")
+	end
+	t.receipts = kept
+end
+
 local function section(t: RawTable, key: string, repairs: { string }): RawTable
 	local value = t[key]
 	if type(value) ~= "table" then
@@ -362,6 +394,25 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 	end, "", repairs)
 
 	fixRecentPlaces(data, repairs)
+
+	local purchases = section(data, "purchases", repairs)
+	fixReceipts(purchases, repairs)
+	fixNumber(purchases, "boostSeconds", 0, 0, Shop.MAX_BOOST_SECONDS, "purchases", repairs)
+	fixInteger(purchases, "tows", 0, 0, Shop.MAX_TOWS, "purchases", repairs)
+
+	local cosmetics = section(data, "cosmetics", repairs)
+	-- Paid with Robux: a look this version does not know stays in the profile.
+	fixIdSet(cosmetics, "owned", function(): boolean
+		return true
+	end, "cosmetics", repairs)
+	local worn = section(cosmetics, "worn", repairs)
+	for slot, id in worn do
+		local look = if type(id) == "string" then Looks.get(id :: string) else nil
+		if look == nil or look.slot ~= slot or (cosmetics.owned :: RawTable)[id] ~= true then
+			worn[slot] = nil
+			table.insert(repairs, `cosmetics.worn: dropped {tostring(id)}`)
+		end
+	end
 
 	local tutorial = section(data, "tutorial", repairs)
 	fixInteger(tutorial, "step", defaults.tutorial.step, 1, 1000, "tutorial", repairs)

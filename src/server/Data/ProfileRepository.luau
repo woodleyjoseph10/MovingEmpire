@@ -19,6 +19,8 @@ type RawTable = { [unknown]: unknown }
 export type Session = {
 	data: Schema.ProfileData,
 	isActive: () -> boolean,
+	-- Saves now and waits until a save that passes `isSaved` is stored. False when that did not happen in time.
+	saveUntil: (isSaved: (saved: Schema.ProfileData) -> boolean) -> boolean,
 	-- Saves and releases the session lock. Safe to call more than once.
 	release: () -> (),
 	-- Fires once when the session ends for any reason (released here, taken over by another
@@ -28,6 +30,7 @@ export type Session = {
 
 local STORE_NAME = "MovingEmpire_Profiles_v1"
 local AUTO_SAVE_SECONDS = 120
+local CONFIRM_SAVE_SECONDS = 60
 
 ProfileStore.SetConstant("AUTO_SAVE_PERIOD", AUTO_SAVE_SECONDS)
 
@@ -96,6 +99,26 @@ function ProfileRepository.load(userId: number, isCancelled: () -> boolean): (Se
 		data = data,
 		isActive = function(): boolean
 			return profile:IsActive()
+		end,
+		saveUntil = function(isSaved: (saved: Schema.ProfileData) -> boolean): boolean
+			local function stored(): boolean
+				local saved = (profile.LastSavedData :: unknown) :: RawTable
+				-- A save from before the profile had every section can't hold the change either.
+				local ok, result = pcall(isSaved, (saved :: unknown) :: Schema.ProfileData)
+				return ok and result
+			end
+			if stored() then
+				return true
+			end
+			if profile:IsActive() then
+				profile:Save()
+			end
+			-- The player may leave meanwhile: releasing the session saves as well.
+			local deadline = os.clock() + CONFIRM_SAVE_SECONDS
+			while not stored() and os.clock() < deadline do
+				task.wait(0.1)
+			end
+			return stored()
 		end,
 		release = function()
 			if not released then

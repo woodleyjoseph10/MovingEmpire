@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local CollisionGroups = require(script.Parent.CollisionGroups)
+local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 
 export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry" | "sit"
 
@@ -165,7 +166,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 		addCap(head, look.cap, model)
 	end
 
-	local bubble = billboard(head, "Bubble", UDim2.fromOffset(260, 70), Vector3.new(0, 2.4, 0), BUBBLE_DISTANCE)
+	local bubble = billboard(head, "Bubble", UDim2.fromOffset(260, 70), Vector3.new(0, 2.8, 0), BUBBLE_DISTANCE)
 	bubble.Enabled = false
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(0.5, 1)
@@ -200,7 +201,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 	limit.MaxSize = Vector2.new(240, 200)
 	limit.Parent = text
 
-	local marker = billboard(head, "Marker", UDim2.fromOffset(40, 46), Vector3.new(0, 3.2, 0), BUBBLE_DISTANCE * 2)
+	local marker = billboard(head, "Marker", UDim2.fromOffset(40, 46), Vector3.new(0, 3.6, 0), BUBBLE_DISTANCE * 2)
 	marker.AlwaysOnTop = true
 	marker.Enabled = false
 	local mark = Instance.new("TextLabel")
@@ -215,8 +216,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 	mark.Parent = marker
 
 	if title then
-		local plate =
-			billboard(head, "Nameplate", UDim2.fromOffset(160, 36), Vector3.new(0, 1.6, 0), NAMEPLATE_DISTANCE)
+		local plate = billboard(head, "Nameplate", UDim2.fromOffset(160, 36), Vector3.new(0, 2, 0), NAMEPLATE_DISTANCE)
 		local nameLabel = Instance.new("TextLabel")
 		nameLabel.Size = UDim2.fromScale(1, 0.55)
 		nameLabel.BackgroundTransparency = 1
@@ -270,20 +270,26 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 	}
 end
 
--- One of a company's hired crew, in uniform (yields). The same person always looks the same.
-function Npc.createCrew(employee: Bonuses.EmployeeRecord): Npc?
+-- One of a company's hired crew, in uniform (yields). The same person always looks the same. `worn` is the live table of
+-- the owner's looks: read only when the rig is there, so a change meanwhile is not missed.
+function Npc.createCrew(employee: Bonuses.EmployeeRecord, owner: Player, worn: { [string]: string }): Npc?
 	local sum = 0
 	for index = 1, #employee.id do
 		sum += string.byte(employee.id, index)
 	end
 	local roleColor = ROLE_COLORS[employee.role] or ROLE_COLORS.Mover
-	return Npc.create(employee.name, {
+	local npc = Npc.create(employee.name, {
 		skin = Npc.SKIN_TONES[sum % #Npc.SKIN_TONES + 1],
 		shirt = BLUE,
 		sleeves = ORANGE,
 		pants = BLUE,
 		cap = roleColor,
 	}, employee.role, roleColor)
+	if npc then
+		npc.model:SetAttribute("Owner", owner.UserId)
+		Dress.wear(npc.model, worn)
+	end
+	return npc
 end
 
 local groundParams = RaycastParams.new()
@@ -364,7 +370,7 @@ function Npc.setMarker(npc: Npc, visible: boolean)
 		local tween = TweenService:Create(
 			npc.marker,
 			TweenInfo.new(0.6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-			{ StudsOffsetWorldSpace = Vector3.new(0, 3.7, 0) }
+			{ StudsOffsetWorldSpace = Vector3.new(0, 4.1, 0) }
 		)
 		tween:Play()
 	end

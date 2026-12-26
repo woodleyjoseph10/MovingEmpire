@@ -4,17 +4,24 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
+local CompanyController = require(script.Parent.CompanyController)
+local ContractController = require(script.Parent.ContractController)
+local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local ShopController = require(script.Parent.ShopController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Widgets = require(script.Parent.Parent.UI.Widgets)
 
 local MONEY: Types.StateSection = "money"
 local COMPANY: Types.StateSection = "company"
 local BUSINESS: Types.StateSection = "business"
+local CONTRACTS: Types.StateSection = "contracts"
 local BANNER_SECONDS = 4
 
 local BAR_TWEEN = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -54,10 +61,12 @@ function HudController.start()
 		popToken += 1
 		local token = popToken
 		hud.moneyPop.Text = `+{Hud.formatMoney(gained)}`
-		hud.moneyPop.Position = Hud.MONEY_POP_START
+		hud.moneyPop.Position = hud.moneyPopStart
 		hud.moneyPop.TextTransparency = 0
 		hud.moneyPop.TextStrokeTransparency = 0.3
-		TweenService:Create(hud.moneyPop, TweenInfo.new(1.6), { Position = Hud.MONEY_POP_END }):Play()
+		TweenService
+			:Create(hud.moneyPop, TweenInfo.new(1.6), { Position = hud.moneyPopStart - UDim2.fromOffset(0, 18) })
+			:Play()
 		task.delay(1.2, function()
 			if token == popToken then
 				TweenService:Create(hud.moneyPop, TweenInfo.new(0.5), {
@@ -66,25 +75,6 @@ function HudController.start()
 				}):Play()
 			end
 		end)
-	end
-
-	-- Goals met in the Company menu (buy equipment, trucks, crew, permits) light up its button.
-	local pulse = TweenService:Create(
-		hud.companyStroke,
-		TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Transparency = 0.8 }
-	)
-	local function setCompanyPulse(on: boolean)
-		if on == hud.companyStroke.Enabled then
-			return
-		end
-		hud.companyStroke.Enabled = on
-		if on then
-			hud.companyStroke.Transparency = 0
-			pulse:Play()
-		else
-			pulse:Cancel()
-		end
 	end
 
 	local bannerToken = 0
@@ -119,20 +109,37 @@ function HudController.start()
 
 	local function renderGoal()
 		local state = StateController.get()
-		local objective = state and state.business.objective
-		local definition = objective and Objectives.get(objective.id)
-		setCompanyPulse(definition ~= nil and COMPANY_GOAL_KINDS[definition.kind] == true)
-		-- The first job is guided, and its bonus shown, on the job card.
-		if objective == nil or objective.id == Objectives.FIRST_JOB then
-			hud.goalFrame.Visible = false
+		if state == nil then
 			return
 		end
-		hud.goalFrame.Visible = true
-		hud.goalText.Text = `{objective.text} ({objective.progress}/{objective.goal})`
+		local objective = state.business.objective
+		local definition = objective and Objectives.get(objective.id)
+		hud.companyBadge.Visible = definition ~= nil and COMPANY_GOAL_KINDS[definition.kind] == true
+		local busy = state.contracts.active ~= nil
+		hud.jobsBadge.Visible = not busy
+		-- The job card takes its place while a job runs.
+		hud.goalFrame.Visible = objective ~= nil and not busy
+		if objective == nil then
+			return
+		end
+		hud.goalText.Text = objective.text
+		hud.goalCount.Text = `{objective.progress} / {objective.goal}`
 		local xp = if objective.rewardXp > 0 then ` · {objective.rewardXp} XP` else ""
 		hud.goalReward.Text = `+{Hud.formatMoney(objective.rewardMoney)}{xp}`
 		local fraction = if objective.goal > 0 then math.clamp(objective.progress / objective.goal, 0, 1) else 0
 		TweenService:Create(hud.goalFill, BAR_TWEEN, { Size = UDim2.fromScale(fraction, 1) }):Play()
+	end
+
+	-- "120 / 420 XP", and the time left while an XP boost runs.
+	local function renderXpText()
+		local state = StateController.get()
+		local boostEnd = Players.LocalPlayer:GetAttribute("BoostEndsAt")
+		local left = if type(boostEnd) == "number" then boostEnd - Workspace:GetServerTimeNow() else 0
+		if state then
+			hud.xpLabel.Text = Hud.formatXp(state.company)
+				.. (if left > 0 then `  ⚡{ContractPanel.clock(left)}` else "")
+			hud.xpFill.BackgroundColor3 = if left > 0 then Widgets.COLORS.purple else Hud.XP_FILL_COLOR
+		end
 	end
 
 	local shownLevel: number? = nil
@@ -142,25 +149,16 @@ function HudController.start()
 			return
 		end
 		local company = state.company
-		hud.levelLabel.Text = Hud.formatLevel(company)
 		hud.levelBadge.Text = tostring(company.level)
-		hud.companyNameLabel.Text = company.name
-		hud.xpLabel.Text = Hud.formatXp(company)
-		local nextUnlock = Business.nextUnlock(company.level)
-		hud.nextLabel.Visible = nextUnlock ~= nil
-		if nextUnlock then
-			hud.nextLabel.Text = `Lv {nextUnlock.level}: {table.concat(nextUnlock.names, ", ")}`
-		end
+		renderXpText()
 		local fill = UDim2.fromScale(Hud.xpFraction(company), 1)
 		if shownLevel ~= nil and company.level > shownLevel then
 			showLevelBanner(shownLevel, company.level)
-			-- Level up (the server also sends a toast): flash the bar and the label.
+			-- Level up: flash the bar.
 			hud.xpFill.Size = UDim2.fromScale(1, 1)
 			hud.xpFill.BackgroundColor3 = LEVEL_UP_COLOR
-			hud.levelLabel.TextColor3 = LEVEL_UP_COLOR
 			local flash = TweenService:Create(hud.xpFill, TweenInfo.new(0.8), { BackgroundColor3 = Hud.XP_FILL_COLOR })
 			flash:Play()
-			TweenService:Create(hud.levelLabel, TweenInfo.new(1.2), { TextColor3 = Hud.XP_FILL_COLOR }):Play()
 			flash.Completed:Once(function()
 				TweenService:Create(hud.xpFill, BAR_TWEEN, { Size = fill }):Play()
 			end)
@@ -179,16 +177,51 @@ function HudController.start()
 		if table.find(sections, COMPANY) then
 			renderCompany()
 		end
-		if table.find(sections, BUSINESS) then
+		if table.find(sections, BUSINESS) or table.find(sections, CONTRACTS) then
 			renderGoal()
 		end
 	end)
 	renderMoney()
 	renderCompany()
 	renderGoal()
+	Players.LocalPlayer:GetAttributeChangedSignal("BoostEndsAt"):Connect(renderXpText)
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			-- The countdown, and the shop's buttons once Roblox has told us what is for sale.
+			renderXpText()
+			hud.tiles.Shop.Visible = ShopController.sellsAnything()
+			hud.moreMoneyButton.Visible = ShopController.sells("FundsSmall")
+		end
+	end)
+
+	local tiles = hud.tiles
+	tiles.Company.Activated:Connect(function()
+		CompanyController.show("Overview")
+	end)
+	tiles.Trucks.Activated:Connect(function()
+		CompanyController.show("Fleet")
+	end)
+	tiles.Crew.Activated:Connect(function()
+		CompanyController.show("Crew")
+	end)
+	tiles.Goals.Activated:Connect(function()
+		CompanyController.show("Goals")
+	end)
+	tiles.Settings.Activated:Connect(function()
+		CompanyController.show("Settings")
+	end)
+	tiles.Shop.Activated:Connect(function()
+		ShopController.show()
+	end)
+	hud.moreMoneyButton.Activated:Connect(function()
+		ShopController.show("Cash")
+	end)
+	hud.jobsButton.Activated:Connect(ContractController.openBoard)
+	hud.baseButton.Activated:Connect(ContractController.goToBase)
 
 	local toastCount = 0
-	local toasts: { Frame } = {}
+	local toasts: { GuiObject } = {}
 	ClientNet.onNotify(function(payload)
 		toastCount += 1
 		local toast = Hud.createToast(hud, payload.kind, payload.text, toastCount)

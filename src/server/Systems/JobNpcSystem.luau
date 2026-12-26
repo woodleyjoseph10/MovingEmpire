@@ -230,7 +230,7 @@ local function spawnCast(contract: Contract)
 			if index > JobNpcSystem.MAX_CREW then
 				break
 			end
-			local member = Npc.createCrew(employee)
+			local member = Npc.createCrew(employee, contract.owner, data.cosmetics.worn)
 			if member then
 				table.insert(crew, member)
 			end

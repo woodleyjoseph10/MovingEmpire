@@ -60,7 +60,7 @@ local hint: TextLabel? = nil
 local HINTS: { [Enum.PreferredInput]: string } = {
 	[Enum.PreferredInput.KeyboardAndMouse] = "W / S  drive and brake   ·   A / D  steer   ·   Space  get out",
 	[Enum.PreferredInput.Gamepad] = "RT / LT  drive and brake   ·   Left stick  steer   ·   A  get out",
-	[Enum.PreferredInput.Touch] = "Thumbstick  drive and steer   ·   Jump  get out",
+	[Enum.PreferredInput.Touch] = "Thumbstick  drive   ·   Jump  get out",
 }
 
 local function updateHint()
@@ -75,9 +75,13 @@ local function createHint()
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
 	local label = Widgets.label(gui, "", 15, true)
-	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Position = UDim2.new(0.5, 0, 1, -24)
-	label.Size = UDim2.fromOffset(560, 30)
+	Widgets.onLayout(function(compact: boolean)
+		-- Phones: between the thumbstick area (the left 40%) and the jump button.
+		label.AnchorPoint = Vector2.new(if compact then 0 else 0.5, 1)
+		label.Position = if compact then UDim2.new(0.4, 12, 1, -12) else UDim2.new(0.5, 0, 1, -24)
+		label.Size = if compact then UDim2.new(0.6, -122, 0, 28) else UDim2.fromOffset(560, 30)
+		label.TextSize = if compact then 14 else 15
+	end)
 	label.AutomaticSize = Enum.AutomaticSize.None
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.BackgroundTransparency = 0.35

@@ -2,6 +2,8 @@
 -- Sounds and the success banner, derived from changes in the mirrored contract state (so
 -- they only play for things the server confirmed).
 
+local ContentProvider = game:GetService("ContentProvider")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -9,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local ContractLogic = require(ReplicatedStorage.Shared.Logic.ContractLogic)
 local Hud = require(script.Parent.Parent.UI.Hud)
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StateController = require(script.Parent.StateController)
@@ -49,35 +52,125 @@ local function showBanner(text: string, color: Color3)
 	end)
 end
 
--- A one-shot burst of gold and green confetti around the player's character.
+-- The burst for a finished job: gold and green confetti, or the effect the player wears (Shared.Config.Looks).
 local CONFETTI_COLORS = ColorSequence.new({
 	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 215, 90)),
 	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 230, 140)),
 	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255)),
 })
 
-local function celebrate()
-	local character = Players.LocalPlayer.Character
+type Burst = {
+	image: string?,
+	size: number,
+	color: ColorSequence?,
+	count: number,
+	speed: NumberRange,
+	fall: number,
+	-- Start this high above the player.
+	above: number?,
+	-- Comes this many times, one after the other.
+	times: number?,
+	-- Fireworks: every burst has its own colour and place.
+	colors: { Color3 }?,
+}
+local BURST_GAP = 0.45
+local EFFECTS: { [string]: Burst } = {
+	Confetti = { size = 0.35, color = CONFETTI_COLORS, count = 60, speed = NumberRange.new(14, 24), fall = 25 },
+	EffectBoxes = {
+		image = Icons.LIST.boxes.image,
+		size = 1.5,
+		count = 26,
+		speed = NumberRange.new(16, 26),
+		fall = 34,
+	},
+	EffectMoney = {
+		image = Icons.LIST.money.image,
+		size = 1.3,
+		count = 14,
+		speed = NumberRange.new(2, 7),
+		fall = 9,
+		above = 9,
+		times = 4,
+	},
+	EffectFireworks = {
+		size = 1.8,
+		colors = {
+			Color3.fromRGB(255, 60, 140),
+			Color3.fromRGB(40, 130, 255),
+			Color3.fromRGB(255, 170, 0),
+			Color3.fromRGB(150, 60, 255),
+			Color3.fromRGB(40, 190, 90),
+		},
+		count = 80,
+		speed = NumberRange.new(13, 16),
+		fall = 6,
+		above = 8,
+		times = 5,
+	},
+}
+
+local function playBurst(root: BasePart, effect: Burst, index: number)
+	local color = if effect.colors then effect.colors[index] else nil
+	local place = Instance.new("Attachment")
+	place.Name = "JobEffect"
+	place.Position = Vector3.new(if color then math.random(-5, 5) else 0, effect.above or 0, 0)
+	local emitter = Instance.new("ParticleEmitter")
+	if effect.image then
+		emitter.Texture = effect.image
+	end
+	if effect.color then
+		emitter.Color = effect.color
+	end
+	emitter.Size = NumberSequence.new(effect.size)
+	if color then
+		emitter.Color = ColorSequence.new(color)
+		emitter.Size = NumberSequence.new(effect.size, 0)
+		emitter.LightInfluence = 0
+		emitter.Brightness = 1.5
+		emitter.Drag = 2
+	end
+	emitter.Lifetime = NumberRange.new(1.2, 2)
+	emitter.Speed = effect.speed
+	local spread = if effect.above then 180 else 60
+	emitter.SpreadAngle = Vector2.new(spread, spread)
+	emitter.Rotation = NumberRange.new(0, 360)
+	emitter.RotSpeed = NumberRange.new(-200, 200)
+	emitter.Acceleration = Vector3.new(0, -effect.fall, 0)
+	emitter.EmissionDirection = Enum.NormalId.Top
+	emitter.Enabled = false
+	emitter.Parent = place
+	place.Parent = root
+	if effect.image then
+		-- A picture that is not loaded yet would show nothing.
+		ContentProvider:PreloadAsync({ emitter })
+	end
+	emitter:Emit(effect.count)
+	Debris:AddItem(place, 2.5)
+end
+
+function FeedbackController.celebrate(character: Model?, id: string?)
+	local effect = EFFECTS[id or ""] or EFFECTS.Confetti
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root == nil or not root:IsA("BasePart") then
 		return
 	end
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Name = "JobConfetti"
-	emitter.Color = CONFETTI_COLORS
-	emitter.Size = NumberSequence.new(0.35)
-	emitter.Lifetime = NumberRange.new(1.2, 2)
-	emitter.Speed = NumberRange.new(14, 24)
-	emitter.SpreadAngle = Vector2.new(60, 60)
-	emitter.Rotation = NumberRange.new(0, 360)
-	emitter.RotSpeed = NumberRange.new(-200, 200)
-	emitter.Acceleration = Vector3.new(0, -25, 0)
-	emitter.EmissionDirection = Enum.NormalId.Top
-	emitter.Enabled = false
-	emitter.Parent = root
-	emitter:Emit(60)
-	task.delay(3, function()
-		emitter:Destroy()
+	task.spawn(function()
+		for index = 1, effect.times or 1 do
+			playBurst(root, effect, index)
+			task.wait(BURST_GAP)
+		end
+	end)
+end
+
+-- Everybody sees the effect of whoever finished a job.
+local function watch(player: Player)
+	local done = player:GetAttribute("JobsDone")
+	player:GetAttributeChangedSignal("JobsDone"):Connect(function()
+		local now = player:GetAttribute("JobsDone")
+		if type(done) == "number" and type(now) == "number" and now > done then
+			FeedbackController.celebrate(player.Character, player:GetAttribute("JobEffect") :: string?)
+		end
+		done = now
 	end)
 end
 
@@ -165,6 +258,11 @@ function FeedbackController.start()
 		Sfx.play(click)
 	end)
 
+	Players.PlayerAdded:Connect(watch)
+	for _, player in Players:GetPlayers() do
+		watch(player)
+	end
+
 	local previous: Types.ContractView? = nil
 
 	StateController.Changed:Connect(function(state, sections)
@@ -202,8 +300,6 @@ function FeedbackController.start()
 		if current.state == "Completed" and before.state ~= "Completed" then
 			Sfx.play(delivered)
 			Sfx.play(payment)
-			showBanner(`Job complete! +${current.payout} · +{current.xp} XP`, Color3.fromRGB(120, 230, 140))
-			celebrate()
 		end
 	end)
 

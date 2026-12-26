@@ -34,7 +34,7 @@ local function contractsView(player: Player): Types.ContractsView
 	if provider then
 		return provider(player)
 	end
-	return { offers = {} }
+	return { offers = {}, freeTowAt = 0, tows = 0 }
 end
 
 local function businessView(player: Player, data: ProfileData): Types.BusinessView
@@ -150,6 +150,8 @@ local VISIBLE_SECTIONS: { [string]: { Types.StateSection } } = {
 	employees = { "business", "contracts" },
 	districts = { "business", "contracts" },
 	objectives = { "business" },
+	purchases = { "contracts" },
+	cosmetics = { "business" },
 }
 
 function StateSyncSystem.init()
