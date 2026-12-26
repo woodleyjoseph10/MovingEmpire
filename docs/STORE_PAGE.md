@@ -2,7 +2,8 @@
 
 Rewritten on 2026-12-26 for the version **with the shop**, live (private) as version 121 since 2026-12-26.
 
-**Status: draft. Nothing here has been entered on Roblox.**
+**On Roblox since 2026-12-26:** the description, the genre, the icon and the three pictures (both on the game's page and on Home; all accepted).
+**Not yet:** the promotional text and the questionnaire.
 
 - The version with the shop is live, so the text and the answers can be entered now.
 - Left out on purpose, because nobody has confirmed it: a full job on a phone, gamepad, console and VR, and helping other
@@ -11,7 +12,7 @@ Rewritten on 2026-12-26 for the version **with the shop**, live (private) as ver
 
 ## Name
 
-**`Moving Empire`**, without `[NEW]`: it will be wrong in a few weeks, and Roblox advises against renaming often.
+**`[NEW] Moving Empire`**: the owner keeps the name as it is (2026-12-26).
 
 ## One sentence (promotional text, if Roblox shows that field)
 
@@ -51,11 +52,11 @@ Your progress saves by itself. The shop sells looks, game cash, XP boosts and to
 ## Genre
 
 **Simulation**, subgenre **Tycoon** ("simulating the management of a business or base"). Second choice: Vehicle Sim.
-Choose with care: it can be changed only once every 30 days.
+Set on 2026-12-26. Roblox shows "Changes restricted until Jan 25, 2027" (30 days), although the page said "every 3 months" before saving.
 
 ## Icon and pictures
 
-Chosen by the owner on 2026-12-26. The files are in `assets/store/`, ready to upload; the owner uploads them.
+Chosen by the owner on 2026-12-26. The files are in `assets/store/`, uploaded the same day.
 
 | File | Size | What it shows |
 |---|---|---|
@@ -75,8 +76,9 @@ must be filled in first. The questions are from Roblox's
 [content ratings page](https://create.roblox.com/docs/production/promotion/content-ratings) (as of 2026-12-18). The real form
 may word them differently or ask more; if a question is not in this list, stop and check it.
 
-**There are two steps.** At release Roblox first asks one question: does the game have age-restricted content? Answer **No**.
-That gives "Content May Vary", for players of 16 and older who passed the age check. The whole list below is needed only to
+**There are two steps.** At release (Manage audience, "Release publicly") Roblox first asks two questions, read on 2026-12-26: does the game
+have content that is best for 16+ (social hangouts, freeform user creation, content from other games, sensitive issues), and for 18+ (gore,
+romance, alcohol, strong language, long AI talks)? Answer **No** twice. That gives "Content May Vary", for players of 16 and older who passed the age check. The whole list below is needed only to
 let in younger players too.
 
 | Question | Answer | Why |
@@ -119,4 +121,4 @@ let in younger players too.
 ### Settings for the owner to decide
 
 - **Voice chat** and **camera** are on (read on 2026-12-24). The game needs neither.
-- **VR** is on, but nobody has tested it. Better off.
+- **VR** is off since 2026-12-26: nobody has tested it.

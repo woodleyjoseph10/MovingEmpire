@@ -13,17 +13,17 @@ Rewritten 2026-12-26 for version 118, brought up to **version 121** (shop, new s
 | B3 | **A full job on a real phone.** **Done 2026-12-26** in version 121, owner: "All good" | Done | One job from Accept to paid with touch only |
 | B4 | **Roblox's own release rules**: age check, first rating question, and more for players under 16 | Owner | See "What only the owner can do" |
 
-Not blockers, but do them before going public: VR off (nobody tested it), the new description (ready in `STORE_PAGE.md`), icon and pictures (ready in `assets/store/`), and one person who has never played finishing a job without help.
+Done on Roblox 2026-12-26: VR off, description, icon and pictures. Not a blocker, but do it before going public: one person who has never played finishing a job without help.
 
-## The live game (read from Roblox 2026-12-26, nothing changed)
+## The live game (read from Roblox 2026-12-26)
 
 | Setting | Now | For launch |
 | --- | --- | --- |
 | Published version | 121, approved (2026-12-26, 3:01 PM) | 121 or newer |
 | Who can play | Private | Public, the owner's decision |
 | Max players | 6 (six lots) | 6. Never higher: there is one lot per player |
-| Name and description | "[NEW] Moving Empire", description empty | "Moving Empire" and a new text |
-| Devices | Computer, phone, tablet and **VR on**; console off | VR off. Console stays off: the job board needs work for a gamepad |
+| Name and description | "[NEW] Moving Empire", new description, genre Simulation, Tycoon | The same (the owner keeps "[NEW]") |
+| Devices | Computer, phone and tablet; VR and console off | The same. Console stays off: the job board needs work for a gamepad |
 | Voice chat | On | Owner decides; the game does not need it |
 | Rating | 13+ | Set by the questions Roblox asks at release |
 
@@ -88,19 +88,19 @@ They apply to every release, also to an update of a public game.
 
 **To let in players of 16 and older:**
 
-1. An age check on the Roblox account (face scan or ID).
-2. Answer the first rating question, whether the game has age-restricted content. It has none, so the answer is **No**.
+1. An age check on the Roblox account (face scan or ID). Shown as complete on 2026-12-26.
+2. Answer two questions, whether the game has content best for 16+ or for 18+. It has none, so the answer is **No** twice.
 
 **To let in everyone, also under 16**, on top of that:
 
-1. Verify the account: ID for 18 and older, face scan for under 18. Turn on two-step verification.
+1. Verify the account: ID for 18 and older, face scan for under 18. Turn on two-step verification. Both shown as complete on 2026-12-26.
 2. Either Roblox Plus or Premium for two months in a row, or a one-time fee of 1,000 Robux for this game. Roblox pays it back under its conditions.
 3. The whole questionnaire, with a rating of Minimal, Mild or Moderate.
 4. The game starts with players of 16 and older only. It opens to younger ones after 100 of them, active and age-checked, have played it within 60 days, and Roblox has looked at it.
 
 So a public launch reaches players of 16 and older **first**, whatever we do. The paid shortcut costs 50,000 Robux; not needed.
 
-**Also the owner's:** VR off, voice chat yes or no, name, description, icon and pictures, and switching to Public.
+**Also the owner's:** voice chat yes or no, and switching to Public.
 
 ## Order
 
