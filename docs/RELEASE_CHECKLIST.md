@@ -13,7 +13,7 @@ Rewritten 2026-12-26 for **version 118** (new city, company bases). The December
 | B3 | **A full job on a real phone** has never been confirmed. Do it after B1 | Owner, 10 minutes | One job from Accept to paid with touch only |
 | B4 | **Roblox's own release rules**: age check, first rating question, and more for players under 16 | Owner | See "What only the owner can do" |
 
-Not blockers, but do them before going public: VR off (nobody tested it), a new description, icon and pictures (`STORE_PAGE.md` still describes the old game), and one person who has never played finishing a job without help.
+Not blockers, but do them before going public: VR off (nobody tested it), the new description (ready in `STORE_PAGE.md`), icon and pictures, and one person who has never played finishing a job without help.
 
 ## The live game (read from Roblox 2026-12-26, nothing changed)
 
@@ -104,7 +104,7 @@ So a public launch reaches players of 16 and older **first**, whatever we do. Th
 ## Order
 
 1. Claude: phone layout (B1), look first, then a two-player test.
-2. Claude: new store text and picture ideas in `STORE_PAGE.md`.
+2. Claude: new store text, questionnaire answers and picture ideas in `STORE_PAGE.md` (written 2026-12-26).
 3. Publish over the live game, still private (its own yes).
 4. Owner: B3, then B2.
 5. Owner: one new player tries it; the account steps above.

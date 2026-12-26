@@ -1,135 +1,123 @@
-# Moving Empire — Store Page Materials
+# Moving Empire: store page and questionnaire
 
-Prepared Dec 17, 2026 for the public launch.
+Rewritten on 2026-12-26 for the version **with the shop**, which is not published yet.
 
-**Status: draft, not applied.**
-- The live experience is still named "[NEW] Moving Empire" and has an empty description (Open Cloud, Dec 17).
-- Nothing here has been entered in Creator Hub.
+**Status: draft. Nothing here has been entered on Roblox.**
 
-**Accuracy rules for everything on this page:**
-- Describe only what the game does today: one starter truck, cardboard boxes, four pickup houses, one drop-off (Oak Street Home), $300 and 25 XP per job, company levels, auto-saved progress.
-- **Multiplayer is not advertised.** Two-player testing (checklist section 4) has not been run. Add a multiplayer line only after 4.1–4.4 are Verified.
-- **Show and call it boxes.** The only furniture item is a cardboard box. Do not show sofas, beds or other furniture in the icon or thumbnails.
-- **No company expansion claims.** Progression is company XP and levels. Do not promise more trucks, employees, upgrades or new areas.
-- **No phone or console claims.** Mobile and gamepad play are untested (section 7).
+- The live game (version 118, private) has no shop, no company names and no logos. Enter the text and the answers only
+  once the version with the shop is live.
+- Left out on purpose, because nobody has confirmed it: a full job on a phone, gamepad, console and VR, and helping other
+  players with their jobs.
+- When the game changes, check this page again. Roblox asks for new answers when an update changes one of them.
 
-## Title
+## Name
 
-**Recommended: `Moving Empire`**
+**`Moving Empire`**, without `[NEW]`: it will be wrong in a few weeks, and Roblox advises against renaming often.
 
-Drop the `[NEW]` prefix at launch:
-- It is often read as clutter.
-- It will be wrong in a few weeks.
+## One sentence (promotional text, if Roblox shows that field)
 
-If you want a launch tag, use `[NEW] Moving Empire` for the first two weeks only, then rename.
+> Run your own moving company: load the truck, deliver across the city and build up your base.
 
-## Short description (one sentence)
+## Description
 
-> Run your own moving company: pick up jobs, load boxes into your truck, deliver them across town and level up your business.
-
-## Game description
-
-Roblox allows 1,000 characters; this text is about 900.
+Roblox allows 1,000 characters.
 
 ```
-Start your own moving company and work your way up! 🚚📦
+Build your own moving company! 🚚📦 Take a job, load your truck, drive across the city, deliver every box and sofa, and get paid.
 
-Take a moving job, drive your company truck to the house, carry the boxes out and load them up. Then hit the road, deliver everything to the drop-off and get paid. Every finished job earns cash and XP to level up your company.
+YOUR COMPANY
+• Name your company and pick a logo
+• Your own lot, from a small office to a headquarters
+• 5 trucks, from the Starter Truck to the Heavy Hauler
+• Hire a crew and buy moving gear
+
+THE CITY
+• 7 kinds of jobs: homes, shops, offices, warehouses and luxury estates
+• 62 places to move, each with its own building
+• Level up to open all 5 districts
+• Traffic, rain, and evenings when the lights come on
 
 HOW TO PLAY
-1. Accept a job from the job panel.
-2. Hop in your truck at the Moving Empire depot.
-3. Drive to the house on your job.
-4. Carry each box to your truck and load it.
-5. Drive to Oak Street Home and unload.
-6. Collect your pay and XP!
+1. Pick a job on the Job Board
+2. Drive to the pickup
+3. Carry everything to the back of your truck
+4. Deliver it for cash and XP
 
-FEATURES
-• Moving jobs at four different houses
-• Drive your own moving truck
-• Carry, load and deliver boxes
-• Earn $300 and XP for every job
-• Level up your moving company
-• Your progress saves automatically
+KEYBOARD
+W/S drive • A/D steer • F get in • Space get out • E pick up, load, unload • G put down • J jobs • C company
 
-CONTROLS (PC)
-W/S drive • A/D steer • F get in • Space get out • E pick up / load / unload • G put down
-
-Ready to build your moving empire? Press Play and take your first job!
+Your progress saves by itself. The shop sells looks, game cash, XP boosts and tows for Robux. You never need Robux to unlock a job, a truck or a district.
 ```
 
-> **Caveat (finding F-1, Dec 17):** in the published version 8 a solo player always gets House_01. The code fix (a random free house) is committed but not yet published. Keep "Moving jobs at four different houses" only once a version with the fix is live.
+## Genre
 
-## Feature list (for the store page, social posts and thumbnails)
+**Simulation**, subgenre **Tycoon** ("simulating the management of a business or base"). Second choice: Vehicle Sim.
+Choose with care: it can be changed only once every 30 days.
 
-- **Moving jobs:** accept a job, see the house and the payout, finish it for cash and XP. Abandon a job any time.
-- **Box moving:** pick up boxes and furniture, carry or roll them to the back of your truck, unload them at the drop-off. (Furniture is M6: list it only once that version is published.)
-- **Truck driving:** your own company truck spawns at the depot for every job. Arcade driving, plus a guide marker to your next stop.
-- **Company progression:** company XP and levels, with money and level on the HUD. Progress saves between sessions.
-- **Locations:** four pickup houses (Maple, Birch, Cedar, Elm) and one delivery address (Oak Street Home).
-- **Not listed until verified:** multiplayer and co-op, mobile and console support.
+## Icon and pictures
 
-## Icon and thumbnails
+Real pictures of the game only. No phone or gamepad in them, and nothing that is not in the game.
 
-### Strongest visual selling points
+**Icon (512 x 512):** the blue Starter Truck from the front at an angle, filling most of the picture, with one cardboard box,
+on plain warm yellow. No text. It must still be clear at 64 x 64.
 
-1. **The blue moving truck.** It is the game's most recognisable object and reads at small sizes.
-2. **Cardboard boxes in a character's arms.** They say "moving" instantly.
-3. **The cash reward ($300).** A clear tycoon and job hook.
-4. **The named houses and the "MOVING EMPIRE DEPOT" sign.** They give a sense of place.
+**Pictures (1920 x 1080), at most four words each:**
 
-### Icon (512 × 512)
+1. **"MOVE IT!"** A player carries a sofa or a box to the open back of the truck, in front of a colourful house.
+2. **"DELIVER & GET PAID"** The truck drives through Downtown. Use only an amount that job really pays.
+3. **"BUILD YOUR EMPIRE"** An upgraded lot with office, sign, crew and several parked trucks.
 
-**Concept: "Truck + box badge."**
-- **Subject:** the blue-and-white starter truck in a 3/4 front view, filling about 70 % of the frame. One cardboard box sits on the roof or in front of the bumper.
-- **Background:** a flat warm-yellow (or orange) circle or radial gradient behind it, so the blue truck pops.
-- **Text:** none, or at most "ME" in a bold corner badge. Text is unreadable at icon size.
-- **Avoid:** thin lines, small furniture, more than one truck (it implies features the game doesn't have).
-- **Test:** shrink it to 64 × 64 and check that the truck is still obvious.
+Use looks everybody has. If a paid look is in a picture, do not make it seem free.
 
-### Thumbnails (1920 × 1080; three distinct concepts)
+## Questionnaire
 
-All three are built from **real Studio screenshots** of the game (Play mode, HUD visible where noted), with bold text overlays added afterwards. Keep text to the top or bottom third and at most 4 words.
+The owner fills it in: Creator Dashboard, the game, **Publish settings**, **Content ratings**. Name, description and genre
+must be filled in first. The questions are from Roblox's
+[content ratings page](https://create.roblox.com/docs/production/promotion/content-ratings) (as of 2026-12-18). The real form
+may word them differently or ask more; if a question is not in this list, stop and check it.
 
-1. **"MOVE IT!" — the pickup.**
-   - **Scene:** a character carrying a cardboard box across Maple House's lawn toward the open back of the blue truck. The other two boxes wait on the lawn.
-   - **Camera:** low and close, with the truck and box in focus.
-   - **Overlay:** "MOVE IT!" in large white text with a dark outline.
-2. **"DELIVER & GET PAID" — the drive and payoff.**
-   - **Scene:** the loaded truck driving down the main road past the house signs, with a motion feel (slight angle).
-   - **Overlay:** a "+$300" pop-up. It matches the real payout banner; don't inflate the number.
-   - **Text:** "DELIVER & GET PAID".
-3. **"BUILD YOUR MOVING EMPIRE" — the company.**
-   - **Scene:** the depot from above at a slight angle: the "MOVING EMPIRE DEPOT" sign and garage, **one** truck in a bay, and the money and level HUD visible.
-   - **Overlay:** "BUILD YOUR MOVING EMPIRE".
-   - **Avoid:** a fleet of trucks. Only one truck per player exists.
+**There are two steps.** At release Roblox first asks one question: does the game have age-restricted content? Answer **No**.
+That gives "Content May Vary", for players of 16 and older who passed the age check. The whole list below is needed only to
+let in younger players too.
 
-**Avoid in every image:** other players or crowds (multiplayer is unverified), furniture other than boxes, phone or console UI, and features that don't exist (hiring, upgrades, new towns).
-
-## Discoverability
-
-- **Genre:** Simulation.
-- **Subgenre:** the closest job or tycoon option Creator Hub offers. Prefer "Tycoon" if a vehicle or job-sim option isn't available. Pick from the list shown in Creator Hub → Configure → Basic Info; the docs could not be fetched to confirm the current list.
-- **Natural keywords** already in the description: *moving company, moving truck, boxes, deliver, jobs, tycoon* (add the word once only if it is natural), *level up, company, drive*.
-- **Don't** add tag lists, repeated keywords, or names of other games. Roblox search penalises stuffing and players read it as spam.
-
-## Maturity and compliance questionnaire (answers from the actual game)
-
-Answer these in Creator Hub → the experience → **Questionnaire**. Each answer below rests on a repository and place audit (Dec 17):
-
-| Topic | Answer | Basis |
+| Question | Answer | Why |
 |---|---|---|
-| Violence / weapons / blood | None | No weapons, damage or health systems; truck collisions only stop the truck |
-| Fear / horror | None | Daytime suburb, no scary content |
-| Crude humor / strong language | None | All text is fixed UI strings |
-| Romance / sexual content | None | — |
-| Alcohol, drugs, tobacco | None | — |
-| Gambling / paid random items | None | No random rewards; fixed $300 per job; no Robux |
-| Paid items / Robux | None | No `MarketplaceService`, game passes or developer products |
-| Player-made text or content | None beyond Roblox chat | No TextBox or custom text input; the company name isn't player-editable |
-| Real-world social issues | None | — |
-| Chat | Roblox default text chat. **Voice chat is currently enabled** in experience settings | Open Cloud: `voiceChatEnabled: true` |
+| Type of app | **Game** | |
+| Violence, blood, gore | **No** | No weapons, no fighting, no damage. Moving cars never hit anybody |
+| Fear | **No** | A bright cartoon city |
+| Sexual content, dating | **No** | |
+| Gambling | **No** | No betting and no casino. Pixel Arcade is a shop front with a game pad on it |
+| Bad language | **No** | All lines of the customers are written by us and friendly |
+| Alcohol, tobacco, drugs | **No** | Fizz Factory makes soda: its bottle and sign say so. Riverside Club is only a building with a name |
+| Crude humor | **No** | Some homes have a bathroom, without any joke |
+| **Digital purchases** | **Yes** | 4 passes and 40 products for Robux: looks, game cash, XP boosts, tows |
+| Random items for money | **No** | Every item shows what you get. No boxes, wheels or paid rerolls. See "Two answers to know about" |
+| Trading, rewards worth real money, NFTs | **No** | Players cannot trade or give each other anything |
+| **Players can talk or share** | **Yes** | Roblox text chat; voice chat is switched on as well |
+| Block, report, chat moderation | **Yes** (all three) | Built into Roblox |
+| Only with invited friends (private servers) | **No** | There are no private servers |
+| Shares the player's real location | **No** | |
+| Nazi symbols, terrorism, crime techniques, the question about Korea | **No** (all) | |
+| Social hangout | **No** | The game is about moving jobs |
+| Free-form user creation | **No** | No drawing or painting. See "Two answers to know about" |
+| Main theme is a sensitive issue | **No** | |
+| Content from other Roblox games | **No** | |
+| Talking to an AI | **No** | The customers say fixed lines |
+| Sharing pictures, videos or other media | **No** | The game has no such tool |
+| Endless feeds, videos that start by themselves | **No** | There are no feeds; street sounds are not one |
 
-- **Expected result:** Minimal / all ages. This is the questionnaire's decision, not ours.
-- Open Cloud currently reports **`ageRating: AGE_RATING_13_PLUS`**. Check the questionnaire page in Creator Hub: it may be unanswered, or a previous answer may be driving it.
-- Voice chat itself is limited to eligible users by Roblox. Decide whether to keep it enabled (see the checklist).
+**Expected rating:** Minimal. Roblox decides, not we.
+
+### Two answers to know about
+
+1. **The company's name.** Players type it, and others read it on the gate of the lot. Each name goes through Roblox's text
+   filter first. Roblox's rule is about drawing and free writing on surfaces, and it makes an exception for filtered chat; it
+   does not mention filtered names. We read a short name as "No". If the help text in the form says something else, answer
+   "Yes": the game would then be for players of 16 and older only.
+2. **Crew names.** Game cash can be bought with Robux, and a new crew member gets a first name by chance. The player picks
+   the job and the price, and the name changes nothing, so we answer "No" to random items.
+
+### Settings for the owner to decide
+
+- **Voice chat** and **camera** are on (read on 2026-12-24). The game needs neither.
+- **VR** is on, but nobody has tested it. Better off.
