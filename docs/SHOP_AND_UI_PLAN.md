@@ -164,6 +164,8 @@ Seasonal items come after launch. Subscription and random crates stay out.
    animations, rims on their own (they come with the paint), decorations inside the office or on the ground of the lot.
 6. **Create on Roblox, two-player test, store page and questionnaire, publish.** Each needs the owner.
    The list with names, descriptions, prices and pictures is `SHOP_PRODUCTS.md`. All 44 were created on Roblox
-   on 2026-12-26, off sale, and their numbers are in `Shared.Config`. Open: listed or not (by hand), a two-player test with the numbers, on sale.
+   on 2026-12-26, off sale, and their numbers are in `Shared.Config`. Two-player test with the numbers on 2026-12-26: all 40
+   products paid out through the receipt code, passes, loss of a pass, reload, tow, a whole job with boost. Roblox opens no purchase window for
+   test players in a local file, so buying itself can only be tried in the live game. Open: listed or not (by hand), on sale.
 
 Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

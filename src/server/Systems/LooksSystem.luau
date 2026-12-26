@@ -34,7 +34,9 @@ local function dressCharacter(player: Player)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "LookPlate"
 	gui.Size = UDim2.fromOffset(320, 60)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.4, 0)
+	-- Stands on its lower edge, just above the tallest hat, so no hat covers it from any distance.
+	gui.SizeOffset = Vector2.new(0, 0.5)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.3, 0)
 	gui.MaxDistance = PLATE_DISTANCE
 	gui.LightInfluence = 0
 	local shown = Dress.plate(gui, player.DisplayName, worn) ~= nil
