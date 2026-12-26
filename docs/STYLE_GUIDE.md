@@ -128,7 +128,8 @@ The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.m
 - **One place per message:** the goal card gives its place to the job card while a job runs. Job hints are a place and a key: "Back of the truck: press E."
 - **Red "!":** on Jobs without a job, on Company when the goal is bought there. Never on the shop, and the shop never opens by itself.
 - **Layout:** six tiles on the left, Jobs and Base on top, money and level bottom left, goal or job card on the right.
-  Touch screens keep the lower left corner free for the thumbstick: tiles in a row under Roblox's top bar, money and level top right.
+  Touch screens keep the lower left corner free for the thumbstick: the tiles start right under Roblox's top bar, money and level top right.
+- **Way to a job:** gold arrows on the road (`UI/RouteTrail.luau`), only the next 280 studs, from taking the job until 70 studs before the place.
   Phones (short side up to 620 px, `Widgets.isCompact`) get their own sizes in `Widgets.onLayout`: text 12 px or more, buttons 42 px or more.
   Studio's edit view leaves out Roblox's own buttons (top left, x 8 to 104) and its jump button: keep both places free.
 - **Looks for sale:** round shapes must face outwards (Roblox does not draw the back of a face, Blender does). The stage in the shop shows the

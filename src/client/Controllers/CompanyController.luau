@@ -484,12 +484,18 @@ end
 
 local VOLUMES = { 0, 0.25, 0.5, 0.75, 1 }
 
-local function renderSettings(content: ScrollingFrame, state: Types.PlayerStateView)
-	local card = Widgets.card(content, 1)
-	line(card, "Sound", 1, 18, COLORS.text, true)
+local function volumeCard(
+	content: ScrollingFrame,
+	order: number,
+	title: string,
+	key: "musicVolume" | "sfxVolume",
+	current: number
+)
+	local card = Widgets.card(content, order)
+	line(card, title, 1, 18, COLORS.text, true)
 	local row = buttonRow(card, 2)
 	for index, volume in VOLUMES do
-		local chosen = math.abs(state.settings.sfxVolume - volume) < 0.125
+		local chosen = math.abs(current - volume) < 0.125
 		local button = Widgets.button(
 			row,
 			if volume == 0 then "Off" else `{volume * 100}%`,
@@ -499,9 +505,14 @@ local function renderSettings(content: ScrollingFrame, state: Types.PlayerStateV
 		)
 		button.LayoutOrder = index
 		button.Activated:Connect(function()
-			ClientNet.firePlayerAction({ action = "SetSetting", key = "sfxVolume", value = volume })
+			ClientNet.firePlayerAction({ action = "SetSetting", key = key, value = volume })
 		end)
 	end
+end
+
+local function renderSettings(content: ScrollingFrame, state: Types.PlayerStateView)
+	volumeCard(content, 1, "Music", "musicVolume", state.settings.musicVolume)
+	volumeCard(content, 2, "Sounds", "sfxVolume", state.settings.sfxVolume)
 end
 
 local RENDERERS: { [PageName]: (ScrollingFrame, Types.PlayerStateView) -> () } = {

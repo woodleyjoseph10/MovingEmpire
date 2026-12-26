@@ -159,6 +159,8 @@ local HOMES: { Home } = {
 
 -- The company lots between Depot Avenue and Union Street, one per player (docs/COMPANY_BASE.md). Their front is at
 -- Depot Avenue; what stands where on a lot is in tools/city/BuildCityRoads.luau.
+-- Middle of the gate, from the middle of the lot.
+local GATE_X = 21.8
 local LOTS: { Lot } = {
 	{ name = "Lot_1", center = v(-392, 46), size = v(106, 72) },
 	{ name = "Lot_2", center = v(-283, 46), size = v(106, 72) },
@@ -220,5 +222,6 @@ return {
 	TURNING_CIRCLES = TURNING_CIRCLES,
 	HOMES = HOMES,
 	LOTS = LOTS,
+	GATE_X = GATE_X,
 	SITES = SITES,
 }

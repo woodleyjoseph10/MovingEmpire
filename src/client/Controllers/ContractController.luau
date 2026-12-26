@@ -1,6 +1,6 @@
 --!strict
--- Job card, Job Board window, waypoint and the Drop action. Reads the mirrored state; the only things it sends
--- are Accept/Abandon/ReturnToBase/Tow and Drop requests, which the server validates.
+-- Job card, Job Board window, waypoint, arrows on the road and the Drop action. Only reads the mirrored state; it sends
+-- nothing but Accept/Abandon/ReturnToBase/Tow and Drop requests, which the server validates.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +13,7 @@ local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Objective = require(script.Parent.Parent.UI.Objective)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local RouteTrail = require(script.Parent.Parent.UI.RouteTrail)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopController = require(script.Parent.ShopController)
@@ -24,6 +25,8 @@ local Window = require(script.Parent.Parent.UI.Window)
 
 local REFRESH_SECONDS = 0.25
 local NEAR_PROPERTY_DISTANCE = 70
+-- On foot, a truck further away than this is the next place to go to.
+local TRUCK_IS_FAR = 90
 local ABANDON_CONFIRM_SECONDS = 3
 
 local localPlayer = Players.LocalPlayer
@@ -150,6 +153,7 @@ function ContractController.start()
 	local panel = ContractPanel.create(playerGui)
 	shownPanel = panel
 	local waypoint = Waypoint.create()
+	local trail = RouteTrail.create()
 	local abandonArmedUntil = 0
 	local function contracts(): Types.ContractsView?
 		local state = StateController.get()
@@ -237,10 +241,27 @@ function ContractController.start()
 			else
 				Waypoint.hide(waypoint)
 			end
+
+			-- The road to the job's next place, shown from the moment the job is taken.
+			local from = rootPosition()
+			local place = if active.state == "InTransit"
+					or active.state == "Unloading"
+					or active.loaded >= active.total
+				then active.destinationPosition
+				else active.propertyPosition
+			if from and truckPosition and not driving and (truckPosition - from).Magnitude > TRUCK_IS_FAR then
+				place = truckPosition
+			end
+			if from and active.state ~= "Completed" and (place - from).Magnitude > NEAR_PROPERTY_DISTANCE then
+				RouteTrail.show(trail, place, from, if driving and truck then truck:GetPivot().LookVector else nil)
+			else
+				RouteTrail.hide(trail)
+			end
 		else
 			panel.card.Visible = false
 			panel.dropButton.Visible = false
 			Waypoint.hide(waypoint)
+			RouteTrail.hide(trail)
 			setHighlight(nil)
 		end
 

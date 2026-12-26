@@ -65,7 +65,7 @@ local GREEN, AMBER, ALL_RED = 10, 2, 1
 
 local TrafficLogic = { HALF = HALF, SIDE = SIDE, ROOM = ROOM }
 
-local function rightOf(direction: Vector2): Vector2
+function TrafficLogic.rightOf(direction: Vector2): Vector2
 	return Vector2.new(-direction.Y, direction.X)
 end
 
@@ -97,32 +97,6 @@ function TrafficLogic.light(alongX: boolean, now: number): Light
 	return if t < GREEN then "Green" elseif t < GREEN + AMBER then "Amber" else "Red"
 end
 
--- Where two lines meet, ends included.
-local function meetings(a: { CityPath.Piece }, b: { CityPath.Piece }): { Vector2 }
-	local result: { Vector2 } = {}
-	for _, p in a do
-		local u = p.to - p.from
-		for _, q in b do
-			local v, between = q.to - q.from, q.from - p.from
-			local cross = u:Cross(v)
-			if math.abs(cross) > 0.001 then
-				local alongP, alongQ = between:Cross(v) / cross, between:Cross(u) / cross
-				local slackP, slackQ = 1 / u.Magnitude, 1 / v.Magnitude
-				if alongP > -slackP and alongP < 1 + slackP and alongQ > -slackQ and alongQ < 1 + slackQ then
-					table.insert(result, p.from + u * alongP)
-				end
-			else
-				for _, point in { q.from, q.to } do
-					if (point - p.from).Magnitude < 1 or (point - p.to).Magnitude < 1 then
-						table.insert(result, point)
-					end
-				end
-			end
-		end
-	end
-	return result
-end
-
 -- All lanes of the plan. Alleys and dead ends get no traffic: there is no way out of them without turning round.
 function TrafficLogic.network(): { Lane }
 	type Node = { at: Vector2, roads: { [number]: boolean }, group: number }
@@ -137,7 +111,7 @@ function TrafficLogic.network(): { Lane }
 			if road.class == "Alley" or CityLayout.ROADS[j].class == "Alley" then
 				continue
 			end
-			for _, point in meetings(lines[i], lines[j]) do
+			for _, point in CityPath.meetings(lines[i], lines[j]) do
 				local node: Node? = nil
 				for _, known in nodes do
 					if (known.at - point).Magnitude < 4 then
@@ -214,7 +188,7 @@ function TrafficLogic.network(): { Lane }
 						local s = first + (last - first) * (if forward then step else count - step) / count
 						local ahead = (TrafficLogic.at(centre, s + 1) - TrafficLogic.at(centre, s - 1)).Unit
 						local direction = if forward then ahead else -ahead
-						table.insert(points, TrafficLogic.at(centre, s) + rightOf(direction) * offset)
+						table.insert(points, TrafficLogic.at(centre, s) + TrafficLogic.rightOf(direction) * offset)
 					end
 					local from, to = if forward then a.node else b.node, if forward then b.node else a.node
 					local heading = (points[#points] - points[#points - 1]).Unit
@@ -222,7 +196,7 @@ function TrafficLogic.network(): { Lane }
 					for _, light in CityLayout.SIGNALS do
 						if (light - to.at).Magnitude < 4 then
 							-- On the right-hand kerb, its arm over the road (the model reaches along its -Z).
-							local side = rightOf(heading)
+							local side = TrafficLogic.rightOf(heading)
 							local beyond = CityLayout.CLASSES[road.class].width / 2 + 1.6
 							local at = to.at - heading * (trim(to) - 1) + side * beyond
 							local foot = Vector3.new(at.X, CityLayout.SIDEWALK_TOP, at.Y)
@@ -259,7 +233,7 @@ function TrafficLogic.network(): { Lane }
 			end
 			table.insert(any, number)
 			-- Between avenues right turns keep to the outer lane and left turns to the inner one.
-			local side = rightOf(heading):Dot((other.points[2] - other.points[1]).Unit)
+			local side = TrafficLogic.rightOf(heading):Dot((other.points[2] - other.points[1]).Unit)
 			local good = if side > 0.5
 				then lane.index == lane.lanes and (lane.lanes == 1 or other.index == other.lanes)
 				elseif side < -0.5 then lane.index == 1 and (lane.lanes == 1 or other.index == 1)

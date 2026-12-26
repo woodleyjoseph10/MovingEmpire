@@ -46,6 +46,18 @@ local Sounds = {
 	CarHorn = "rbxassetid://9113013987",
 	-- "Bicycle Bell Ringing Single Double (SFX)", 3 s
 	BicycleBell = "rbxassetid://9125390528",
+	-- Elevator music (MusicController), all by APM Music. `volume` evens out how loud they were recorded:
+	-- 0.04 divided by the measured level (RMS), so all four sound the same and stay under the game's own sounds.
+	Music = {
+		-- "Life in an Elevator", 211 s
+		{ asset = "rbxassetid://1841647093", volume = 0.19 },
+		-- "Happy Muzak", 127 s
+		{ asset = "rbxassetid://1839048725", volume = 0.23 },
+		-- "Happy Shoppers", 165 s
+		{ asset = "rbxassetid://1840383905", volume = 0.42 },
+		-- "Elevator Bob (d)", 91 s
+		{ asset = "rbxassetid://1841998974", volume = 0.27 },
+	},
 }
 
 return Sounds

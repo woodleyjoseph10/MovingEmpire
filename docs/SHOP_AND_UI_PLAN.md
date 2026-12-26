@@ -173,6 +173,9 @@ Seasonal items come after launch. Subscription and random crates stay out.
    animations load, and all 45 pictures that only scripts name are on the game's access list (Creator Hub > Permissions > Assets).
    Studio's log has 179 refused requests to `publish/v1/Scripts`, as with versions 117 and 118. Versions 119 and 120 were saved, never published.
    The way back is version 118. The owner joined the live game the same day: money, level and trucks are back and the shop shows real prices ("Yes, all good").
+   **Version 122, the same day at 5:11 PM, with the owner's yes:** elevator music, the six menu buttons on the left on every screen and the arrows to a job, from a copy of
+   `release-route.rbxl` (sha256 `8b2ba426…`, backup `backups/release-route-2026-12-26.rbxl`). Marked published, private, 6 players, all 131 scripts equal to the repo, the four songs load.
+   Not tested with players. The way back is version 121.
    No real purchase will be made before launch (the owner has no Robux to spend, 2026-12-26): the first buyer is the test, so watch that sale.
 
 Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

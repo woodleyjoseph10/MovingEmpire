@@ -56,4 +56,30 @@ function CityPath.samples(pieces: { Piece }, step: number): { Vector2 }
 	return result
 end
 
+-- Where two lines meet, ends included.
+function CityPath.meetings(a: { Piece }, b: { Piece }): { Vector2 }
+	local result: { Vector2 } = {}
+	for _, p in a do
+		local u = p.to - p.from
+		for _, q in b do
+			local v, between = q.to - q.from, q.from - p.from
+			local cross = u:Cross(v)
+			if math.abs(cross) > 0.001 then
+				local alongP, alongQ = between:Cross(v) / cross, between:Cross(u) / cross
+				local slackP, slackQ = 1 / u.Magnitude, 1 / v.Magnitude
+				if alongP > -slackP and alongP < 1 + slackP and alongQ > -slackQ and alongQ < 1 + slackQ then
+					table.insert(result, p.from + u * alongP)
+				end
+			else
+				for _, point in { q.from, q.to } do
+					if (point - p.from).Magnitude < 1 or (point - p.to).Magnitude < 1 then
+						table.insert(result, point)
+					end
+				end
+			end
+		end
+	end
+	return result
+end
+
 return CityPath

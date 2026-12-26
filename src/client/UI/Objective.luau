@@ -76,14 +76,14 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 	end
 	if state == "InTransit" or view.loaded >= view.total then
 		if context.driving then
-			return make(`Drive to {view.destinationName}.`, "destination", "Follow the yellow marker.", 4)
+			return make(`Drive to {view.destinationName}.`, "destination", "Follow the yellow arrows.", 4)
 		end
 		return make("Get back in your truck.", "truck", `Driver's door: {keys.drive}.`, 4)
 	end
 	-- Accepted / Loading, with items still to load.
 	if not context.truckNearProperty then
 		if context.driving then
-			return make(`Drive to {view.propertyName}.`, "property", "Follow the yellow marker.", 2)
+			return make(`Drive to {view.propertyName}.`, "property", "Follow the yellow arrows.", 2)
 		end
 		return make("Get in your truck.", "truck", `Driver's door: {keys.drive}.`, 1)
 	end

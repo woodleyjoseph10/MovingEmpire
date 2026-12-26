@@ -1,6 +1,6 @@
 # Moving Empire: launch checklist
 
-Rewritten 2026-12-26 for version 118, brought up to **version 121** (shop, new screens, phone layout) the same day. The December 17 checklist for version 8, with its Phase 1 and Phase 2 results, is in git: `git show cad7f62:docs/RELEASE_CHECKLIST.md`.
+Rewritten 2026-12-26 for version 118, brought up to **version 121** (shop, new screens, phone layout) and **version 122** (music, job arrows, menu buttons on the left) the same day. The December 17 checklist for version 8, with its Phase 1 and Phase 2 results, is in git: `git show cad7f62:docs/RELEASE_CHECKLIST.md`.
 
 **Verdict: not ready to go public.** The game itself is stable; one blocker is open (B4, the owner's steps on Roblox). The old date, December 21, has passed and there is no new one.
 
@@ -107,6 +107,7 @@ So a public launch reaches players of 16 and older **first**, whatever we do. Th
 1. Claude: phone layout (B1), look first, then a two-player test.
 2. Claude: new store text, questionnaire answers and picture ideas in `STORE_PAGE.md` (written 2026-12-26).
 3. Done 2026-12-26: published over the live game, still private (version 121).
+   Version 122 followed the same day at 5:11 PM. Its music, arrows and button places had no player test (owner's choice): look at them in the live game.
    The owner's look at the live game was good. A real purchase is left out (no Robux to spend): watch the first sale after launch.
 4. Owner: B3 and B2 (both done 2026-12-26).
 5. Owner: one new player tries it; the account steps above.

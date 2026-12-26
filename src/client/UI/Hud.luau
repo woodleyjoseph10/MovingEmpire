@@ -275,14 +275,14 @@ function Hud.create(parent: Instance): Hud
 		local sidePosition, sideWidth = Hud.sideSpot(compact)
 		local edge = if compact then 8 else 16
 
-		-- Two columns beside the game, or one row under Roblox's top bar.
+		-- Two columns beside the game. Touch: under Roblox's own buttons, above the thumbstick.
 		local tileSize = if compact then 58 elseif touch then 84 else 92
 		grid.CellSize = UDim2.fromOffset(tileSize, tileSize)
-		grid.CellPadding = if compact then UDim2.fromOffset(9, 9) else UDim2.fromOffset(14, 14)
-		grid.FillDirectionMaxCells = if touch then #TILES else 2
+		grid.CellPadding = if compact then UDim2.fromOffset(6, 6) else UDim2.fromOffset(14, 14)
+		grid.FillDirectionMaxCells = 2
 		tileGrid.AnchorPoint = Vector2.new(0, if touch then 0 else 0.5)
 		tileGrid.Position = if touch
-			then UDim2.fromOffset(edge + 2, if compact then 60 else 76)
+			then UDim2.fromOffset(edge + 2, if compact then 58 else 76)
 			else UDim2.new(0, 18, 0.47, 0)
 		for _, label in tileLabels do
 			label.TextSize = if compact then 12 else 18
@@ -337,11 +337,9 @@ function Hud.create(parent: Instance): Hud
 		levelBannerDetail.Position = if compact then UDim2.new(0.5, 0, 1, -60) else UDim2.new(0.5, 0, 0.7, 42)
 		levelBannerDetail.Size = if compact then UDim2.fromOffset(380, 54) else UDim2.fromOffset(640, 80)
 		levelBannerDetail.TextSize = if compact then 14 else 20
-		-- Phones: between the tiles and the column on the right.
+		-- Under the top buttons; on phones between the tiles and the column on the right.
 		toastList.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 0)
-		toastList.Position = if compact
-			then UDim2.new(1, -(sideWidth + edge + 10), 0, 130)
-			else UDim2.new(0.5, 0, 0, if touch then 176 else 90)
+		toastList.Position = if compact then UDim2.new(1, -(sideWidth + edge + 10), 0, 62) else UDim2.new(0.5, 0, 0, 90)
 		toastList.Size = UDim2.fromOffset(if compact then 260 else 440, 300)
 		moneyPop.AnchorPoint = corner
 		moneyPop.TextXAlignment = if touch then Enum.TextXAlignment.Right else Enum.TextXAlignment.Left

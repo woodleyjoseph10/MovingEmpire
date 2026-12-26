@@ -528,7 +528,7 @@ end
 local BAYS, BAY_WIDE, BAY_LONG = 5, 10.7, 37
 local BAYS_FROM = -3.5
 -- The way in: a truck drives straight out of any bay. Wider on the left, where the rear of a long one swings out.
-local GATE_X, GATE_HALF = 21.8, 31.5
+local GATE_X, GATE_HALF = CityLayout.GATE_X, 31.5
 -- A truck is up to 14 high.
 local SIGN_Y, SIGN = 19.5, Vector3.new(40, 5, 0.8)
 

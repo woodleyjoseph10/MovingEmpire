@@ -152,7 +152,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121); version 118 is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122); version 121 is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;
@@ -172,6 +172,7 @@ profile has loaded (`SpawnSystem`).
 - Pedestrians use `Pedestrians.M8_RUNS` on this map: after a change to it, run `ScanPedestrianRuns` in the copy and paste its rows.
 - Moving cars (`TrafficController`, client-side like the pedestrians) drive the one-way lanes that `Shared.Logic.TrafficLogic` derives from `CityLayout`
   (`LANES`, `SIGNALS`); alleys and dead ends get none. They never collide with a truck. The model is `ReplicatedStorage.TrafficCar`, made by `DressCity`.
+- The arrows to a job (`UI/RouteTrail.luau`, client only) follow `Shared.Logic.Route`: the fastest way over all `CityLayout` roads, alleys and dead ends too.
 - City life (`docs/CITY_LIFE.md`, numbers in `Shared.Config.CityLife`): wind, air effects, sound beds, pigeons and showers, all client-side. Weather and wind come from the
   server clock (`Logic/Weather`, `Logic/Breeze`), so nothing is sent. New ambient effects take their count from `LifeController.cap`. An emitter needs its own part near its place.
 - A map built from the plan has `Layout = "M8"` on `Workspace.District`; `JobSiteSystem` then skips its old-grid sites.
