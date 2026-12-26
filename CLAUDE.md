@@ -61,6 +61,10 @@ profile has loaded (`SpawnSystem`).
   Test without Robux: `MovingEmpireDebug:Invoke("buy", userId, productName, purchaseId)`.
 - Looks (paint, uniforms, hats, name plates, titles, job effects): list in `Shared.Config.Looks`, saved as `cosmetics`, each one a product of the shop.
   `Shared.Util.Dress` puts them on trucks, players, crew and the try-on stage (`LooksController`); `LooksSystem` decides who wears what. Files: `assets/blender/looks/looks.py`.
+- Company looks (logo, sign, gate figure, lights) are looks too, slots with `group = "Company"`; `Shared.Util.Brand` puts them on lots
+  (`LotSystem`) and trucks (`FleetSystem`; the place of the logo is `logo` in `Vehicles`, measured from the Blender model). A look with price 0
+  is everybody's and no product: ask `Looks.owns`, never `cosmetics.owned` alone.
+- The company's name goes through `CompanySystem.rename` (Roblox's text filter). Show others only `CompanySystem.getName`, never `company.name` from the profile.
 - An XP boost counts down only while its owner plays (`BoostEndsAt` on the player is for the display). The tow (`ContractAction` "Tow") is free every 5 minutes; a bought one skips the wait.
 - Windows are made with `client/UI/Window.luau` (one open at a time); icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.
   Main screen: `UI/Hud.luau`; job card and Job Board window: `UI/ContractPanel.luau`; Goals and Settings are pages of the company window.

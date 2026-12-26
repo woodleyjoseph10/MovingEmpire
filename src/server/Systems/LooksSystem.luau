@@ -1,6 +1,6 @@
 --!strict
 -- Looks (Shared.Config.Looks): what a player wears goes on their character, their crew and over their head. Trucks are
--- painted by FleetSystem, owned looks come from ShopSystem. The job effect is played by every client
+-- painted by FleetSystem, lots by LotSystem, owned looks come from ShopSystem. The job effect is played by every client
 -- (FeedbackController), which follows two attributes of the player: JobEffect and JobsDone.
 
 local Players = game:GetService("Players")
@@ -59,11 +59,11 @@ local function refresh(player: Player)
 	end
 end
 
--- Puts on a look the player owns. A slot instead of a look goes back to normal.
+-- Puts on a look the player owns or that is free. A slot instead of a look goes back to normal.
 function LooksSystem.wear(player: Player, id: string)
 	local data = PlayerDataSystem.getData(player)
 	local look = Looks.get(id)
-	if data == nil or (look and data.cosmetics.owned[id] ~= true) or (look == nil and not Looks.isSlot(id)) then
+	if data == nil or (look and not Looks.owns(data.cosmetics.owned, id)) or (look == nil and not Looks.isSlot(id)) then
 		return
 	end
 	PlayerDataSystem.update(player, "cosmetics", function(d)
@@ -75,15 +75,19 @@ function LooksSystem.wear(player: Player, id: string)
 	end)
 end
 
--- Truck bodies and hats where clients can see them, for the try-on view.
+-- Truck bodies and the meshes of looks where clients can see them, for the try-on view.
 local function shareModels()
 	local library = ServerStorage:FindFirstChild("AssetLibrary")
 	local models = Instance.new("Folder")
 	models.Name = "LookModels"
-	for _, name in { "VehicleBodies", "Hats" } do
-		local pack = library and library:FindFirstChild(name)
-		for _, item in if pack then pack:GetChildren() else {} do
-			item:Clone().Parent = models
+	local bodies = library and library:FindFirstChild("VehicleBodies")
+	for _, item in if bodies then bodies:GetChildren() else {} do
+		item:Clone().Parent = models
+	end
+	for _, look in Looks.LIST do
+		local mesh = if look.mesh and library then library:FindFirstChild(look.mesh, true) else nil
+		if mesh and models:FindFirstChild(mesh.Name) == nil then
+			mesh:Clone().Parent = models
 		end
 	end
 	models.Parent = ReplicatedStorage

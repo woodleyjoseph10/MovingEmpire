@@ -7,12 +7,14 @@
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local CompanyMenu = require(script.Parent.Parent.UI.CompanyMenu)
+local CompanyName = require(ReplicatedStorage.Shared.Logic.CompanyName)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
@@ -38,6 +40,8 @@ local menu: CompanyMenu.CompanyMenu? = nil
 local currentPage: PageName = "Overview"
 local confirmFireId: string? = nil
 local confirmFireUntil = 0
+-- What was typed as the company's name but not saved yet.
+local nameDraft: string? = nil
 
 local function send(action: Types.CompanyActionKind, id: string)
 	ClientNet.fireCompanyAction({ action = action, id = id })
@@ -127,9 +131,47 @@ local function effectText(effect: Equipment.Effect, times: number): string
 	return table.concat(parts, " · ")
 end
 
+-- The company's name, for the sign over the gate. The server lets Roblox check it.
+local function renderName(content: ScrollingFrame, current: string)
+	local card = Widgets.card(content, 1)
+	card.Name = "CompanyName"
+	line(card, "Company name", 1, 16, COLORS.text, true)
+	local row = buttonRow(card, 2)
+	local box = Widgets.input(row, nameDraft or current, CompanyName.default(localPlayer.DisplayName))
+	box.Size = UDim2.new(1, -118, 0, 42)
+	local hint = Widgets.label(
+		card,
+		`{CompanyName.MIN} to {CompanyName.MAX} letters, on the sign over your gate. Leave it empty for your own name.`,
+		if Widgets.isCompact() then 13 else 15,
+		false,
+		COLORS.muted
+	)
+	hint.LayoutOrder = 3
+	local function save()
+		local name = CompanyName.clean(box.Text)
+		if name == nil then
+			hint.TextColor3 = COLORS.danger
+		elseif name ~= current then
+			send("Rename", name)
+		end
+	end
+	box:GetPropertyChangedSignal("Text"):Connect(function()
+		nameDraft = box.Text
+	end)
+	box.FocusLost:Connect(function(enterPressed: boolean)
+		if enterPressed then
+			save()
+		end
+	end)
+	local button = Widgets.button(row, "Save", COLORS.accept, 110, 42)
+	button.LayoutOrder = 2
+	button.Activated:Connect(save)
+end
+
 local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateView)
 	local company = state.company
 	local business = state.business
+	renderName(content, company.name)
 
 	local level = Widgets.card(content, 2)
 	line(level, `Company level {company.level}`, 1, 18, COLORS.text, true)
@@ -549,6 +591,7 @@ function CompanyController.start()
 	menu = created
 	created.window.Toggled:Connect(function(open: boolean)
 		if open then
+			nameDraft = nil
 			CompanyController.render()
 		end
 	end)
@@ -563,7 +606,11 @@ function CompanyController.start()
 	Window.bind("Company", Enum.KeyCode.C, Enum.KeyCode.DPadLeft, CompanyController.toggle)
 
 	StateController.Changed:Connect(function()
-		CompanyController.render()
+		-- Drawing the page anew would take the name field away from whoever types in it.
+		local typing = UserInputService:GetFocusedTextBox()
+		if typing == nil or not typing:IsDescendantOf(created.content) then
+			CompanyController.render()
+		end
 	end)
 	CollectionService:GetInstanceAddedSignal(SIGN_TAG):Connect(watchSign)
 	for _, prompt in CollectionService:GetTagged(SIGN_TAG) do

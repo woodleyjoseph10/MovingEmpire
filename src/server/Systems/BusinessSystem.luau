@@ -13,6 +13,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
+local CompanySystem = require(script.Parent.CompanySystem)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local EconomySystem = require(script.Parent.EconomySystem)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
@@ -355,6 +356,12 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 		end
 	elseif action == "WearLook" then
 		LooksSystem.wear(player, id)
+	elseif action == "Rename" then
+		local err = CompanySystem.rename(player, id)
+		if err then
+			return denied(player, err)
+		end
+		NotificationSystem.notify(player, "Success", `Your company is now called {CompanySystem.getName(player)}!`)
 	end
 end
 

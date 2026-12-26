@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
+local CompanyName = require(ReplicatedStorage.Shared.Logic.CompanyName)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
@@ -61,7 +62,7 @@ export type ProfileData = {
 		boostSeconds: number,
 		tows: number,
 	},
-	-- Looks (Shared.Config.Looks): ids bought, and the one worn per slot (always an owned one).
+	-- Looks (Shared.Config.Looks): ids bought, and the one worn per slot (always an owned or free one).
 	cosmetics: {
 		owned: { [string]: boolean },
 		worn: { [string]: string },
@@ -79,7 +80,8 @@ type RawTable = { [unknown]: unknown }
 local Schema = {
 	VERSION = 2,
 	MAX_MONEY = 1e12,
-	MAX_COMPANY_NAME_LENGTH = 32,
+	-- In bytes: some letters take up to four.
+	MAX_COMPANY_NAME_LENGTH = CompanyName.MAX * 4,
 }
 
 function Schema.defaults(): ProfileData
@@ -408,7 +410,7 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 	local worn = section(cosmetics, "worn", repairs)
 	for slot, id in worn do
 		local look = if type(id) == "string" then Looks.get(id :: string) else nil
-		if look == nil or look.slot ~= slot or (cosmetics.owned :: RawTable)[id] ~= true then
+		if look == nil or look.slot ~= slot or not Looks.owns(cosmetics.owned :: any, look.id) then
 			worn[slot] = nil
 			table.insert(repairs, `cosmetics.worn: dropped {tostring(id)}`)
 		end

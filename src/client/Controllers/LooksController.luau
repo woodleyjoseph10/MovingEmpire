@@ -1,12 +1,15 @@
 --!strict
--- The Looks page of the shop (UI/LooksPanel): try any look on your own truck or character, buy it, or wear one you own.
+-- The Looks and Company pages of the shop (UI/LooksPanel): try any look on your own truck, character or gate, buy it,
+-- or use one you own.
 -- Trying happens on this screen only. ShopController owns the window, the prices and the buying.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Brand = require(ReplicatedStorage.Shared.Util.Brand)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
+local CompanyName = require(ReplicatedStorage.Shared.Logic.CompanyName)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local FeedbackController = require(script.Parent.FeedbackController)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
@@ -30,13 +33,16 @@ local LooksController = {}
 
 local panel: LooksPanel.LooksPanel? = nil
 local desk: Desk? = nil
+local group: Looks.Group = "Looks"
 local slotId: Looks.Slot = "Paint"
 -- What the stage shows: the worn looks plus everything tried since the page opened.
 local trying: { [string]: string } = {}
 local angle = 0
--- Looking at the head only: the camera swings in front of it instead of going round.
+-- Looking at the head or the gate: the camera swings in front of it instead of going round.
 local close = false
 local radius, focus = 3, Vector3.zero
+-- Half the height to show of something wide; otherwise the radius counts both ways.
+local tall: number? = nil
 local shownKind = ""
 
 local function ownedSet(): ({ [string]: boolean }, { [string]: string })
@@ -87,8 +93,42 @@ local function copyTruck(): Model?
 	return model
 end
 
--- Puts the truck or the player on the stage, wearing what is being tried.
+-- The sign with the company's name (a 3D view shows no text), and below it the logo or the gate.
+local function setCompanyStage(current: LooksPanel.LooksPanel)
+	local state = StateController.get()
+	local name = if state then state.company.name else ""
+	LooksPanel.addSign(current, function(holder: Frame)
+		Brand.sign(holder, if name ~= "" then name else CompanyName.default(Players.LocalPlayer.DisplayName), trying)
+	end)
+	if slotId == "Logo" then
+		LooksPanel.addLogo(current, function(holder: Frame)
+			Brand.panel(holder, trying)
+		end)
+		return
+	end
+	Brand.mockGate(trying).Parent = current.world
+	close = true
+	if slotId == "Figure" then
+		focus, radius = Vector3.new(0, 4.5, 0), 9
+	else
+		focus, radius, tall = Vector3.new(0, 3, 0), 21, 9
+	end
+end
+
+-- Puts the truck, the player or the gate on the stage, wearing what is being tried.
 local function setStage(current: LooksPanel.LooksPanel, fresh: boolean)
+	Widgets.clear(current.plateSpot)
+	Widgets.clear(current.logoSpot)
+	close, tall = false, nil
+	-- The gate is looked at from the front only, so that side gets the light.
+	current.viewport.LightDirection = Vector3.new(-0.5, -1, if group == "Company" then 0.8 else -0.8)
+	if group == "Company" then
+		current.world:ClearAllChildren()
+		shownKind = ""
+		current.plateSpot.Visible = true
+		setCompanyStage(current)
+		return
+	end
 	local kind = if slotId == "Paint" then "Truck" else "Person"
 	local model = current.world:FindFirstChildOfClass("Model")
 	if fresh or kind ~= shownKind or model == nil then
@@ -99,9 +139,7 @@ local function setStage(current: LooksPanel.LooksPanel, fresh: boolean)
 			model.Parent = current.world
 		end
 	end
-	Widgets.clear(current.plateSpot)
 	current.plateSpot.Visible = slotId == "Plate" or slotId == "Title"
-	close = false
 	if model == nil then
 		return
 	end
@@ -127,10 +165,11 @@ local function turn(current: LooksPanel.LooksPanel)
 		return
 	end
 	local half = math.rad(camera.FieldOfView / 2)
-	local narrow = math.min(half, math.atan(math.tan(half) * size.X / size.Y))
+	local across = math.atan(math.tan(half) * size.X / size.Y)
+	local away = math.max(radius / math.sin(across), (tall or radius) / math.sin(half))
 	local around = if close then math.sin(angle) * 0.7 else angle + 0.6
 	local from = CFrame.Angles(0, math.pi + around, 0) * CFrame.Angles(math.rad(if close then -4 else -12), 0, 0)
-	camera.CFrame = CFrame.new(focus) * from * CFrame.new(0, 0, radius / math.sin(narrow))
+	camera.CFrame = CFrame.new(focus) * from * CFrame.new(0, 0, away)
 end
 
 function LooksController.render(fresh: boolean)
@@ -142,6 +181,9 @@ function LooksController.render(fresh: boolean)
 	Widgets.clear(current.slotBar)
 	Widgets.clear(current.tiles)
 	for index, slot in Looks.SLOTS do
+		if slot.group ~= group then
+			continue
+		end
 		LooksPanel.addSlot(current, slot, index, slot.id == slotId).Activated:Connect(function()
 			slotId = slot.id
 			angle = 0
@@ -164,22 +206,29 @@ function LooksController.render(fresh: boolean)
 			LooksController.render(false)
 		end)
 	end
-	add(nil, "Standard", if worn[slotId] == nil then "✓ On" else "Free", COLORS.tab, 0)
+	-- A gate has no figure and no lights of its own.
+	local none = if slotId == "Figure" or slotId == "Lights" then "None" else "Standard"
+	add(nil, none, if worn[slotId] == nil then "✓ On" else "Free", COLORS.tab, 0)
 	for index, look in Looks.LIST do
 		local offer = sales.offer(look.id)
-		if look.slot == slotId and (offer.shown or owned[look.id]) then
-			local status = if worn[slotId] == look.id then "✓ On" elseif owned[look.id] then "Yours" else offer.price
+		local own = Looks.owns(owned, look.id)
+		if look.slot == slotId and (offer.shown or own) then
+			local status = if worn[slotId] == look.id
+				then "✓ On"
+				elseif look.plannedPrice == 0 then "Free"
+				elseif own then "Yours"
+				else offer.price
 			add(look.id, look.displayName, status, look.color, index)
 		end
 	end
 
 	local look = Looks.get(chosen)
-	current.name.Text = if look then look.displayName else "Standard"
+	current.name.Text = if look then look.displayName else none
 	current.play.Visible = slotId == "Effect"
 	if chosen == worn[slotId] then
 		current.action.Text = "✓ On"
 		Widgets.recolor(current.action, COLORS.disabled)
-	elseif chosen == nil or owned[chosen] then
+	elseif chosen == nil or Looks.owns(owned, chosen) then
 		current.action.Text = "Use"
 		Widgets.recolor(current.action, COLORS.action)
 	else
@@ -197,21 +246,26 @@ local function act()
 	if sales == nil or chosen == worn[slotId] then
 		return
 	end
-	if chosen == nil or owned[chosen] then
+	if chosen == nil or Looks.owns(owned, chosen) then
 		ClientNet.fireCompanyAction({ action = "WearLook", id = chosen or slotId })
 	elseif not sales.offer(chosen).arriving then
 		sales.buy(chosen)
 	end
 end
 
--- Shows or hides the page; it opens with what the player wears.
-function LooksController.setVisible(visible: boolean)
+-- Shows the page with the looks of a group, or hides it (nil). It opens with what the player wears.
+function LooksController.setGroup(shown: Looks.Group?)
 	local current = panel
-	if current == nil or current.root.Visible == visible then
+	if current == nil or (current.root.Visible and shown == group) or (shown == nil and not current.root.Visible) then
 		return
 	end
-	current.root.Visible = visible
-	if visible then
+	current.root.Visible = shown ~= nil
+	if shown then
+		if shown ~= group then
+			group = shown
+			slotId = if shown == "Company" then "Logo" else "Paint"
+			current.tiles.CanvasPosition = Vector2.zero
+		end
 		local _, worn = ownedSet()
 		trying = table.clone(worn)
 		angle = 0

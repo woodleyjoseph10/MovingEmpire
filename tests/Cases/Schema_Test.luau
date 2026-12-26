@@ -152,6 +152,9 @@ return function(t: RunUnitTest.TestContext)
 		})
 		expect.deepEqual(data.cosmetics.owned, { Beanie = true, PaintOcean = true, FromALaterVersion = true })
 		expect.deepEqual(data.cosmetics.worn, { Hat = "Beanie" })
+		-- Free looks need not be owned.
+		local company = Schema.normalize({ cosmetics = { worn = { Sign = "SignRed", Logo = "LogoCrown" } } })
+		expect.deepEqual(company.cosmetics.worn, { Sign = "SignRed" })
 	end)
 
 	-- Equipment, districts and goals keep only known ids set to true.

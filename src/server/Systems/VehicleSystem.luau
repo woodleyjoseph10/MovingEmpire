@@ -305,6 +305,7 @@ local function newBody(definition: Vehicles.VehicleDefinition): BasePart?
 	end
 	local body = source:Clone()
 	body.Name = "Body"
+	body:SetAttribute("Vehicle", definition.id) -- Shared.Util.Brand puts the company logo on it
 	body.CanCollide = false
 	body.CanQuery = false
 	body.CanTouch = false

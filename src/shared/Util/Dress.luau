@@ -13,7 +13,7 @@ export type Worn = { [string]: string }
 -- The hats are modelled around a head of this height with its middle at the origin.
 local HEAD_HEIGHT = 1.2
 -- shortcut: one size for all hair, so a very big hairstyle still sticks out; hide the hair if players mind.
-local HAIR_ROOM = 1.34
+local HAIR_ROOM = 1.44
 local OUTLINE = Color3.fromRGB(18, 22, 46)
 -- What a uniform covers: clothes with their own shape and shoes (its pictures have shoes on them).
 local COVERED: { [Enum.AccessoryType]: true } = {

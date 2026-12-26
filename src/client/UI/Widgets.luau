@@ -362,6 +362,27 @@ function Widgets.button(parent: Instance, text: string, color: Color3, width: nu
 	return b
 end
 
+-- A one-line text field.
+function Widgets.input(parent: Instance, text: string, placeholder: string): TextBox
+	local box = Instance.new("TextBox")
+	box.BackgroundColor3 = Widgets.COLORS.panel
+	box.BorderSizePixel = 0
+	box.ClearTextOnFocus = false
+	box.ClipsDescendants = true
+	box.FontFace = Widgets.FONTS.bold
+	box.TextSize = 17
+	box.TextColor3 = Widgets.COLORS.text
+	box.TextXAlignment = Enum.TextXAlignment.Left
+	box.PlaceholderText = placeholder
+	box.PlaceholderColor3 = Widgets.COLORS.muted
+	box.Text = text
+	box.Parent = parent
+	Widgets.corner(box, 8)
+	Widgets.stroke(box, Widgets.COLORS.outline, 3)
+	Widgets.padding(box, 0, 12)
+	return box
+end
+
 -- Puts an icon and a text side by side in the middle of a button. Returns the text.
 function Widgets.iconText(button: TextButton, icon: string, text: string, iconSize: number, textSize: number): TextLabel
 	button.Text = ""

@@ -36,6 +36,9 @@ export type VehicleDefinition = {
 	-- Uniform size factor for the body mesh before `scale` (default 1): fits a fleet mesh to the
 	-- template's length so its wheels stay round.
 	bodyScale: number?,
+	-- Where the body has the panel for the company logo on both sides, as shares of its size: how far from the middle
+	-- towards the cab and up, how long and high it is, and the width of the truck there (assets/blender/vehicles).
+	logo: { along: number, up: number, long: number, high: number, wide: number }?,
 	-- Fleet (M3): shop order, price, company level needed to buy, and a one-line pitch.
 	order: number,
 	price: number,
@@ -58,6 +61,13 @@ end
 local VAN_FIT = 18 / 15.03
 local MEDIUM_FIT = 18 / 22
 local LARGE_FIT = 0.68
+
+local LOGO = {
+	Starter = { along = -0.1097, up = 0.2316, long = 0.2108, high = 0.3474, wide = 0.8298 },
+	Van = { along = -0.2172, up = 0.1693, long = 0.1796, high = 0.3543, wide = 0.8918 },
+	Medium = { along = -0.1034, up = 0.2156, long = 0.23, high = 0.4037, wide = 0.8965 },
+	Large = { along = -0.0975, up = 0.2, long = 0.2185, high = 0.456, wide = 0.9022 },
+}
 
 local DEFINITIONS: { [string]: VehicleDefinition } = {
 	StarterTruck = {
@@ -84,6 +94,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		-- above the road surface (road top 0.1, chassis centre ~0.71 measured), so the mesh
 		-- centre sits 4.75 - 0.6 above the chassis, turned to face the template's -Z front.
 		body = "ME_StarterTruck",
+		logo = LOGO.Starter,
 		bodyOffset = STARTER_BODY_OFFSET,
 		order = 1,
 		price = 0,
@@ -112,6 +123,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		cameraDistance = 22,
 		enginePitch = 0.94,
 		body = "ME_CargoVan",
+		logo = LOGO.Van,
 		bodyOffset = fleetBody(7.62, VAN_FIT),
 		bodyScale = VAN_FIT,
 		order = 2,
@@ -139,6 +151,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		cameraDistance = 26,
 		enginePitch = 0.86,
 		body = "ME_MediumTruck",
+		logo = LOGO.Medium,
 		bodyOffset = fleetBody(10.9, MEDIUM_FIT),
 		bodyScale = MEDIUM_FIT,
 		order = 3,
@@ -166,6 +179,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		cameraDistance = 30,
 		enginePitch = 0.78,
 		body = "ME_LargeTruck",
+		logo = LOGO.Large,
 		bodyOffset = fleetBody(12.5, LARGE_FIT),
 		bodyScale = LARGE_FIT,
 		order = 4,
@@ -193,6 +207,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		cameraDistance = 34,
 		enginePitch = 0.7,
 		body = "ME_LargeTruck",
+		logo = LOGO.Large,
 		bodyOffset = fleetBody(12.5, LARGE_FIT),
 		bodyScale = LARGE_FIT,
 		order = 5,

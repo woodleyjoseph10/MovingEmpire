@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local LooksController = require(script.Parent.LooksController)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopWindow = require(script.Parent.Parent.UI.ShopWindow)
@@ -91,16 +92,19 @@ local function render()
 		end
 	end
 
-	local looksOpen = currentTab == "Looks"
-	current.items.Visible = not looksOpen
-	LooksController.setVisible(looksOpen)
+	local group: Looks.Group? = if currentTab == "Looks"
+		then "Looks"
+		elseif currentTab == "Company" then "Company"
+		else nil
+	current.items.Visible = group == nil
+	LooksController.setGroup(group)
 	LooksController.render(false)
 
 	local state = StateController.get()
 	local tows = if state then state.contracts.tows else 0
 	Widgets.clear(current.items)
 	for index, product in Shop.PRODUCTS do
-		if not looksOpen and product.category == currentTab and isShown(product) then
+		if group == nil and product.category == currentTab and isShown(product) then
 			local owned = if product.grant.tows and tows > 0 then `You have {tows}` else nil
 			ShopWindow.addCard(current, product, index, priceOf(product), owned).Activated:Connect(function()
 				buy(product)
@@ -177,13 +181,16 @@ function ShopController.start()
 			loadPrices()
 			render()
 		else
-			LooksController.setVisible(false)
+			LooksController.setGroup(nil)
 		end
 	end)
 	StateController.Changed:Connect(function(_state, sections)
 		if table.find(sections, "contracts" :: Types.StateSection) and currentTab == "Help" then
 			render()
-		elseif table.find(sections, "business" :: Types.StateSection) then
+		elseif
+			table.find(sections, "business" :: Types.StateSection)
+			or (currentTab == "Company" and table.find(sections, "company" :: Types.StateSection))
+		then
 			LooksController.render(false)
 		end
 	end)

@@ -1,12 +1,12 @@
 # Shop and new screens: plan
 
-Status 2026-12-26: approved by the owner. Steps 1 and 2 of the order of work are built in the repo (not committed): purchases, cash packs,
+Status 2026-12-26: approved by the owner. Steps 1 to 4 of the order of work are built and tested: purchases, cash packs,
 XP boosts, tow and all screens. The 18 icons and 2 patterns are uploaded (ids in `assets/AssetManifest.json`, "ui"); the live game has no
 access to them yet. Two-player test on 2026-12-26: purchases (same receipt again, three times at once, after a reload), XP boost, free and
 bought tow, windows, buttons and keys pass. Found, fixed and replayed the same day: messages were hidden behind open windows, the job-done
 screens showed the XP without the boost, the level-up banner lay under the messages, presses on a button's edge got lost. Changed after the
 replay, seen in the preview only: no big "Job complete!" text (the message and job card say it), level-up banner lower on big screens.
-Not done: a real Robux purchase, the products on Roblox (`productId = 0`), steps 3 to 6.
+Not done: a real Robux purchase, the products on Roblox (`productId = 0`), steps 5 and 6.
 The pictures in `docs/ui/` are drawings of the look (a web page over a game picture), not the game.
 
 ## 1. The look
@@ -140,6 +140,11 @@ Seasonal items come after launch. Subscription and random crates stay out.
    they play, name tags of the crew sit higher. Open: once in that test a parked truck slid about 20 studs into a house while being unloaded
    by script; five repeats with its position recorded did not show it again.
 4. **Company looks**: name, logo, colours, signs, base decorations.
+   Built on 2026-12-26, two-player test passed the same day. The name is free (3 to 24 letters, Company window, page Overview);
+   Roblox checks it when it is typed and again on every join, one try a minute. Shop tab "Company": 6 logos (sign and both sides of every truck),
+   6 signs, 3 figures on the gate, 2 kinds of lights round it. Three logos and three signs are free for everybody. No uploads: logos are the
+   uploaded icons, figures are models the game has. Pictures: `ui/pc-company.jpg`, `ui/company-gate.jpg`, `ui/company-truck.jpg`.
+   Not built: decorations inside the office or on the ground of the lot.
 5. **Passes**: VIP, Premium Fleet, Professional Mover, Branding Pack; Expanded Garage if it has something to give.
 6. **Create on Roblox, two-player test, store page and questionnaire, publish.** Each needs the owner.
 

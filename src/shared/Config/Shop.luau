@@ -114,13 +114,13 @@ local PRODUCTS: { ProductDefinition } = {
 	},
 }
 
--- The looks are products like the others; the shop shows them on their own page.
+-- The looks that cost something are products like the others; the shop shows them on their own pages.
 for _, look in Looks.LIST do
 	for _, slot in Looks.SLOTS do
-		if slot.id == look.slot then
+		if slot.id == look.slot and look.plannedPrice > 0 then
 			table.insert(PRODUCTS, {
 				id = look.id,
-				category = "Looks",
+				category = slot.group,
 				displayName = look.displayName,
 				details = { slot.who },
 				icon = slot.icon,
@@ -135,6 +135,7 @@ end
 local Shop = {
 	CATEGORIES = {
 		{ id = "Looks", displayName = "Looks", icon = "roller" },
+		{ id = "Company", displayName = "Company", icon = "office" },
 		{ id = "Cash", displayName = "Cash", icon = "money" },
 		{ id = "Boosts", displayName = "Boosts", icon = "bolt" },
 		{ id = "Help", displayName = "Help", icon = "hook" },

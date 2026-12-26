@@ -4,6 +4,7 @@
 -- runs these before any handler sees the data. They live in shared so the client can
 -- pre-check its own requests, but only the server's result counts.
 
+local CompanyName = require(script.Parent.Parent.Logic.CompanyName)
 local SettingsConfig = require(script.Parent.Parent.Config.Settings)
 local Types = require(script.Parent.Parent.Types)
 
@@ -127,6 +128,7 @@ local COMPANY_ACTIONS: { [string]: Types.CompanyActionKind } = {
 	UnlockDistrict = "UnlockDistrict",
 	UpgradeBase = "UpgradeBase",
 	WearLook = "WearLook",
+	Rename = "Rename",
 }
 
 -- Only the shape is checked here; BusinessSystem decides whether the id names something the
@@ -139,6 +141,13 @@ function Schemas.CompanyAction(value: unknown): Result<Types.CompanyActionArgs>
 	local action = if type(t.action) == "string" then COMPANY_ACTIONS[t.action :: string] else nil
 	if action == nil then
 		return { ok = false, err = "unknown action" }
+	end
+	if action == "Rename" then
+		local name = if type(t.id) == "string" then CompanyName.clean(t.id :: string) else nil
+		if name == nil then
+			return { ok = false, err = "invalid name" }
+		end
+		return { ok = true, value = { action = action, id = name } }
 	end
 	if not Schemas.isId(t.id) then
 		return { ok = false, err = "invalid id" }

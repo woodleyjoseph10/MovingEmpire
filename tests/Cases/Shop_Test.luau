@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local Receipts = require(ServerScriptService.Server.Logic.Receipts)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
@@ -40,13 +41,28 @@ return function(t: RunUnitTest.TestContext)
 	t.test("looks are complete", function()
 		for _, look in Looks.LIST do
 			local product = Shop.get(look.id)
-			expect.truthy(product ~= nil and product.grant.look == look.id)
+			if look.plannedPrice == 0 then
+				expect.equal(product, nil)
+			else
+				expect.truthy(product ~= nil and product.grant.look == look.id)
+			end
+			if look.slot == "Logo" then
+				expect.truthy(Icons.LIST[look.logo or ""] ~= nil)
+			end
 			expect.truthy(Looks.isSlot(look.slot))
 			expect.falsy(Looks.isSlot(look.id))
 			if look.productId ~= 0 then
 				expect.truthy(look.sheet ~= "" and look.shirt ~= "" and look.pants ~= "")
 			end
 		end
+	end)
+
+	t.test("free looks are everybody's", function()
+		expect.truthy(Looks.owns({}, "SignRed"))
+		expect.falsy(Looks.owns({}, "SignGold"))
+		expect.truthy(Looks.owns({ SignGold = true }, "SignGold"))
+		expect.falsy(Looks.owns({ Nothing = true }, "Nothing"))
+		expect.falsy(Looks.owns({}, nil))
 	end)
 
 	-- 0 means "not created on Roblox yet"; a receipt can never match it.

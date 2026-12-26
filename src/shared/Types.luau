@@ -180,7 +180,8 @@ export type ContractActionArgs =
 	}
 
 -- Client -> server: CompanyAction. `id` names a catalog entry (vehicle, equipment, role or
--- district id), for Train/Fire an employee id, for WearLook a look or a slot to clear. The server checks everything else.
+-- district id), for Train/Fire an employee id, for WearLook a look or a slot to clear,
+-- for Rename the new company name. The server checks everything else.
 export type CompanyActionKind =
 	"BuyVehicle"
 	| "SelectVehicle"
@@ -191,6 +192,7 @@ export type CompanyActionKind =
 	| "UnlockDistrict"
 	| "UpgradeBase"
 	| "WearLook"
+	| "Rename"
 
 export type CompanyActionArgs = {
 	action: CompanyActionKind,

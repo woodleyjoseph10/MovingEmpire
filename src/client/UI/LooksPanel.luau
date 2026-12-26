@@ -1,6 +1,6 @@
 --!strict
--- The Looks page of the shop: on the left a stage that shows the looks on the player's own truck or character, on the
--- right a button per kind and a tile per look. LooksController decides what they show and do.
+-- The Looks and Company pages of the shop: on the left a stage that shows the looks on the player's own truck, character
+-- or gate, on the right a button per kind and a tile per look. LooksController decides what they show and do.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -12,6 +12,8 @@ export type LooksPanel = {
 	viewport: ViewportFrame,
 	world: WorldModel,
 	plateSpot: Frame,
+	-- For a logo, in place of the 3D view.
+	logoSpot: Frame,
 	name: TextLabel,
 	-- Use or buy what is on the stage.
 	action: TextButton,
@@ -48,7 +50,6 @@ function LooksPanel.create(parent: Instance): LooksPanel
 	viewport.BackgroundTransparency = 1
 	viewport.Ambient = Color3.fromRGB(170, 176, 196)
 	viewport.LightColor = Color3.fromRGB(255, 246, 228)
-	viewport.LightDirection = Vector3.new(-0.5, -1, -0.8)
 	viewport.Parent = stage
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 30
@@ -62,6 +63,11 @@ function LooksPanel.create(parent: Instance): LooksPanel
 	plateSpot.Position = UDim2.fromOffset(0, 6)
 	plateSpot.BackgroundTransparency = 1
 	plateSpot.Parent = stage
+
+	local logoSpot = Instance.new("Frame")
+	logoSpot.Name = "LogoSpot"
+	logoSpot.BackgroundTransparency = 1
+	logoSpot.Parent = stage
 
 	local name = Widgets.title(stage, "", 26)
 	name.Name = "LookName"
@@ -82,6 +88,7 @@ function LooksPanel.create(parent: Instance): LooksPanel
 		local low = if compact then -8 else -12
 		viewport.Position = UDim2.fromOffset(0, top)
 		viewport.Size = UDim2.new(1, 0, 1, -top - (if compact then 58 else 104))
+		logoSpot.Position, logoSpot.Size = viewport.Position, viewport.Size
 		local height = if compact then 42 else 50
 		action.Size = if play.Visible then UDim2.new(0.46, 0, 0, height) else UDim2.new(0.6, 0, 0, height)
 		action.Position = UDim2.new(if play.Visible then 0.74 else 0.5, 0, 1, low)
@@ -142,6 +149,7 @@ function LooksPanel.create(parent: Instance): LooksPanel
 		viewport = viewport,
 		world = world,
 		plateSpot = plateSpot,
+		logoSpot = logoSpot,
 		name = name,
 		action = action,
 		play = play,
@@ -149,6 +157,29 @@ function LooksPanel.create(parent: Instance): LooksPanel
 		who = who,
 		tiles = tiles,
 	}
+end
+
+local function holder(parent: Instance, share: number, shape: number): Frame
+	local frame = Instance.new("Frame")
+	frame.AnchorPoint, frame.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+	frame.Size = UDim2.fromScale(share, share)
+	frame.BackgroundTransparency = 1
+	local aspect = Instance.new("UIAspectRatioConstraint")
+	aspect.AspectRatio = shape
+	aspect.Parent = frame
+	Widgets.stroke(frame, COLORS.outline, 3)
+	frame.Parent = parent
+	return frame
+end
+
+-- Room with the shape of the sign over the gate, for `fill` to draw in.
+function LooksPanel.addSign(panel: LooksPanel, fill: (Frame) -> ())
+	fill(holder(panel.plateSpot, 0.94, 8))
+end
+
+-- Room with the shape of the logo on a truck.
+function LooksPanel.addLogo(panel: LooksPanel, fill: (Frame) -> ())
+	fill(holder(panel.logoSpot, 0.8, 1.15))
 end
 
 function LooksPanel.addSlot(panel: LooksPanel, slot: Looks.SlotDefinition, order: number, active: boolean): TextButton

@@ -1,11 +1,14 @@
 --!strict
--- Looks for the player's truck, crew and character (docs/SHOP_AND_UI_PLAN.md, step 3). They change nothing but how
--- things look. A look is bought once and saved in the profile (`cosmetics`); Config.Shop lists each one as a product.
+-- Looks for the player's truck, crew and character, and for their company (docs/SHOP_AND_UI_PLAN.md, steps 3 and 4).
+-- They change nothing but how things look. A look is bought once and saved in the profile (`cosmetics`); Config.Shop lists each one as a product;
+-- one with a price of 0 is everybody's and never a product.
 -- The pictures and hats are made by assets/blender/looks/looks.py. `productId` 0: not created on Roblox yet.
 
-export type Slot = "Paint" | "Uniform" | "Hat" | "Plate" | "Title" | "Effect"
+export type Slot = "Paint" | "Uniform" | "Hat" | "Plate" | "Title" | "Effect" | "Logo" | "Sign" | "Figure" | "Lights"
+-- The tab of the shop it is on.
+export type Group = "Looks" | "Company"
 
-export type SlotDefinition = { id: Slot, displayName: string, icon: string, who: string }
+export type SlotDefinition = { id: Slot, group: Group, displayName: string, icon: string, who: string }
 
 export type Look = {
 	id: string,
@@ -20,21 +23,33 @@ export type Look = {
 	-- Uniform: clothing pictures.
 	shirt: string?,
 	pants: string?,
-	-- Hat: mesh in ServerStorage.AssetLibrary.Hats.
+	-- Hat and gate figure: mesh in ServerStorage.AssetLibrary.
 	mesh: string?,
-	-- Name plate: colour of the letters.
+	-- Name plate and sign: colour of the letters.
 	ink: Color3?,
+	-- Logo: name in Config.Icons.
+	logo: string?,
+	-- Gate figure: studs high, turned by so many degrees, and all in gold.
+	height: number?,
+	turn: number?,
+	golden: boolean?,
+	-- Gate lights: colours of the bulbs, one after the other.
+	bulbs: { Color3 }?,
 }
 
 local rgb = Color3.fromRGB
 
 local SLOTS: { SlotDefinition } = {
-	{ id = "Paint", displayName = "Paint", icon = "roller", who = "On all your trucks" },
-	{ id = "Uniform", displayName = "Uniforms", icon = "vest", who = "For you and your crew" },
-	{ id = "Hat", displayName = "Hats", icon = "cap", who = "For you and your crew" },
-	{ id = "Plate", displayName = "Name plates", icon = "sign", who = "Over your head" },
-	{ id = "Title", displayName = "Titles", icon = "crown", who = "Under your name" },
-	{ id = "Effect", displayName = "Effects", icon = "trophy", who = "When you finish a job" },
+	{ id = "Paint", group = "Looks", displayName = "Paint", icon = "roller", who = "On all your trucks" },
+	{ id = "Uniform", group = "Looks", displayName = "Uniforms", icon = "vest", who = "For you and your crew" },
+	{ id = "Hat", group = "Looks", displayName = "Hats", icon = "cap", who = "For you and your crew" },
+	{ id = "Plate", group = "Looks", displayName = "Name plates", icon = "sign", who = "Over your head" },
+	{ id = "Title", group = "Looks", displayName = "Titles", icon = "crown", who = "Under your name" },
+	{ id = "Effect", group = "Looks", displayName = "Effects", icon = "trophy", who = "When you finish a job" },
+	{ id = "Logo", group = "Company", displayName = "Logos", icon = "boxes", who = "On your sign and your trucks" },
+	{ id = "Sign", group = "Company", displayName = "Signs", icon = "sign", who = "Over your gate" },
+	{ id = "Figure", group = "Company", displayName = "Figures", icon = "trophy", who = "On top of your gate" },
+	{ id = "Lights", group = "Company", displayName = "Lights", icon = "bolt", who = "Round your gate" },
 }
 
 local function paint(id: string, name: string, color: Color3, price: number, sheet: string): Look
@@ -90,6 +105,41 @@ local function simple(slot: Slot, id: string, name: string, color: Color3, price
 	return { id = id, slot = slot, displayName = name, color = color, productId = 0, plannedPrice = price }
 end
 
+local function logo(id: string, name: string, icon: string, color: Color3, price: number): Look
+	local look = simple("Logo", id, name, color, price)
+	look.logo = icon
+	return look
+end
+
+local function sign(id: string, name: string, color: Color3, ink: Color3, price: number): Look
+	local look = simple("Sign", id, name, color, price)
+	look.ink = ink
+	return look
+end
+
+local function figure(
+	id: string,
+	name: string,
+	color: Color3,
+	price: number,
+	mesh: string,
+	height: number,
+	turn: number,
+	golden: boolean
+): Look
+	local look = simple("Figure", id, name, color, price)
+	look.mesh, look.height, look.turn, look.golden = mesh, height, turn, golden
+	return look
+end
+
+local function lights(id: string, name: string, color: Color3, price: number, bulbs: { Color3 }): Look
+	local look = simple("Lights", id, name, color, price)
+	look.bulbs = bulbs
+	return look
+end
+
+local WHITE = rgb(255, 255, 255)
+
 local LIST: { Look } = {
 	paint("PaintOcean", "Ocean Blue", rgb(36, 104, 196), 49, "rbxassetid://87577541452734"),
 	paint("PaintForest", "Forest Green", rgb(44, 120, 78), 49, "rbxassetid://88896782835141"),
@@ -133,6 +183,29 @@ local LIST: { Look } = {
 	simple("Effect", "EffectBoxes", "Box Burst", rgb(186, 134, 80), 49),
 	simple("Effect", "EffectMoney", "Money Rain", rgb(40, 160, 76), 79),
 	simple("Effect", "EffectFireworks", "Fireworks", rgb(128, 72, 230), 99),
+	logo("LogoTruck", "Truck", "truck", rgb(54, 130, 196), 0),
+	logo("LogoBoxes", "Boxes", "boxes", rgb(186, 134, 80), 0),
+	logo("LogoDolly", "Hand Truck", "dolly", rgb(196, 62, 58), 0),
+	logo("LogoTrophy", "Trophy", "trophy", rgb(40, 140, 80), 49),
+	logo("LogoBolt", "Lightning", "bolt", rgb(116, 70, 200), 49),
+	logo("LogoCrown", "Crown", "crown", rgb(214, 150, 20), 79),
+	sign("SignRed", "Red", rgb(190, 48, 52), WHITE, 0),
+	sign("SignGreen", "Green", rgb(40, 124, 78), WHITE, 0),
+	sign("SignOrange", "Orange", rgb(226, 112, 24), WHITE, 0),
+	sign("SignBubblegum", "Bubblegum", rgb(232, 104, 164), WHITE, 49),
+	sign("SignMidnight", "Midnight Gold", rgb(36, 40, 62), rgb(255, 200, 60), 79),
+	sign("SignGold", "Gold", rgb(255, 196, 40), rgb(84, 48, 4), 99),
+	figure("FigureBox", "Giant Box", rgb(186, 134, 80), 49, "ME_BoxFragile", 8, 20, false),
+	figure("FigureSofa", "Giant Sofa", rgb(34, 116, 112), 79, "ME_Sofa", 6, 0, false),
+	figure("FigureTruck", "Golden Truck", rgb(214, 150, 20), 149, "ME_StarterTruck", 7.5, 90, true),
+	lights("LightsWarm", "Warm Lights", rgb(222, 150, 50), 49, { rgb(255, 204, 110) }),
+	lights(
+		"LightsParty",
+		"Party Lights",
+		rgb(200, 64, 170),
+		79,
+		{ rgb(255, 72, 92), rgb(255, 206, 60), rgb(80, 214, 110), rgb(70, 160, 255), rgb(214, 90, 255) }
+	),
 }
 
 local BY_ID: { [string]: Look } = {}
@@ -147,6 +220,12 @@ local Looks = {
 
 function Looks.get(id: string?): Look?
 	return if id then BY_ID[id] else nil
+end
+
+-- A free look belongs to everybody.
+function Looks.owns(owned: { [string]: boolean }, id: string?): boolean
+	local look = Looks.get(id)
+	return look ~= nil and (look.plannedPrice == 0 or owned[look.id] == true)
 end
 
 function Looks.isSlot(id: string): boolean

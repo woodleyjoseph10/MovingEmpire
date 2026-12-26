@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
+local Brand = require(ReplicatedStorage.Shared.Util.Brand)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
@@ -31,7 +32,7 @@ local function unpark(player: Player)
 	end
 end
 
--- Gives the player's trucks the paint they chose.
+-- Gives the player's trucks the paint and the logo they chose.
 local function paint(player: Player)
 	local data = PlayerDataSystem.getData(player)
 	local truck, trucks = fleet[player], parked[player]
@@ -40,9 +41,11 @@ local function paint(player: Player)
 	end
 	if truck then
 		Dress.paint(truck.model, data.cosmetics.worn.Paint)
+		Brand.trucks(truck.model, data.cosmetics.worn)
 	end
 	if trucks then
 		Dress.paint(trucks, data.cosmetics.worn.Paint)
+		Brand.trucks(trucks, data.cosmetics.worn)
 	end
 end
 
