@@ -30,12 +30,9 @@ local prices: { [string]: number | false } = {}
 -- Looks paid on Roblox that the server has not handed out yet: nobody should pay for one twice.
 local arriving: { [number]: boolean } = {}
 
--- Items that don't exist on Roblox yet are shown in Studio only, so the shop can be tested before.
+-- Items that don't exist on Roblox yet or are off sale are shown in Studio only, so the shop can be tested before.
 local function isShown(product: ProductDefinition): boolean
-	if product.productId == 0 then
-		return RunService:IsStudio()
-	end
-	return prices[product.id] ~= false
+	return RunService:IsStudio() or (product.productId ~= 0 and prices[product.id] ~= false)
 end
 
 function ShopController.sells(id: string): boolean
@@ -66,10 +63,10 @@ end
 
 local function priceOf(product: ProductDefinition): number?
 	local answer = prices[product.id]
-	if product.productId == 0 then
+	if product.productId == 0 or answer == false then
 		return product.plannedPrice
 	end
-	return if type(answer) == "number" then answer else nil
+	return answer
 end
 
 local function render()

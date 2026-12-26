@@ -2,7 +2,7 @@
 -- Looks for the player's truck, crew and character, and for their company (docs/SHOP_AND_UI_PLAN.md, steps 3 and 4).
 -- They change nothing but how things look. A look is bought once and saved in the profile (`cosmetics`); Config.Shop lists each one as a product;
 -- one with a price of 0 is everybody's and never a product, unless it has a `pass`: then it comes with that pass of Config.Shop.
--- The pictures and hats are made by assets/blender/looks/looks.py. `productId` 0: not created on Roblox yet.
+-- The pictures and hats are made by assets/blender/looks/looks.py. `productId` 0: not created on Roblox yet (PRODUCT_IDS).
 
 export type Slot =
 	"Paint"
@@ -319,8 +319,45 @@ inPass("Branding", {
 	lights("LightsIce", "Ice Lights", rgb(90, 160, 220), 0, { WHITE, rgb(110, 200, 255) }),
 })
 
+-- The product of each look on Roblox. A new look without one shows in Studio only.
+local PRODUCT_IDS: { [string]: number } = {
+	PaintOcean = 3752944248,
+	PaintForest = 3752944274,
+	PaintCherry = 3752944302,
+	PaintBubblegum = 3752944321,
+	PaintMidnight = 3752944347,
+	UniformSafety = 3752944372,
+	UniformStripes = 3752944404,
+	UniformRoyal = 3752944433,
+	HardHat = 3752944456,
+	Beanie = 3752944484,
+	CowboyHat = 3752944514,
+	BoxHat = 3752944532,
+	PlateTape = 3752944553,
+	PlateOrange = 3752944581,
+	PlateGold = 3752944606,
+	TitleBoxBoss = 3752944629,
+	TitleSofaHero = 3752944985,
+	TitleRoadLegend = 3752945004,
+	EffectBoxes = 3752945018,
+	EffectMoney = 3752945036,
+	EffectFireworks = 3752945497,
+	LogoTrophy = 3752945107,
+	LogoBolt = 3752945127,
+	LogoCrown = 3752945149,
+	SignBubblegum = 3752945194,
+	SignMidnight = 3752945227,
+	SignGold = 3752945255,
+	FigureBox = 3752945284,
+	FigureSofa = 3752945308,
+	FigureTruck = 3752945342,
+	LightsWarm = 3752945365,
+	LightsParty = 3752945397,
+}
+
 local BY_ID: { [string]: Look } = {}
 for _, look in LIST do
+	look.productId = PRODUCT_IDS[look.id] or 0
 	BY_ID[look.id] = look
 end
 

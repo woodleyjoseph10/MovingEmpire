@@ -163,5 +163,7 @@ Seasonal items come after launch. Subscription and random crates stay out.
    Pictures: `ui/pc-passes.jpg`, `ui/ph-passes.jpg`, `ui/passes-trucks.jpg`. Left out: Expanded Garage (nothing to sell yet), carry
    animations, rims on their own (they come with the paint), decorations inside the office or on the ground of the lot.
 6. **Create on Roblox, two-player test, store page and questionnaire, publish.** Each needs the owner.
+   The list with names, descriptions, prices and pictures is `SHOP_PRODUCTS.md`. All 44 were created on Roblox
+   on 2026-12-26, off sale, and their numbers are in `Shared.Config`. Open: listed or not (by hand), a two-player test with the numbers, on sale.
 
 Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

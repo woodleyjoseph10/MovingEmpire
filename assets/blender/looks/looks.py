@@ -562,5 +562,6 @@ def preview_trucks():
         K.render_preview([truck], os.path.join(OUT, f"preview_{name}.png"), (640, 460), (-0.9, 1.0, 0.5))
 
 
-part = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else ""
-{"": make, "people": preview_people, "trucks": preview_trucks}[part]()
+if __name__ == "__main__":  # ui/products.py uses the functions above
+    part = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else ""
+    {"": make, "people": preview_people, "trucks": preview_trucks}[part]()

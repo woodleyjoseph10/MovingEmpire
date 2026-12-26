@@ -56,9 +56,11 @@ profile has loaded (`SpawnSystem`).
 ### Shop and screens
 
 - Plan, rules for purchases and order of work: `docs/SHOP_AND_UI_PLAN.md`; the look: "UI" in `docs/STYLE_GUIDE.md`.
-- What is for sale: `Shared.Config.Shop`. A product with `productId = 0` does not exist on Roblox yet: players never see it, Studio shows it with `plannedPrice`. Prices come from Roblox.
+- What is for sale: `Shared.Config.Shop`. A product with `productId = 0` does not exist on Roblox yet: players never see it. Studio also shows what is off sale, with `plannedPrice`. Prices come from Roblox; the numbers of the looks are `PRODUCT_IDS` in `Looks`.
 - `ShopSystem` is the only receipt handler: it writes the goods and the receipt number into the profile together (`purchases`) and tells Roblox "done" only after a save.
   Test without Robux: `MovingEmpireDebug:Invoke("buy", userId, productName, purchaseId)`.
+- What each pass and product is called on Roblox, with description, price and picture: `docs/SHOP_PRODUCTS.md`, written by `tools/shop/list.js`
+  from `tools/shop/game.json` (print it again with `dump.luau` after a change to what the shop sells); `pictures.js` draws the pictures.
 - Looks (paint, uniforms, hats, name plates, titles, job effects): list in `Shared.Config.Looks`, saved as `cosmetics`, each one a product of the shop.
   `Shared.Util.Dress` puts them on trucks, players, crew and the try-on stage (`LooksController`); `LooksSystem` decides who wears what. Files: `assets/blender/looks/looks.py`.
 - Company looks (logo, sign, gate figure, lights) are looks too, slots with `group = "Company"`; `Shared.Util.Brand` puts them on lots

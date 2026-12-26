@@ -41,7 +41,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Small Funds",
 		details = { "$400 for your company" },
 		icon = "money",
-		productId = 0,
+		productId = 3752943395,
 		plannedPrice = 19,
 		grant = { money = 400 },
 	},
@@ -51,7 +51,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Medium Funds",
 		details = { "$1,200 for your company" },
 		icon = "money",
-		productId = 0,
+		productId = 3752943673,
 		plannedPrice = 49,
 		grant = { money = 1200 },
 	},
@@ -61,7 +61,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Large Funds",
 		details = { "$2,800 for your company" },
 		icon = "money",
-		productId = 0,
+		productId = 3752943707,
 		plannedPrice = 99,
 		grant = { money = 2800 },
 	},
@@ -71,7 +71,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Premium Funds",
 		details = { "$6,000 for your company" },
 		icon = "money",
-		productId = 0,
+		productId = 3752943731,
 		plannedPrice = 199,
 		grant = { money = 6000 },
 	},
@@ -81,7 +81,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Short XP Boost",
 		details = { "+25% job XP", "15 minutes of play" },
 		icon = "bolt",
-		productId = 0,
+		productId = 3752943753,
 		plannedPrice = 19,
 		grant = { boostMinutes = 15 },
 	},
@@ -91,7 +91,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Long XP Boost",
 		details = { "+25% job XP", "30 minutes of play" },
 		icon = "bolt",
-		productId = 0,
+		productId = 3752943781,
 		plannedPrice = 29,
 		grant = { boostMinutes = 30 },
 	},
@@ -101,7 +101,7 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Mega XP Boost",
 		details = { "+25% job XP", "60 minutes of play" },
 		icon = "bolt",
-		productId = 0,
+		productId = 3752943810,
 		plannedPrice = 49,
 		grant = { boostMinutes = 60 },
 	},
@@ -111,42 +111,42 @@ local PRODUCTS: { ProductDefinition } = {
 		displayName = "Emergency Tow",
 		details = { "One tow without the wait", "Kept until you use it", "Free tow every 5 minutes" },
 		icon = "hook",
-		productId = 0,
+		productId = 3752943835,
 		plannedPrice = 10,
 		grant = { tows = 1 },
 	},
 }
 
-local function pass(id: string, name: string, icon: string, price: number, details: { string })
+local function pass(id: string, name: string, icon: string, passId: number, price: number, details: { string })
 	table.insert(PRODUCTS, {
 		id = id,
 		category = "Passes",
 		displayName = name,
 		details = details,
 		icon = icon,
-		productId = 0,
+		productId = passId,
 		plannedPrice = price,
 		grant = { pass = id },
 	})
 end
 
 -- Passes: bought once and kept by Roblox. Looks only, never an advantage in the game.
-pass("VIP", "Company VIP", "crown", 299, {
+pass("VIP", "Company VIP", "crown", 2134040500, 299, {
 	"VIP suit, crown and purple truck",
 	"VIP name plate, title and effect",
 	"Giant crown, sign and lights for your gate",
 })
-pass("Fleet", "Premium Fleet", "truck", 399, {
+pass("Fleet", "Premium Fleet", "truck", 2133812952, 399, {
 	"4 shiny paints with matching rims",
 	"Blue and pink glow below your trucks",
 	"Roof lights",
 })
-pass("Pro", "Professional Mover", "vest", 149, {
+pass("Pro", "Professional Mover", "vest", 2134212372, 149, {
 	"2 pro uniforms for you and your crew",
 	"Golden and chrome tools",
 	"Pro title and Gold Shower effect",
 })
-pass("Branding", "Branding Pack", "sign", 99, {
+pass("Branding", "Branding Pack", "sign", 2133583168, 99, {
 	"4 more logos and 4 more signs",
 	"Giant hand truck for your gate",
 	"Ice lights for your gate",

@@ -160,9 +160,10 @@ def render(name, view):
     im.pixels[:] = a.ravel(); im.file_format = "PNG"; im.save()
 
 want = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for n, (f, v) in ICONS.items():
-    if want and n not in want: continue
-    K.reset_scene(); f(); render(n, v); print("DONE", n)
+if __name__ == "__main__":  # products.py uses the functions above
+    for n, (f, v) in ICONS.items():
+        if want and n not in want: continue
+        K.reset_scene(); f(); render(n, v); print("DONE", n)
 
 # White and black lines on a clear picture that repeats: the stitched blanket, and the slanted stripes of a title bar.
 def save_pattern(name, white, dark):
@@ -178,5 +179,5 @@ def quilt(n=64):
 def stripes(n=128):
     y, x = np.mgrid[0:n, 0:n] + 0.5; d = ((x + y) % n) / 1.414; h = n / 2 / 1.414
     save_pattern("stripes", np.clip(np.minimum(d, h - d) + 0.5, 0, 1) * 0.57, np.zeros((n, n)))
-if not want or "patterns" in want:
+if __name__ == "__main__" and (not want or "patterns" in want):
     quilt(); stripes()
