@@ -128,7 +128,7 @@ Go back if players cannot join or lose progress, a job pays wrongly or twice, or
 
 - A slower phone, and rain on a phone. Neither blocks this switch while the game is private.
 - Touch, tablet and gamepad runs of a full job; saves and locking on a real server (B2 and B3 in `RELEASE_CHECKLIST.md`); age questions.
-- `STORE_PAGE.md` was rewritten on 2026-12-26; the pictures are still to be made.
+- `STORE_PAGE.md` was rewritten on 2026-12-26; the icon and pictures (in `assets/store/`) are ready since the same day.
 
 Sources: Roblox documentation on [publishing](https://create.roblox.com/docs/production/publishing/publish-games-and-places),
 [version history](https://create.roblox.com/docs/projects/version-history) and [updates](https://create.roblox.com/docs/projects/update-games).

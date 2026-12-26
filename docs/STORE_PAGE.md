@@ -55,18 +55,18 @@ Choose with care: it can be changed only once every 30 days.
 
 ## Icon and pictures
 
-Real pictures of the game only. No phone or gamepad in them, and nothing that is not in the game.
+Chosen by the owner on 2026-12-26. The files are in `assets/store/`, ready to upload; the owner uploads them.
 
-**Icon (512 x 512):** the blue Starter Truck from the front at an angle, filling most of the picture, with one cardboard box,
-on plain warm yellow. No text. It must still be clear at 64 x 64.
+| File | Size | What it shows |
+|---|---|---|
+| `icon.png` | 512 x 512 | The Starter Truck in its free paint and one box, on plain blue. Shot in the game; clear at 64 x 64 |
+| `1-move-it.png` | 1920 x 1080 | "MOVE IT!": a mover lifts a whole pile of furniture, with the truck and a house behind |
+| `2-start-now.png` | 1920 x 1080 | "START" and "NOW!": from a sad mover with one box to a rich owner with a truck |
+| `3-get-paid.png` | 1920 x 1080 | "GET PAID!": a happy customer, a sofa and a hand full of cash |
 
-**Pictures (1920 x 1080), at most four words each:**
-
-1. **"MOVE IT!"** A player carries a sofa or a box to the open back of the truck, in front of a colourful house.
-2. **"DELIVER & GET PAID"** The truck drives through Downtown. Use only an amount that job really pays.
-3. **"BUILD YOUR EMPIRE"** An upgraded lot with office, sign, crew and several parked trucks.
-
-Use looks everybody has. If a paid look is in a picture, do not make it seem free.
+The three pictures are artwork from the owner, not screenshots. Players will not see everything in them: nobody carries a pile of
+furniture at once, there is no floor lamp or potted plant to move, and nobody holds money or meets this customer. Roblox says pictures must
+[not show things the game does not have](https://create.roblox.com/docs/production/publishing/thumbnails), so look here first if it refuses one.
 
 ## Questionnaire
 

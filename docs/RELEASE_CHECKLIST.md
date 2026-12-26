@@ -13,7 +13,7 @@ Rewritten 2026-12-26 for version 118, brought up to **version 121** (shop, new s
 | B3 | **A full job on a real phone.** **Done 2026-12-26** in version 121, owner: "All good" | Done | One job from Accept to paid with touch only |
 | B4 | **Roblox's own release rules**: age check, first rating question, and more for players under 16 | Owner | See "What only the owner can do" |
 
-Not blockers, but do them before going public: VR off (nobody tested it), the new description (ready in `STORE_PAGE.md`), icon and pictures, and one person who has never played finishing a job without help.
+Not blockers, but do them before going public: VR off (nobody tested it), the new description (ready in `STORE_PAGE.md`), icon and pictures (ready in `assets/store/`), and one person who has never played finishing a job without help.
 
 ## The live game (read from Roblox 2026-12-26, nothing changed)
 
