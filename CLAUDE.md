@@ -152,7 +152,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118); version 117 is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121); version 118 is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;

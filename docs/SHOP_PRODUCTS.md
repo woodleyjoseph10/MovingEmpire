@@ -4,7 +4,7 @@ Written by `tools/shop/list.js`; change the texts there and the prices in `src/s
 `assets/blender/export/ui/shop/`, made by `tools/shop/pictures.js`; all of them:
 `ui/shop-products.jpg`.
 
-**All created on Roblox on 2026-12-26, off sale.** Every name, text and price there was compared with this list by a script.
+**All created and put on sale on Roblox on 2026-12-26.** Every name, text and price there was compared with this list by a script.
 
 44 items: 4 passes and 40 developer products.
 
@@ -13,8 +13,8 @@ Written by `tools/shop/list.js`; change the texts there and the prices in `src/s
 - A new item is created off sale. A pass or product can never be deleted, but its name, description, price and picture can be changed.
 - Free trials and Roblox's own price changes stay off.
 - Products are not listed in Roblox's own Shop: a look bought there twice would be paid twice. They are sold in the
-  game's shop only. The way we create them has no setting for this, so it is checked by hand on the Roblox page
-  **before anything goes on sale**. Put items on sale before the game with the shop is published: the shop button is there as soon as
+  game's shop only. Products made our way start as "Unlisted"; the Roblox page (Shop, Item catalog) only shows
+  this once they are on sale, so look there **right after a new item goes on sale** (all 40 checked on 2026-12-26). Put items on sale before the game with the shop is published: the shop button is there as soon as
   an item has a number. Roblox always lists passes.
 
 ## Passes (bought once)

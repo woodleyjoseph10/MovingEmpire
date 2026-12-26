@@ -166,6 +166,13 @@ Seasonal items come after launch. Subscription and random crates stay out.
    The list with names, descriptions, prices and pictures is `SHOP_PRODUCTS.md`. All 44 were created on Roblox
    on 2026-12-26, off sale, and their numbers are in `Shared.Config`. Two-player test with the numbers on 2026-12-26: all 40
    products paid out through the receipt code, passes, loss of a pass, reload, tow, a whole job with boost. Roblox opens no purchase window for
-   test players in a local file, so buying itself can only be tried in the live game. Open: listed or not (by hand), on sale.
+   test players in a local file, so buying itself can only be tried in the live game. All 44 are on sale since 2026-12-26, the 40
+   products unlisted.
+   **Published on 2026-12-26, 3:01 PM, with the owner's yes: version 121**, from a byte-for-byte copy of `release-shop.rbxl` (commit
+   `f59f492`, sha256 `d9a53247…`). Checked afterwards on Roblox: still private, max players 6, same devices; all 2,158 models, 21 sounds and 8
+   animations load, and all 45 pictures that only scripts name are on the game's access list (Creator Hub > Permissions > Assets).
+   Studio's log has 179 refused requests to `publish/v1/Scripts`, as with versions 117 and 118. Versions 119 and 120 were saved, never published.
+   The way back is version 118. The owner joined the live game the same day: money, level and trucks are back and the shop shows real prices ("Yes, all good").
+   Open: one real purchase.
 
 Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

@@ -1,14 +1,14 @@
 # Moving Empire: launch checklist
 
-Rewritten 2026-12-26 for **version 118** (new city, company bases). The December 17 checklist for version 8, with its Phase 1 and Phase 2 results, is in git: `git show cad7f62:docs/RELEASE_CHECKLIST.md`.
+Rewritten 2026-12-26 for version 118, brought up to **version 121** (shop, new screens, phone layout) the same day. The December 17 checklist for version 8, with its Phase 1 and Phase 2 results, is in git: `git show cad7f62:docs/RELEASE_CHECKLIST.md`.
 
-**Verdict: not ready to go public.** The game itself is stable; four blockers are open (below). The old date, December 21, has passed and there is no new one.
+**Verdict: not ready to go public.** The game itself is stable; three blockers are open (B2 to B4; B1 waits for a look on a real phone). The old date, December 21, has passed and there is no new one.
 
 ## Blockers
 
 | # | Blocker | Who | Done when |
 | --- | --- | --- | --- |
-| B1 | **Phone screens are too small to read and tap** (see "Phone layout") | Claude fixes, owner looks | No text under 11 px and no button under 40 px high on an 800 × 360 phone; nothing off the screen; the thumbstick area is free while a job is on |
+| B1 | **Phone screens are too small to read and tap** (see "Phone layout"). Fixed and live in version 121; not yet seen on a real phone | Owner looks | No text under 11 px and no button under 40 px high on an 800 × 360 phone; nothing off the screen; the thumbstick area is free while a job is on |
 | B2 | **Joining twice with the same account** has never been tried on a real server | Owner, 5 minutes, steps below | The five steps below pass |
 | B3 | **A full job on a real phone** has never been confirmed. Do it after B1 | Owner, 10 minutes | One job from Accept to paid with touch only |
 | B4 | **Roblox's own release rules**: age check, first rating question, and more for players under 16 | Owner | See "What only the owner can do" |
@@ -19,7 +19,7 @@ Not blockers, but do them before going public: VR off (nobody tested it), the ne
 
 | Setting | Now | For launch |
 | --- | --- | --- |
-| Published version | 118, approved | Newer one with B1 fixed |
+| Published version | 121, approved (2026-12-26, 3:01 PM) | 121 or newer |
 | Who can play | Private | Public, the owner's decision |
 | Max players | 6 (six lots) | 6. Never higher: there is one lot per player |
 | Name and description | "[NEW] Moving Empire", description empty | "Moving Empire" and a new text |
@@ -34,7 +34,8 @@ Not blockers, but do them before going public: VR off (nobody tested it), the ne
 | Jobs, pay, trucks, upgrades with two players | Good | Two-player test of the release file, 2026-12-25 (`COMPANY_BASE.md`, piece 6) |
 | Someone else's boxes, truck, lot and sign | Refused | Same test |
 | Leaving in the middle of a job | Everything is released, the other player goes on | Same test |
-| Money, level and trucks in the live game | Good | Owner in version 118: "Yes, all good" |
+| Money, level and trucks in the live game | Good | Owner in version 118 and again in version 121: "Yes, all good" |
+| Shop: 40 products, 4 passes | Pays out once each and is kept after a reload, in test files. **A real purchase was never made** | Two-player test of the release file, 2026-12-26 |
 | Leaving and joining again | Good in the private phone place (two visits); not confirmed one by one in the live game | Phone runs 2026-12-25 |
 | Saving code | Good, read 2026-12-26 | One server owns a save at a time; a save that cannot load keeps the player out with a message instead of starting from zero; saves every 2 minutes, on leaving and when a server closes |
 | Requests from players | Good, read 2026-12-26 | Every one is counted, limited and checked on the server; test hooks refuse to run outside Studio |
@@ -60,7 +61,7 @@ The real interface code on imitated phones in Studio, with Roblox's thumbstick a
 | Driving help line | Lies over the thumbstick area and the jump button | Over the thumbstick area | Fine |
 
 - **Cause:** `Widgets.autoScale` shrinks everything to 60% on a phone, text and buttons alike. The Company menu does not use it and is readable.
-- **Fixed in the code on 2026-12-26, not published.** Waiting for the owner's look, then a two-player test. Phones get their own layout (`Widgets.isCompact`).
+- **Fixed on 2026-12-26 and live in version 121.** Waiting for the owner's look on a real phone. Phones get their own layout (`Widgets.isCompact`).
   Measured again with room kept free for Roblox's 58 px top bar: smallest text 12 px, smallest button 42 px high, nothing off the screen. In the thumbstick area
   the job panel now covers 2% (19% during the guided first job; the opened details cover more). The Job Board is a window that opens with a button. Computers keep their layout.
 - A message at the top covers part of the Company button.
@@ -105,7 +106,8 @@ So a public launch reaches players of 16 and older **first**, whatever we do. Th
 
 1. Claude: phone layout (B1), look first, then a two-player test.
 2. Claude: new store text, questionnaire answers and picture ideas in `STORE_PAGE.md` (written 2026-12-26).
-3. Publish over the live game, still private (its own yes).
+3. Done 2026-12-26: published over the live game, still private (version 121).
+   The owner's look at the live game was good. Next: one real purchase.
 4. Owner: B3, then B2.
 5. Owner: one new player tries it; the account steps above.
 6. Owner: Public. Afterwards join once while it is public, finish a job, and look at the error report in Creator Hub.

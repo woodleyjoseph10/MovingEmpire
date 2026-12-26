@@ -1,11 +1,10 @@
 # Moving Empire: store page and questionnaire
 
-Rewritten on 2026-12-26 for the version **with the shop**, which is not published yet.
+Rewritten on 2026-12-26 for the version **with the shop**, live (private) as version 121 since 2026-12-26.
 
 **Status: draft. Nothing here has been entered on Roblox.**
 
-- The live game (version 118, private) has no shop, no company names and no logos. Enter the text and the answers only
-  once the version with the shop is live.
+- The version with the shop is live, so the text and the answers can be entered now.
 - Left out on purpose, because nobody has confirmed it: a full job on a phone, gamepad, console and VR, and helping other
   players with their jobs.
 - When the game changes, check this page again. Roblox asks for new answers when an update changes one of them.
