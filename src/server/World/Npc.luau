@@ -4,6 +4,7 @@
 -- NPCs never collide, block raycasts or take part in physics, so they cannot get in the way of
 -- trucks, items or prompts. Look: docs/STYLE_GUIDE.md (Characters).
 
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -12,8 +13,9 @@ local Workspace = game:GetService("Workspace")
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local CollisionGroups = require(script.Parent.CollisionGroups)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
+local WalkPath = require(ReplicatedStorage.Shared.Logic.WalkPath)
 
-export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry" | "sit"
+export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry" | "sit" | "walk"
 
 export type Npc = {
 	model: Model,
@@ -26,6 +28,8 @@ export type Npc = {
 	tracks: { [AnimationName]: AnimationTrack },
 	-- Bumped by every say(); a bubble hides only if no newer line replaced it.
 	sayToken: number,
+	-- Bumped by every place() and walk(): a newer one ends the walk before it.
+	walkToken: number,
 	prop: BasePart?,
 }
 
@@ -48,12 +52,15 @@ local ANIMATION_IDS: { [AnimationName]: string } = {
 	point = "rbxassetid://507770453",
 	carry = "rbxassetid://507768375",
 	sit = "rbxassetid://2506281703",
+	walk = "rbxassetid://913402848",
 }
 
-local LOOPED: { [AnimationName]: boolean } = { idle = true, carry = true, sit = true }
+local LOOPED: { [AnimationName]: boolean } = { idle = true, carry = true, sit = true, walk = true }
 
 local BUBBLE_DISTANCE = 70
 local NAMEPLATE_DISTANCE = 45
+-- The walk cycle matches this many studs per second at speed 1.
+local WALK_CYCLE = 16
 -- From the seat to the middle of the root part while the sit animation plays.
 local SEATED = 1.3
 
@@ -250,7 +257,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 		track.Looped = LOOPED[animationName] == true
 		track.Priority = if animationName == "idle"
 			then Enum.AnimationPriority.Idle
-			elseif animationName == "carry" or animationName == "sit" then Enum.AnimationPriority.Movement
+			elseif animationName == "walk" or animationName == "sit" then Enum.AnimationPriority.Movement
 			else Enum.AnimationPriority.Action
 		tracks[animationName] = track
 	end
@@ -266,6 +273,7 @@ function Npc.create(name: string, look: Look, title: string?, titleColor: Color3
 		marker = marker,
 		tracks = tracks,
 		sayToken = 0,
+		walkToken = 0,
 		prop = nil,
 	}
 end
@@ -295,18 +303,71 @@ end
 local groundParams = RaycastParams.new()
 groundParams.RespectCanCollide = true
 
+-- From the ground to the middle of the root part.
+function Npc.height(npc: Npc): number
+	return npc.humanoid.HipHeight + npc.root.Size.Y / 2
+end
+
+local function stopWalk(npc: Npc)
+	npc.walkToken += 1
+	npc.model:SetAttribute("Walk", nil)
+	npc.tracks.walk:Stop(0.2)
+end
+
+-- Walks along the points on the ground (yields). The clients move the rig (CrewController); here it jumps to where it
+-- got to at the end. False when `goOn` or a newer place()/walk() ended it early.
+function Npc.walk(npc: Npc, points: { Vector3 }, speed: number, goOn: () -> boolean): boolean
+	local length = WalkPath.length(points)
+	if length < 0.1 then
+		return true
+	end
+	stopWalk(npc)
+	local token = npc.walkToken
+	local up = Vector3.new(0, Npc.height(npc), 0)
+	local raised: { Vector3 } = {}
+	local sent: { { number } } = {}
+	for index, point in points do
+		raised[index] = point + up
+		sent[index] = { raised[index].X, raised[index].Y, raised[index].Z }
+	end
+	local at = Workspace:GetServerTimeNow()
+	npc.model:SetAttribute("Walk", HttpService:JSONEncode({ points = sent, at = at, speed = speed }))
+	npc.tracks.walk:Play(0.2)
+	npc.tracks.walk:AdjustSpeed(speed / WALK_CYCLE)
+	local arrived = false
+	while not arrived and goOn() and npc.walkToken == token do
+		task.wait(0.1)
+		arrived = (Workspace:GetServerTimeNow() - at) * speed >= length
+	end
+	if npc.walkToken ~= token or npc.model.Parent == nil then
+		return false
+	end
+	stopWalk(npc)
+	npc.root.CFrame = WalkPath.at(raised, (Workspace:GetServerTimeNow() - at) * speed)
+	return arrived
+end
+
+-- Holds the arms out in front, for work with something that is not a `prop`.
+function Npc.pose(npc: Npc, holding: boolean)
+	if holding then
+		npc.tracks.carry:Play(0.2)
+	else
+		npc.tracks.carry:Stop(0.2)
+	end
+end
+
 -- Stands the NPC on the ground below `position`, facing `lookAt`.
 function Npc.place(npc: Npc, position: Vector3, lookAt: Vector3)
 	groundParams.FilterDescendantsInstances = { folder() }
 	local hit = Workspace:Raycast(position + Vector3.new(0, 12, 0), Vector3.new(0, -40, 0), groundParams)
 	local ground = if hit then hit.Position else position
-	local height = npc.humanoid.HipHeight + npc.root.Size.Y / 2
-	local feet = ground + Vector3.new(0, height, 0)
+	local feet = ground + Vector3.new(0, Npc.height(npc), 0)
 	local facing = Vector3.new(lookAt.X, feet.Y, lookAt.Z)
 	if (facing - feet).Magnitude < 0.1 then
 		facing = feet + Vector3.new(0, 0, -1)
 	end
 	npc.tracks.sit:Stop(0)
+	stopWalk(npc)
 	npc.model:PivotTo(CFrame.lookAt(feet, facing))
 end
 

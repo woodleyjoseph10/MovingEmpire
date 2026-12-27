@@ -24,7 +24,7 @@ local Widgets = require(script.Parent.Parent.UI.Widgets)
 local Window = require(script.Parent.Parent.UI.Window)
 
 local REFRESH_SECONDS = 0.25
-local NEAR_PROPERTY_DISTANCE = 70
+local NEAR_PROPERTY_DISTANCE, NEAR_DESTINATION_DISTANCE = 70, 40
 -- On foot, a truck further away than this is the next place to go to.
 local TRUCK_IS_FAR = 90
 local ABANDON_CONFIRM_SECONDS = 3
@@ -203,6 +203,9 @@ function ContractController.start()
 				carrying = active.carrying,
 				driving = driving,
 				truckNearProperty = nearProperty,
+				truckNearDestination = truckPosition ~= nil
+					and (truckPosition - active.destinationPosition).Magnitude <= NEAR_DESTINATION_DISTANCE,
+				doorOpen = truck ~= nil and truck:GetAttribute("DoorOpen") == true,
 				input = input,
 			})
 
@@ -215,6 +218,8 @@ function ContractController.start()
 			panel.hint.Text = objective.hint
 			panel.progress.Text = Objective.progressText(active)
 				.. (if Widgets.isCompact() then "" else `\n{ContractPanel.checklistText(active)}`)
+				-- The rating is news only once it dropped.
+				.. (if active.stars < 5 then `\nRating {ContractPanel.stars(active.stars)}` else "")
 			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
 			panel.dropButton.Visible = active.carrying
 
@@ -222,6 +227,8 @@ function ContractController.start()
 				setHighlight(truck)
 			elseif objective.target == "property" and not driving and nearProperty and not active.carrying then
 				setHighlight(nearestItem(active.propertyPosition))
+			elseif objective.target == "fallen" and active.fallen then
+				setHighlight(nearestItem(active.fallen))
 			else
 				setHighlight(nil)
 			end
@@ -235,6 +242,8 @@ function ContractController.start()
 				targetPosition, targetText = active.destinationPosition, active.destinationName
 			elseif target == "truck" and truckPosition then
 				targetPosition, targetText = truckPosition, "Your truck"
+			elseif target == "fallen" and active.fallen then
+				targetPosition, targetText = active.fallen, "It fell off here"
 			end
 			if targetPosition and not (target == "truck" and driving) then
 				Waypoint.show(waypoint, Workspace, targetPosition, targetText, rootPosition())
@@ -244,12 +253,21 @@ function ContractController.start()
 
 			-- The road to the job's next place, shown from the moment the job is taken.
 			local from = rootPosition()
-			local place = if active.state == "InTransit"
+			local place = if target == "fallen" and active.fallen
+				then active.fallen
+				elseif
+					active.state == "InTransit"
 					or active.state == "Unloading"
 					or active.loaded >= active.total
 				then active.destinationPosition
 				else active.propertyPosition
-			if from and truckPosition and not driving and (truckPosition - from).Magnitude > TRUCK_IS_FAR then
+			if
+				from
+				and truckPosition
+				and not driving
+				and target ~= "fallen"
+				and (truckPosition - from).Magnitude > TRUCK_IS_FAR
+			then
 				place = truckPosition
 			end
 			if from and active.state ~= "Completed" and (place - from).Magnitude > NEAR_PROPERTY_DISTANCE then
@@ -278,7 +296,9 @@ function ContractController.start()
 			local wait = view.freeTowAt - Workspace:GetServerTimeNow()
 			local canTow = wait <= 0 or view.tows > 0
 			panel.towText.Text =
-				`A tow brings your truck, its load and you back to your base. Free every {Shop.FREE_TOW_SECONDS // 60} minutes.`
+				`A tow brings your truck, its load and you back to your base. Free every {(Shop.FREE_TOW_SECONDS - (if state
+					then state.business.bonuses.towSeconds
+					else 0)) // 60} minutes.`
 			panel.towButton.Text = if wait <= 0
 				then "Free tow to base"
 				elseif view.tows > 0 then `Use a tow ({view.tows} left)`

@@ -175,7 +175,11 @@ Seasonal items come after launch. Subscription and random crates stay out.
    The way back is version 118. The owner joined the live game the same day: money, level and trucks are back and the shop shows real prices ("Yes, all good").
    **Version 122, the same day at 5:11 PM, with the owner's yes:** elevator music, the six menu buttons on the left on every screen and the arrows to a job, from a copy of
    `release-route.rbxl` (sha256 `8b2ba426…`, backup `backups/release-route-2026-12-26.rbxl`). Marked published, private, 6 players, all 131 scripts equal to the repo, the four songs load.
-   Not tested with players. The way back is version 121.
+   No player test before it; the owner on the live game the same day: "All good". The way back is version 121.
+   **Version 124, the same day at 6:06 PM, with the owner's yes:** truck door, falling items and rating, working crew, three starter jobs, no zoom, no prompts while
+   driving (`M3_PROGRESSION.md`), from a copy of `release-door.rbxl` (sha256 `9b4cd521…`, backup `backups/release-door-2026-12-26.rbxl`). Marked published, private.
+   340 unit tests pass, but it was never run in a game before it went live (owner's choice). The owner played one job afterwards: "Went well". Version 123 is only a save of the open live window. The way back is version 122.
+   Roblox refuses to publish while the live place is open in another Studio window: close that one first and wait a minute.
    No real purchase will be made before launch (the owner has no Robux to spend, 2026-12-26): the first buyer is the test, so watch that sale.
 
 Launch is possible after step 2 with cash packs, boosts and tow, or after step 6 with everything.

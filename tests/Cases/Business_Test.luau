@@ -152,6 +152,13 @@ return function(t: RunUnitTest.TestContext)
 		local estate = Contracts.get("EstateMove")
 		assert(neighborhood and family and shop and estate, "templates exist")
 		expect.truthy(Business.checkContract(facts(1, {}, "StarterTruck"), Contracts.STARTER).ok)
+		-- The jobs before the first bigger truck are open by level 2 and fit the starter bed.
+		for _, id in { "BoxRun", "StudioMove", "BedroomMove" } do
+			local intro = Contracts.get(id)
+			assert(intro, id)
+			expect.truthy(Business.checkContract(facts(2, {}, "StarterTruck"), intro).ok)
+			expect.truthy(intro.order < neighborhood.order)
+		end
 		-- A sofa, an armchair and 4 boxes overflow the starter bed but fit the van.
 		expect.falsy(Business.checkContract(facts(2, {}, "StarterTruck"), neighborhood).ok)
 		expect.truthy(Business.checkContract(facts(2, {}, "CityVan"), neighborhood).ok)

@@ -21,6 +21,7 @@ export type Totals = {
 	carrySpeedBonus: number,
 	truckSpeedBonus: number,
 	extraStack: number,
+	towSeconds: number,
 	-- Wages paid out of each completed contract.
 	wagesPerJob: number,
 }
@@ -32,6 +33,7 @@ local CAPS = {
 	carrySpeedBonus = 1,
 	truckSpeedBonus = 0.3,
 	extraStack = 2,
+	towSeconds = 180,
 }
 
 local Bonuses = {
@@ -45,6 +47,7 @@ function Bonuses.empty(): Totals
 		carrySpeedBonus = 0,
 		truckSpeedBonus = 0,
 		extraStack = 0,
+		towSeconds = 0,
 		wagesPerJob = 0,
 	}
 end
@@ -55,6 +58,7 @@ local function add(totals: Totals, effect: Equipment.Effect, times: number)
 	totals.carrySpeedBonus += (effect.carrySpeedBonus or 0) * times
 	totals.truckSpeedBonus += (effect.truckSpeedBonus or 0) * times
 	totals.extraStack += (effect.extraStack or 0) * times
+	totals.towSeconds += (effect.towSeconds or 0) * times
 end
 
 -- Rounds to 4 decimals so sums of shares like 0.1 + 0.2 compare and display cleanly.
@@ -87,6 +91,7 @@ function Bonuses.compute(equipment: { [string]: boolean }, employees: { Employee
 	totals.carrySpeedBonus = tidy(math.min(totals.carrySpeedBonus, CAPS.carrySpeedBonus))
 	totals.truckSpeedBonus = tidy(math.min(totals.truckSpeedBonus, CAPS.truckSpeedBonus))
 	totals.extraStack = math.min(math.floor(totals.extraStack), CAPS.extraStack)
+	totals.towSeconds = math.min(totals.towSeconds, CAPS.towSeconds)
 	return totals
 end
 

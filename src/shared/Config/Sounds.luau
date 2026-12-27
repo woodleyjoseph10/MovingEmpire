@@ -14,6 +14,8 @@ local Sounds = {
 	ReverseBeep = "rbxassetid://5471337533",
 	-- "old diesel truck engine start" by vladisky_1
 	EngineStart = "rbxassetid://78728037565492",
+	-- "Truck Trailer Door 1 (SFX)", the rear door of a trailer rolling, by ProSoundEffects, 6 s
+	TruckDoor = "rbxassetid://9120272875",
 	-- "Success_Chime"
 	Delivered = "rbxassetid://99465753537158",
 	-- "Cash Register Ding"

@@ -38,7 +38,7 @@ local function layoutOf(truck: Truck): CargoLayout.Layout
 	return layout
 end
 
-local function atTailgate(player: Player, truck: Truck): boolean
+function CargoSystem.atTailgate(player: Player, truck: Truck): boolean
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if root == nil or not root:IsA("BasePart") then
@@ -75,21 +75,16 @@ function CargoSystem.used(truck: Truck): number
 	return CargoLayout.used(layoutOf(truck))
 end
 
--- Loads the item the player is carrying. Callers have already checked that the player may use
--- this truck.
-function CargoSystem.load(player: Player, truck: Truck): Result<LoadResult>
-	local item = FurnitureSystem.getCarried(player)
-	if item == nil then
-		return { ok = false, err = "You're not carrying anything." }
-	end
+-- Finds room for an item on the truck and puts it there, out of the hands of whoever carries it.
+function CargoSystem.stow(truck: Truck, item: Item): Result<LoadResult>
 	if item.contractId ~= truck.contractId then
 		return { ok = false, err = "That doesn't belong in this truck." }
 	end
 	if not VehicleSystem.isStationary(truck) then
 		return { ok = false, err = "Stop the truck before loading." }
 	end
-	if not atTailgate(player, truck) then
-		return { ok = false, err = "Bring it to the back of the truck." }
+	if not truck.doorOpen then
+		return { ok = false, err = "Open the truck's door first." }
 	end
 	local layout = layoutOf(truck)
 	local placement, rearranged = CargoLayout.add(layout, item.id, item.definition)
@@ -99,7 +94,10 @@ function CargoSystem.load(player: Player, truck: Truck): Result<LoadResult>
 			err = `There's no room left for the {item.definition.noun}. Load big furniture before boxes, or use a bigger truck.`,
 		}
 	end
-	FurnitureSystem.endCarry(player)
+	if item.holder then
+		FurnitureSystem.endCarry(item.holder)
+	end
+	item.fell = false
 	placeItem(truck, item, placement)
 	if rearranged then
 		for otherId, otherPlacement in layout.placements do
@@ -113,29 +111,55 @@ function CargoSystem.load(player: Player, truck: Truck): Result<LoadResult>
 	return { ok = true, value = { item = item, rearranged = rearranged } }
 end
 
+-- Loads the item the player is carrying. Callers have already checked that the player may use
+-- this truck.
+function CargoSystem.load(player: Player, truck: Truck): Result<LoadResult>
+	local item = FurnitureSystem.getCarried(player)
+	if item == nil then
+		return { ok = false, err = "You're not carrying anything." }
+	end
+	if not CargoSystem.atTailgate(player, truck) then
+		return { ok = false, err = "Bring it to the back of the truck." }
+	end
+	return CargoSystem.stow(truck, item)
+end
+
+-- The item that comes out next: the top one nearest the back.
+function CargoSystem.nextOut(truck: Truck): Item?
+	local itemId = CargoLayout.nextOut(layoutOf(truck))
+	return if itemId then FurnitureSystem.get(itemId) else nil
+end
+
+-- Takes an item off the truck's list; the caller has just put it somewhere else.
+function CargoSystem.remove(truck: Truck, item: Item)
+	local layout = layoutOf(truck)
+	CargoLayout.remove(layout, item.id)
+	publish(truck, layout)
+end
+
 -- Hands the next item out of the truck into the player's hands, held as the company's equipment allows.
 function CargoSystem.unload(player: Player, truck: Truck, owned: { [string]: boolean }): Result<Item>
 	if FurnitureSystem.getCarried(player) ~= nil then
 		return { ok = false, err = "Your hands are full." }
 	end
-	local layout = layoutOf(truck)
-	local itemId = CargoLayout.nextOut(layout)
-	local item = if itemId then FurnitureSystem.get(itemId) else nil
-	if itemId == nil or item == nil then
+	local item = CargoSystem.nextOut(truck)
+	if item == nil then
 		return { ok = false, err = "The truck is empty." }
 	end
 	if not VehicleSystem.isStationary(truck) then
 		return { ok = false, err = "Stop the truck before unloading." }
 	end
-	if not atTailgate(player, truck) then
+	if not truck.doorOpen then
+		return { ok = false, err = "Open the truck's door first." }
+	end
+	if not CargoSystem.atTailgate(player, truck) then
 		return { ok = false, err = "Go to the back of the truck to unload." }
 	end
 	local ok, err = FurnitureSystem.beginCarry(player, item, Handling.hold(item.definition, owned))
 	if not ok then
 		return { ok = false, err = err or "Can't take that out." }
 	end
-	CargoLayout.remove(layout, itemId)
-	publish(truck, layout)
+	CargoSystem.remove(truck, item)
 	return { ok = true, value = item }
 end
 

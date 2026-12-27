@@ -1,6 +1,10 @@
 --!strict
 -- Vehicle definitions. Driving numbers are studs and seconds.
 
+-- The opening at the back of a body mesh, as shares of the mesh's size: `bottom` from its middle up to the sill, `rear`
+-- from its middle to the door (the cab is at +). `solid`: the mesh has no opening of its own.
+export type Door = { wide: number, high: number, bottom: number, rear: number, solid: boolean? }
+
 export type VehicleDefinition = {
 	id: string,
 	displayName: string,
@@ -40,6 +44,8 @@ export type VehicleDefinition = {
 	-- towards the cab and up, how long and high it is, and the width of the truck there (assets/blender/vehicles); `roof`:
 	-- the front edge of the roof, for the lights on it.
 	logo: { along: number, up: number, long: number, high: number, wide: number, roof: number }?,
+	-- The roll-up door of the body mesh (Shared.Util.TruckDoor).
+	door: Door?,
 	-- Fleet (M3): shop order, price, company level needed to buy, and a one-line pitch.
 	order: number,
 	price: number,
@@ -70,6 +76,25 @@ local LOGO = {
 	Large = { along = -0.0975, up = 0.2, long = 0.2185, high = 0.456, wide = 0.9022, roof = 0.305 },
 }
 
+-- From the measures of the models in studs (assets/blender/vehicles/vkit.py): size of the mesh, half the width of the
+-- opening, its sill and its top above the road, and how far the door hangs in from the rear end.
+local function door(size: Vector3, half: number, sill: number, top: number, inset: number, solid: boolean?): Door
+	return {
+		wide = 2 * half / size.X,
+		high = (top - sill) / size.Y,
+		bottom = sill / size.Y - 0.5,
+		rear = inset / size.Z - 0.5,
+		solid = solid,
+	}
+end
+
+local DOOR = {
+	Starter = door(Vector3.new(8.58, 9.5, 18), 3.02, 2.1, 8.65, 0.5),
+	Van = door(Vector3.new(6.84, 7.62, 15.03), 2.25, 1.42, 6.75, -0.12, true),
+	Medium = door(Vector3.new(8.5, 10.9, 22), 3.27, 2.4, 10.05, 0.5),
+	Large = door(Vector3.new(9, 12.5, 30), 3.52, 2.6, 11.65, 0.5),
+}
+
 local DEFINITIONS: { [string]: VehicleDefinition } = {
 	StarterTruck = {
 		id = "StarterTruck",
@@ -96,6 +121,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		-- centre sits 4.75 - 0.6 above the chassis, turned to face the template's -Z front.
 		body = "ME_StarterTruck",
 		logo = LOGO.Starter,
+		door = DOOR.Starter,
 		bodyOffset = STARTER_BODY_OFFSET,
 		order = 1,
 		price = 0,
@@ -125,6 +151,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		enginePitch = 0.94,
 		body = "ME_CargoVan",
 		logo = LOGO.Van,
+		door = DOOR.Van,
 		bodyOffset = fleetBody(7.62, VAN_FIT),
 		bodyScale = VAN_FIT,
 		order = 2,
@@ -153,6 +180,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		enginePitch = 0.86,
 		body = "ME_MediumTruck",
 		logo = LOGO.Medium,
+		door = DOOR.Medium,
 		bodyOffset = fleetBody(10.9, MEDIUM_FIT),
 		bodyScale = MEDIUM_FIT,
 		order = 3,
@@ -181,6 +209,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		enginePitch = 0.78,
 		body = "ME_LargeTruck",
 		logo = LOGO.Large,
+		door = DOOR.Large,
 		bodyOffset = fleetBody(12.5, LARGE_FIT),
 		bodyScale = LARGE_FIT,
 		order = 4,
@@ -209,6 +238,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		enginePitch = 0.7,
 		body = "ME_LargeTruck",
 		logo = LOGO.Large,
+		door = DOOR.Large,
 		bodyOffset = fleetBody(12.5, LARGE_FIT),
 		bodyScale = LARGE_FIT,
 		order = 5,

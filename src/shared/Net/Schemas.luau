@@ -156,7 +156,7 @@ function Schemas.CompanyAction(value: unknown): Result<Types.CompanyActionArgs>
 	return { ok = true, value = args }
 end
 
-local FURNITURE_ACTION_KEYS: { [string]: true } = { action = true, itemId = true, truckId = true }
+local FURNITURE_ACTION_KEYS: { [string]: true } = { action = true, itemId = true, truckId = true, open = true }
 
 function Schemas.FurnitureAction(value: unknown): Result<Types.FurnitureActionArgs>
 	local t, err = Schemas.exactTable(value, FURNITURE_ACTION_KEYS)
@@ -164,7 +164,16 @@ function Schemas.FurnitureAction(value: unknown): Result<Types.FurnitureActionAr
 		return { ok = false, err = err or "invalid" }
 	end
 	local action = t.action
-	if action == "PickUp" then
+	if action == "Door" then
+		if t.itemId ~= nil or not Schemas.isId(t.truckId) or type(t.open) ~= "boolean" then
+			return { ok = false, err = "Door needs only a truck id and open" }
+		end
+		local args: Types.FurnitureActionArgs =
+			{ action = "Door", truckId = t.truckId :: string, open = t.open :: boolean }
+		return { ok = true, value = args }
+	elseif t.open ~= nil then
+		return { ok = false, err = "open is for Door only" }
+	elseif action == "PickUp" then
 		if not Schemas.isId(t.itemId) or t.truckId ~= nil then
 			return { ok = false, err = "PickUp needs only an item id" }
 		end

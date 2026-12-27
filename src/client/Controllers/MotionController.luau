@@ -1,6 +1,6 @@
 --!strict
 -- Small movements that give the work weight: carried items sway (for every player near you), dust puffs up where
--- furniture is put down, and the back of your truck glows when the next step is there. Display only.
+-- furniture is put down, what falls off a truck tumbles onto the road, and the back of your truck glows when the next step is there. Display only.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -96,16 +96,49 @@ function MotionController.puff(root: BasePart, size: Furniture.Size, parent: Ins
 	end)
 end
 
+-- From the height of a cargo floor to the road, with one small bounce.
+local FALL_SECONDS, FALL_HEIGHT, BOUNCE = 0.45, 3.2, 0.7
+
+-- How high above its place on the road an item is, `age` seconds after it left the truck; nil once it lies still.
+function MotionController.fall(age: number): number?
+	if age < FALL_SECONDS then
+		return FALL_HEIGHT * (1 - (age / FALL_SECONDS) ^ 2)
+	end
+	local bounce = (age - FALL_SECONDS) / (FALL_SECONDS * 0.7)
+	return if bounce < 1 then BOUNCE * 4 * bounce * (1 - bounce) else nil
+end
+
+local function tumble(item: Model)
+	local rest = item:GetPivot()
+	local age = 0
+	while item.Parent and item:GetAttribute("ItemState") == "Dropped" do
+		local height = MotionController.fall(age)
+		if height == nil then
+			break
+		end
+		item:PivotTo(rest * CFrame.new(0, height, 0) * CFrame.Angles(height * 0.35, 0, height * 0.12))
+		age += RunService.PreRender:Wait()
+	end
+	-- Somebody may have picked it up in the middle of it: then its place is no longer ours to set.
+	if item.Parent and item:GetAttribute("ItemState") == "Dropped" then
+		item:PivotTo(rest)
+	end
+end
+
 local function watchItem(item: Instance, folder: Folder)
 	local before = item:GetAttribute("ItemState")
 	item:GetAttributeChangedSignal("ItemState"):Connect(function()
 		local now = item:GetAttribute("ItemState")
+		local fell = before == "Loaded" and now == "Dropped"
 		local putDown = before == "Carried" and (now == "Dropped" or now == "Delivered")
 		before = now
-		if not putDown then
+		if not putDown and not fell then
 			return
 		end
 		task.wait() -- its new place may arrive just after the attribute
+		if fell and item:IsA("Model") then
+			tumble(item)
+		end
 		local root, camera = item:FindFirstChild("Root"), Workspace.CurrentCamera
 		if root and root:IsA("BasePart") and camera then
 			if (root.Position - camera.CFrame.Position).Magnitude < DUST_RANGE then

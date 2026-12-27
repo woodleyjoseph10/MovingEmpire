@@ -33,4 +33,10 @@ return function(t: RunUnitTest.TestContext)
 		local places = CrewPlaces.assign(table.create(#CrewPlaces.PLACES + 1, "Mover"))
 		t.expect.equal(places[#places], false)
 	end)
+
+	t.test("the first ones go to a job, the Dispatcher stays", function()
+		local going = CrewPlaces.onJob({ "Dispatcher", "Mover", "Packer", "Driver", "Mover" }, 3)
+		t.expect.deepEqual(going, { [2] = true, [3] = true, [4] = true })
+		t.expect.deepEqual(CrewPlaces.onJob({ "Mover" }, 0), {})
+	end)
 end

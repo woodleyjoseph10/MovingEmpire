@@ -8,6 +8,7 @@
 -- and a controls hint for the current input device.
 
 local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -33,6 +34,8 @@ local BRAKE_SOUND_COOLDOWN = 2
 -- The driving model may lead the chassis's real speed by at most this much (studs/s), so a
 -- truck stopped by a wall or another truck is not still driven and steered as if at speed.
 local SPEED_SLACK = 3
+-- Camera distance on foot (studs). In the truck it is the truck's own; players can't zoom.
+local WALK_CAMERA = 14
 
 type Session = {
 	seat: VehicleSeat,
@@ -148,21 +151,27 @@ local function beginSession(seat: VehicleSeat, humanoid: Humanoid): Session?
 	}
 end
 
--- Vehicle follow camera at this truck's distance. The zoom floor is lifted for a moment so the
--- camera starts at the truck's distance, then restored so players can still zoom freely.
+-- Keeps the camera at one distance: with the nearest and the farthest zoom the same there is no zooming.
+local function lockZoom(distance: number)
+	-- The nearest may never be above the farthest, not even for a moment.
+	if distance > localPlayer.CameraMaxZoomDistance then
+		localPlayer.CameraMaxZoomDistance = distance
+		localPlayer.CameraMinZoomDistance = distance
+	else
+		localPlayer.CameraMinZoomDistance = distance
+		localPlayer.CameraMaxZoomDistance = distance
+	end
+end
+
 local function startCamera(current: Session)
-	local camera = Workspace.CurrentCamera
-	camera.CameraSubject = current.seat
-	local minZoom = localPlayer.CameraMinZoomDistance
-	localPlayer.CameraMinZoomDistance = math.min(current.config.cameraDistance, localPlayer.CameraMaxZoomDistance)
-	task.delay(0.25, function()
-		localPlayer.CameraMinZoomDistance = minZoom
-	end)
+	Workspace.CurrentCamera.CameraSubject = current.seat
+	lockZoom(current.config.cameraDistance)
 end
 
 local function stopCamera(current: Session)
 	local camera = Workspace.CurrentCamera
 	camera.FieldOfView = current.baseFov
+	lockZoom(WALK_CAMERA)
 	if camera.CameraSubject == current.seat then
 		camera.CameraSubject = current.humanoid
 	end
@@ -182,6 +191,7 @@ local function endSession()
 		end
 	end
 	setHintVisible(false)
+	ProximityPromptService.Enabled = true
 end
 
 local function onSeatChanged(humanoid: Humanoid)
@@ -192,6 +202,7 @@ local function onSeatChanged(humanoid: Humanoid)
 		session = current
 		if current then
 			startCamera(current)
+			ProximityPromptService.Enabled = false -- no "Drive" or other buttons over the road
 			setHintVisible(true)
 			if engineStart then
 				Sfx.play(engineStart)
@@ -270,6 +281,7 @@ function VehicleController.start()
 	airBrake = Sfx.create("AirBrake", Sounds.AirBrake, 0.25)
 	reverseBeep = Sfx.create("ReverseBeep", Sounds.ReverseBeep, 0.18, true)
 	createHint()
+	lockZoom(WALK_CAMERA)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateHint)
 	local function onCharacter(character: Model)
 		endSession()

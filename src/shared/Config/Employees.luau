@@ -1,6 +1,6 @@
 --!strict
--- Employee roles. Employees give server-calculated bonuses (no NPC workers yet; crews and
--- autonomous workers can build on the same roster later). Each employee has a skill from 1 to
+-- Employee roles. Employees give server-calculated bonuses, and up to three of them work at every job
+-- (CrewSystem); the Dispatcher stays at the office. Each employee has a skill from 1 to
 -- MAX_SKILL: their bonus and their wage both scale with skill. Wages are paid out of every
 -- completed contract's pay, so a crew is worth it on bigger jobs.
 
@@ -23,7 +23,7 @@ local ROLES: { [string]: RoleDefinition } = {
 	Mover = {
 		id = "Mover",
 		displayName = "Mover",
-		description = "Packs and carries with you: +10% contract pay per skill.",
+		description = "Carries boxes to and from the truck with you, bigger pieces once trained. +10% contract pay per skill.",
 		order = 1,
 		hireCost = 800,
 		requiredLevel = 2,
@@ -33,7 +33,7 @@ local ROLES: { [string]: RoleDefinition } = {
 	Packer = {
 		id = "Packer",
 		displayName = "Packer",
-		description = "Wraps items ahead of you: +6% carry speed per skill.",
+		description = "Wraps your items: a wrapped one that falls costs half the rating. +6% carry speed per skill.",
 		order = 2,
 		hireCost = 1000,
 		requiredLevel = 3,
@@ -43,7 +43,7 @@ local ROLES: { [string]: RoleDefinition } = {
 	Driver = {
 		id = "Driver",
 		displayName = "Driver",
-		description = "Tunes and plans every trip: +4% truck speed per skill.",
+		description = "Opens and shuts the truck's door for you at every stop. +4% truck speed per skill.",
 		order = 3,
 		hireCost = 1200,
 		requiredLevel = 4,
@@ -53,12 +53,12 @@ local ROLES: { [string]: RoleDefinition } = {
 	Dispatcher = {
 		id = "Dispatcher",
 		displayName = "Dispatcher",
-		description = "Runs the office: +10% contract XP per skill.",
+		description = "Runs the office and sends your free tow 1 minute sooner per skill. +10% contract XP per skill.",
 		order = 4,
 		hireCost = 1800,
 		requiredLevel = 5,
 		wagePerSkill = 25,
-		perSkill = { xpBonus = 0.10 },
+		perSkill = { xpBonus = 0.10, towSeconds = 60 },
 	},
 }
 

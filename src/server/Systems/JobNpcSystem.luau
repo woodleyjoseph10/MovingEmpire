@@ -1,8 +1,8 @@
 --!strict
 -- The people of a job (M5): the customer who is moving, and up to three of the owner's hired
 -- crew (from the real roster). They appear at the pickup when a job is accepted, react as it
--- progresses, move to the drop-off with the truck and cheer when it is done. Visual only: they
--- never collide, block prompts or change the contract. Talk to a customer with its T prompt.
+-- progresses, move to the drop-off with the truck and cheer when it is done. They never collide or
+-- block prompts; what the crew do for the job is CrewSystem. Talk to a customer with its T prompt.
 -- It also builds the rig templates the client-side pedestrians are cloned from
 -- (ReplicatedStorage.PedestrianRigs; see PedestrianController).
 
@@ -11,6 +11,8 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local CastLayout = require(ReplicatedStorage.Shared.Logic.CastLayout)
 local ContractSystem = require(script.Parent.ContractSystem)
+local CrewPlaces = require(ReplicatedStorage.Shared.Logic.CrewPlaces)
+local CrewSystem = require(script.Parent.CrewSystem)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Npc = require(script.Parent.Parent.World.Npc)
@@ -26,6 +28,8 @@ type Cast = {
 	greeted: boolean,
 	-- At the drop-off (moved there when the truck left).
 	moved: boolean,
+	-- Everybody stands clear of the parked truck at the drop-off: the crew can start.
+	settled: boolean,
 	ended: boolean,
 }
 
@@ -48,7 +52,7 @@ local PASTELS = {
 local casts: { [string]: Cast } = {}
 
 local JobNpcSystem = {
-	-- The first ones on the owner's roster come along.
+	-- The first ones on the owner's roster come along (CrewPlaces.onJob).
 	MAX_CREW = 3,
 }
 
@@ -137,6 +141,7 @@ local function clearOfTruck(cast: Cast)
 	if spot ~= current then
 		placeCast(cast, spot, centre)
 	end
+	cast.settled = true
 end
 
 function JobNpcSystem.boxMesh(): BasePart?
@@ -214,6 +219,7 @@ local function spawnCast(contract: Contract)
 		context = contextFor(contract, seed),
 		greeted = false,
 		moved = false,
+		settled = false,
 		ended = false,
 	}
 	casts[contract.id] = cast
@@ -225,14 +231,19 @@ local function spawnCast(contract: Contract)
 	})
 	local data = PlayerDataSystem.getData(contract.owner)
 	local crew: { Npc.Npc } = {}
+	local workers: { CrewSystem.Worker } = {}
 	if data then
-		for index, employee in data.employees do
-			if index > JobNpcSystem.MAX_CREW then
-				break
-			end
-			local member = Npc.createCrew(employee, contract.owner, data.cosmetics.worn)
+		local roster = table.clone(data.employees)
+		local roles: { string } = {}
+		for index, employee in roster do
+			roles[index] = employee.role
+		end
+		local onJob = CrewPlaces.onJob(roles, JobNpcSystem.MAX_CREW)
+		for index, employee in roster do
+			local member = if onJob[index] then Npc.createCrew(employee, contract.owner, data.cosmetics.worn) else nil
 			if member then
 				table.insert(crew, member)
+				table.insert(workers, { npc = member, role = employee.role, skill = employee.skill, index = #crew })
 			end
 		end
 	end
@@ -251,12 +262,12 @@ local function spawnCast(contract: Contract)
 		Npc.setMarker(customer, true)
 		addTalkPrompt(cast, customer)
 	end
-	local box = JobNpcSystem.boxMesh()
-	for index, member in crew do
-		-- Packers and every other crew member hold a box, ready to load.
-		if box and index % 2 == 1 then
-			Npc.carry(member, box)
-		end
+	for _, worker in workers do
+		task.spawn(CrewSystem.work, worker, contract, function(): boolean
+			return not cast.ended and not contract.ended
+		end, function(): boolean
+			return cast.settled or not cast.moved
+		end)
 	end
 end
 
@@ -273,14 +284,10 @@ local function onStateChanged(contract: Contract, old: string)
 	say(cast, Dialogue.reaction(state, cast.context))
 	if state == "InTransit" and not cast.moved then
 		cast.moved = true
-		for _, member in cast.crew do
-			Npc.carry(member, nil)
-		end
 		local spot, faceTo = dropOffSpots(contract)
 		placeCast(cast, spot, faceTo)
 	elseif state == "Completed" then
 		for _, member in cast.crew do
-			Npc.carry(member, nil)
 			Npc.gesture(member, "cheer")
 		end
 		if cast.customer then

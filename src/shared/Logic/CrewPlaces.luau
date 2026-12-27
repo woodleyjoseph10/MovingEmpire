@@ -50,4 +50,16 @@ function CrewPlaces.assign(roles: { string }): { Place | false }
 	return result
 end
 
+-- Who of the roster goes along to a job, by index: the first `most`, but the Dispatcher runs the office.
+function CrewPlaces.onJob(roles: { string }, most: number): { [number]: boolean }
+	local result: { [number]: boolean } = {}
+	for index, role in roles do
+		if most > 0 and role ~= "Dispatcher" then
+			result[index] = true
+			most -= 1
+		end
+	end
+	return result
+end
+
 return CrewPlaces

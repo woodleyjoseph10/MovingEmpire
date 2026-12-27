@@ -1,5 +1,5 @@
 --!strict
--- Local ProximityPrompts for the player's own items and the tailgate of their truck. Prompts are
+-- Local ProximityPrompts for the player's own items and for the tailgate and back door of their truck. Prompts are
 -- only a convenience: each fires a FurnitureAction request that the server fully re-validates.
 -- Other players' items get no prompts. Also plays the carry pose on your own character while you
 -- hold something, and flashes items as they are delivered.
@@ -26,6 +26,8 @@ end
 
 local itemPrompts: { [ProximityPrompt]: Model } = {}
 local tailgatePrompts: { [ProximityPrompt]: Model } = {}
+-- Pixels between the two prompts at the back of the truck: the door's is the upper one.
+local DOOR_PROMPT_UP = -84
 
 local function ownsEquipment(id: string): boolean
 	local state = StateController.get()
@@ -62,14 +64,15 @@ local function refreshTailgate(prompt: ProximityPrompt, model: Model)
 	local count = model:GetAttribute("CargoCount")
 	local used = model:GetAttribute("CargoUsed")
 	local loaded = if type(count) == "number" then count else 0
+	local open = model:GetAttribute("DoorOpen") == true
 	local summary =
 		`{loaded} item{if loaded == 1 then "" else "s"} · {if type(used) == "number" then used else 0}% full`
 	if isCarrying() then
-		prompt.Enabled = true
+		prompt.Enabled = open
 		prompt.ActionText = "Load"
 	else
 		local nextName = model:GetAttribute("CargoNext")
-		prompt.Enabled = loaded > 0
+		prompt.Enabled = open and loaded > 0
 		prompt.ActionText = if type(nextName) == "string" and nextName ~= "" then `Unload {nextName}` else "Unload"
 	end
 	prompt.ObjectText = `Truck · {summary}`
@@ -160,11 +163,31 @@ local function watchTruck(model: Instance)
 			ClientNet.fireFurnitureAction({ action = "Unload", truckId = truckId })
 		end
 	end)
-	for _, attribute in { "CargoCount", "CargoUsed", "CargoNext" } do
+	for _, attribute in { "CargoCount", "CargoUsed", "CargoNext", "DoorOpen" } do
 		model:GetAttributeChangedSignal(attribute):Connect(function()
 			refreshTailgate(prompt, model)
 		end)
 	end
+
+	local door = newPrompt(tailgate, "Open door", "Truck", Furniture.TAILGATE_DISTANCE)
+	door.KeyboardKeyCode, door.GamepadKeyCode = Enum.KeyCode.R, Enum.KeyCode.DPadDown
+	door.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton
+	local function refreshDoor()
+		local open = model:GetAttribute("DoorOpen") == true
+		door.ActionText = if open then "Close door" else "Open door"
+		-- Alone it sits where the other one would be.
+		door.UIOffset = Vector2.new(0, if prompt.Enabled then DOOR_PROMPT_UP else 0)
+	end
+	door.Triggered:Connect(function()
+		ClientNet.fireFurnitureAction({
+			action = "Door",
+			truckId = truckId,
+			open = model:GetAttribute("DoorOpen") ~= true,
+		})
+	end)
+	model:GetAttributeChangedSignal("DoorOpen"):Connect(refreshDoor)
+	prompt:GetPropertyChangedSignal("Enabled"):Connect(refreshDoor)
+	refreshDoor()
 	prompt.Destroying:Connect(function()
 		tailgatePrompts[prompt] = nil
 	end)

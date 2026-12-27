@@ -19,7 +19,7 @@ Done on Roblox 2026-12-26: VR off, description, icon and pictures. Not a blocker
 
 | Setting | Now | For launch |
 | --- | --- | --- |
-| Published version | 121, approved (2026-12-26, 3:01 PM) | 121 or newer |
+| Published version | 124 (2026-12-26, 6:06 PM); the owner played one job | 124 or newer |
 | Who can play | Private | Public, the owner's decision |
 | Max players | 6 (six lots) | 6. Never higher: there is one lot per player |
 | Name and description | "[NEW] Moving Empire", new description, genre Simulation, Tycoon | The same (the owner keeps "[NEW]") |
@@ -107,7 +107,8 @@ So a public launch reaches players of 16 and older **first**, whatever we do. Th
 1. Claude: phone layout (B1), look first, then a two-player test.
 2. Claude: new store text, questionnaire answers and picture ideas in `STORE_PAGE.md` (written 2026-12-26).
 3. Done 2026-12-26: published over the live game, still private (version 121).
-   Version 122 followed the same day at 5:11 PM. Its music, arrows and button places had no player test (owner's choice): look at them in the live game.
+   Version 122 (music, job arrows, menu buttons on the left) followed the same day at 5:11 PM, without a player test before it (owner's choice). The owner on the live game: "All good".
+   Version 124 (truck door, rating, working crew, starter jobs) followed at 6:06 PM, also without a player test (owner's choice). The owner played one job in the live game: "Went well".
    The owner's look at the live game was good. A real purchase is left out (no Robux to spend): watch the first sale after launch.
 4. Owner: B3 and B2 (both done 2026-12-26).
 5. Owner: one new player tries it; the account steps above.

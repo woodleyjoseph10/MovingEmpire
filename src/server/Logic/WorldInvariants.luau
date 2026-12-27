@@ -31,6 +31,8 @@ export type ItemFact = {
 	contractId: string,
 	state: string,
 	holderUserId: number?,
+	-- Carried by a crew member instead of a player.
+	crew: boolean?,
 }
 
 export type HouseFact = {
@@ -182,7 +184,11 @@ function WorldInvariants.check(facts: Facts): { string }
 			fail(`item {short(item.id)} owner {item.ownerUserId} differs from its contract's owner`)
 		end
 		if item.state == "Carried" then
-			if item.holderUserId ~= item.ownerUserId then
+			if item.crew then
+				if item.holderUserId ~= nil then
+					fail(`item {short(item.id)} is carried by the crew and by {item.holderUserId}`)
+				end
+			elseif item.holderUserId ~= item.ownerUserId then
 				fail(`item {short(item.id)} is carried by {item.holderUserId}, not its owner {item.ownerUserId}`)
 			end
 		elseif item.holderUserId ~= nil then

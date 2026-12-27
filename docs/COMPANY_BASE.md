@@ -222,7 +222,7 @@ On lot 5's upper floor the gap between the two rows of desks is too narrow to wa
 | --- | --- | --- |
 | Parked trucks | Every truck you own except the one you drive stands in a bay beside it: the body and one solid box, anchored. Choosing another truck swaps them. Only trucks in the first bay can be driven | `FleetSystem.park`, `VehicleSystem.buildParked` |
 | Equipment | A rack with a small roof stands behind the office from the start, empty. What you buy appears on it | `LotLifeSystem`; the rack is `EquipmentRack` on the lot (`BuildCityRoads`) |
-| Crew | Everyone you hired: a dispatcher sits at the reception desk, movers and packers hold a box, a driver waits at the trucks. During a job the first three are at the job instead | `LotLifeSystem`, places in `Shared.Logic.CrewPlaces` |
+| Crew | Everyone you hired: a dispatcher sits at the reception desk, movers and packers hold a box, a driver waits at the trucks. During a job the first three, dispatchers left out, are at the job instead | `LotLifeSystem`, places in `Shared.Logic.CrewPlaces` |
 | Desk | E at the reception desk opens the Company menu on its first page, for the owner only | `BuildCityRoads` (tag `UpgradePrompt`), `CompanyController` |
 
 Rules: nothing here is saved or sent to clients by itself, it only shows what the profile already says. Whoever stands where a truck is parked goes home, as with a new building. Nothing blocks a bay's way out.

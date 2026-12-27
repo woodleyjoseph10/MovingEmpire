@@ -114,10 +114,10 @@ local function arrange(player: Player, crew: Crew)
 			roles[index] = employee.role
 		end
 		local places = CrewPlaces.assign(roles)
-		local away = if ContractSystem.getActive(player) then JobNpcSystem.MAX_CREW else 0
+		local away = CrewPlaces.onJob(roles, if ContractSystem.getActive(player) then JobNpcSystem.MAX_CREW else 0)
 		for index, employee in table.clone(data.employees) do
 			local place = places[index]
-			if index <= away or not place then
+			if away[index] or not place then
 				continue
 			end
 			wanted[employee.id] = true

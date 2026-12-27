@@ -103,7 +103,7 @@ end
 -- "$1,299 · 80 XP", saying so when crew wages were already taken off.
 function ContractPanel.rewardText(view: Types.ContractView): string
 	local wages = if view.wages > 0 then ` (after {Widgets.money(view.wages)} wages)` else ""
-	return `{Widgets.money(view.payout)} · {view.xp} XP{wages}`
+	return `{Widgets.money(view.payout)} · {view.xp} XP{wages}\n{ContractPanel.stars(view.stars)}`
 end
 
 function ContractPanel.stars(count: number): string

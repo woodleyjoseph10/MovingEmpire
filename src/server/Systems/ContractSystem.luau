@@ -57,6 +57,8 @@ export type Contract = {
 	grossPay: number,
 	bonusPay: number,
 	wages: number,
+	-- What fell off the truck so far (ContractLogic.stars).
+	damage: number,
 	property: District.Property,
 	destination: District.Destination,
 	truck: VehicleSystem.Truck,
@@ -95,6 +97,18 @@ end
 
 function ContractSystem.getById(id: string): Contract?
 	return byId[id]
+end
+
+-- Something of the job got hurt: the customer's rating and the pay go down (ContractLogic.stars).
+function ContractSystem.addDamage(contract: Contract, amount: number)
+	if not contract.paid then
+		contract.damage += amount
+	end
+end
+
+-- What the job pays with the rating it has now.
+local function payNow(contract: Contract): number
+	return ContractLogic.ratedPay(contract.payout, ContractLogic.stars(contract.damage))
 end
 
 -- Every active contract (read-only use: Studio test probe).
@@ -194,6 +208,16 @@ local function cargoLines(contract: Contract): { Types.CargoLine }
 	return lines
 end
 
+-- Where the first item lies that fell off the truck and is not back on it.
+local function fallenAt(contract: Contract): Vector3?
+	for _, item in FurnitureSystem.forContract(contract.id) do
+		if item.fell and item.state == "Dropped" then
+			return item.restCFrame.Position
+		end
+	end
+	return nil
+end
+
 function ContractSystem.buildView(player: Player): Types.ContractsView
 	local view: Types.ContractsView = {
 		offers = {},
@@ -203,21 +227,25 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 	local contract = active[player]
 	if contract then
 		local collected, loaded, delivered = countItems(contract)
+		local carried = FurnitureSystem.getCarried(player)
 		view.active = {
 			id = contract.id,
 			title = contract.template.title,
 			templateId = contract.template.id,
 			state = contract.state,
-			payout = contract.payout,
+			payout = payNow(contract),
 			xp = contract.xp,
 			grossPay = contract.grossPay,
 			bonusPay = contract.bonusPay,
 			wages = contract.wages,
+			stars = ContractLogic.stars(contract.damage),
+			fallen = fallenAt(contract),
 			total = contract.total,
 			collected = collected,
 			loaded = loaded,
 			delivered = delivered,
-			carrying = FurnitureSystem.getCarried(player) ~= nil,
+			carrying = carried ~= nil,
+			mustLoad = carried ~= nil and carried.fell,
 			cargo = cargoLines(contract),
 			cargoUsed = CargoSystem.used(contract.truck),
 			propertyName = contract.property.displayName,
@@ -284,16 +312,18 @@ local function complete(contract: Contract)
 	end
 	contract.paid = true -- before any money moves: a second call can never pay again
 	local owner = contract.owner
-	local result: Types.Result<number> = if contract.payout > 0
-		then EconomySystem.grant(owner, contract.payout, `contract:{contract.template.id}`)
+	local payout = payNow(contract)
+	local stars = ContractLogic.stars(contract.damage)
+	local result: Types.Result<number> = if payout > 0
+		then EconomySystem.grant(owner, payout, `contract:{contract.template.id}`)
 		else { ok = true, value = EconomySystem.getBalance(owner) or 0 }
 	if result.ok then
 		-- Kept on the contract: the completion screens show what was really given.
 		contract.xp = ShopSystem.boostXp(owner, contract.xp)
 		CompanySystem.addXp(owner, contract.xp)
-		CompanySystem.recordContractCompleted(owner, contract.payout, contract.template.id)
+		CompanySystem.recordContractCompleted(owner, payout, contract.template.id)
 		local details = ""
-		if contract.bonusPay > 0 or contract.wages > 0 then
+		if contract.bonusPay > 0 or contract.wages > 0 or stars < 5 then
 			details = ` (base ${contract.grossPay}`
 			if contract.bonusPay > 0 then
 				details ..= `, bonus +${contract.bonusPay}`
@@ -301,12 +331,15 @@ local function complete(contract: Contract)
 			if contract.wages > 0 then
 				details ..= `, crew wages -${contract.wages}`
 			end
+			if stars < 5 then
+				details ..= `, items that fell off -${contract.payout - payout}`
+			end
 			details ..= ")"
 		end
 		NotificationSystem.notify(
 			owner,
 			"Success",
-			`Job complete! +${contract.payout}{details} and +{contract.xp} XP. Your next job is on the Job Board.`
+			`Job complete, {stars} of 5 stars! +${payout}{details} and +{contract.xp} XP. Your next job is on the Job Board.`
 		)
 	else
 		warn(`[ContractSystem] payout failed for {owner.UserId}: {result.err}`)
@@ -346,8 +379,9 @@ function ContractSystem.refresh(contract: Contract)
 		end
 	end
 	local carrying = FurnitureSystem.getCarried(contract.owner) ~= nil
-	local signature =
-		`{contract.state}|{collected}|{loaded}|{delivered}|{carrying}|{CargoSystem.countLoaded(contract.truck)}`
+	local signature = `{contract.state}|{collected}|{loaded}|{delivered}|{carrying}|{CargoSystem.countLoaded(
+		contract.truck
+	)}|{contract.damage}|{fallenAt(contract)}`
 	if signature ~= contract.lastSignature then
 		contract.lastSignature = signature
 		StateSyncSystem.markDirty(contract.owner, "contracts")
@@ -447,6 +481,7 @@ local function accept(player: Player, offerId: string)
 		grossPay = pay.gross,
 		bonusPay = pay.bonus,
 		wages = pay.wages,
+		damage = 0,
 		property = property,
 		destination = destination,
 		truck = truck,
@@ -500,7 +535,7 @@ local function tow(player: Player)
 	end
 	local now = Workspace:GetServerTimeNow()
 	if now >= (freeTowAt[player] or 0) then
-		freeTowAt[player] = now + Shop.FREE_TOW_SECONDS
+		freeTowAt[player] = now + Shop.FREE_TOW_SECONDS - BusinessSystem.getBonuses(player).towSeconds
 	elseif not ShopSystem.useTow(player) then
 		NotificationSystem.notify(player, "Error", "Your next free tow isn't ready yet.")
 		return

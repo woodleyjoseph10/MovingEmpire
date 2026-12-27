@@ -34,6 +34,9 @@ profile has loaded (`SpawnSystem`).
 - The district layout (`Workspace.District`: company lots, properties, destinations) is built in the place file,
   not in Rojo. `*.rbxl` is gitignored, so `MovingEmpire.rbxl` is its only copy: back it up. Code reads it
   only through `src/server/World/District.luau`, which documents the expected names.
+- Truck door, falling items, rating and what each of the crew does at a job (`CrewSystem`, `SpillSystem`): `docs/M3_PROGRESSION.md`. The door is drawn by
+  `Shared.Util.TruckDoor` from `door` in `Vehicles` (measured from the body mesh) and rolled by each client; loading needs it open.
+  Crew walk on the server's path (`Walk` attribute); `CrewController` moves them smoothly on each client.
 - `ContractSystem` owns contracts. Clients can only accept an offer or abandon; every later state is
   derived on the server (`Shared.Logic.ContractLogic`), and payment happens once (`paid` flag) through
   `EconomySystem`. XP and stats go through `CompanySystem`.
@@ -152,7 +155,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122); version 121 is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124); version 122 is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;

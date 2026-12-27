@@ -5,6 +5,7 @@
 --   carrySpeedBonus  share added to walking speed while carrying an item
 --   truckSpeedBonus  share added to truck top speed and acceleration
 --   extraStack       boxes stack this many layers higher, up to the truck's roof (Vehicles `cargo.maxStack`)
+--   towSeconds       the next free tow comes this much sooner (Dispatcher)
 -- The Dolly and Hand Truck are also tools: owning one lets you roll the furniture that names it
 -- (Shared.Config.Furniture `tool`) at nearly full speed instead of carrying it slowly.
 -- Bonuses from equipment and employees add up (Shared.Logic.Bonuses).
@@ -15,6 +16,7 @@ export type Effect = {
 	carrySpeedBonus: number?,
 	truckSpeedBonus: number?,
 	extraStack: number?,
+	towSeconds: number?,
 }
 
 export type EquipmentDefinition = {

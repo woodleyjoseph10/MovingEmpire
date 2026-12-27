@@ -50,6 +50,12 @@ export type ContractView = {
 	grossPay: number,
 	bonusPay: number,
 	wages: number,
+	-- The customer's rating so far, 5 down to 1: every item that falls off the truck lowers it, and the pay with it.
+	stars: number,
+	-- Where the next item lies that fell off the truck, if any.
+	fallen: Vector3?,
+	-- What the player carries fell off and can't be delivered before it was on the truck again.
+	mustLoad: boolean,
 	total: number,
 	-- Items moved from where they started (carried, loaded, dropped or delivered).
 	collected: number,
@@ -216,6 +222,11 @@ export type FurnitureActionArgs =
 	| {
 		action: "Unload",
 		truckId: string,
+	}
+	| {
+		action: "Door",
+		truckId: string,
+		open: boolean,
 	}
 
 return {}

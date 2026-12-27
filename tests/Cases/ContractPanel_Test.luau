@@ -41,6 +41,8 @@ return function(t: RunUnitTest.TestContext)
 			grossPay = 1299,
 			bonusPay = 0,
 			wages = wages,
+			stars = 4,
+			mustLoad = false,
 			total = 5,
 			collected = 3,
 			loaded = 2,
@@ -65,8 +67,8 @@ return function(t: RunUnitTest.TestContext)
 	end)
 
 	t.test("reward text mentions wages only when there are some", function()
-		expect.equal(ContractPanel.rewardText(job("Loading", 0)), "$1,299 · 80 XP")
-		expect.equal(ContractPanel.rewardText(job("Loading", 21)), "$1,299 · 80 XP (after $21 wages)")
+		expect.equal(ContractPanel.rewardText(job("Loading", 0)), "$1,299 · 80 XP\n★★★★☆")
+		expect.equal(ContractPanel.rewardText(job("Loading", 21)), "$1,299 · 80 XP (after $21 wages)\n★★★★☆")
 	end)
 
 	t.test("stars always show five", function()

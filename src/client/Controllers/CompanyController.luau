@@ -108,6 +108,9 @@ local function bonusSummary(bonuses: Bonuses.Totals): string
 	if bonuses.extraStack > 0 then
 		table.insert(parts, `Boxes stack +{bonuses.extraStack}`)
 	end
+	if bonuses.towSeconds > 0 then
+		table.insert(parts, `Free tow {bonuses.towSeconds // 60} min sooner`)
+	end
 	return if #parts > 0 then table.concat(parts, " · ") else "None yet: buy equipment and hire a crew."
 end
 
@@ -127,6 +130,9 @@ local function effectText(effect: Equipment.Effect, times: number): string
 	end
 	if effect.extraStack then
 		table.insert(parts, `Boxes stack +{effect.extraStack * times}`)
+	end
+	if effect.towSeconds then
+		table.insert(parts, `Free tow {effect.towSeconds * times // 60} min sooner`)
 	end
 	return table.concat(parts, " · ")
 end

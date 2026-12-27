@@ -143,6 +143,16 @@ return function(t: RunUnitTest.TestContext)
 		expect.falsy(ContractLogic.tailgateNext("Completed", false, 0))
 	end)
 
+	t.test("what falls off the truck costs stars and pay", function()
+		expect.equal(ContractLogic.stars(0), 5)
+		expect.equal(ContractLogic.stars(0.5), 5) -- one wrapped item is forgiven
+		expect.equal(ContractLogic.stars(2.5), 3)
+		expect.equal(ContractLogic.stars(20), 1)
+		expect.equal(ContractLogic.ratedPay(305, 5), 305)
+		expect.equal(ContractLogic.ratedPay(300, 4), 270)
+		expect.equal(ContractLogic.ratedPay(300, 1), 180)
+	end)
+
 	t.test("the shares of a job's pay add up to the pay", function()
 		for _, case in { { 1299, 7 }, { 80, 9 }, { 5, 8 }, { 0, 3 } } do
 			local sum = 0

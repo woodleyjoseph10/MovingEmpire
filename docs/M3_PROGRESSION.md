@@ -33,6 +33,9 @@ is clamped). No migration step is needed (additive).
 | Tier | Job | Level | Items | Base pay (+distance) | XP |
 | --- | --- | --- | --- | --- | --- |
 | Residential | Starter Move | 1 | 3 | $300 | 25 |
+| Residential | Box Run | 1 | 6 | $342 + $0.05/stud | 30 |
+| Residential | Studio Move | 1 | 6 | $426 + $0.07/stud | 34 |
+| Residential | Bedroom Move | 2 | 7 | $514 + $0.09/stud | 40 |
 | Residential | Neighborhood Move | 2 | 6 | $605 + $0.17/stud | 45 |
 | Professional | Family Move | 3 | 10 | $1,100 + $0.21/stud | 80 |
 | Commercial | Shop Relocation (Commercial) | 4 | 9 | $1,140 + $0.5/stud | 100 |
@@ -53,8 +56,11 @@ Premium Estates L12 $20,000. Roster size: 1 at L2, 2 at L4, 3 at L6, 4 at L9, 5 
 paid out of each job, per skill point. The office and truck yard (prices, bays, extra crew places): `docs/COMPANY_BASE.md`, piece 3. A Mover costs $20 per skill and adds +10% pay per skill,
 so a crew costs money on starter jobs and pays for itself on bigger ones.
 
+Box Run, Studio Move and Bedroom Move (2026-12-26) all fit the Starter Truck. Their goals come after the first job and before "Buy a second truck".
+Their pieces are ones every home shows in the open: nightstands and dining chairs stand out of reach in some homes (`CheckHomeJobs`).
+
 Each purchase was priced at roughly 4–10 jobs of the tier where it unlocks. Goal rewards cover
-the gaps (the first five goals pay $1,050).
+the gaps (the six goals before the second truck pay $950, the truck itself $750).
 
 ## Job sites
 
@@ -65,11 +71,19 @@ Residential: a second drop-off, Pine Street Apartments. Premium Estates: the two
 and sidewalk, in the district colour. Zones and item spots were checked clear of buildings and
 props in Studio (`GetPartBoundsInBox`, ground at 0.1).
 
+## Crew at work, truck door and rating (2026-12-26)
+
+- The first three hired people come to each job and work there (`CrewSystem`), on top of their bonuses. **Mover**: carries items to the truck and
+  from the truck to the pad; small ones at skill 1, medium at 2, large at 3. **Packer**: wraps items in the house. **Driver**: opens and shuts
+  the truck's door. **Dispatcher**: stays at the office; the free tow comes 1 minute sooner per skill (at most 3).
+- What a Mover cannot walk to is left for the player. The player and the crew can work on the same job at the same time.
+- The roll-up door (R, D-pad down) must be open to load and unload. Driving faster than 12 studs/s with it open drops one item every 1.5 s
+  (`SpillSystem`). Fallen items must be loaded again.
+- Rating: a job starts at 5 stars; each item that falls costs one, a wrapped one half, never below 1. Each lost star takes 10% off the pay
+  (`ContractLogic.stars`, `ratedPay`).
+
 ## Known limitations
 
-- Employees give server-calculated bonuses only; there are no NPC workers yet. The roster
-  (`employees` records with role and skill) is the extension point for crews and autonomous
-  workers.
 - Jobs are single-trip: a job needs a truck the whole load packs into.
 - Items stack up to 3 high on a site's spots. Picking up a lower item lowers the ones above.
 - Bigger trucks reuse the starter mesh at a larger scale; there are no unique models yet.

@@ -104,6 +104,7 @@ function WorldProbe.facts(): WorldInvariants.Facts
 			contractId = item.contractId,
 			state = item.state,
 			holderUserId = if item.holder then item.holder.UserId else nil,
+			crew = item.crew,
 		})
 	end
 

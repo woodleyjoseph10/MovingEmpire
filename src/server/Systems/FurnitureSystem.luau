@@ -32,6 +32,12 @@ export type Item = {
 	root: BasePart,
 	state: ItemState,
 	holder: Player?,
+	-- Carried by a crew member (CrewSystem) instead of a player.
+	crew: boolean,
+	-- Wrapped by a Packer: falling off the truck costs less of the rating.
+	wrapped: boolean,
+	-- Fell off the truck and is not on it again yet.
+	fell: boolean,
 	-- Where the item last rested on the ground, and in which state; used to put it back if
 	-- its carrier dies or leaves.
 	restCFrame: CFrame,
@@ -268,6 +274,12 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 		stickLabel(root, definition.labels)
 	end
 	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			-- The crew walk up to items as if they were not there.
+			local modifier = Instance.new("PathfindingModifier")
+			modifier.PassThrough = true
+			modifier.Parent = part
+		end
 		if part:IsA("BasePart") and part ~= root then
 			local weld = Instance.new("WeldConstraint")
 			weld.Part0 = root
@@ -295,6 +307,9 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 		root = root,
 		state = "AtProperty",
 		holder = nil,
+		crew = false,
+		wrapped = false,
+		fell = false,
 		restCFrame = cframe,
 		restState = "AtProperty",
 		moved = false,
@@ -311,11 +326,13 @@ function FurnitureSystem.spawn(furnitureId: string, cframe: CFrame, contractId: 
 	return item
 end
 
--- Rests the item, anchored, at `cframe` in the given state.
+-- Rests the item, anchored, at `cframe` in the given state. One that fell off a
+-- truck is not solid: it must not stop the traffic or the truck that comes back for it.
 function FurnitureSystem.restAt(item: Item, cframe: CFrame, state: ItemState)
 	removeWeld(item)
+	item.crew = false
 	-- A delivered piece cannot be picked up again: solid in a doorway, it would lock its player in the room.
-	setPhysics(item, true, state ~= "Delivered", false)
+	setPhysics(item, true, state ~= "Delivered" and not item.fell, false)
 	item.model:PivotTo(cframe)
 	item.restCFrame = cframe
 	item.restState = state
@@ -325,6 +342,7 @@ end
 -- Welds the item to `part` at `cframe` (world space), e.g. a place on a truck's cargo floor.
 function FurnitureSystem.attachTo(item: Item, part: BasePart, cframe: CFrame, state: ItemState)
 	removeWeld(item)
+	item.crew = false
 	setPhysics(item, true, true, true)
 	item.model:PivotTo(cframe)
 	local weld = Instance.new("WeldConstraint")
@@ -336,7 +354,8 @@ function FurnitureSystem.attachTo(item: Item, part: BasePart, cframe: CFrame, st
 	setState(item, state)
 end
 
-local function returnToRest(item: Item)
+-- Back to where it last rested on the ground.
+function FurnitureSystem.returnToRest(item: Item)
 	FurnitureSystem.restAt(item, item.restCFrame, item.restState)
 end
 
@@ -395,13 +414,63 @@ local function addToolProp(item: Item, tool: string, carrier: BasePart, toolLook
 	item.toolProp = prop
 end
 
+-- Hangs the item in front of a person as `hold` says.
+local function hang(item: Item, root: BasePart, hold: Handling.Hold, toolLook: string?)
+	removeWeld(item)
+	setPhysics(item, true, false, true)
+	item.model:PivotTo(root.CFrame * hold.offset)
+	-- Not a WeldConstraint: each client sways the item through C0 (MotionController).
+	local weld = Instance.new("Weld")
+	weld.Name = "CarryWeld"
+	weld.C0 = hold.offset
+	weld.Part0 = root
+	weld.Part1 = item.root
+	weld.Parent = item.root
+	item.weld = weld
+	if hold.tool then
+		addToolProp(item, hold.tool, root, toolLook)
+	end
+	setPhysics(item, false, false, true)
+	item.moved = true
+end
+
+-- Gives the item to a crew member, by their root part. Ends with restAt or attachTo.
+function FurnitureSystem.crewCarry(item: Item, root: BasePart, hold: Handling.Hold, toolLook: string?)
+	hang(item, root, hold, toolLook)
+	item.crew = true
+	setState(item, "Carried")
+end
+
+-- Puts see-through film round the item.
+function FurnitureSystem.wrap(item: Item)
+	if item.wrapped then
+		return
+	end
+	item.wrapped = true
+	local film = Instance.new("Part")
+	film.Name = "Wrap"
+	film.Size = item.root.Size + Vector3.one * 0.14
+	film.CFrame = item.root.CFrame
+	film.Color, film.Material = Color3.fromRGB(196, 226, 240), Enum.Material.SmoothPlastic
+	film.Transparency, film.Reflectance = 0.62, 0.15
+	film.CanCollide, film.CanQuery, film.CanTouch, film.CastShadow = false, false, false, false
+	film.Anchored, film.Massless = item.root.Anchored, true
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = item.root, film
+	weld.Parent = film
+	local modifier = Instance.new("PathfindingModifier")
+	modifier.PassThrough = true
+	modifier.Parent = film
+	film.Parent = item.model
+end
+
 -- Attaches the item to the player's character, held as `hold` says (Shared.Logic.Handling).
 -- Callers validate ownership and distance; this only checks that carrying is physically possible.
 function FurnitureSystem.beginCarry(player: Player, item: Item, hold: Handling.Hold): (boolean, string?)
 	if carrying[player] then
 		return false, "already carrying something"
 	end
-	if item.holder ~= nil then
+	if item.holder ~= nil or item.crew then
 		return false, "someone else is carrying that"
 	end
 	local root = rootPartOf(player)
@@ -414,33 +483,17 @@ function FurnitureSystem.beginCarry(player: Player, item: Item, hold: Handling.H
 		return false, "cannot carry while seated"
 	end
 
-	removeWeld(item)
-	setPhysics(item, true, false, true)
-	item.model:PivotTo(root.CFrame * hold.offset)
-	-- Not a WeldConstraint: each client sways the item through C0 (MotionController).
-	local weld = Instance.new("Weld")
-	weld.Name = "CarryWeld"
-	weld.C0 = hold.offset
-	weld.Part0 = root
-	weld.Part1 = item.root
-	weld.Parent = item.root
-	item.weld = weld
-	local tool = hold.tool
-	if tool then
-		addToolProp(item, tool, root, player:GetAttribute("ToolLook") :: string?)
-	end
-	setPhysics(item, false, false, true)
-	player:SetAttribute("CarryTool", tool)
+	hang(item, root, hold, player:GetAttribute("ToolLook") :: string?)
+	player:SetAttribute("CarryTool", hold.tool)
 
 	item.holder = player
-	item.moved = true
 	carrying[player] = item
 	player:SetAttribute("CarryingItemId", item.id)
 	-- If the carrier dies, put the item back where it last rested.
 	item.carryConnection = humanoid.Died:Once(function()
 		if carrying[player] == item then
 			FurnitureSystem.endCarry(player)
-			returnToRest(item)
+			FurnitureSystem.returnToRest(item)
 		end
 	end)
 	setState(item, "Carried")
@@ -470,7 +523,7 @@ function FurnitureSystem.init()
 		if item then
 			FurnitureSystem.endCarry(player)
 			if items[item.id] then
-				returnToRest(item)
+				FurnitureSystem.returnToRest(item)
 			end
 		end
 	end)
@@ -482,7 +535,7 @@ function FurnitureSystem.start()
 			local item = carrying[player]
 			if item then
 				FurnitureSystem.endCarry(player)
-				returnToRest(item)
+				FurnitureSystem.returnToRest(item)
 			end
 		end)
 	end
@@ -491,7 +544,7 @@ function FurnitureSystem.start()
 			local item = carrying[player]
 			if item then
 				FurnitureSystem.endCarry(player)
-				returnToRest(item)
+				FurnitureSystem.returnToRest(item)
 			end
 		end)
 	end)

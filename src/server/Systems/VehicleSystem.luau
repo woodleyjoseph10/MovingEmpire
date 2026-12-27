@@ -21,6 +21,7 @@ local CollisionGroups = require(script.Parent.Parent.World.CollisionGroups)
 local Janitor = require(ReplicatedStorage.Shared.Util.Janitor)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
+local TruckDoor = require(ReplicatedStorage.Shared.Util.TruckDoor)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
 export type Truck = {
@@ -39,6 +40,8 @@ export type Truck = {
 	cargoOrigin: Attachment,
 	-- Just behind the rear of the cargo floor: where players load and unload.
 	tailgate: Attachment,
+	-- The roll-up door at the back. Driving with it open loses the load (SpillSystem).
+	doorOpen: boolean,
 	spawnPart: BasePart,
 	-- The bays of its owner's lot: it is put back in one of these.
 	bays: { BasePart },
@@ -333,6 +336,9 @@ function VehicleSystem.buildParked(definition: Vehicles.VehicleDefinition, bay: 
 	solid.Size = body.Size
 	solid.CFrame = body.CFrame
 	solid.Parent = model
+	if definition.door then
+		TruckDoor.build(body, definition.door)
+	end
 	return model
 end
 
@@ -358,6 +364,9 @@ local function attachBody(model: Model, chassis: BasePart, definition: Vehicles.
 		end
 	end
 	body.Parent = model
+	if definition.door then
+		TruckDoor.build(body, definition.door)
+	end
 end
 
 export type SpawnOptions = {
@@ -447,6 +456,7 @@ function VehicleSystem.spawnTruck(owner: Player, spawns: { BasePart }, options: 
 		cargo = options.cargo,
 		cargoOrigin = cargoOrigin,
 		tailgate = tailgate,
+		doorOpen = false,
 		spawnPart = spawnPart,
 		bays = spawns,
 		lastGoodCFrame = chassis.CFrame,
@@ -513,6 +523,12 @@ function VehicleSystem.despawnTruck(id: string)
 	truck.janitor:Cleanup()
 	ejectOccupant(truck.seat)
 	truck.model:Destroy()
+end
+
+-- Opens or shuts the door at the back. Clients roll it (TruckDoorController).
+function VehicleSystem.setDoor(truck: Truck, open: boolean)
+	truck.doorOpen = open
+	truck.model:SetAttribute("DoorOpen", open)
 end
 
 -- Gives the truck a job, or takes it away.

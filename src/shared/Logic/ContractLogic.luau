@@ -63,6 +63,16 @@ function ContractLogic.tailgateNext(state: ContractState, carrying: boolean, loa
 	return state == "Unloading" and not carrying and loaded > 0
 end
 
+-- The customer's rating, 5 down to 1, after `damage`: 1 for each item that fell off the truck, half for a wrapped one.
+function ContractLogic.stars(damage: number): number
+	return math.max(1, 5 - math.floor(damage))
+end
+
+-- What is left of a job's pay with this rating: a tenth less for every star lost.
+function ContractLogic.ratedPay(pay: number, stars: number): number
+	return math.floor(pay * (1 - 0.1 * (5 - stars)) + 0.5)
+end
+
 -- The part of a job's pay that comes with its `index`-th item; all parts add up to `total`.
 function ContractLogic.itemShare(total: number, count: number, index: number): number
 	return total * index // count - total * (index - 1) // count

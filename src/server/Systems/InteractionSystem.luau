@@ -57,7 +57,7 @@ end
 
 -- Items of a job can start stacked on a spot (PropertySystem). When one is picked up, the
 -- items resting above it in the same stack move down to fill the gap.
-local function settleStack(contractId: string, removedAt: Vector3, height: number)
+function InteractionSystem.settleStack(contractId: string, removedAt: Vector3, height: number)
 	for _, other in FurnitureSystem.forContract(contractId) do
 		local rest = other.restCFrame.Position
 		if
@@ -112,7 +112,7 @@ local function pickUp(player: Player, itemId: string)
 		return
 	end
 	if wasAtProperty then
-		settleStack(contract.id, below, item.definition.restHeight * 2)
+		InteractionSystem.settleStack(contract.id, below, item.definition.restHeight * 2)
 	end
 end
 
@@ -189,6 +189,25 @@ local function blockedByWorld(item: Item, cframe: CFrame, character: Model?): bo
 	return false
 end
 
+-- The item at rest on the ground under `spot`, or nil if it has no room there.
+function InteractionSystem.restOn(item: Item, spot: Vector3, turn: CFrame, character: Model?): CFrame?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local exclude: { Instance } = { item.model }
+	if character then
+		table.insert(exclude, character)
+	end
+	params.FilterDescendantsInstances = exclude
+	local ground = groundAt(spot, params)
+	if ground then
+		local cframe = CFrame.new(ground + Vector3.new(0, item.definition.restHeight, 0)) * turn
+		if not overlapsOtherItem(item, cframe) and not blockedByWorld(item, cframe, character) then
+			return cframe
+		end
+	end
+	return nil
+end
+
 -- Finds where a dropped item would rest: where it is held first, then beside or behind the player.
 local function dropCFrame(player: Player, item: Item): CFrame?
 	local root = rootOf(player)
@@ -209,14 +228,6 @@ local function dropCFrame(player: Player, item: Item): CFrame?
 	local size = item.definition.dimensions
 	local reach = math.max(size.X, size.Z) / 2 + 1.5
 
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Exclude
-	local exclude: { Instance } = { item.model }
-	if character then
-		table.insert(exclude, character)
-	end
-	params.FilterDescendantsInstances = exclude
-
 	local held = item.root.Position
 	local spots = {
 		Vector3.new(held.X, root.Position.Y, held.Z),
@@ -226,12 +237,9 @@ local function dropCFrame(player: Player, item: Item): CFrame?
 		root.Position - forward * reach,
 	}
 	for _, spot in spots do
-		local ground = groundAt(spot, params)
-		if ground then
-			local cframe = CFrame.new(ground + Vector3.new(0, item.definition.restHeight, 0)) * turn
-			if not overlapsOtherItem(item, cframe) and not blockedByWorld(item, cframe, character) then
-				return cframe
-			end
+		local cframe = InteractionSystem.restOn(item, spot, turn, character)
+		if cframe then
+			return cframe
 		end
 	end
 	return nil
@@ -306,6 +314,23 @@ local function unload(player: Player, truckId: string)
 	result.value.unloadedAtDestination = atDestination
 end
 
+-- Rolls the back door of the player's own truck up or down; works between jobs too.
+local function door(player: Player, truckId: string, open: boolean)
+	local truck = VehicleSystem.get(truckId)
+	if truck == nil then
+		return
+	end
+	if truck.ownerUserId ~= player.UserId then
+		deny(player, "That's not your truck.")
+	elseif not VehicleSystem.isStationary(truck) then
+		deny(player, "Stop the truck first.")
+	elseif not CargoSystem.atTailgate(player, truck) then
+		deny(player, "Go to the back of the truck.")
+	else
+		VehicleSystem.setDoor(truck, open)
+	end
+end
+
 local function onFurnitureAction(player: Player, args: Types.FurnitureActionArgs)
 	if args.action == "PickUp" then
 		pickUp(player, args.itemId)
@@ -315,6 +340,8 @@ local function onFurnitureAction(player: Player, args: Types.FurnitureActionArgs
 		load(player, args.truckId)
 	elseif args.action == "Unload" then
 		unload(player, args.truckId)
+	elseif args.action == "Door" then
+		door(player, args.truckId, args.open)
 	end
 end
 
