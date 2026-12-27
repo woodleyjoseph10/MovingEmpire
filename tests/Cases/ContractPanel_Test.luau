@@ -30,6 +30,12 @@ return function(t: RunUnitTest.TestContext)
 		)
 	end)
 
+	t.test("the board says when new jobs come", function()
+		expect.equal(ContractPanel.comingText(0, 0), "")
+		expect.equal(ContractPanel.comingText(1, 185), "🕒 A new job comes in 3:05")
+		expect.equal(ContractPanel.comingText(2, -1), "🕒 2 new jobs are on the way, the next in 0:00")
+	end)
+
 	local function job(state: Types.ContractState, wages: number): Types.ContractView
 		return {
 			id = "c",

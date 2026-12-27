@@ -34,7 +34,7 @@ local function contractsView(player: Player): Types.ContractsView
 	if provider then
 		return provider(player)
 	end
-	return { offers = {}, freeTowAt = 0, tows = 0 }
+	return { offers = {}, newJobs = 0, nextJobAt = 0, freeTowAt = 0, tows = 0 }
 end
 
 local function businessView(player: Player, data: ProfileData): Types.BusinessView

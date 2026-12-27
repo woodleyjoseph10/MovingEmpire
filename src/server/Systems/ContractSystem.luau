@@ -26,6 +26,7 @@ local EconomySystem = require(script.Parent.EconomySystem)
 local FleetSystem = require(script.Parent.FleetSystem)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local HouseReservations = require(ServerScriptService.Server.Logic.HouseReservations)
+local JobBoard = require(ServerScriptService.Server.Logic.JobBoard)
 local LotSystem = require(script.Parent.LotSystem)
 local Net = require(ReplicatedStorage.Shared.Net)
 local NotificationSystem = require(script.Parent.NotificationSystem)
@@ -47,6 +48,8 @@ type ContractState = ContractLogic.ContractState
 
 export type Contract = {
 	id: string,
+	-- Its place on the owner's Job Board.
+	offerId: string,
 	owner: Player,
 	template: Contracts.ContractTemplate,
 	state: ContractState,
@@ -69,17 +72,12 @@ export type Contract = {
 	lastSignature: string,
 }
 
-type Offer = {
-	id: string,
-	template: Contracts.ContractTemplate,
-}
-
 local CHECK_INTERVAL = 0.25
 
 local active: { [Player]: Contract } = {}
 local byId: { [string]: Contract } = {}
--- One offer per template on each player's job board.
-local offers: { [Player]: { Offer } } = {}
+-- Each player's job board; it stays while they are on a job.
+local offers: { [Player]: { JobBoard.Offer } } = {}
 -- Server time from which the player's next tow is free again.
 local freeTowAt: { [Player]: number } = {}
 local districtReady = false
@@ -123,16 +121,15 @@ end
 -- Offer availability depends on other players' jobs, so refresh everyone's offer view.
 local function markOffersDirty()
 	for player in offers do
-		StateSyncSystem.markDirty(player, "contracts")
+		if active[player] == nil then
+			StateSyncSystem.markDirty(player, "contracts")
+		end
 	end
 end
 
-local function makeOffer(player: Player)
-	local board: { Offer } = {}
-	for _, template in Contracts.list() do
-		table.insert(board, { id = HttpService:GenerateGUID(false), template = template })
-	end
-	offers[player] = board
+local function makeBoard(player: Player)
+	local data = PlayerDataSystem.getData(player)
+	offers[player] = JobBoard.new(if data then data.stats.contractsByTemplate else {})
 	StateSyncSystem.markDirty(player, "contracts")
 end
 
@@ -221,6 +218,8 @@ end
 function ContractSystem.buildView(player: Player): Types.ContractsView
 	local view: Types.ContractsView = {
 		offers = {},
+		newJobs = 0,
+		nextJobAt = 0,
 		freeTowAt = freeTowAt[player] or 0,
 		tows = ShopSystem.getTows(player),
 	}
@@ -259,12 +258,18 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 	if board and contract == nil then
 		local facts = contractFacts(player)
 		for _, offer in board do
+			if offer.readyAt then
+				view.nextJobAt = if view.newJobs == 0 then offer.readyAt else math.min(view.nextJobAt, offer.readyAt)
+				view.newJobs += 1
+				continue
+			end
 			local template = offer.template
 			local check = Business.checkContract(facts, template)
 			local district = Districts.get(template.district)
 			table.insert(view.offers, {
 				id = offer.id,
 				templateId = template.id,
+				version = offer.version,
 				title = template.title,
 				description = template.description,
 				tier = template.tier,
@@ -300,8 +305,16 @@ local function teardown(contract: Contract)
 	CargoSystem.clear(contract.truck.id)
 	PropertySystem.release(contract.id)
 	ContractSystem.Ended:Fire(contract)
-	if owner.Parent ~= nil then
-		makeOffer(owner)
+	local board = offers[owner]
+	if board then
+		local now = Workspace:GetServerTimeNow()
+		if contract.paid then
+			JobBoard.finish(board, contract.offerId, now + math.random(Contracts.NEW_JOB_MIN, Contracts.NEW_JOB_MAX))
+		end
+		local facts = contractFacts(owner)
+		JobBoard.restock(board, now, function(template: Contracts.ContractTemplate): boolean
+			return Business.checkContract(facts, template).ok
+		end)
 	end
 	markOffersDirty()
 end
@@ -396,9 +409,9 @@ local function accept(player: Player, offerId: string)
 		NotificationSystem.notify(player, "Error", "Finish or abandon your current job first.")
 		return
 	end
-	local offer: Offer? = nil
+	local offer: JobBoard.Offer? = nil
 	for _, candidate in offers[player] or {} do
-		if candidate.id == offerId then
+		if candidate.id == offerId and candidate.readyAt == nil then
 			offer = candidate
 		end
 	end
@@ -472,6 +485,7 @@ local function accept(player: Player, offerId: string)
 	local pay = Bonuses.applyPay(ContractLogic.payout(template, distance), bonuses)
 	local contract: Contract = {
 		id = id,
+		offerId = offerId,
 		owner = player,
 		template = template,
 		state = "Accepted",
@@ -493,7 +507,6 @@ local function accept(player: Player, offerId: string)
 		HouseReservations.remember(profile.recentPlaces, property.name)
 		HouseReservations.remember(profile.recentPlaces, destination.name)
 	end)
-	offers[player] = nil
 	active[player] = contract
 	byId[id] = contract
 	ContractSystem.StateChanged:Fire(contract, "Offered")
@@ -578,7 +591,7 @@ function ContractSystem.init()
 		end
 	end)
 
-	PlayerDataSystem.PlayerReady:Connect(makeOffer)
+	PlayerDataSystem.PlayerReady:Connect(makeBoard)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		offers[player] = nil
 		freeTowAt[player] = nil
@@ -592,8 +605,8 @@ end
 function ContractSystem.start()
 	districtReady = District.validate()
 	for _, player in Players:GetPlayers() do
-		if PlayerDataSystem.isReady(player) and offers[player] == nil and active[player] == nil then
-			makeOffer(player)
+		if PlayerDataSystem.isReady(player) and offers[player] == nil then
+			makeBoard(player)
 		end
 	end
 
@@ -606,6 +619,12 @@ function ContractSystem.start()
 		elapsed = 0
 		for _, contract in active do
 			ContractSystem.refresh(contract)
+		end
+		local now = Workspace:GetServerTimeNow()
+		for player, board in offers do
+			if JobBoard.restock(board, now) then
+				StateSyncSystem.markDirty(player, "contracts")
+			end
 		end
 	end)
 end

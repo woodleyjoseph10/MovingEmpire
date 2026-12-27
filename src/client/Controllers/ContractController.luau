@@ -308,10 +308,19 @@ function ContractController.start()
 			panel.abandonButton.Visible = active.state ~= "Completed"
 			panel.abandonButton.Text = if os.clock() < abandonArmedUntil then "Tap again to abandon" else "Abandon job"
 		else
-			ContractPanel.renderBoard(panel, offers, function(offerId: string)
-				Window.setOpen(panel.window, false)
-				ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
-			end, if firstJob then Contracts.STARTER.id else nil, firstBonus)
+			ContractPanel.renderBoard(
+				panel,
+				offers,
+				function(offerId: string)
+					Window.setOpen(panel.window, false)
+					ClientNet.fireContractAction({ action = "Accept", contractId = offerId })
+				end,
+				if firstJob then Contracts.STARTER.id else nil,
+				firstBonus,
+				if view
+					then ContractPanel.comingText(view.newJobs, view.nextJobAt - Workspace:GetServerTimeNow())
+					else ""
+			)
 		end
 	end
 

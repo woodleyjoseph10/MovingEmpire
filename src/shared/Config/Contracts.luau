@@ -213,6 +213,249 @@ local TEMPLATES: { ContractTemplate } = {
 	},
 }
 
+-- The other versions of each job type: after a finished job the next one takes its place on the Job Board
+-- (Server.Logic.JobBoard). `items` nil = the same load. A version fits the same trucks and pays about the same
+-- (JobBoard_Test). In homes, pieces a house does not show may block the way (bookshelf, desk, second bed), and so may a
+-- big dining set that stays: after a change here run tools/city/CheckHomeJobs.
+type Version = { title: string, description: string, items: { ContractItem }? }
+local VERSIONS: { [string]: { Version } } = {
+	StarterMove = {
+		{ title = "Dorm Drop-Off", description = "A student's 3 boxes to a first home." },
+		{ title = "Attic Clear-Out", description = "3 boxes that were up in the attic for years." },
+		{ title = "Storage Pickup", description = "The last 3 boxes that stayed behind." },
+		{ title = "Hobby Box Move", description = "3 boxes full of paint, yarn and model trains." },
+	},
+	BoxRun = {
+		{
+			title = "Garage Clear-Out",
+			description = "Tools and old toys: 7 boxes. Fits your Starter Truck.",
+			items = { n("CardboardBox", 7) },
+		},
+		{
+			title = "Kitchen Pack-Up",
+			description = "4 boxes and 2 fragile ones with the plates. Fits your Starter Truck.",
+			items = { n("CardboardBox", 4), n("FragileBox", 2) },
+		},
+		{ title = "Book Lover's Move", description = "A whole library, packed: 6 boxes. Fits your Starter Truck." },
+		{
+			title = "Toy Room Move",
+			description = "6 boxes of toys, and not one may be forgotten. Fits your Starter Truck.",
+		},
+	},
+	StudioMove = {
+		{
+			title = "Loft Move",
+			description = "A coffee table, an armchair and 5 boxes. Fits your Starter Truck.",
+			items = { n("CoffeeTable", 1), n("Armchair", 1), n("CardboardBox", 5) },
+		},
+		{
+			title = "Reading Nook Move",
+			description = "An armchair, a coffee table, 2 boxes and 2 fragile ones. Fits your Starter Truck.",
+			items = { n("Armchair", 1), n("CoffeeTable", 1), n("CardboardBox", 2), n("FragileBox", 2) },
+		},
+		{
+			title = "Movie Night Move",
+			description = "A TV stand, a coffee table and 5 boxes. Fits your Starter Truck.",
+			items = { n("TVStand", 1), n("CoffeeTable", 1), n("CardboardBox", 5) },
+		},
+		{
+			title = "First Apartment",
+			description = "A dresser, a coffee table and 4 boxes. Fits your Starter Truck.",
+			items = { n("Dresser", 1), n("CoffeeTable", 1), n("CardboardBox", 4) },
+		},
+	},
+	BedroomMove = {
+		{
+			title = "Guest Room Move",
+			description = "A dresser, an armchair, 3 boxes and 2 fragile ones. Fills your Starter Truck.",
+			items = { n("Dresser", 1), n("Armchair", 1), n("CardboardBox", 3), n("FragileBox", 2) },
+		},
+		{
+			title = "Teen Room Move",
+			description = "A dresser, a TV stand and 6 boxes. Fills your Starter Truck.",
+			items = { n("Dresser", 1), n("TVStand", 1), n("CardboardBox", 6) },
+		},
+		{
+			title = "Nursery Move",
+			description = "A dresser, a coffee table and 6 boxes. Fills your Starter Truck.",
+			items = { n("Dresser", 1), n("CoffeeTable", 1), n("CardboardBox", 6) },
+		},
+		{
+			title = "Grandma's Room Move",
+			description = "A dresser, a coffee table, 4 boxes and 2 fragile ones. Fills your Starter Truck.",
+			items = { n("Dresser", 1), n("CoffeeTable", 1), n("CardboardBox", 4), n("FragileBox", 2) },
+		},
+	},
+	NeighborhoodMove = {
+		{
+			title = "Living Room Move",
+			description = "A sofa, a coffee table, a TV stand and 4 boxes. Needs a van.",
+			items = { n("Sofa", 1), n("CoffeeTable", 1), n("TVStand", 1), n("CardboardBox", 4) },
+		},
+		{
+			title = "TV Lounge Move",
+			description = "A sofa, an armchair, a TV stand and 3 boxes. Needs a van.",
+			items = { n("Sofa", 1), n("Armchair", 1), n("TVStand", 1), n("CardboardBox", 3) },
+		},
+		{
+			title = "Next Door Move",
+			description = "A sofa, an armchair, a coffee table and 3 boxes, just around the corner. Needs a van.",
+			items = { n("Sofa", 1), n("Armchair", 1), n("CoffeeTable", 1), n("CardboardBox", 3) },
+		},
+		{
+			title = "Dining Room Move",
+			description = "A dining table, an armchair and 5 boxes. Needs a van.",
+			items = { n("DiningTable", 1), n("Armchair", 1), n("CardboardBox", 5) },
+		},
+	},
+	FamilyMove = {
+		{
+			title = "Townhouse Move",
+			description = "A family's sofa, bed, armchair, coffee table and 6 boxes. Needs a Box Truck.",
+			items = { n("Bed", 1), n("Sofa", 1), n("Armchair", 1), n("CoffeeTable", 1), n("CardboardBox", 6) },
+		},
+		{
+			title = "Cottage Move",
+			description = "A sofa, bed, dresser, coffee table and 6 boxes. Needs a Box Truck.",
+			items = { n("Bed", 1), n("Sofa", 1), n("Dresser", 1), n("CoffeeTable", 1), n("CardboardBox", 6) },
+		},
+		{
+			title = "Grandparents' Move",
+			description = "A bed, a dining table, a dresser and 8 boxes of memories. Needs a Box Truck.",
+			items = { n("Bed", 1), n("DiningTable", 1), n("Dresser", 1), n("CardboardBox", 8) },
+		},
+		{
+			title = "Corner House Move",
+			description = "A bed, a dining table, a coffee table and 8 boxes. Needs a Box Truck.",
+			items = { n("Bed", 1), n("DiningTable", 1), n("CoffeeTable", 1), n("CardboardBox", 8) },
+		},
+	},
+	ShopRelocation = {
+		{
+			title = "Bookshop Move",
+			description = "Three bookshelves, crates and boxes full of books.",
+			items = { n("Bookshelf", 3), n("OfficeCrate", 2), n("CardboardBox", 4) },
+		},
+		{
+			title = "Café Move",
+			description = "Two coffee tables, chairs and 6 boxes of cups from a small café.",
+			items = { n("CoffeeTable", 2), n("DiningChair", 2), n("CardboardBox", 6) },
+		},
+		{
+			title = "Pop-Up Shop Move",
+			description = "A counter, a shelf and a lot of stock crates.",
+			items = { n("Desk", 1), n("Bookshelf", 1), n("OfficeCrate", 6), n("CardboardBox", 2) },
+		},
+		{
+			title = "Record Store Move",
+			description = "Two shelves, a filing cabinet, crates and boxes of records.",
+			items = { n("Bookshelf", 2), n("FilingCabinet", 1), n("OfficeCrate", 4), n("CardboardBox", 3) },
+		},
+	},
+	OfficeMove = {
+		{
+			title = "Design Studio Move",
+			description = "Desks, chairs, bookshelves and crates for a design studio.",
+			items = { n("Desk", 4), n("DiningChair", 4), n("Bookshelf", 2), n("OfficeCrate", 4) },
+		},
+		{
+			title = "Law Firm Move",
+			description = "Desks, chairs and four filing cabinets full of cases.",
+			items = { n("Desk", 3), n("DiningChair", 4), n("FilingCabinet", 4), n("OfficeCrate", 6) },
+		},
+		{
+			title = "Call Center Move",
+			description = "Five desks, five chairs and crates of phones.",
+			items = { n("Desk", 5), n("DiningChair", 5), n("OfficeCrate", 6) },
+		},
+		{
+			title = "Newsroom Move",
+			description = "Desks, chairs, a TV stand and crates of old newspapers.",
+			items = { n("Desk", 4), n("DiningChair", 4), n("TVStand", 1), n("OfficeCrate", 7) },
+		},
+	},
+	WarehouseHaul = {
+		{
+			title = "Laundromat Haul",
+			description = "Six washing machines, crates and boxes. Needs a Large Mover.",
+			items = { n("WashingMachine", 6), n("OfficeCrate", 8), n("CardboardBox", 6) },
+		},
+		{
+			title = "Restaurant Kitchen Haul",
+			description = "Three fridges, three stoves and the kitchen's crates. Needs a Large Mover.",
+			items = { n("Refrigerator", 3), n("Stove", 3), n("OfficeCrate", 8), n("CardboardBox", 6) },
+		},
+		{
+			title = "Showroom Haul",
+			description = "Fridges, washers and stoves straight from a showroom. Needs a Large Mover.",
+			items = {
+				n("Refrigerator", 2),
+				n("WashingMachine", 2),
+				n("Stove", 3),
+				n("OfficeCrate", 5),
+				n("CardboardBox", 5),
+			},
+		},
+		{
+			title = "Cold Storage Haul",
+			description = "Four fridges, crates and boxes. Needs a Large Mover.",
+			items = { n("Refrigerator", 4), n("OfficeCrate", 8), n("CardboardBox", 7) },
+		},
+	},
+	EstateMove = {
+		{
+			title = "Mansion Move",
+			description = "A mansion's sofas, armchairs, bed, dining table, TV stand and fragile boxes. Needs the Heavy Hauler.",
+			items = {
+				n("Sofa", 2),
+				n("Bed", 1),
+				n("Armchair", 2),
+				n("DiningTable", 1),
+				n("TVStand", 1),
+				n("FragileBox", 10),
+			},
+		},
+		{
+			title = "Villa Move",
+			description = "A villa's sofas, bed, dresser, dining set and fragile boxes. Needs the Heavy Hauler.",
+			items = {
+				n("Sofa", 2),
+				n("Bed", 1),
+				n("Armchair", 2),
+				n("Dresser", 1),
+				n("DiningTable", 1),
+				n("DiningChair", 4),
+				n("FragileBox", 6),
+			},
+		},
+		{
+			title = "Art Collector's Move",
+			description = "Sofas, armchairs, a wardrobe and 11 fragile boxes of art. Needs the Heavy Hauler.",
+			items = {
+				n("Sofa", 2),
+				n("Armchair", 2),
+				n("Wardrobe", 1),
+				n("Dresser", 1),
+				n("DiningTable", 1),
+				n("FragileBox", 11),
+			},
+		},
+		{
+			title = "Country House Move",
+			description = "Sofas, bed, dining set, TV stand and fragile boxes. Needs the Heavy Hauler.",
+			items = {
+				n("Sofa", 2),
+				n("Bed", 1),
+				n("DiningTable", 1),
+				n("DiningChair", 4),
+				n("TVStand", 1),
+				n("Dresser", 1),
+				n("FragileBox", 7),
+			},
+		},
+	},
+}
+
 local byId: { [string]: ContractTemplate } = {}
 for _, template in TEMPLATES do
 	assert(byId[template.id] == nil, `duplicate contract template {template.id}`)
@@ -226,10 +469,31 @@ local Contracts = {
 	COMPLETION_CLEANUP_SECONDS = 6,
 	-- Items stack on a property's spots up to this many high.
 	MAX_STACK = 3,
+	-- Seconds until a new job takes the place of a finished one.
+	NEW_JOB_MIN = 180,
+	NEW_JOB_MAX = 300,
 }
 
 function Contracts.get(id: string): ContractTemplate?
 	return byId[id]
+end
+
+function Contracts.versionCount(id: string): number
+	return 1 + #(VERSIONS[id] or {})
+end
+
+-- The template with the name, text and load of its `number`-th version (1 = the template itself).
+function Contracts.version(id: string, number: number): ContractTemplate?
+	local template = byId[id]
+	local version = (VERSIONS[id] or {})[number - 1]
+	if template == nil or version == nil then
+		return template
+	end
+	local result = table.clone(template)
+	result.title = version.title
+	result.description = version.description
+	result.items = version.items or template.items
+	return result
 end
 
 -- Templates in job-board order.

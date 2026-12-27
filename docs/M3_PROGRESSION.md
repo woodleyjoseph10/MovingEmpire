@@ -59,6 +59,16 @@ so a crew costs money on starter jobs and pays for itself on bigger ones.
 Box Run, Studio Move and Bedroom Move (2026-12-26) all fit the Starter Truck. Their goals come after the first job and before "Buy a second truck".
 Their pieces are ones every home shows in the open: nightstands and dining chairs stand out of reach in some homes (`CheckHomeJobs`).
 
+### New jobs after finished ones (2026-12-27, live as version 127, not played in a two-player test)
+
+A finished job leaves its owner's Job Board at once. After 3 to 5 minutes (`NEW_JOB_MIN`, `NEW_JOB_MAX` in `Contracts`) the next version of
+that job type takes its place: five per type, each with its own name and text, most with their own load (`VERSIONS`). A version fits the same
+trucks and pays 93 to 109% of the first one; XP is the same. The board says how many jobs are on the way and when the next one comes.
+
+- Rules: `Server.Logic.JobBoard` (pure, `JobBoard_Test`). An abandoned job keeps its place. The time also runs during a job.
+- If the player can do no job that is left, the next one they can do comes at once (a new company has only three jobs).
+- Nothing is saved: joining again gives a full board, with a random version of every job type done before.
+
 Each purchase was priced at roughly 4–10 jobs of the tier where it unlocks. Goal rewards cover
 the gaps (the six goals before the second truck pay $950, the truck itself $750).
 

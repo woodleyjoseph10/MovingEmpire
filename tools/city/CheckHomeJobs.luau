@@ -118,13 +118,18 @@ return function(): (number, { string })
 			continue
 		end
 		local top = stairTop(walls)
+		local jobs: { Contracts.ContractTemplate } = {}
 		for _, template in Contracts.TEMPLATES do
-			if template.district ~= property.district then
-				continue
+			if template.district == property.district then
+				for number = 1, Contracts.versionCount(template.id) do
+					table.insert(jobs, Contracts.version(template.id, number) :: Contracts.ContractTemplate)
+				end
 			end
-			local id = `check_{property.name}_{template.id}`
+		end
+		for _, template in jobs do
+			local id = `check_{property.name}_{template.title}`
 			if not PropertySystem.spawnItems(property, template, id, 1) then
-				table.insert(problems, `{property.name} {template.id}: no room for the pieces`)
+				table.insert(problems, `{property.name} {template.title}: no room for the pieces`)
 			end
 			local left = FurnitureSystem.forContract(id)
 			pieces += #left
@@ -141,13 +146,13 @@ return function(): (number, { string })
 					if not canReach(if up then upstairs else ground, cframe.Position, walls) then
 						table.insert(missed, item)
 					elseif width == TIGHT then
-						table.insert(problems, `{property.name} {template.id}: {item.model.Name} is a tight squeeze`)
+						table.insert(problems, `{property.name} {template.title}: {item.model.Name} is a tight squeeze`)
 					end
 				end
 				left = missed
 			end
 			for _, item in left do
-				table.insert(problems, `{property.name} {template.id}: {item.model.Name} CANNOT BE REACHED`)
+				table.insert(problems, `{property.name} {template.title}: {item.model.Name} CANNOT BE REACHED`)
 			end
 			putBack(property, id)
 		end

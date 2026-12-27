@@ -181,6 +181,8 @@ Seasonal items come after launch. Subscription and random crates stay out.
    340 unit tests pass, but it was never run in a game before it went live (owner's choice). The owner played one job afterwards: "Went well". Version 123 is only a save of the open live window. The way back is version 122.
    **Version 125, 2026-12-27 at 12:54 AM, with the owner's yes:** items no longer stick out of the closed truck (`cargo` in `Vehicles`, held by `TruckDoor_Test`), from a copy of
    `release-load.rbxl` (sha256 `8df544de…`, backup `backups/release-load-2026-12-27.rbxl`). Marked published, private. The way back is version 124.
+   **Version 127, the same day at 1:28 AM, with the owner's yes:** finished jobs leave the Job Board and new ones with new names come after 3 to 5 minutes (`M3_PROGRESSION.md`), from a copy of
+   `release-jobs.rbxl` (sha256 `a4479d54…`, backup `backups/release-jobs-2026-12-27.rbxl`). Marked published, private. 357 unit tests pass; never run in a game before it went live (owner's choice). Version 126 is only a save. The way back is version 125.
    Roblox refuses to publish while the live place is open in another Studio window: close that one first and wait a minute.
    No real purchase will be made before launch (the owner has no Robux to spend, 2026-12-26): the first buyer is the test, so watch that sale.
 

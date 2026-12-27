@@ -73,10 +73,13 @@ export type ContractView = {
 	truckId: string,
 }
 
--- A job on the board. Every template is listed; `locked` explains why one can't be taken.
+-- A job on the board. Every template has a place there, empty for a while after the job is done; `locked` explains why
+-- one can't be taken.
 export type ContractOfferView = {
 	id: string,
 	templateId: string,
+	-- Which version of the template (Contracts.version).
+	version: number,
 	title: string,
 	description: string,
 	tier: string,
@@ -96,6 +99,9 @@ export type ContractOfferView = {
 export type ContractsView = {
 	active: ContractView?,
 	offers: { ContractOfferView },
+	-- Jobs still to come in place of finished ones, and the server time of the next (0 = none).
+	newJobs: number,
+	nextJobAt: number,
 	-- Server time when the next free tow is ready (0 = now), and bought tows left.
 	freeTowAt: number,
 	tows: number,

@@ -58,8 +58,8 @@ local TIER_COLORS: { [string]: Color3 } = {
 }
 
 -- Difficulty 1..5 from the cargo: more (and heavier) pieces are harder, fragile items add one.
-function ContractPanel.difficulty(templateId: string): number
-	local template = Contracts.get(templateId)
+function ContractPanel.difficulty(templateId: string, version: number?): number
+	local template = Contracts.version(templateId, version or 1)
 	if template == nil then
 		return 1
 	end
@@ -74,8 +74,8 @@ function ContractPanel.difficulty(templateId: string): number
 end
 
 -- "🛋️ ×1  📦 ×4" for the job's cargo.
-function ContractPanel.cargoText(templateId: string): string
-	local template = Contracts.get(templateId)
+function ContractPanel.cargoText(templateId: string, version: number?): string
+	local template = Contracts.version(templateId, version or 1)
 	if template == nil then
 		return ""
 	end
@@ -255,6 +255,17 @@ function ContractPanel.clock(seconds: number): string
 	return string.format("%d:%02d", whole // 60, whole % 60)
 end
 
+-- "🕒 2 new jobs are on the way, the next in 2:41", or "" when none is.
+function ContractPanel.comingText(newJobs: number, seconds: number): string
+	if newJobs <= 0 then
+		return ""
+	end
+	local clock = ContractPanel.clock(seconds)
+	return if newJobs == 1
+		then `🕒 A new job comes in {clock}`
+		else `🕒 {newJobs} new jobs are on the way, the next in {clock}`
+end
+
 local function offerSignature(offers: { Types.ContractOfferView }, highlightTemplate: string?): string
 	local parts: { string } = { highlightTemplate or "" }
 	for _, offer in offers do
@@ -270,14 +281,25 @@ function ContractPanel.renderBoard(
 	offers: { Types.ContractOfferView },
 	onAccept: (string) -> (),
 	highlightTemplate: string?,
-	bonus: string?
+	bonus: string?,
+	-- What is said above the jobs about the ones still to come; "" = nothing.
+	coming: string
 )
-	local signature = `{offerSignature(offers, highlightTemplate)};{Widgets.isCompact()}`
+	local signature = `{offerSignature(offers, highlightTemplate)};{Widgets.isCompact()};{coming ~= ""}`
+	local line = panel.board:FindFirstChild("Coming")
+	if line and line:IsA("TextLabel") then
+		line.Text = coming
+	end
 	if signature == panel.boardSignature then
 		return
 	end
 	panel.boardSignature = signature
 	Widgets.clear(panel.board)
+	if coming ~= "" then
+		local comingLabel = Widgets.label(panel.board, coming, 16, true, COLORS.muted)
+		comingLabel.Name = "Coming"
+		comingLabel.LayoutOrder = 0
+	end
 	local buttonWidth = if Widgets.isCompact() then 130 else 160
 	for index, offer in offers do
 		local locked = offer.locked
@@ -303,10 +325,10 @@ function ContractPanel.renderBoard(
 		local function tone(color: Color3): Color3
 			return if locked then COLORS.disabled else color
 		end
-		local stars = ContractPanel.stars(ContractPanel.difficulty(offer.templateId))
+		local stars = ContractPanel.stars(ContractPanel.difficulty(offer.templateId, offer.version))
 		Widgets.chip(chips, stars, tone(TIER_COLORS[offer.tier] or COLORS.action), 1)
 		Widgets.chip(chips, `🗺️ {offer.districtName}`, tone(COLORS.action), 2)
-		Widgets.chip(chips, ContractPanel.cargoText(offer.templateId), tone(COLORS.accent), 3)
+		Widgets.chip(chips, ContractPanel.cargoText(offer.templateId, offer.version), tone(COLORS.accent), 3)
 		Widgets.chip(chips, `⭐ {offer.xp} XP`, tone(COLORS.gold), 4)
 		local note = if locked
 			then `🔒 {locked}`

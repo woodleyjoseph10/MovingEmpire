@@ -107,7 +107,8 @@ profile has loaded (`SpawnSystem`).
 - `BusinessSystem` owns the `CompanyAction` remote and every purchase (spend via `EconomySystem.trySpend`,
   then write; refund on a failed write). `ObjectiveSystem` pays goal rewards once. `PerksSystem` sets carry
   WalkSpeed. `JobSiteSystem` builds the non-residential job sites from source at startup.
-- New job type: one template in `Shared.Config.Contracts` (district, level, items); sites come from the district.
+- New job type: one template in `Shared.Config.Contracts` (district, level, items); sites come from the district. Its other names and loads are in
+  `VERSIONS` there: a finished job leaves the board and the next version comes after 3 to 5 minutes (`Server.Logic.JobBoard`). Run `CheckHomeJobs` after a change.
 - Solo Play in Studio uses the owner's real account and profile: run gameplay tests on Local Server players.
 
 ### Visual identity and NPCs (M5)
@@ -155,7 +156,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125); version 124 is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125), the Job Board with new jobs after finished ones since the same day (version 127); version 125 is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;
