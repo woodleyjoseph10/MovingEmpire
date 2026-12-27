@@ -67,6 +67,8 @@ local Employees = {
 	MAX_SKILL = 3,
 	-- Cost to train an employee up TO this skill.
 	TRAIN_COST = { [2] = 1500, [3] = 4000 } :: { [number]: number },
+	-- How much faster each training makes them walk at a job.
+	PACE_PER_TRAINING = 0.25,
 	-- Roster size: the highest entry whose level the company has reached.
 	CAPACITY = {
 		{ level = 2, slots = 1 },
@@ -99,6 +101,11 @@ local Employees = {
 
 function Employees.getRole(id: string): RoleDefinition?
 	return ROLES[id]
+end
+
+-- Times the walking speed of a new hire (skill 1).
+function Employees.pace(skill: number): number
+	return 1 + Employees.PACE_PER_TRAINING * (skill - 1)
 end
 
 function Employees.listRoles(): { RoleDefinition }

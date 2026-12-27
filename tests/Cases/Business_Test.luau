@@ -113,6 +113,13 @@ return function(t: RunUnitTest.TestContext)
 		expect.falsy(Business.checkHire(99, 99999, 0, 0, "Wizard").ok)
 	end)
 
+	-- Each training adds the same to the walking speed of a new hire.
+	t.test("trained crew walk faster", function()
+		expect.equal(Employees.pace(1), 1)
+		expect.equal(Employees.pace(2), 1.25)
+		expect.equal(Employees.pace(Employees.MAX_SKILL), 1.5)
+	end)
+
 	-- Training costs the next skill's price and stops at MAX_SKILL.
 	t.test("train rules", function()
 		local result = Business.checkTrain(99999, 1)

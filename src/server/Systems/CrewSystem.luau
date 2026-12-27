@@ -11,6 +11,7 @@ local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
 local ContractSystem = require(script.Parent.ContractSystem)
 local DeliverySystem = require(script.Parent.DeliverySystem)
+local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local Handling = require(ReplicatedStorage.Shared.Logic.Handling)
@@ -32,7 +33,8 @@ export type Worker = {
 }
 
 local THINK_SECONDS = 0.4
--- Studs per second, empty-handed and with a small item; bigger ones are slower (Handling).
+-- Studs per second of a new hire, empty-handed and with a small item; bigger ones are slower (Handling), trained
+-- people faster (Employees.pace).
 local WALK_SPEED, CARRY_SPEED = 11, 9
 -- From the middle of a person to the thing they work on.
 local REACH = 2.6
@@ -90,7 +92,7 @@ local function walkTo(
 		return true
 	end
 	local points = wayTo(from, target, short) or (if straight then WalkPath.shorten({ from, target }, short) else nil)
-	return points ~= nil and Npc.walk(worker.npc, points, speed, goOn)
+	return points ~= nil and Npc.walk(worker.npc, points, speed * Employees.pace(worker.skill), goOn)
 end
 
 local function truckStandsAt(contract: Contract, zone: BasePart): boolean

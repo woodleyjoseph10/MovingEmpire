@@ -185,6 +185,8 @@ Seasonal items come after launch. Subscription and random crates stay out.
    `release-jobs.rbxl` (sha256 `a4479d54…`, backup `backups/release-jobs-2026-12-27.rbxl`). Marked published, private. 357 unit tests pass; never run in a game before it went live (owner's choice). Version 126 is only a save. The way back is version 125.
    **Version 128, the same day at 1:37 AM, with the owner's yes:** jobs above the player's level are not on the Job Board (`ContractSystem.buildView`), from a copy of `release-levels.rbxl`
    (sha256 `bc64a658…`, backup `backups/release-levels-2026-12-27.rbxl`). Marked published, private. The way back is version 127.
+   **Version 129, the same day at 1:46 AM, with the owner's yes:** each training makes the crew walk 25% faster (`Employees.pace`), from a copy of `release-crew.rbxl`
+   (sha256 `a0ade015…`, backup `backups/release-crew-2026-12-27.rbxl`). Marked published, private. The way back is version 128.
    Roblox refuses to publish while the live place is open in another Studio window: close that one first and wait a minute.
    No real purchase will be made before launch (the owner has no Robux to spend, 2026-12-26): the first buyer is the test, so watch that sale.
 

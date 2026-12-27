@@ -314,7 +314,7 @@ local function renderCrew(content: ScrollingFrame, state: Types.PlayerStateView)
 	local business = state.business
 	line(
 		content,
-		`Roster {#business.employees} / {business.employeeCapacity}. Wages ({Widgets.money(business.bonuses.wagesPerJob)} per job) come out of each job's pay.`,
+		`Roster {#business.employees} / {business.employeeCapacity}. Wages ({Widgets.money(business.bonuses.wagesPerJob)} per job) come out of each job's pay. Each training makes them walk {Employees.PACE_PER_TRAINING * 100}% faster at jobs.`,
 		2
 	)
 	for index, employee in business.employees do
