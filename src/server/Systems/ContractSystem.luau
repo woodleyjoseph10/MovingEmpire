@@ -258,6 +258,10 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 	if board and contract == nil then
 		local facts = contractFacts(player)
 		for _, offer in board do
+			-- Jobs above the player's level stay off the board; a missing permit or too small a truck still shows.
+			if facts.level < offer.template.requiredLevel then
+				continue
+			end
 			if offer.readyAt then
 				view.nextJobAt = if view.newJobs == 0 then offer.readyAt else math.min(view.nextJobAt, offer.readyAt)
 				view.newJobs += 1

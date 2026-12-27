@@ -65,6 +65,8 @@ A finished job leaves its owner's Job Board at once. After 3 to 5 minutes (`NEW_
 that job type takes its place: five per type, each with its own name and text, most with their own load (`VERSIONS`). A version fits the same
 trucks and pays 93 to 109% of the first one; XP is the same. The board says how many jobs are on the way and when the next one comes.
 
+- Jobs above the player's level are not on the board (`ContractSystem.buildView`); the level-up message names the new ones. A job that needs a permit or
+  a bigger truck does show, with what is missing.
 - Rules: `Server.Logic.JobBoard` (pure, `JobBoard_Test`). An abandoned job keeps its place. The time also runs during a job.
 - If the player can do no job that is left, the next one they can do comes at once (a new company has only three jobs).
 - Nothing is saved: joining again gives a full board, with a random version of every job type done before.
