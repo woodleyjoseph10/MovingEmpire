@@ -81,7 +81,7 @@ function ShopWindow.create(parent: Instance): ShopWindow
 		items.AutomaticCanvasSize = if compact then Enum.AutomaticSize.X else Enum.AutomaticSize.Y
 		grid.FillDirection = if compact then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
 		grid.FillDirectionMaxCells = if compact then 1 else 2
-		grid.CellSize = if compact then UDim2.new(0, 246, 1, -8) else UDim2.new(0.5, -14, 0, 200)
+		grid.CellSize = if compact then UDim2.new(0, 330, 1, -8) else UDim2.new(0.5, -14, 0, 200)
 		grid.CellPadding = UDim2.fromOffset(16, 18)
 	end
 	Widgets.onLayout(arrange)

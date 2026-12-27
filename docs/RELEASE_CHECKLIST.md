@@ -20,7 +20,7 @@ Done on Roblox 2026-12-26: VR off, description, icon and pictures. Not a blocker
 | Setting | Now | For launch |
 | --- | --- | --- |
 | Published version | 124 (2026-12-26, 6:06 PM); the owner played one job | 124 or newer |
-| Who can play | Private | Public, the owner's decision |
+| Who can play | Public for ages 16+ (seen on 2026-12-27 at 1:59 AM; still private at 1:46 AM) | Public, the owner's decision |
 | Max players | 6 (six lots) | 6. Never higher: there is one lot per player |
 | Name and description | "[NEW] Moving Empire", new description, genre Simulation, Tycoon | The same (the owner keeps "[NEW]") |
 | Devices | Computer, phone and tablet; VR and console off | The same. Console stays off: the job board needs work for a gamepad |

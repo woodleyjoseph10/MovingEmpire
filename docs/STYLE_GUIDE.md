@@ -131,7 +131,8 @@ The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.m
   Touch screens keep the lower left corner free for the thumbstick: the tiles start right under Roblox's top bar, money and level top right.
 - **Way to a job:** gold arrows on the road (`UI/RouteTrail.luau`), only the next 280 studs, from taking the job until 70 studs before the place.
   Phones (short side up to 620 px, `Widgets.isCompact`) get their own sizes in `Widgets.onLayout`: text 12 px or more, buttons 42 px or more.
-  Studio's edit view leaves out Roblox's own buttons (top left, x 8 to 104) and its jump button: keep both places free.
+  Windows on phones start under Roblox's top bar (`CoreUISafeInsets`): its row of buttons is wider for players with voice chat.
+  Studio's edit view leaves out that bar (58 high) and the jump button: keep both places free.
 - **Looks for sale:** round shapes must face outwards (Roblox does not draw the back of a face, Blender does). The stage in the shop shows the
   player's own truck or character; a name plate shows there only while plates or titles are being tried.
 

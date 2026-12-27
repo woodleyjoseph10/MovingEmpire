@@ -187,6 +187,8 @@ Seasonal items come after launch. Subscription and random crates stay out.
    (sha256 `bc64a658…`, backup `backups/release-levels-2026-12-27.rbxl`). Marked published, private. The way back is version 127.
    **Version 129, the same day at 1:46 AM, with the owner's yes:** each training makes the crew walk 25% faster (`Employees.pace`), from a copy of `release-crew.rbxl`
    (sha256 `a0ade015…`, backup `backups/release-crew-2026-12-27.rbxl`). Marked published, private. The way back is version 128.
+   **Version 130, the same day at 1:59 AM, with the owner's yes:** on phones every menu starts below Roblox's top bar (`Window.luau`), wider shop cards, from a copy of `release-menus.rbxl`
+   (sha256 `3b7249e3…`, backup `backups/release-menus-2026-12-27.rbxl`). Marked published. 358 unit tests pass; seen only in the preview, not on a real phone. The way back is version 129.
    Roblox refuses to publish while the live place is open in another Studio window: close that one first and wait a minute.
    No real purchase will be made before launch (the owner has no Robux to spend, 2026-12-26): the first buyer is the test, so watch that sale.
 

@@ -1,6 +1,6 @@
 # Moving Empire: store page and questionnaire
 
-Rewritten on 2026-12-26 for the version **with the shop**, live (private) since 2026-12-26 (now version 129).
+Rewritten on 2026-12-26 for the version **with the shop**, live since 2026-12-26 (now version 130; Roblox shows the game as public, ages 16+, since 2026-12-27).
 
 **On Roblox since 2026-12-26:** the description, the genre, the icon and the three pictures (both on the game's page and on Home; all accepted).
 **Not yet:** the promotional text and the questionnaire.

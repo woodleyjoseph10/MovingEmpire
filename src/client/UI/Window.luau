@@ -22,9 +22,6 @@ export type Window = {
 
 local COLORS = Widgets.COLORS
 
--- On phones the title bar lies in Roblox's top bar; its left end stays empty for Roblox's own buttons.
-local ROBLOX_BUTTONS = 108
-
 local current: Window? = nil
 
 local Window = {}
@@ -68,7 +65,6 @@ function Window.create(parent: Instance, name: string, titleText: string, icon: 
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 4
 	gui.Enabled = false
-	gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	gui.ClipToDeviceSafeArea = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
@@ -118,23 +114,25 @@ function Window.create(parent: Instance, name: string, titleText: string, icon: 
 
 	Widgets.autoScale(gui)
 	Widgets.onLayout(function(compact: boolean)
+		-- Phones: all of it under Roblox's top bar, whose buttons take more or less room from player to player.
+		gui.ScreenInsets = if compact then Enum.ScreenInsets.CoreUISafeInsets else Enum.ScreenInsets.DeviceSafeInsets
 		frame.AnchorPoint = Vector2.new(0.5, if compact then 0 else 0.5)
-		frame.Position = if compact then UDim2.new(0.5, 0, 0, 22) else UDim2.new(0.5, 0, 0.5, 4)
-		frame.Size = if compact then UDim2.new(1, -28, 1, -30) else UDim2.fromOffset(940, 600)
+		frame.Position = if compact then UDim2.new(0.5, 0, 0, 18) else UDim2.new(0.5, 0, 0.5, 4)
+		frame.Size = if compact then UDim2.new(1, -28, 1, -24) else UDim2.fromOffset(940, 600)
 		limit.MaxSize = if compact then Vector2.new(760, 420) else Vector2.new(940, 600)
-		header.Position = if compact then UDim2.fromOffset(-8, -18) else UDim2.fromOffset(-16, -34)
-		header.Size = if compact then UDim2.new(1, 16, 0, 46) else UDim2.new(1, 32, 0, 80)
-		spot.Position = if compact then UDim2.new(0, ROBLOX_BUTTONS, 1, 6) else UDim2.new(0, -8, 1, 6)
-		spot.Size = if compact then UDim2.fromOffset(72, 72) else UDim2.fromOffset(150, 150)
-		local left = if compact then ROBLOX_BUTTONS + 78 else 152
+		header.Position = if compact then UDim2.fromOffset(-8, -16) else UDim2.fromOffset(-16, -34)
+		header.Size = if compact then UDim2.new(1, 16, 0, 42) else UDim2.new(1, 32, 0, 80)
+		spot.Position = if compact then UDim2.new(0, 6, 1, 4) else UDim2.new(0, -8, 1, 6)
+		spot.Size = if compact then UDim2.fromOffset(48, 48) else UDim2.fromOffset(150, 150)
+		local left = if compact then 62 else 152
 		title.Position = UDim2.fromOffset(left, 0)
 		title.Size = UDim2.new(1, -left - 70, 1, -4)
-		title.TextSize = if compact then 28 else 46
+		title.TextSize = if compact then 26 else 46
 		close.Position = UDim2.new(1, if compact then -4 else -14, 0.5, -2)
 		close.Size = if compact then UDim2.fromOffset(48, 42) else UDim2.fromOffset(56, 56)
 		close.TextSize = if compact then 34 else 46
-		body.Position = if compact then UDim2.fromOffset(12, 36) else UDim2.fromOffset(20, 62)
-		body.Size = if compact then UDim2.new(1, -24, 1, -42) else UDim2.new(1, -40, 1, -78)
+		body.Position = if compact then UDim2.fromOffset(12, 30) else UDim2.fromOffset(20, 62)
+		body.Size = if compact then UDim2.new(1, -24, 1, -36) else UDim2.new(1, -40, 1, -78)
 	end)
 
 	gui.Parent = parent

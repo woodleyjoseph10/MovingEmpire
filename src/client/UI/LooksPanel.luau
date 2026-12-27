@@ -84,10 +84,10 @@ function LooksPanel.create(parent: Instance): LooksPanel
 	-- The view fills what the name plate and the buttons leave free.
 	local function fit()
 		local compact = Widgets.isCompact()
-		local top = if plateSpot.Visible then 52 else 4
+		local top = if not plateSpot.Visible then 4 elseif compact then 38 else 52
 		local low = if compact then -8 else -12
 		viewport.Position = UDim2.fromOffset(0, top)
-		viewport.Size = UDim2.new(1, 0, 1, -top - (if compact then 58 else 104))
+		viewport.Size = UDim2.new(1, 0, 1, -top - (if compact then 52 else 104))
 		logoSpot.Position, logoSpot.Size = viewport.Position, viewport.Size
 		local height = if compact then 42 else 50
 		action.Size = if play.Visible then UDim2.new(0.46, 0, 0, height) else UDim2.new(0.6, 0, 0, height)
@@ -137,7 +137,7 @@ function LooksPanel.create(parent: Instance): LooksPanel
 		tiles.Size = UDim2.new(1, 0, 1, -kinds - 11 - line)
 		grid.CellSize = UDim2.new(1 / 3, -9, 0, if compact then 54 else 92)
 		grid.CellPadding = UDim2.fromOffset(12, if compact then 11 else 16)
-		plateSpot.Size = UDim2.new(1, 0, 0, 48)
+		plateSpot.Size = UDim2.new(1, 0, 0, if compact then 34 else 48)
 		name.Position = UDim2.new(0, 0, 1, -66)
 		name.Visible = not compact -- no room; the chosen tile says it
 		action.TextSize = if compact then 19 else 25
