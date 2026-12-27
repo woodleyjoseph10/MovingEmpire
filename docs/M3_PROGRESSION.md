@@ -48,8 +48,8 @@ is clamped). No migration step is needed (additive).
 | Starter Truck | 1 | free | 6 × 6, 2 (3) | 40 | |
 | City Van | 2 | $1,500 | 6 × 12, 2 (3) | 46 | Fast; takes Neighborhood Moves |
 | Box Truck | 3 | $3,500 | 6 × 14, 2 (3) | 38 | Scale 1.1; takes Family Moves |
-| Large Mover | 6 | $9,500 | 7 × 17, 2 (3) | 36 | Scale 1.2 |
-| Heavy Hauler | 9 | $24,000 | 8 × 21, 3 (4) | 34 | Scale 1.45; needed for Estate Moves |
+| Large Mover | 6 | $9,500 | 6 × 18, 2 (3) | 36 | Scale 1.2 |
+| Heavy Hauler | 9 | $24,000 | 7 × 22, 3 (4) | 34 | Scale 1.45; needed for Estate Moves |
 
 Districts (permit): Commercial L4 $2,500, Downtown L6 $6,000, Industrial L9 $12,000,
 Premium Estates L12 $20,000. Roster size: 1 at L2, 2 at L4, 3 at L6, 4 at L9, 5 at L12. Wages are

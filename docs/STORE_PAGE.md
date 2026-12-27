@@ -1,6 +1,6 @@
 # Moving Empire: store page and questionnaire
 
-Rewritten on 2026-12-26 for the version **with the shop**, live (private) since 2026-12-26 (now version 124).
+Rewritten on 2026-12-26 for the version **with the shop**, live (private) since 2026-12-26 (now version 125).
 
 **On Roblox since 2026-12-26:** the description, the genre, the icon and the three pictures (both on the game's page and on Home; all accepted).
 **Not yet:** the promotional text and the questionnaire.

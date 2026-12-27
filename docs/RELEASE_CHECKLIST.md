@@ -108,7 +108,8 @@ So a public launch reaches players of 16 and older **first**, whatever we do. Th
 2. Claude: new store text, questionnaire answers and picture ideas in `STORE_PAGE.md` (written 2026-12-26).
 3. Done 2026-12-26: published over the live game, still private (version 121).
    Version 122 (music, job arrows, menu buttons on the left) followed the same day at 5:11 PM, without a player test before it (owner's choice). The owner on the live game: "All good".
-   Version 124 (truck door, rating, working crew, starter jobs) followed at 6:06 PM, also without a player test (owner's choice). The owner played one job in the live game: "Went well".
+   Version 124 (truck door, rating, working crew, starter jobs) followed at 6:06 PM, also without a player test (owner's choice). The owner played one job in the live game: "Went well", and on 2026-12-27: "All the new feature work perfectly".
+   Version 125 (2026-12-27, 12:54 AM) keeps the load inside the closed truck. Checked in Studio with every truck packed full; not played before it went live.
    The owner's look at the live game was good. A real purchase is left out (no Robux to spend): watch the first sale after launch.
 4. Owner: B3 and B2 (both done 2026-12-26).
 5. Owner: one new player tries it; the account steps above.

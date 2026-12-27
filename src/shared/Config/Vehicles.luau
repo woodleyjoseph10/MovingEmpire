@@ -12,7 +12,8 @@ export type VehicleDefinition = {
 	-- Cargo floor in 1-stud cells (Shared.Logic.CargoLayout): across, cab back to tailgate, how many
 	-- boxes high, how many upgrades may raise that to (boxes are 2 studs: more would go through the
 	-- roof); `front` is where the floor starts behind the cab, in studs from the chassis centre
-	-- (after scaling, negative = toward the cab).
+	-- (after scaling, negative = toward the cab). The floor must end in front of the closed `door`
+	-- and stay inside the side walls (TruckDoor_Test).
 	cargo: { width: number, length: number, stack: number, maxStack: number, front: number },
 	maxSpeed: number,
 	reverseSpeed: number,
@@ -100,8 +101,8 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		id = "StarterTruck",
 		displayName = "Starter Truck",
 		template = "StarterTruck",
-		-- The rear 6 studs of the open bed (z 3..9), so the tailgate is at the back.
-		cargo = { width = 6, length = 6, stack = 2, maxStack = 3, front = 3.0 },
+		-- The rear 6 studs of the bed (z 2.3..8.3), up to the door.
+		cargo = { width = 6, length = 6, stack = 2, maxStack = 3, front = 2.3 },
 		maxSpeed = 40,
 		reverseSpeed = 14,
 		acceleration = 16,
@@ -135,7 +136,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		id = "CityVan",
 		displayName = "City Van",
 		template = "StarterTruck",
-		cargo = { width = 6, length = 12, stack = 2, maxStack = 3, front = -3.7 },
+		cargo = { width = 6, length = 12, stack = 2, maxStack = 3, front = -4.0 },
 		maxSpeed = 46,
 		reverseSpeed = 13,
 		acceleration = 13,
@@ -193,7 +194,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		id = "LargeMover",
 		displayName = "Large Mover",
 		template = "StarterTruck",
-		cargo = { width = 7, length = 17, stack = 2, maxStack = 3, front = -5.1 },
+		cargo = { width = 6, length = 18, stack = 2, maxStack = 3, front = -6.4 },
 		maxSpeed = 36,
 		reverseSpeed = 11,
 		acceleration = 9,
@@ -222,7 +223,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		id = "HeavyHauler",
 		displayName = "Heavy Hauler",
 		template = "StarterTruck",
-		cargo = { width = 8, length = 21, stack = 3, maxStack = 4, front = -6.2 },
+		cargo = { width = 7, length = 22, stack = 3, maxStack = 4, front = -7.85 },
 		maxSpeed = 34,
 		reverseSpeed = 10,
 		acceleration = 8,

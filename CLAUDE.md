@@ -132,7 +132,7 @@ profile has loaded (`SpawnSystem`).
 ### Furniture moving (M6)
 
 - Truck cargo is a floor of 1-stud cells per truck (`Vehicles` `cargo`), packed by the pure `Shared.Logic.CargoLayout`;
-  the same packer decides whether a job may be accepted. Boxes stack, furniture does not. `cargo.maxStack` is the
+  the same packer decides whether a job may be accepted. Boxes stack, furniture does not. The floor must stay in front of the closed door and inside the side walls (`TruckDoor_Test`). `cargo.maxStack` is the
   measured roof height: re-measure it when a body or `scale` changes.
 - Loading and unloading happen only at the `Tailgate` attachment; the server picks where each item sits.
 - `Shared.Logic.Handling` decides how an item is held and how fast you walk (Dolly and Hand Truck).
@@ -155,7 +155,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124); version 122 is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125); version 124 is the way back.
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;
