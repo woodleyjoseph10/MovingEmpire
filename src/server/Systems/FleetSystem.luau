@@ -11,6 +11,7 @@ local Brand = require(ReplicatedStorage.Shared.Util.Brand)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local LotSystem = require(script.Parent.LotSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
@@ -61,7 +62,12 @@ local function park(player: Player)
 	local trucks = Instance.new("Folder")
 	trucks.Name = "ParkedTrucks"
 	for _, definition in Vehicles.list() do
-		if data.fleet.owned[definition.id] and definition.id ~= truck.definition.id and #bays > 0 then
+		if
+			data.fleet.owned[definition.id]
+			and definition.id ~= truck.definition.id
+			and not Dispatch.isTruckOut(data.dispatches, definition.id)
+			and #bays > 0
+		then
 			local model = VehicleSystem.buildParked(definition, table.remove(bays, 1) :: BasePart)
 			if model then
 				model.Parent = trucks
@@ -158,6 +164,8 @@ function FleetSystem.init()
 	PlayerDataSystem.DataChanged:Connect(function(player: Player, section: string)
 		if section == "fleet" or section == "equipment" or section == "employees" or section == "base" then
 			refresh(player, section)
+		elseif section == "dispatches" then
+			park(player)
 		elseif section == "cosmetics" then
 			paint(player)
 		end

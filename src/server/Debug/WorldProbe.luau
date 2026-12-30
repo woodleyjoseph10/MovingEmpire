@@ -119,6 +119,17 @@ function WorldProbe.facts(): WorldInvariants.Facts
 		})
 	end
 
+	-- A first job is collected at the company's own base (PropertySystem.atBase), not at a house.
+	for _, contract in ContractSystem.listActive() do
+		if contract.firstJob then
+			table.insert(houses, {
+				name = contract.property.name,
+				contractId = contract.id,
+				ownerUserId = contract.owner.UserId,
+			})
+		end
+	end
+
 	return {
 		players = players,
 		contracts = contracts,

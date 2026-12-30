@@ -1,7 +1,8 @@
 --!strict
 -- Gives each player one company lot on Depot Avenue for as long as they are in the server
 -- (docs/COMPANY_BASE.md): their truck, their spawn point, the sign with their company's name and looks
--- (Shared.Util.Brand) and the office and yard they have built (Shared.Config.Base).
+-- (Shared.Util.Brand) and the office and yard they have built (Shared.Config.Base). On a lot that nobody has stands a
+-- company of the city (NEIGHBORS), so the avenue is never empty and a newcomer sees what theirs can become.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,8 +17,38 @@ local District = require(ServerScriptService.Server.World.District)
 local HouseReservations = require(ServerScriptService.Server.Logic.HouseReservations)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local VehicleSystem = require(script.Parent.VehicleSystem)
+local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
-local FREE_TEXT = "FREE LOT"
+type Neighbor = { name: string, logo: string, base: Base.Progress, trucks: { string } }
+-- One per lot, in order. Their trucks are parked, and none of them is ever a player's.
+local NEIGHBORS: { Neighbor } = {
+	{ name = "Swift Movers", logo = "LogoTruck", base = { Office = 2, Yard = 2 }, trucks = { "CityVan", "BoxTruck" } },
+	{
+		name = "Big Rig Moving",
+		logo = "LogoHook",
+		base = { Office = 3, Yard = 4 },
+		trucks = { "HeavyHauler", "LargeMover", "BoxTruck" },
+	},
+	{ name = "Box Bros", logo = "LogoBoxes", base = { Office = 1, Yard = 2 }, trucks = { "StarterTruck", "CityVan" } },
+	{
+		name = "Skyline Vans",
+		logo = "LogoOffice",
+		base = { Office = 4, Yard = 5 },
+		trucks = { "LargeMover", "HeavyHauler", "CityVan" },
+	},
+	{
+		name = "Happy Haulers",
+		logo = "LogoDolly",
+		base = { Office = 2, Yard = 3 },
+		trucks = { "BoxTruck", "StarterTruck" },
+	},
+	{
+		name = "Metro Relocation",
+		logo = "LogoCap",
+		base = { Office = 3, Yard = 3 },
+		trucks = { "LargeMover", "BoxTruck" },
+	},
+}
 -- Moving a player home is checked and repeated this often; this close to the spawn point they have arrived.
 local MOVE_ATTEMPTS, MOVE_CHECK_SECONDS, ARRIVED = 5, 0.5, 12
 
@@ -101,14 +132,34 @@ local function build(lot: District.Lot, progress: Base.Progress)
 	end
 end
 
+-- Gives a free lot to its neighbor.
+local function settle(lot: District.Lot)
+	local number = tonumber(string.match(lot.name, "%d+$")) or 1
+	local neighbor = NEIGHBORS[(number - 1) % #NEIGHBORS + 1]
+	local worn = { Logo = neighbor.logo }
+	write(lot, neighbor.name, worn)
+	build(lot, neighbor.base)
+	local trucks = Instance.new("Folder")
+	trucks.Name = "NeighborTrucks"
+	for place, id in neighbor.trucks do
+		local vehicle, bay = Vehicles.get(id), lot.bays[place]
+		local model = if vehicle and bay then VehicleSystem.buildParked(vehicle, bay) else nil
+		if model then
+			model.Parent = trucks
+		end
+	end
+	trucks.Parent = lot.folder
+	Brand.trucks(trucks, worn)
+	LotSystem.clearOut(trucks)
+end
+
 local function release(player: Player)
 	local lot = lots[player]
 	if lot then
 		lots[player] = nil
 		if #HouseReservations.release(book, tostring(player.UserId)) > 0 then
-			write(lot, FREE_TEXT, {})
 			lot.folder:SetAttribute("OwnerUserId", nil)
-			build(lot, Base.start())
+			settle(lot)
 		end
 	end
 end
@@ -128,6 +179,10 @@ function LotSystem.get(player: Player): District.Lot?
 	lots[player] = lot
 	if name then
 		local data = PlayerDataSystem.getData(player)
+		local trucks = lot.folder:FindFirstChild("NeighborTrucks")
+		if trucks then
+			trucks:Destroy()
+		end
 		lot.folder:SetAttribute("OwnerUserId", player.UserId)
 		brand(player)
 		build(lot, if data then data.base else Base.start())
@@ -190,8 +245,7 @@ end
 function LotSystem.start()
 	for _, lot in District.getLots() do
 		if HouseReservations.isFree(book, lot.name) then
-			write(lot, FREE_TEXT, {})
-			build(lot, Base.start())
+			settle(lot)
 		end
 	end
 end

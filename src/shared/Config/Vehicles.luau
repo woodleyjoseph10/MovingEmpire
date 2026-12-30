@@ -58,7 +58,7 @@ export type VehicleDefinition = {
 
 local STARTER_BODY_OFFSET = CFrame.new(0, 4.15, 0) * CFrame.Angles(0, math.pi, 0)
 
--- Fleet meshes (assets/blender/vehicles/Fleet.py) rest their wheels on the road like the starter
+-- Fleet meshes (assets/blender/vehicles/Trucks.py) rest their wheels on the road like the starter
 -- body: the mesh centre sits half its fitted height, minus the 0.6 skid clearance, above the chassis.
 local function fleetBody(height: number, fit: number): CFrame
 	return CFrame.new(0, height * fit / 2 - 0.6, 0) * CFrame.Angles(0, math.pi, 0)
@@ -73,8 +73,9 @@ local LARGE_FIT = 0.68
 local LOGO = {
 	Starter = { along = -0.1097, up = 0.2316, long = 0.2108, high = 0.3474, wide = 0.8298, roof = 0.205 },
 	Van = { along = -0.2172, up = 0.1693, long = 0.1796, high = 0.3543, wide = 0.8918, roof = 0.12 },
-	Medium = { along = -0.1034, up = 0.2156, long = 0.23, high = 0.4037, wide = 0.8965, roof = 0.285 },
+	Medium = { along = -0.1034, up = 0.2156, long = 0.23, high = 0.4037, wide = 0.8965, roof = 0.435 },
 	Large = { along = -0.0975, up = 0.2, long = 0.2185, high = 0.456, wide = 0.9022, roof = 0.305 },
+	Heavy = { along = -0.0975, up = 0.2, long = 0.2185, high = 0.456, wide = 0.9022, roof = 0.255 },
 }
 
 -- From the measures of the models in studs (assets/blender/vehicles/vkit.py): size of the mesh, half the width of the
@@ -116,18 +117,18 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 7,
 		cameraDistance = 20,
 		enginePitch = 1.0,
-		-- ME_StarterTruck (Blender, assets/blender/vehicles): 9.5 tall, origin at its centre,
+		-- ME_RetroTruck (Blender, assets/blender/vehicles/Trucks.py): 9.5 tall, origin at its centre,
 		-- imported facing +Z. On the skids (VehicleSystem) the chassis centre rests about 0.6
 		-- above the road surface (road top 0.1, chassis centre ~0.71 measured), so the mesh
 		-- centre sits 4.75 - 0.6 above the chassis, turned to face the template's -Z front.
-		body = "ME_StarterTruck",
+		body = "ME_RetroTruck",
 		logo = LOGO.Starter,
 		door = DOOR.Starter,
 		bodyOffset = STARTER_BODY_OFFSET,
 		order = 1,
 		price = 0,
 		requiredLevel = 1,
-		description = "Reliable and nimble. A small open bed: boxes and a few pieces.",
+		description = "An old canvas truck, reliable and nimble. Room for boxes and a few pieces.",
 		scale = 1,
 	},
 	-- The trucks below reuse the starter template at another scale with their own body mesh; their
@@ -150,7 +151,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 4.5,
 		cameraDistance = 22,
 		enginePitch = 0.94,
-		body = "ME_CargoVan",
+		body = "ME_StepVan",
 		logo = LOGO.Van,
 		door = DOOR.Van,
 		bodyOffset = fleetBody(7.62, VAN_FIT),
@@ -179,7 +180,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 3.5,
 		cameraDistance = 26,
 		enginePitch = 0.86,
-		body = "ME_MediumTruck",
+		body = "ME_LutonTruck",
 		logo = LOGO.Medium,
 		door = DOOR.Medium,
 		bodyOffset = fleetBody(10.9, MEDIUM_FIT),
@@ -187,7 +188,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 3,
 		price = 3500,
 		requiredLevel = 3,
-		description = "A full family home: sofa, bed and dresser together.",
+		description = "Its box goes on over the cab. A full family home: sofa, bed and dresser together.",
 		scale = 1.1,
 	},
 	LargeMover = {
@@ -208,7 +209,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 2.8,
 		cameraDistance = 30,
 		enginePitch = 0.78,
-		body = "ME_LargeTruck",
+		body = "ME_RoadTruck",
 		logo = LOGO.Large,
 		door = DOOR.Large,
 		bodyOffset = fleetBody(12.5, LARGE_FIT),
@@ -216,7 +217,7 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		order = 4,
 		price = 9500,
 		requiredLevel = 6,
-		description = "Wider and longer: offices and appliance hauls. Slower to turn.",
+		description = "A modern road truck, wider and longer: offices and appliance hauls. Slower to turn.",
 		scale = 1.2,
 	},
 	HeavyHauler = {
@@ -237,15 +238,15 @@ local DEFINITIONS: { [string]: VehicleDefinition } = {
 		yawResponse = 2.3,
 		cameraDistance = 34,
 		enginePitch = 0.7,
-		body = "ME_LargeTruck",
-		logo = LOGO.Large,
+		body = "ME_HeavyTruck",
+		logo = LOGO.Heavy,
 		door = DOOR.Large,
 		bodyOffset = fleetBody(12.5, LARGE_FIT),
 		bodyScale = LARGE_FIT,
 		order = 5,
 		price = 24000,
 		requiredLevel = 9,
-		description = "The biggest load floor in the fleet, built for estate moves.",
+		description = "The long-nosed king of the road, with the biggest load floor. Built for estate moves.",
 		scale = 1.45,
 	},
 }

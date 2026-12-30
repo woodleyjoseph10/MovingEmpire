@@ -63,6 +63,12 @@ function ContractLogic.tailgateNext(state: ContractState, carrying: boolean, loa
 	return state == "Unloading" and not carrying and loaded > 0
 end
 
+-- Whether the back door of a first job's truck, which works itself, is open: while there is something to put in, and at
+-- the drop-off.
+function ContractLogic.selfDoor(state: ContractState, loaded: number, total: number): boolean
+	return state == "Unloading" or (ORDER[state] < ORDER.InTransit and loaded < total)
+end
+
 -- The customer's rating, 5 down to 1, after `damage`: 1 for each item that fell off the truck, half for a wrapped one.
 function ContractLogic.stars(damage: number): number
 	return math.max(1, 5 - math.floor(damage))

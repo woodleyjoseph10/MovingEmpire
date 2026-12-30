@@ -77,9 +77,8 @@ local function copyCharacter(): Model?
 	return copy
 end
 
-local function copyTruck(): Model?
-	local state = StateController.get()
-	local definition = Vehicles.get(if state then state.business.selectedVehicle else Vehicles.STARTER_ID)
+function LooksController.truckModel(vehicleId: string): Model?
+	local definition = Vehicles.get(vehicleId)
 	local models = ReplicatedStorage:FindFirstChild("LookModels")
 	local source = if definition and definition.body and models then models:FindFirstChild(definition.body) else nil
 	if source == nil or not source:IsA("BasePart") then
@@ -154,7 +153,11 @@ local function setStage(current: LooksPanel.LooksPanel, fresh: boolean)
 	if fresh or kind ~= shownKind or model == nil or kind == "Tool" then
 		current.world:ClearAllChildren()
 		shownKind = kind
-		model = if kind == "Truck" then copyTruck() elseif kind == "Tool" then copyTool() else copyCharacter()
+		local state = StateController.get()
+		model = if kind == "Truck"
+			then LooksController.truckModel(if state then state.business.selectedVehicle else Vehicles.STARTER_ID)
+			elseif kind == "Tool" then copyTool()
+			else copyCharacter()
 		if model then
 			model.Parent = current.world
 		end

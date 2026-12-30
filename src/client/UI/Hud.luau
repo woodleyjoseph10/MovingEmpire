@@ -22,6 +22,7 @@ export type Hud = {
 	-- "!" on Jobs while there is no job, and on Company while the goal is bought there.
 	jobsBadge: TextLabel,
 	companyBadge: TextLabel,
+	crewBadge: TextLabel,
 	moneyLabel: TextLabel,
 	-- Next to the money: opens the shop's cash page.
 	moreMoneyButton: TextButton,
@@ -38,8 +39,6 @@ export type Hud = {
 	-- Where "+$300" starts to rise, beside the money.
 	moneyPopStart: UDim2,
 	-- Big centre banner for level-ups.
-	levelBanner: TextLabel,
-	levelBannerDetail: TextLabel,
 	toastList: Frame,
 }
 
@@ -137,6 +136,8 @@ function Hud.create(parent: Instance): Hud
 	end
 	local companyBadge = Widgets.badge(tiles.Company, "!")
 	companyBadge.Visible = false
+	local crewBadge = Widgets.badge(tiles.Crew, "!")
+	crewBadge.Visible = false
 
 	-- Jobs and Base.
 	local top = row(gui, "Top", 1, 12)
@@ -204,31 +205,10 @@ function Hud.create(parent: Instance): Hud
 	goalCount.Size = UDim2.fromScale(1, 1)
 	goalCount.TextXAlignment = Enum.TextXAlignment.Center
 
-	-- Toasts and the level-up banner have a screen above the windows: most toasts answer a click in one.
+	-- Toasts have a screen above the windows: most toasts answer a click in one.
 	local toastGui = Hud.screen("Toasts")
 	toastGui.DisplayOrder = 5
 	toastGui.Parent = parent
-
-	local levelBanner = text(toastGui, "LevelBanner", FONTS.display, 60, COLORS.gold, Enum.TextXAlignment.Center)
-	levelBanner.AnchorPoint = Vector2.new(0.5, 0.5)
-	levelBanner.Size = UDim2.new(0.9, 0, 0, 70)
-	levelBanner.TextScaled = true
-	levelBanner.TextStrokeColor3 = COLORS.outline
-	levelBanner.TextStrokeTransparency = 0
-	levelBanner.Visible = false
-	local bannerLimit = Instance.new("UITextSizeConstraint")
-	bannerLimit.MaxTextSize = 64
-	bannerLimit.Parent = levelBanner
-	local bannerScale = Instance.new("UIScale")
-	bannerScale.Parent = levelBanner
-
-	local levelBannerDetail =
-		text(toastGui, "LevelBannerDetail", FONTS.heavy, 20, COLORS.text, Enum.TextXAlignment.Center)
-	levelBannerDetail.AnchorPoint = Vector2.new(0.5, 0)
-	levelBannerDetail.TextYAlignment = Enum.TextYAlignment.Top
-	levelBannerDetail.TextWrapped = true
-	levelBannerDetail.TextStrokeTransparency = 0.3
-	levelBannerDetail.Visible = false
 
 	-- Toasts.
 	local toastList = Instance.new("Frame")
@@ -254,6 +234,7 @@ function Hud.create(parent: Instance): Hud
 		baseButton = baseButton,
 		jobsBadge = jobsBadge,
 		companyBadge = companyBadge,
+		crewBadge = crewBadge,
 		moneyLabel = moneyLabel,
 		moreMoneyButton = moreMoneyButton,
 		levelBadge = badge,
@@ -266,8 +247,6 @@ function Hud.create(parent: Instance): Hud
 		goalCount = goalCount,
 		moneyPop = moneyPop,
 		moneyPopStart = UDim2.new(),
-		levelBanner = levelBanner,
-		levelBannerDetail = levelBannerDetail,
 		toastList = toastList,
 	}
 	Widgets.onLayout(function(compact: boolean)
@@ -331,12 +310,6 @@ function Hud.create(parent: Instance): Hud
 		Widgets.setTextSize(goalText, if compact then 14 else 19)
 		Widgets.setTextSize(goalReward, if compact then 14 else 19)
 
-		bannerScale.Scale = if compact then 0.6 else 1
-		-- Under the toasts; on phones also between the thumbstick and the jump button.
-		levelBanner.Position = if compact then UDim2.new(0.5, 0, 1, -79) else UDim2.fromScale(0.5, 0.7)
-		levelBannerDetail.Position = if compact then UDim2.new(0.5, 0, 1, -60) else UDim2.new(0.5, 0, 0.7, 42)
-		levelBannerDetail.Size = if compact then UDim2.fromOffset(380, 54) else UDim2.fromOffset(640, 80)
-		levelBannerDetail.TextSize = if compact then 14 else 20
 		-- Under the top buttons; on phones between the tiles and the column on the right.
 		toastList.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 0)
 		toastList.Position = if compact then UDim2.new(1, -(sideWidth + edge + 10), 0, 62) else UDim2.new(0.5, 0, 0, 90)

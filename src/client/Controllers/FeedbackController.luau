@@ -318,22 +318,11 @@ function FeedbackController.start()
 			showBanner(`Delivered {current.delivered}/{current.total}`, Color3.fromRGB(255, 225, 140))
 			burst(Color3.fromRGB(120, 230, 140), 20, 10)
 		end
-		if current.state == "Completed" and before.state ~= "Completed" then
-			Sfx.play(delivered)
-			Sfx.play(payment)
-		end
 	end)
 
-	-- Level-ups and goal rewards get a chime (the HUD shows the banner and the toast).
-	local shownLevel: number? = nil
+	-- Goal rewards get a chime (the HUD shows the toast); jobs and levels have their own scenes (RevealController).
 	local shownGoals: number? = nil
 	StateController.Changed:Connect(function(state, sections)
-		if table.find(sections, "company" :: Types.StateSection) then
-			if shownLevel and state.company.level > shownLevel then
-				Sfx.play(delivered)
-			end
-			shownLevel = state.company.level
-		end
 		if table.find(sections, "business" :: Types.StateSection) then
 			if shownGoals and state.business.objectivesDone > shownGoals then
 				Sfx.play(payment)

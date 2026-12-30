@@ -3,6 +3,7 @@
 -- decoration goes first when a device struggles (docs/VISUAL_ROADMAP.md, 4.6).
 
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local WINDOW = 2
 -- Frames per second under which it halves after BAD windows in a row, and over which it comes back after CALM.
@@ -11,7 +12,8 @@ local LOW, HIGH = 28, 32
 local BAD, CALM = 2, 10
 local LEAST = 0.25
 
-local share = 1
+-- Phones start with half and get the rest once they prove fast.
+local share = if UserInputService.TouchEnabled then 0.5 else 1
 
 local LifeController = {}
 
@@ -34,6 +36,11 @@ end
 -- A cap for this device, never under 1.
 function LifeController.cap(most: number): number
 	return math.max(math.floor(most * share), 1)
+end
+
+-- Nothing left to take away, and still slow or only just not.
+function LifeController.isStruggling(): boolean
+	return share <= LEAST
 end
 
 function LifeController.start()

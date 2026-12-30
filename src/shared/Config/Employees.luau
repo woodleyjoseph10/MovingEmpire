@@ -43,10 +43,10 @@ local ROLES: { [string]: RoleDefinition } = {
 	Driver = {
 		id = "Driver",
 		displayName = "Driver",
-		description = "Opens and shuts the truck's door for you at every stop. +4% truck speed per skill.",
+		description = "Does jobs without you in a second truck and brings the money home. Or comes along: works the truck's door, +4% truck speed per skill.",
 		order = 3,
 		hireCost = 1200,
-		requiredLevel = 4,
+		requiredLevel = 3,
 		wagePerSkill = 15,
 		perSkill = { truckSpeedBonus = 0.04 },
 	},

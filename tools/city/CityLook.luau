@@ -11,9 +11,9 @@ local CityLook = {}
 -- export. Change a colour there, upload that one image and put its id here; the models need no new upload.
 local SHEET = "rbxassetid://127617520256483"
 
--- Gives a model that uses the colour sheet the new colours.
+-- Gives a model that uses the colour sheet the new colours. The trucks have sheets of their own (attribute OwnColors).
 function CityLook.dress(part: MeshPart)
-	if part.TextureID ~= "" then
+	if part.TextureID ~= "" and not part:GetAttribute("OwnColors") then
 		part.TextureID = SHEET
 	end
 end

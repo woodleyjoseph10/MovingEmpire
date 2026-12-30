@@ -1,7 +1,10 @@
 --!strict
 -- Pure point-in-box tests for zone parts (axis-aligned in the part's own space).
 
-local Zones = {}
+local Zones = {
+	-- A truck on the street in front of a place is there: the arrows end on the road, some studs before the lot.
+	STREET = 20,
+}
 
 -- True if `point` is inside the box described by `cframe` and `size`, grown by `margin`
 -- studs on every side (negative margin shrinks it).

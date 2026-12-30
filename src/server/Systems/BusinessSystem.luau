@@ -14,6 +14,8 @@ local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local CompanySystem = require(script.Parent.CompanySystem)
+local DailyGift = require(ReplicatedStorage.Shared.Logic.DailyGift)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local EconomySystem = require(script.Parent.EconomySystem)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
@@ -40,7 +42,15 @@ local hasActiveJob: ((Player) -> boolean)? = nil
 -- Set by FleetSystem: true while the player's truck stands at the base (or is not out).
 local isTruckHome: ((Player) -> boolean)? = nil
 
+-- Set by DispatchSystem: answers a Dispatch request with nil, or a player-facing reason against it.
+local dispatcher: ((Player, string) -> string?)? = nil
+
 local BusinessSystem = {}
+
+function BusinessSystem.setDispatcher(handler: (Player, string) -> string?)
+	assert(dispatcher == nil, "dispatcher already set")
+	dispatcher = handler
+end
 
 function BusinessSystem.setActiveJobCheck(check: (Player) -> boolean)
 	assert(hasActiveJob == nil, "active job check already set")
@@ -89,7 +99,8 @@ local function sortedIds(set: { [string]: boolean }): { string }
 end
 
 function BusinessSystem.bonusesFor(data: ProfileData): Bonuses.Totals
-	return Bonuses.compute(data.equipment, data.employees, data.base)
+	-- A driver who is out helps nobody here, and costs no wage for this job.
+	return Bonuses.compute(data.equipment, Dispatch.present(data.employees, data.dispatches), data.base)
 end
 
 -- The player's current bonuses (empty if their data is not loaded).
@@ -127,6 +138,10 @@ function BusinessSystem.objectiveFacts(data: ProfileData): ObjectiveLogic.Facts
 	}
 end
 
+local function giftOf(data: ProfileData): DailyGift.Offer?
+	return DailyGift.offer(data.daily, DailyGift.today(os.time()), levelOf(data), data.stats.contractsCompleted)
+end
+
 function BusinessSystem.buildView(player: Player, data: ProfileData): Types.BusinessView
 	local objective: Types.ObjectiveView? = nil
 	local current = ObjectiveLogic.current(data.objectives)
@@ -151,6 +166,8 @@ function BusinessSystem.buildView(player: Player, data: ProfileData): Types.Busi
 		equipment = sortedIds(data.equipment),
 		employees = employees,
 		employeeCapacity = Business.employeeCapacity(levelOf(data), Base.crew(data.base)),
+		trips = table.clone(data.dispatches),
+		gift = giftOf(data),
 		base = table.clone(data.base),
 		districts = sortedIds(openDistricts(data)),
 		looks = {
@@ -261,6 +278,9 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 		if data.fleet.selected == id then
 			return
 		end
+		if Dispatch.isTruckOut(data.dispatches, id) then
+			return denied(player, "One of your drivers is out with that truck.")
+		end
 		if isTruckHome ~= nil and not isTruckHome(player) then
 			return denied(player, "Return to base to switch trucks.")
 		end
@@ -325,6 +345,9 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 		if employee == nil or index == nil then
 			return denied(player, "That employee isn't on your roster.")
 		end
+		if Dispatch.tripOf(data.dispatches, id) then
+			return denied(player, `{employee.name} is out on a job. Wait until they are back.`)
+		end
 		local name = employee.name
 		PlayerDataSystem.update(player, "employees", function(d)
 			local _, at = findEmployee(d, id)
@@ -361,6 +384,23 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 		end
 	elseif action == "WearLook" then
 		LooksSystem.wear(player, id)
+	elseif action == "Dispatch" then
+		local err = if dispatcher then dispatcher(player, id) else "Drivers can't leave right now."
+		if err then
+			return denied(player, err)
+		end
+	elseif action == "OpenGift" then
+		local gift = giftOf(data)
+		if gift == nil then
+			return denied(player, "You have opened today's gift. Come back tomorrow!")
+		end
+		-- Taken before it is paid: no gift comes twice.
+		local taken = PlayerDataSystem.update(player, "daily", function(d)
+			d.daily = { day = DailyGift.today(os.time()), streak = gift.streak }
+		end)
+		if taken then
+			EconomySystem.grant(player, gift.money, "dailyGift")
+		end
 	elseif action == "Rename" then
 		local err = CompanySystem.rename(player, id)
 		if err then

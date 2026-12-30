@@ -14,6 +14,7 @@ local ContractSystem = require(script.Parent.ContractSystem)
 local CrewPlaces = require(ReplicatedStorage.Shared.Logic.CrewPlaces)
 local CrewSystem = require(script.Parent.CrewSystem)
 local Dialogue = require(ReplicatedStorage.Shared.Logic.Dialogue)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Npc = require(script.Parent.Parent.World.Npc)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
@@ -88,7 +89,8 @@ local function pickupSpots(contract: Contract): (Vector3, Vector3)
 	centre = if #property.boxSpots > 0 then centre / #property.boxSpots else property.zone.Position
 	local away = flat(centre - property.zone.Position)
 	if away.Magnitude < 0.5 then
-		away = flat(property.zone.CFrame.LookVector)
+		-- The first job at the base: the row of boxes lies right behind the truck, so stand at its end.
+		return centre + flat(property.zone.CFrame.RightVector) * 7, centre
 	end
 	return centre + away.Unit * 4, property.zone.Position
 end
@@ -233,7 +235,7 @@ local function spawnCast(contract: Contract)
 	local crew: { Npc.Npc } = {}
 	local workers: { CrewSystem.Worker } = {}
 	if data then
-		local roster = table.clone(data.employees)
+		local roster = Dispatch.present(data.employees, data.dispatches)
 		local roles: { string } = {}
 		for index, employee in roster do
 			roles[index] = employee.role

@@ -22,6 +22,16 @@ end
 
 return function(t: RunUnitTest.TestContext)
 	local expect = t.expect
+
+	-- The first job's door is open to load, shut on the road, open again at the drop-off.
+	t.test("the first job's door", function()
+		expect.truthy(ContractLogic.selfDoor("Accepted", 0, 3))
+		expect.truthy(ContractLogic.selfDoor("Loading", 2, 3))
+		expect.falsy(ContractLogic.selfDoor("Loading", 3, 3))
+		expect.falsy(ContractLogic.selfDoor("InTransit", 3, 3))
+		expect.truthy(ContractLogic.selfDoor("Unloading", 1, 3))
+		expect.falsy(ContractLogic.selfDoor("Completed", 0, 3))
+	end)
 	local nextState = ContractLogic.nextState
 
 	-- Accepting is an explicit action: facts never move an Offered contract.

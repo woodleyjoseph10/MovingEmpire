@@ -97,6 +97,11 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(describe(view("Loading", 3), false, false, "property", true).text, "Close the back door first.")
 		expect.equal(describe(view("Loading", 3), false, false, "property", false).text, "Get back in your truck.")
 		expect.equal(describe(view("InTransit", 3), false, true, nil, true).text, "Stop! The back door is open.")
+		-- At the drop-off the door of a first job opens before the driver got out.
+		expect.equal(
+			describe(view("Unloading", 3), false, true, "destination", true).text,
+			"Park by the pad and get out."
+		)
 		expect.equal(describe(view("Unloading", 3), false, false, "destination", false).target, "truck")
 	end)
 

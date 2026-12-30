@@ -52,6 +52,8 @@ export type Contract = {
 	offerId: string,
 	owner: Player,
 	template: Contracts.ContractTemplate,
+	-- The company's very first job: its boxes wait behind the truck and the back door works itself.
+	firstJob: boolean,
 	state: ContractState,
 	total: number,
 	-- Net pay on completion (base + bonus - wages) and XP, fixed when the job is accepted.
@@ -330,7 +332,6 @@ local function complete(contract: Contract)
 	contract.paid = true -- before any money moves: a second call can never pay again
 	local owner = contract.owner
 	local payout = payNow(contract)
-	local stars = ContractLogic.stars(contract.damage)
 	local result: Types.Result<number> = if payout > 0
 		then EconomySystem.grant(owner, payout, `contract:{contract.template.id}`)
 		else { ok = true, value = EconomySystem.getBalance(owner) or 0 }
@@ -339,25 +340,6 @@ local function complete(contract: Contract)
 		contract.xp = ShopSystem.boostXp(owner, contract.xp)
 		CompanySystem.addXp(owner, contract.xp)
 		CompanySystem.recordContractCompleted(owner, payout, contract.template.id)
-		local details = ""
-		if contract.bonusPay > 0 or contract.wages > 0 or stars < 5 then
-			details = ` (base ${contract.grossPay}`
-			if contract.bonusPay > 0 then
-				details ..= `, bonus +${contract.bonusPay}`
-			end
-			if contract.wages > 0 then
-				details ..= `, crew wages -${contract.wages}`
-			end
-			if stars < 5 then
-				details ..= `, items that fell off -${contract.payout - payout}`
-			end
-			details ..= ")"
-		end
-		NotificationSystem.notify(
-			owner,
-			"Success",
-			`Job complete, {stars} of 5 stars! +${payout}{details} and +{contract.xp} XP. Your next job is on the Job Board.`
-		)
 	else
 		warn(`[ContractSystem] payout failed for {owner.UserId}: {result.err}`)
 		NotificationSystem.notify(owner, "Error", "Job complete, but the payment failed. Please rejoin.")
@@ -393,6 +375,12 @@ function ContractSystem.refresh(contract: Contract)
 		end
 		if new == "Completed" then
 			complete(contract)
+		end
+	end
+	if contract.firstJob and VehicleSystem.isStationary(contract.truck) then
+		local open = ContractLogic.selfDoor(new, loaded, contract.total)
+		if contract.truck.doorOpen ~= open then
+			VehicleSystem.setDoor(contract.truck, open)
 		end
 	end
 	local carrying = FurnitureSystem.getCarried(contract.owner) ~= nil
@@ -447,6 +435,11 @@ local function accept(player: Player, offerId: string)
 	local firstJob = template.id == Contracts.STARTER.id and (data.stats.contractsByTemplate[template.id] or 0) == 0
 	local lot = LotSystem.get(player)
 	local near = if firstJob and lot then lot.returnPoint.Position else nil
+	-- Only while its truck still stands in its bay.
+	local parked = if firstJob and lot then FleetSystem.ensure(player) else nil
+	if parked and (VehicleSystem.getPosition(parked) - parked.spawnPart.Position).Magnitude > 4 then
+		parked = nil
+	end
 
 	local id = HttpService:GenerateGUID(false)
 	-- Parked trucks stay where their owners left them: send this job somewhere else.
@@ -458,7 +451,9 @@ local function accept(player: Player, offerId: string)
 		end
 		return true
 	end
-	local property = PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, near, isClear)
+	local property = if parked and lot
+		then PropertySystem.atBase(id, player.UserId, parked.spawnPart, lot.folder)
+		else PropertySystem.reserve(id, player.UserId, template.district, data.recentPlaces, near, isClear)
 	local destination = if property
 		then PropertySystem.reserveDropOff(id, property, destinations, data.recentPlaces, near, isClear)
 		else nil
@@ -492,6 +487,7 @@ local function accept(player: Player, offerId: string)
 		offerId = offerId,
 		owner = player,
 		template = template,
+		firstJob = parked ~= nil,
 		state = "Accepted",
 		total = #itemIds,
 		payout = pay.net,
@@ -508,7 +504,9 @@ local function accept(player: Player, offerId: string)
 		lastSignature = "",
 	}
 	PlayerDataSystem.update(player, "recentPlaces", function(profile)
-		HouseReservations.remember(profile.recentPlaces, property.name)
+		if parked == nil then
+			HouseReservations.remember(profile.recentPlaces, property.name)
+		end
 		HouseReservations.remember(profile.recentPlaces, destination.name)
 	end)
 	active[player] = contract

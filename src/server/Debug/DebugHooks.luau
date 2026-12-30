@@ -175,9 +175,11 @@ local function handle(command: unknown, a: unknown, b: unknown, c: unknown): unk
 			data.purchases = fresh.purchases
 			data.cosmetics = fresh.cosmetics
 			data.tutorial = fresh.tutorial
+			data.dispatches = fresh.dispatches
+			data.daily = fresh.daily
 		end)
 		local alsoChanged: { PlayerDataSystem.WritableSection } =
-			{ "stats", "fleet", "employees", "base", "objectives", "purchases", "cosmetics" }
+			{ "stats", "fleet", "employees", "base", "objectives", "purchases", "cosmetics", "dispatches", "daily" }
 		for _, section in alsoChanged do
 			PlayerDataSystem.update(player, section, function() end)
 		end

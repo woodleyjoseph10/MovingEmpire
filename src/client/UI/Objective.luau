@@ -79,7 +79,8 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 		return make(`Job complete! Earned ${view.payout}.`, nil, "Your next job is on the Job Board.", 5)
 	end
 	local loading = state == "Accepted" or state == "Loading"
-	if context.driving and context.doorOpen and view.loaded > 0 then
+	local arrived = state == "Unloading" and context.truckNearDestination
+	if context.driving and context.doorOpen and view.loaded > 0 and not arrived then
 		return make(
 			"Stop! The back door is open.",
 			"truck",
@@ -114,7 +115,7 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 		if context.carrying then
 			return make("Put it down on the pad.", "destination", `On the glowing pad: {keys.drop}.`, 5)
 		elseif context.driving then
-			return make("Park on the pad and get out.", "destination", `Stop, then {keys.exit}.`, 5)
+			return make("Park by the pad and get out.", "destination", `Stop, then {keys.exit}.`, 5)
 		elseif view.loaded == 0 then
 			-- The truck is empty but the job is not done: something was put down off the pad.
 			return make("Move the items onto the pad.", "destination", `Item off the pad: {keys.interact}.`, 5)
@@ -143,7 +144,7 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 	return make(
 		`Pick up the items at {view.propertyName}.`,
 		"property",
-		`Glowing item: {keys.interact}. Big pieces first.`,
+		`Glowing item: {keys.interact}.{if #view.cargo > 1 then " Big pieces first." else ""}`,
 		3
 	)
 end

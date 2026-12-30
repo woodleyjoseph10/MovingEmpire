@@ -8,6 +8,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local ContractSystem = require(script.Parent.ContractSystem)
 local CrewPlaces = require(ReplicatedStorage.Shared.Logic.CrewPlaces)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local District = require(script.Parent.Parent.World.District)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local JobNpcSystem = require(script.Parent.JobNpcSystem)
@@ -110,12 +111,13 @@ local function arrange(player: Player, crew: Crew)
 	local wanted: { [string]: boolean } = {}
 	if lot and lot.rack and data then
 		local roles: { string } = {}
-		for index, employee in data.employees do
+		local present = Dispatch.present(data.employees, data.dispatches)
+		for index, employee in present do
 			roles[index] = employee.role
 		end
 		local places = CrewPlaces.assign(roles)
 		local away = CrewPlaces.onJob(roles, if ContractSystem.getActive(player) then JobNpcSystem.MAX_CREW else 0)
-		for index, employee in table.clone(data.employees) do
+		for index, employee in present do
 			local place = places[index]
 			if away[index] or not place then
 				continue
@@ -172,7 +174,7 @@ function LotLifeSystem.init()
 	PlayerDataSystem.DataChanged:Connect(function(player: Player, section: string)
 		if section == "equipment" or section == "cosmetics" then
 			showEquipment(player)
-		elseif section == "employees" or section == "base" then
+		elseif section == "employees" or section == "dispatches" or section == "base" then
 			-- After LotSystem has put the new office there.
 			task.defer(showCrew, player)
 		end

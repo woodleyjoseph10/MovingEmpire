@@ -103,6 +103,13 @@ function CompanySystem.recordContractCompleted(player: Player, earnings: number,
 	end)
 end
 
+-- Money the company earned without the player (its drivers): counts as earnings, not as a job of theirs.
+function CompanySystem.recordEarnings(player: Player, earnings: number): boolean
+	return PlayerDataSystem.update(player, "stats", function(data)
+		data.stats.lifetimeEarnings += earnings
+	end)
+end
+
 function CompanySystem.init()
 	PlayerDataSystem.PlayerReady:Connect(function(player: Player)
 		local data = PlayerDataSystem.getData(player)

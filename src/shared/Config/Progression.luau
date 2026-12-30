@@ -1,7 +1,7 @@
 --!strict
 -- Company level curve. Tuning numbers only: the logic lives in Shared.Logic.Progression.
 -- XP needed to go from level L to L + 1 = round to ROUND_TO of BASE * L ^ EXPONENT.
--- Level 1 -> 2 needs 60 XP (about two starter jobs). Changing these values re-derives every
+-- Level 1 -> 2 needs 60 XP (the first job and its goal). Changing these values re-derives every
 -- player's level from their saved total XP on the next load; nobody loses XP.
 
 return {

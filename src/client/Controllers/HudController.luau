@@ -6,11 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
-local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local CompanyController = require(script.Parent.CompanyController)
 local ContractController = require(script.Parent.ContractController)
 local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local ShopController = require(script.Parent.ShopController)
@@ -22,7 +22,6 @@ local MONEY: Types.StateSection = "money"
 local COMPANY: Types.StateSection = "company"
 local BUSINESS: Types.StateSection = "business"
 local CONTRACTS: Types.StateSection = "contracts"
-local BANNER_SECONDS = 4
 
 local BAR_TWEEN = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local LEVEL_UP_COLOR = Color3.fromRGB(255, 240, 150)
@@ -37,6 +36,17 @@ local COMPANY_GOAL_KINDS: { [string]: boolean } = {
 
 local TOAST_SECONDS = 4
 local MAX_TOASTS = 4
+
+-- A driver without a job, and a truck for one.
+local function driverWaits(business: Types.BusinessView): boolean
+	local idle = false
+	for _, employee in business.employees do
+		if employee.role == Dispatch.ROLE and Dispatch.tripOf(business.trips, employee.id) == nil then
+			idle = true
+		end
+	end
+	return idle and #business.ownedVehicles - 1 > #business.trips
+end
 
 local HudController = {}
 
@@ -77,36 +87,6 @@ function HudController.start()
 		end)
 	end
 
-	local bannerToken = 0
-	local function showLevelBanner(oldLevel: number, newLevel: number)
-		local unlocked: { string } = {}
-		for level = oldLevel + 1, newLevel do
-			for _, name in Business.unlocksAt(level) do
-				table.insert(unlocked, name)
-			end
-		end
-		bannerToken += 1
-		local token = bannerToken
-		hud.levelBanner.Text = `COMPANY LEVEL {newLevel}!`
-		hud.levelBannerDetail.Text = if #unlocked > 0 then "Unlocked: " .. table.concat(unlocked, ", ") else ""
-		hud.levelBanner.TextTransparency = 0
-		hud.levelBanner.Visible = true
-		hud.levelBannerDetail.Visible = #unlocked > 0
-		task.delay(BANNER_SECONDS, function()
-			if token ~= bannerToken then
-				return
-			end
-			local fade = TweenService:Create(hud.levelBanner, TweenInfo.new(0.6), { TextTransparency = 1 })
-			fade:Play()
-			fade.Completed:Once(function()
-				if token == bannerToken then
-					hud.levelBanner.Visible = false
-					hud.levelBannerDetail.Visible = false
-				end
-			end)
-		end)
-	end
-
 	local function renderGoal()
 		local state = StateController.get()
 		if state == nil then
@@ -115,6 +95,7 @@ function HudController.start()
 		local objective = state.business.objective
 		local definition = objective and Objectives.get(objective.id)
 		hud.companyBadge.Visible = definition ~= nil and COMPANY_GOAL_KINDS[definition.kind] == true
+		hud.crewBadge.Visible = driverWaits(state.business)
 		local busy = state.contracts.active ~= nil
 		hud.jobsBadge.Visible = not busy
 		-- The job card takes its place while a job runs.
@@ -153,7 +134,6 @@ function HudController.start()
 		renderXpText()
 		local fill = UDim2.fromScale(Hud.xpFraction(company), 1)
 		if shownLevel ~= nil and company.level > shownLevel then
-			showLevelBanner(shownLevel, company.level)
 			-- Level up: flash the bar.
 			hud.xpFill.Size = UDim2.fromScale(1, 1)
 			hud.xpFill.BackgroundColor3 = LEVEL_UP_COLOR

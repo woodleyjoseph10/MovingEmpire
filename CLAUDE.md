@@ -142,6 +142,13 @@ profile has loaded (`SpawnSystem`).
 - A carried item hangs on a `Weld` named `CarryWeld`; each client sways it through `C0` (`MotionController`, `Handling.sway`), so the server's place for it never moves.
 - NPC and pedestrian rigs are in the `JobNpcs` collision group: a Humanoid turns `CanCollide` back on by itself.
 
+### First minutes, celebrations, drivers on their own
+
+- Why and how: `docs/RETENTION.md`. Big moments are scenes in `UI/Reveal.luau`, played by `RevealController` from confirmed state only; never add a text banner for a level or purchase.
+- `DispatchSystem` sends drivers with a spare truck on jobs (rules: `Shared.Logic.Dispatch`). For who and what is here now ask `Dispatch.present` and `Dispatch.isTruckOut`, not `employees` or `fleet.owned` alone.
+- Lots without a player show a company of the city (`NEIGHBORS` in `LotSystem`). `PhoneController` holds what phones leave out.
+- The five trucks are separate designs with their own colour sheet (`assets/blender/vehicles/Trucks.py`, sizes in `Specs.py`); the attribute `OwnColors` keeps `CityLook` off them.
+
 ### Look test (M7)
 
 - `tools/looktest/` builds one street corner in the new style in its own place (`looktest.rbxl`); see its README. It is
@@ -156,7 +163,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125), the Job Board with new jobs after finished ones since the same day (version 127), without jobs above the player's level since version 128, trained crew that walk faster since version 129, phone menus below Roblox's top bar since version 130; version 129 is the way back.
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125), the Job Board with new jobs after finished ones since the same day (version 127), without jobs above the player's level since version 128, trained crew that walk faster since version 129, phone menus below Roblox's top bar since version 130, the update of `docs/RETENTION.md` since 2026-12-30 (version 134); version 130 is the way back (131 to 133 were only saved from an open Studio window, never live).
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;

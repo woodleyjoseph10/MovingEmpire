@@ -12,6 +12,7 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 
@@ -210,6 +211,13 @@ return function(t: RunUnitTest.TestContext)
 		local at3 = Business.unlocksAt(3)
 		expect.truthy(table.find(at3, "Box Truck") ~= nil)
 		expect.truthy(table.find(at3, "Family Move jobs") ~= nil)
+		-- The level-up reveal shows the first one big, and has a picture for each.
+		expect.equal(Business.unlocks(3)[1].vehicleId, "BoxTruck")
+		for level = 1, 20 do
+			for _, unlock in Business.unlocks(level) do
+				expect.truthy(Icons.LIST[unlock.icon] ~= nil)
+			end
+		end
 		local nextUnlock = Business.nextUnlock(1)
 		expect.truthy(nextUnlock ~= nil)
 		if nextUnlock then

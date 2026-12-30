@@ -129,6 +129,8 @@ local COMPANY_ACTIONS: { [string]: Types.CompanyActionKind } = {
 	UpgradeBase = "UpgradeBase",
 	WearLook = "WearLook",
 	Rename = "Rename",
+	Dispatch = "Dispatch",
+	OpenGift = "OpenGift",
 }
 
 -- Only the shape is checked here; BusinessSystem decides whether the id names something the

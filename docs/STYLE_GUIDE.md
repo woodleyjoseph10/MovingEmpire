@@ -30,6 +30,8 @@ from "Look from M7", this section counts.
 - **Sky and light:** painted sky with round clouds, no dynamic clouds; `LightingSystem` and `Shared.Config.TimeOfDay`.
 - Buildings: windows set back in a frame, varied blinds, side walls never blank, roof equipment on flat roofs. No building stands alone on a lawn.
   At dusk a glass wall lights up pane by pane (`WALL` in `lit.py`).
+- **Trucks:** five designs that differ in shape and colour, told apart from across a street (2026-12-30): teal old-timer with a canvas top, green and white
+  step van, orange and yellow truck with the box over the cab, dark grey flat-nose, blue long-nose with chrome stacks.
 - Old lanterns downtown and on the estates, tall street lights elsewhere, all charcoal. Small street things stand within 2.6 studs of the kerb or
   behind the buildings, never on the road.
 - Budget: at most about 360k triangles in view within the 400 studs a player has loaded (837k ran at 60 fps on the test phone on 2026-12-25; a
@@ -93,7 +95,7 @@ and safety yellow; Premium Estates = white stone, hedges, gold lamps.
 not wash out. Ambient lifted so shadows stay blue-grey, never black. Light bloom and sun rays, no depth of field. That is the
 afternoon; morning (cooler, softer) and dusk (low orange sun, lit windows and lamps) are beside it in
 `Shared.Config.TimeOfDay`. Never a dark night: only half a minute passes between dusk and morning. Fixed settings live in
-`LightingSystem`. Real lamp lights only near the camera, few on phones.
+`LightingSystem`. Since 2026-12-30 the day has a stronger, warmer sun, bluer shadows, less haze and a touch more colour. Real lamp lights only near the camera, few on phones.
 
 ## Shape language
 

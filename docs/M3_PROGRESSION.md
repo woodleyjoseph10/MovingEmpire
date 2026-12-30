@@ -87,7 +87,7 @@ props in Studio (`GetPartBoundsInBox`, ground at 0.1).
 
 - The first three hired people come to each job and work there (`CrewSystem`), on top of their bonuses. **Mover**: carries items to the truck and
   from the truck to the pad; small ones at skill 1, medium at 2, large at 3. **Packer**: wraps items in the house. **Driver**: opens and shuts
-  the truck's door. **Dispatcher**: stays at the office; the free tow comes 1 minute sooner per skill (at most 3).
+  the truck's door, and from level 3 can be sent on jobs of their own with a spare truck (`docs/RETENTION.md`). **Dispatcher**: stays at the office; the free tow comes 1 minute sooner per skill (at most 3).
 - Each training makes them walk 25% faster at a job (`Employees.pace`): 11 studs/s when new, 13.75 and 16.5 when trained (player: 16), with a small item
   9, 11.25 and 13.5. It counts from the next job.
 - What a Mover cannot walk to is left for the player. The player and the crew can work on the same job at the same time.

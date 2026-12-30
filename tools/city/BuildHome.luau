@@ -38,7 +38,9 @@ export type Plan = {
 
 -- Library folder -> uploaded pack (assets/AssetManifest.json).
 local PACKS: { [string]: number } = {
-	VehicleBodies = 102749863820037,
+	VehicleBodies = 129676777040293,
+	-- The trucks before those of 2026-12-30: one is the "Golden Truck" figure of the shop.
+	GoldenTruck = 102749863820037,
 	Hats = 75546739570718,
 	Crown = 133729888242682,
 	Furniture = 90363446696542,
@@ -79,9 +81,13 @@ local PACKS: { [string]: number } = {
 	LotLife = 124351040589794,
 }
 -- The game copies these while playing (trucks, job items) and cannot add surfaces then: their library copies have them.
-local IN_GAME = { "VehicleBodies", "Furniture", "Equipment", "BuildingParts", "LotLife", "Hats", "Crown" }
+local IN_GAME =
+	{ "VehicleBodies", "Furniture", "Equipment", "BuildingParts", "LotLife", "Hats", "Crown", "GoldenTruck" }
 -- The older pack repeats names of the newer ones (Bench): take only these from it.
-local ONLY: { [string]: { string } } = { StreetProps = { "ME_StopSign", "ME_BusStopShelter" } }
+local ONLY: { [string]: { string } } = {
+	StreetProps = { "ME_StopSign", "ME_BusStopShelter" },
+	GoldenTruck = { "ME_StarterTruck" },
+}
 local FLOORS = { 0.4, 12.4 }
 local rgb = Color3.fromRGB
 local PAVING: { [string]: { top: number, color: Color3 } } = {
@@ -118,6 +124,9 @@ function BuildHome.loadLibrary(): Library
 			pack:ClearAllChildren()
 			for _, item in model:GetDescendants() do
 				if item:IsA("MeshPart") and (ONLY[name] == nil or table.find(ONLY[name], item.Name)) then
+					if name == "VehicleBodies" then
+						item:SetAttribute("OwnColors", true)
+					end
 					item.Parent = pack
 				end
 			end

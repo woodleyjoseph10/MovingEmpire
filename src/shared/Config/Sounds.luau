@@ -20,6 +20,12 @@ local Sounds = {
 	Delivered = "rbxassetid://99465753537158",
 	-- "Cash Register Ding"
 	Payment = "rbxassetid://18264787819",
+	-- The big moments (RevealController): "Snare Drum Roll" by APM Music, 5 s
+	DrumRoll = "rbxassetid://1842251033",
+	-- "Big Low-End Impacts 2 (SFX)" by ProSoundEffects, 8 s
+	Burst = "rbxassetid://9113435861",
+	-- "Winning Spirit", a horn riff by APM Music
+	Win = "rbxassetid://1836860398",
 	-- "ui-simple-button-click" by AmbientSorcery
 	UiClick = "rbxassetid://88442833509532",
 	-- "Neighborhood Quiet Suburbs Happy Birds 1 (SFX)" by ProSoundEffects, 115 s loop

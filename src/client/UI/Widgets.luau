@@ -116,15 +116,15 @@ local function darker(color: Color3, amount: number): Color3
 end
 Widgets.darker = darker
 
--- Repeats a pattern over an ImageLabel; `strength` is how strongly it shows.
-function Widgets.pattern(label: ImageLabel, name: "quilt" | "stripes", size: number, strength: number?)
+-- Repeats a pattern over a picture; `strength` is how strongly it shows.
+function Widgets.pattern(label: ImageLabel | ImageButton, name: "quilt" | "stripes", size: number, strength: number?)
 	label.Image = Icons.PATTERNS[name]
 	label.ScaleType = Enum.ScaleType.Tile
 	label.TileSize = UDim2.fromOffset(size, size)
 	label.ImageTransparency = 1 - (strength or 1)
 end
 
--- Styles a frame as a panel: blanket blue, navy outline, light inner edge, a hard drop edge. An ImageLabel also gets
+-- Styles a frame as a panel: blanket blue, navy outline, light inner edge, a hard drop edge. A picture (label or button) also gets
 -- the stitched pattern (its own picture, so lists and padding inside it don't mind).
 function Widgets.panel(frame: GuiObject, radius: number?): GuiObject
 	frame.BackgroundColor3 = Widgets.COLORS.panel
@@ -134,7 +134,7 @@ function Widgets.panel(frame: GuiObject, radius: number?): GuiObject
 	Widgets.stroke(frame, Widgets.COLORS.outline, 3)
 	Widgets.stroke(frame, Widgets.COLORS.rowStroke, 2).BorderStrokePosition = Enum.BorderStrokePosition.Inner
 	Widgets.dropEdge(frame, 4)
-	if frame:IsA("ImageLabel") then
+	if frame:IsA("ImageLabel") or frame:IsA("ImageButton") then
 		Widgets.pattern(frame, "quilt", 28, 0.5) -- faint: small text lies on it
 	end
 	return frame
@@ -584,14 +584,16 @@ function Widgets.clear(container: Instance)
 	end
 end
 
+-- 1234567 -> "1,234,567"
+function Widgets.count(amount: number): string
+	local digits = tostring(math.floor(amount))
+	local formatted = string.reverse((string.gsub(string.reverse(digits), "(%d%d%d)", "%1,")))
+	return if string.sub(formatted, 1, 1) == "," then string.sub(formatted, 2) else formatted
+end
+
 -- 1234567 -> "$1,234,567"
 function Widgets.money(amount: number): string
-	local digits = tostring(math.floor(math.abs(amount)))
-	local formatted = string.reverse((string.gsub(string.reverse(digits), "(%d%d%d)", "%1,")))
-	if string.sub(formatted, 1, 1) == "," then
-		formatted = string.sub(formatted, 2)
-	end
-	return (if amount < 0 then "-$" else "$") .. formatted
+	return (if amount < 0 then "-$" else "$") .. Widgets.count(math.abs(amount))
 end
 
 -- 0.15 -> "+15%"

@@ -24,7 +24,7 @@ local Widgets = require(script.Parent.Parent.UI.Widgets)
 local Window = require(script.Parent.Parent.UI.Window)
 
 local REFRESH_SECONDS = 0.25
-local NEAR_PROPERTY_DISTANCE, NEAR_DESTINATION_DISTANCE = 70, 40
+local NEAR_PROPERTY_DISTANCE, NEAR_DESTINATION_DISTANCE = 70, 60
 -- On foot, a truck further away than this is the next place to go to.
 local TRUCK_IS_FAR = 90
 local ABANDON_CONFIRM_SECONDS = 3
@@ -211,9 +211,13 @@ function ContractController.start()
 
 			panel.card.Visible = true
 			panel.objective.Text = objective.text
-			-- Step count and how-to line only while learning (the first job).
-			local guiding = firstJob and active.state ~= "Completed"
-			panel.tag.Text = if guiding then `STEP {objective.step} OF {Objective.STEPS}` else "JOB"
+			-- Step count and how-to line only while learning (the first two jobs).
+			local guiding = state ~= nil and state.company.contractsCompleted < 2 and active.state ~= "Completed"
+			-- The first job starts beside its boxes: load, drive, get paid, like the welcome card says.
+			local skipped = if state ~= nil and state.company.contractsCompleted == 0 then 2 else 0
+			panel.tag.Text = if guiding
+				then `STEP {math.max(objective.step - skipped, 1)} OF {Objective.STEPS - skipped}`
+				else "JOB"
 			panel.hint.Visible = guiding
 			panel.hint.Text = objective.hint
 			panel.progress.Text = Objective.progressText(active)
@@ -250,6 +254,7 @@ function ContractController.start()
 			else
 				Waypoint.hide(waypoint)
 			end
+			Waypoint.setPad(waypoint, if active.state == "Unloading" then active.destinationPosition else nil)
 
 			-- The road to the job's next place, shown from the moment the job is taken.
 			local from = rootPosition()
@@ -279,6 +284,7 @@ function ContractController.start()
 			panel.card.Visible = false
 			panel.dropButton.Visible = false
 			Waypoint.hide(waypoint)
+			Waypoint.setPad(waypoint, nil)
 			RouteTrail.hide(trail)
 			setHighlight(nil)
 		end

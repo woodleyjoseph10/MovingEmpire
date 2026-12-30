@@ -11,48 +11,48 @@ export type Beat = { look: Look, hold: number, change: number }
 local Morning: Look = {
 	Lighting = {
 		ClockTime = 9.6,
-		Brightness = 1.6,
-		Ambient = rgb(136, 139, 150),
-		OutdoorAmbient = rgb(148, 152, 164),
-		ColorShift_Top = rgb(0, 0, 0),
+		Brightness = 2.05,
+		Ambient = rgb(114, 119, 140),
+		OutdoorAmbient = rgb(128, 137, 162),
+		ColorShift_Top = rgb(30, 18, 0),
 		ColorShift_Bottom = rgb(0, 0, 0),
-		ExposureCompensation = -0.05,
+		ExposureCompensation = 0.02,
 	},
 	Atmosphere = {
-		Density = 0.28,
+		Density = 0.25,
 		Offset = 0,
-		Color = rgb(190, 214, 232),
-		Decay = rgb(150, 190, 225),
+		Color = rgb(196, 222, 250),
+		Decay = rgb(120, 176, 240),
 		Glare = 0,
-		Haze = 0.6,
+		Haze = 0.35,
 	},
 	BloomEffect = { Intensity = 0.05, Size = 18, Threshold = 2 },
 	SunRaysEffect = { Intensity = 0.03, Spread = 0.65 },
-	ColorCorrectionEffect = { Saturation = -0.04, Contrast = 0.02, Brightness = 0, TintColor = rgb(252, 252, 252) },
+	ColorCorrectionEffect = { Saturation = 0.05, Contrast = 0.07, Brightness = 0.01, TintColor = rgb(255, 253, 248) },
 }
 
--- Clear sunny day: white light, soft blue shadows, no haze, colours as they are on the sheet.
+-- Clear sunny day: warm light, blue shadows, a clean blue sky, colours a touch fuller than on the sheet.
 local Afternoon: Look = {
 	Lighting = {
 		ClockTime = 13.6,
-		Brightness = 1.7,
-		Ambient = rgb(138, 138, 146),
-		OutdoorAmbient = rgb(150, 151, 158),
-		ColorShift_Top = rgb(0, 0, 0),
+		Brightness = 2.15,
+		Ambient = rgb(112, 116, 136),
+		OutdoorAmbient = rgb(128, 136, 160),
+		ColorShift_Top = rgb(26, 16, 0),
 		ColorShift_Bottom = rgb(0, 0, 0),
-		ExposureCompensation = -0.05,
+		ExposureCompensation = 0.02,
 	},
 	Atmosphere = {
-		Density = 0.28,
+		Density = 0.25,
 		Offset = 0,
-		Color = rgb(190, 214, 232),
-		Decay = rgb(150, 190, 225),
+		Color = rgb(196, 222, 250),
+		Decay = rgb(120, 176, 240),
 		Glare = 0,
-		Haze = 0.6,
+		Haze = 0.35,
 	},
 	BloomEffect = { Intensity = 0.05, Size = 18, Threshold = 2 },
 	SunRaysEffect = { Intensity = 0.03, Spread = 0.65 },
-	ColorCorrectionEffect = { Saturation = -0.04, Contrast = 0.02, Brightness = 0, TintColor = rgb(255, 251, 244) },
+	ColorCorrectionEffect = { Saturation = 0.05, Contrast = 0.07, Brightness = 0.01, TintColor = rgb(255, 252, 246) },
 }
 
 -- A low warm sun just above the hills; at 17.8 it is gone.

@@ -253,45 +253,67 @@ function Business.checkContract(facts: ContractFacts, template: Contracts.Contra
 	return { ok = true, value = true }
 end
 
--- Player-facing names of everything that unlocks at exactly `level`.
-function Business.unlocksAt(level: number): { string }
-	local result: { string } = {}
-	for _, template in Contracts.list() do
-		if template.requiredLevel == level and level > 1 then
-			table.insert(result, `{template.title} jobs`)
-		end
+export type Unlock = {
+	-- "NEW TRUCK", "NEW JOB", ...
+	kind: string,
+	-- Alone on a card under its kind, and in a sentence.
+	name: string,
+	text: string,
+	-- Name in Shared.Config.Icons.
+	icon: string,
+	vehicleId: string?,
+}
+
+-- Everything that unlocks at exactly `level`, the most exciting first.
+function Business.unlocks(level: number): { Unlock }
+	local result: { Unlock } = {}
+	local function add(kind: string, icon: string, name: string, text: string?, vehicleId: string?)
+		table.insert(result, { kind = kind, icon = icon, name = name, text = text or name, vehicleId = vehicleId })
 	end
 	for _, vehicle in Vehicles.list() do
 		if vehicle.requiredLevel == level and vehicle.price > 0 then
-			table.insert(result, vehicle.displayName)
-		end
-	end
-	for _, item in Equipment.list() do
-		if item.requiredLevel == level and level > 1 then
-			table.insert(result, item.displayName)
+			add("NEW TRUCK", "truck", vehicle.displayName, nil, vehicle.id)
 		end
 	end
 	for _, district in Districts.list() do
 		if district.requiredLevel == level and district.permitCost > 0 then
-			table.insert(result, `{district.displayName} permit`)
+			add("NEW DISTRICT", "sign", district.displayName, `{district.displayName} permit`)
 		end
 	end
 	for _, role in Employees.listRoles() do
 		if role.requiredLevel == level then
-			table.insert(result, `{role.displayName} hiring`)
+			add("NEW CREW", "cap", role.displayName, `{role.displayName} hiring`)
+		end
+	end
+	for _, template in Contracts.list() do
+		if template.requiredLevel == level and level > 1 then
+			add("NEW JOB", "boxes", template.title, `{template.title} jobs`)
+		end
+	end
+	for _, item in Equipment.list() do
+		if item.requiredLevel == level and level > 1 then
+			add("NEW TOOL", "dolly", item.displayName)
 		end
 	end
 	for _, track in Base.TRACKS do
 		for _, step in Base.STEPS[track] do
 			if step.requiredLevel == level and step.price > 0 then
-				table.insert(result, step.displayName)
+				add("BASE UPGRADE", if track == "Office" then "office" else "garage", step.displayName)
 			end
 		end
 	end
-	local before = Business.employeeCapacity(level - 1)
 	local after = Business.employeeCapacity(level)
-	if after > before then
-		table.insert(result, `Roster size {after}`)
+	if after > Business.employeeCapacity(level - 1) then
+		add("MORE CREW", "vest", `{after} crew places`)
+	end
+	return result
+end
+
+-- Player-facing names of the same.
+function Business.unlocksAt(level: number): { string }
+	local result: { string } = {}
+	for _, unlock in Business.unlocks(level) do
+		table.insert(result, unlock.text)
 	end
 	return result
 end

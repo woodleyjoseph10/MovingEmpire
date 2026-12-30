@@ -68,6 +68,7 @@ function SpillSystem.start()
 				truck.doorOpen
 				and contract
 				and not contract.ended
+				and not contract.firstJob -- its door works itself: nothing the player forgot
 				and CargoSystem.countLoaded(truck) > 0
 				and VehicleSystem.getSpeed(truck) >= MIN_SPEED
 				and now - (lastFall[truck.id] or 0) >= PAUSE

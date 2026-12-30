@@ -25,7 +25,49 @@ local book = HouseReservations.new()
 local NAVY = Color3.fromRGB(30, 50, 95)
 local ORANGE = Color3.fromRGB(255, 140, 30)
 
+-- What `atBase` built, by contract.
+local atBase: { [string]: Model } = {}
+
 local PropertySystem = {}
+
+-- A place to collect boxes from right behind a truck parked in `bay`: a new company's first job starts at its own
+-- base, so the first box is a few steps away. Nobody else can use it; `release` takes it away.
+function PropertySystem.atBase(contractId: string, ownerUserId: number, bay: BasePart, parent: Instance): Property
+	local model = Instance.new("Model")
+	model.Name = "FirstJob"
+	model:SetAttribute("ActiveContractId", contractId)
+	model:SetAttribute("ActiveOwnerUserId", ownerUserId)
+	local function area(name: string, size: Vector3, x: number, container: Instance): BasePart
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Size, part.Transparency = size, 1
+		part.Anchored = true
+		part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
+		-- Bays face the street and have 7 clear studs behind the biggest truck a new company can have.
+		part.CFrame = bay.CFrame * CFrame.new(x, (size.Y - bay.Size.Y) / 2, 14.3)
+		part.Parent = container
+		return part
+	end
+	-- Holds the parked truck, and not any more once it has driven off.
+	local zone = area("Zone", Vector3.new(24, 20, 40), 0, model)
+	local spots = Instance.new("Folder")
+	spots.Name = "BoxSpots"
+	spots.Parent = model
+	local boxSpots: { BasePart } = {}
+	for index = 1, 3 do
+		boxSpots[index] = area(`Spot{index}`, Vector3.new(2, 0.2, 2), (index - 2) * 3, spots)
+	end
+	model.Parent = parent
+	atBase[contractId] = model
+	return {
+		name = `FirstJob_{contractId}`,
+		displayName = "your base",
+		district = "Residential",
+		model = model,
+		zone = zone,
+		boxSpots = boxSpots,
+	}
+end
 
 -- What a crew lays out at a home while a job uses it: a runner on the front path and, beside it, strapped
 -- blankets. For show only. A place without a front path (a work site) gets nothing.
@@ -200,6 +242,11 @@ local function restoreDecor(model: Model, contractId: string)
 end
 
 function PropertySystem.release(contractId: string)
+	local base = atBase[contractId]
+	if base then
+		atBase[contractId] = nil
+		base:Destroy()
+	end
 	local released = HouseReservations.release(book, contractId)
 	if #released == 0 then
 		return

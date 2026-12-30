@@ -17,7 +17,7 @@ type Item = FurnitureSystem.Item
 local DeliverySystem = {}
 
 function DeliverySystem.isTruckAtDestination(truck: VehicleSystem.Truck, destination: District.Destination): boolean
-	return Zones.partContains(destination.zone, VehicleSystem.getPosition(truck))
+	return Zones.partContains(destination.zone, VehicleSystem.getPosition(truck), Zones.STREET)
 end
 
 function DeliverySystem.isInZone(destination: District.Destination, position: Vector3): boolean

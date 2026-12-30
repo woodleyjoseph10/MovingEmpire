@@ -8,17 +8,23 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
+local Brand = require(ReplicatedStorage.Shared.Util.Brand)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local CompanyMenu = require(script.Parent.Parent.UI.CompanyMenu)
 local CompanyName = require(ReplicatedStorage.Shared.Logic.CompanyName)
+local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
+local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local LooksController = require(script.Parent.LooksController)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -29,6 +35,8 @@ local Window = require(script.Parent.Parent.UI.Window)
 type PageName = CompanyMenu.PageName
 
 local CONFIRM_SECONDS = 3
+-- Jobs to choose from for a driver, the best paid ones.
+local DRIVER_JOBS = 3
 local SIGN_TAG = "UpgradePrompt"
 
 local localPlayer = Players.LocalPlayer
@@ -255,6 +263,31 @@ local function renderBase(content: ScrollingFrame, state: Types.PlayerStateView)
 	end
 end
 
+-- The truck itself, in the paint and logo the player chose.
+local function truckPicture(parent: Instance, vehicleId: string, state: Types.PlayerStateView)
+	local view = Instance.new("ViewportFrame")
+	view.Name = "Picture"
+	view.Size = if Widgets.isCompact() then UDim2.fromOffset(190, 128) else UDim2.fromOffset(260, 176)
+	view.BackgroundColor3 = COLORS.tab
+	view.Ambient, view.LightColor = Color3.fromRGB(176, 180, 196), Color3.fromRGB(255, 246, 228)
+	view.LightDirection = Vector3.new(-0.5, -0.8, 1)
+	view.Parent = parent
+	Widgets.corner(view, 9)
+	local truck = LooksController.truckModel(vehicleId)
+	if truck == nil then
+		return
+	end
+	Dress.paint(truck, state.business.looks.worn.Paint)
+	Brand.trucks(truck, state.business.looks.worn)
+	local size = truck:GetExtentsSize()
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 30
+	camera.CFrame = CFrame.lookAt(Vector3.new(-0.95, 0.5, -1).Unit * size.Magnitude * 1.75, Vector3.zero)
+	camera.Parent = view
+	view.CurrentCamera = camera
+	truck.Parent = view
+end
+
 local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView)
 	local business = state.business
 	local owned = toSet(business.ownedVehicles)
@@ -269,6 +302,19 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		local locked = state.company.level < vehicle.requiredLevel
 		local card = Widgets.card(content, 10 + index, if locked then COLORS.rowLocked else nil)
 		card.Name = vehicle.id
+		local both = Instance.new("Frame")
+		both.Size, both.AutomaticSize = UDim2.fromScale(1, 0), Enum.AutomaticSize.Y
+		both.BackgroundTransparency = 1
+		both.Parent = card
+		Widgets.list(both, 12, true)
+		truckPicture(both, vehicle.id, state)
+		local text = Instance.new("Frame")
+		text.Size = UDim2.new(1, if Widgets.isCompact() then -202 else -272, 0, 0)
+		text.AutomaticSize = Enum.AutomaticSize.Y
+		text.BackgroundTransparency = 1
+		text.Parent = both
+		Widgets.list(text, 4)
+		card = text
 		line(card, vehicle.displayName, 1, 17, if locked then COLORS.muted else COLORS.text, true)
 		line(card, vehicle.description, 2)
 		local cargo = Business.truckCargo(vehicle.id, business.bonuses.extraStack)
@@ -310,6 +356,88 @@ local function stars(skill: number): string
 	return string.rep("★", skill) .. string.rep("☆", Employees.MAX_SKILL - skill)
 end
 
+-- The bars of the drivers that are out, moved on every second.
+type Running = { trip: Dispatch.Trip, fill: Frame, label: TextLabel }
+local running: { Running } = {}
+
+local function updateRunning()
+	local now = Workspace:GetServerTimeNow()
+	for _, entry in running do
+		local trip = entry.trip
+		local left = math.max(0, trip.endsAt - now)
+		entry.fill.Size = UDim2.fromScale(math.clamp(1 - left / math.max(1, trip.endsAt - trip.startedAt), 0, 1), 1)
+		entry.label.Text = `+{Widgets.money(trip.pay)} in {ContractPanel.clock(left)}`
+	end
+end
+
+-- A driver's own jobs: the one they are on, or the ones they can be sent on.
+local function renderDriver(card: Frame, state: Types.PlayerStateView, employee: Types.EmployeeView)
+	local business = state.business
+	local trip = Dispatch.tripOf(business.trips, employee.id)
+	if trip then
+		local template, vehicle = Contracts.get(trip.templateId), Vehicles.get(trip.vehicleId)
+		line(
+			card,
+			`On a {if template then template.title else "job"} with the {if vehicle
+				then vehicle.displayName
+				else "truck"}`,
+			4,
+			14,
+			COLORS.text,
+			true
+		)
+		local track, fill = Widgets.bar(card, 26, COLORS.accept, 5)
+		local label = Widgets.title(track, "", 15)
+		label.AutomaticSize = Enum.AutomaticSize.None
+		label.Size = UDim2.fromScale(1, 1)
+		label.TextXAlignment = Enum.TextXAlignment.Center
+		table.insert(running, { trip = trip, fill = fill, label = label })
+		local row = buttonRow(card, 6)
+		statusButton(
+			row,
+			if trip.again then "Repeat: On" else "Repeat: Off",
+			if trip.again then COLORS.accept else COLORS.tab,
+			function()
+				send("Dispatch", employee.id)
+			end
+		)
+		return
+	end
+	local jobs = Dispatch.jobs({
+		level = state.company.level,
+		districts = toSet(business.districts),
+		employees = business.employees,
+		owned = toSet(business.ownedVehicles),
+		selected = business.selectedVehicle,
+		extraStack = business.bonuses.extraStack,
+		trips = business.trips,
+	}, employee.skill)
+	if #jobs == 0 then
+		line(card, "Can do jobs without you, but needs a free truck.", 4, 13, COLORS.gold)
+		statusButton(buttonRow(card, 5), "Get a truck", COLORS.action, function()
+			CompanyController.show("Fleet")
+		end)
+		return
+	end
+	line(card, "Send out on jobs, again and again until you say stop:", 4, 14, COLORS.text, true)
+	local row = buttonRow(card, 5)
+	row.Size = UDim2.new(1, 0, 0, 58)
+	for index = 1, math.min(#jobs, DRIVER_JOBS) do
+		local job = jobs[index]
+		local button = statusButton(
+			row,
+			`{job.template.title}\n+{Widgets.money(job.terms.pay)} · {ContractPanel.clock(job.terms.seconds)}`,
+			COLORS.accept,
+			function()
+				send("Dispatch", `{employee.id}|{job.template.id}`)
+			end
+		)
+		button.Size = UDim2.fromOffset(172, 54)
+		button.TextSize = 14
+		button.LayoutOrder = index
+	end
+end
+
 local function renderCrew(content: ScrollingFrame, state: Types.PlayerStateView)
 	local business = state.business
 	line(
@@ -329,7 +457,7 @@ local function renderCrew(content: ScrollingFrame, state: Types.PlayerStateView)
 				13,
 				COLORS.gold
 			)
-			local row = buttonRow(card, 3)
+			local row = buttonRow(card, 10) -- below a driver's jobs
 			if employee.skill < Employees.MAX_SKILL then
 				local cost = Employees.TRAIN_COST[employee.skill + 1] or 0
 				statusButton(
@@ -342,6 +470,9 @@ local function renderCrew(content: ScrollingFrame, state: Types.PlayerStateView)
 				)
 			else
 				statusButton(row, "Fully trained", COLORS.disabled, nil)
+			end
+			if employee.role == Dispatch.ROLE then
+				renderDriver(card, state, employee)
 			end
 			local confirming = confirmFireId == employee.id and os.clock() < confirmFireUntil
 			statusButton(row, if confirming then "Tap to confirm" else "Let go", COLORS.danger, function()
@@ -543,8 +674,10 @@ function CompanyController.render()
 	end
 	local position = current.content.CanvasPosition
 	Widgets.clear(current.content)
+	running = {}
 	if state then
 		RENDERERS[currentPage](current.content, state)
+		updateRunning()
 	end
 	current.content.CanvasPosition = position
 end
@@ -633,6 +766,12 @@ function CompanyController.start()
 	for _, prompt in CollectionService:GetTagged(SIGN_TAG) do
 		watchSign(prompt)
 	end
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			updateRunning()
+		end
+	end)
 end
 
 return CompanyController

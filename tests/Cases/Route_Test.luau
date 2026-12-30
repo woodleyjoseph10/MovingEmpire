@@ -1,12 +1,15 @@
 --!strict
 -- Tests for Shared.Logic.Route: the arrows lead a truck from anywhere to anywhere, on the road and the fastest way.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local Workspace = game:GetService("Workspace")
 
 local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
 local CityPath = require(ReplicatedStorage.Shared.Logic.CityPath)
 local Route = require(ReplicatedStorage.Shared.Logic.Route)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
 local TrafficLogic = require(ReplicatedStorage.Shared.Logic.TrafficLogic)
+local Zones = require(ServerScriptService.Server.Logic.Zones)
 
 return function(t: RunUnitTest.TestContext)
 	local expect = t.expect
@@ -60,6 +63,28 @@ return function(t: RunUnitTest.TestContext)
 					if gap > 30 and index > 4 and index < #points - 2 then
 						error(`{name} has a gap of {gap} studs at {points[index]}`)
 					end
+				end
+			end
+		end
+	end)
+
+	t.test("a truck at the end of the arrows has arrived, from whichever side it came", function()
+		local district = Workspace:FindFirstChild("District")
+		local properties = district and district:FindFirstChild("Properties")
+		if properties == nil or (district :: Instance):GetAttribute("Layout") ~= "M8" then
+			return -- only the place file has the city
+		end
+		for _, property in properties:GetChildren() do
+			local marker, zone = property:FindFirstChild("Marker"), property:FindFirstChild("Zone")
+			if not (marker and marker:IsA("BasePart") and zone and zone:IsA("BasePart")) then
+				continue
+			end
+			local goal = Vector2.new(marker.Position.X, marker.Position.Z)
+			for _, start in { Vector2.new(-380, 20), Vector2.new(380, 20), Vector2.new(0, -500), Vector2.new(0, 500) } do
+				local points = Route.find(edges, start, goal)
+				local last = points[#points]
+				if not Zones.partContains(zone, Vector3.new(last.X, marker.Position.Y, last.Y), Zones.STREET) then
+					error(`the arrows to {property.Name} end too far from it`)
 				end
 			end
 		end

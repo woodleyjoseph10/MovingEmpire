@@ -28,6 +28,8 @@ local itemPrompts: { [ProximityPrompt]: Model } = {}
 local tailgatePrompts: { [ProximityPrompt]: Model } = {}
 -- Pixels between the two prompts at the back of the truck: the door's is the upper one.
 local DOOR_PROMPT_UP = -84
+-- Before the drive "Unload" takes a longer press: it is on the key that loads, and quick presses took boxes out again.
+local HOLD_TO_UNLOAD = 0.8
 
 local function ownsEquipment(id: string): boolean
 	local state = StateController.get()
@@ -70,7 +72,11 @@ local function refreshTailgate(prompt: ProximityPrompt, model: Model)
 	if isCarrying() then
 		prompt.Enabled = open
 		prompt.ActionText = "Load"
+		prompt.HoldDuration = 0
 	else
+		local state = StateController.get()
+		local job = state and state.contracts.active
+		prompt.HoldDuration = if job and (job.state == "Accepted" or job.state == "Loading") then HOLD_TO_UNLOAD else 0
 		local nextName = model:GetAttribute("CargoNext")
 		prompt.Enabled = open and loaded > 0
 		prompt.ActionText = if type(nextName) == "string" and nextName ~= "" then `Unload {nextName}` else "Unload"
@@ -243,9 +249,12 @@ function InteractionController.start()
 	localPlayer.CharacterAdded:Connect(function()
 		carryTrack = nil
 	end)
-	-- Equipment purchases change the item hints.
+	-- Equipment purchases change the item hints, a job's state how long unloading takes.
 	StateController.Changed:Connect(function(_state, sections)
-		if table.find(sections, "business" :: Types.StateSection) then
+		if
+			table.find(sections, "business" :: Types.StateSection)
+			or table.find(sections, "contracts" :: Types.StateSection)
+		then
 			refreshAll()
 		end
 	end)

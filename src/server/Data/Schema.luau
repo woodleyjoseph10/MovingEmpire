@@ -8,6 +8,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local CompanyName = require(ReplicatedStorage.Shared.Logic.CompanyName)
+local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local DailyGift = require(ReplicatedStorage.Shared.Logic.DailyGift)
+local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
@@ -48,6 +51,9 @@ export type ProfileData = {
 	-- Equipment ids owned.
 	equipment: { [string]: boolean },
 	employees: { Bonuses.EmployeeRecord },
+	-- Drivers out on jobs of their own (DispatchSystem).
+	dispatches: { Dispatch.Trip },
+	daily: DailyGift.Saved,
 	-- Step reached on the office and the yard of the company base (Shared.Config.Base).
 	base: Base.Progress,
 	-- Districts whose permit was bought.
@@ -106,6 +112,8 @@ function Schema.defaults(): ProfileData
 		},
 		equipment = {},
 		employees = {},
+		dispatches = {},
+		daily = { day = 0, streak = 0 },
 		base = Base.start(),
 		districts = {},
 		objectives = {},
@@ -276,6 +284,51 @@ local function fixEmployees(t: RawTable, repairs: { string })
 	t.employees = kept
 end
 
+-- After the employees and the fleet: a trip needs its driver and its truck.
+local function fixDispatches(t: RawTable, repairs: { string })
+	local value = t.dispatches
+	local kept: { Dispatch.Trip } = {}
+	local latest = os.time() + Dispatch.MAX_SECONDS
+	for _, raw in if type(value) == "table" then value :: RawTable else {} do
+		local trip: any = if type(raw) == "table" then raw else {}
+		local driver, template = nil, nil
+		for _, employee in t.employees :: { Bonuses.EmployeeRecord } do
+			if employee.id == trip.employeeId and employee.role == Dispatch.ROLE then
+				driver = employee
+			end
+		end
+		if type(trip.templateId) == "string" then
+			template = Contracts.get(trip.templateId)
+		end
+		if
+			driver
+			and template
+			and Dispatch.tripOf(kept, driver.id) == nil
+			and type(trip.vehicleId) == "string"
+			and (t.fleet :: any).owned[trip.vehicleId] == true
+			and not Dispatch.isTruckOut(kept, trip.vehicleId)
+			and isFiniteNumber(trip.startedAt)
+			and isFiniteNumber(trip.endsAt)
+		then
+			-- The pay is worked out anew: a saved number is never money by itself.
+			local terms = Dispatch.terms(template, driver.skill)
+			table.insert(kept, {
+				employeeId = driver.id,
+				vehicleId = trip.vehicleId,
+				templateId = template.id,
+				startedAt = math.min(trip.startedAt, latest),
+				endsAt = math.min(trip.endsAt, latest),
+				pay = terms.pay,
+				xp = terms.xp,
+				again = trip.again == true,
+			})
+		else
+			table.insert(repairs, "dispatches: dropped an invalid entry")
+		end
+	end
+	t.dispatches = kept
+end
+
 local function fixRecentPlaces(t: RawTable, repairs: { string })
 	local value = t.recentPlaces
 	local kept: { string } = {}
@@ -378,6 +431,10 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 		return Equipment.get(id) ~= nil
 	end, "", repairs)
 	fixEmployees(data, repairs)
+	fixDispatches(data, repairs)
+	local daily = section(data, "daily", repairs)
+	fixInteger(daily, "day", 0, 0, 1e6, "daily", repairs)
+	fixInteger(daily, "streak", 0, 0, 1e6, "daily", repairs)
 	local base = section(data, "base", repairs)
 	for _, track in Base.TRACKS do
 		fixInteger(base, track, 1, 1, #Base.STEPS[track], "base", repairs)

@@ -1,21 +1,26 @@
 --!strict
--- First-session guide. A new company (no completed jobs) gets a short welcome card, and the
--- first completed job gets a "what next" card that points at the Company menu. The step-by-step
--- hints for the first job live in ContractController. Display only: everything here is
+-- First-session guide. A new company (no completed jobs) gets a welcome card whose button starts the first job, and
+-- the first completed job is followed by an offer to buy the first tool. The step-by-step
+-- hints for the first two jobs live in ContractController. Display only: everything here is
 -- derived from the mirrored state, and experienced players (a completed job) never see it.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
-local CompanyController = require(script.Parent.CompanyController)
+local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractController = require(script.Parent.ContractController)
+local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local RevealController = require(script.Parent.RevealController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
 
 local COLORS = Widgets.COLORS
-local CELEBRATE_DELAY = 2.5
+local FIRST_TOOL = "Dolly"
+-- Long enough for the server's answer to a purchase.
+local BUY_ANSWER_SECONDS = 1
 
 local GuideController = {}
 
@@ -66,50 +71,91 @@ function GuideController.start()
 		end
 	end
 
+	-- Three pictures instead of a page to read, and one button that starts the first job at once.
 	local function showWelcome()
 		close()
-		local frame = makeCard(gui, "Welcome to Moving Empire!", COLORS.gold)
-		line(frame, "You just opened your own moving company. Here's the job:", 2, COLORS.muted)
-		line(frame, "📋  Take a job with the green Jobs button", 3)
-		line(frame, "📦  Load the items into your truck", 4)
-		line(frame, "🚚  Drive them to their new home", 5)
-		line(frame, "💰  Get paid, earn XP and grow your company", 6)
-		local go = Widgets.button(frame, "Let's move!", COLORS.accept, nil, 44)
-		go.TextSize = 20
-		go.LayoutOrder = 7
+		local compact = Widgets.isCompact()
+		local frame = makeCard(gui, "Your moving company is open!", COLORS.gold)
+		local steps = Instance.new("Frame")
+		steps.LayoutOrder = 2
+		steps.Size = UDim2.new(1, 0, 0, if compact then 104 else 132)
+		steps.BackgroundTransparency = 1
+		steps.Parent = frame
+		Widgets.list(steps, 10, true).HorizontalFlex = Enum.UIFlexAlignment.Fill
+		for index, step in { { "boxes", "1. Load" }, { "truck", "2. Drive" }, { "money", "3. Get paid" } } do
+			local tile = Instance.new("Frame")
+			tile.LayoutOrder = index
+			tile.Size = UDim2.fromScale(0.3, 1)
+			tile.BackgroundColor3 = COLORS.row
+			tile.Parent = steps
+			Widgets.corner(tile, 10)
+			Widgets.stroke(tile, COLORS.outline, 3)
+			local icon = Widgets.icon(tile, step[1], if compact then 66 else 88)
+			icon.AnchorPoint = Vector2.new(0.5, 0)
+			icon.Position = UDim2.new(0.5, 0, 0, 5)
+			local label = Widgets.inline(tile, step[2], if compact then 18 else 22)
+			label.AnchorPoint = Vector2.new(0.5, 1)
+			label.Position = UDim2.new(0.5, 0, 1, -5)
+			label.TextXAlignment = Enum.TextXAlignment.Center
+		end
+		local go = Widgets.button(frame, "Start my first job!", COLORS.accept, nil, if compact then 54 else 64)
+		go.Name = "Start"
+		go.TextSize = if compact then 24 else 28
+		go.LayoutOrder = 3
 		go.Activated:Connect(function()
 			close()
+			local state = StateController.get()
+			local offers: { Types.ContractOfferView } = if state then state.contracts.offers else {}
+			for _, offer in offers do
+				if offer.templateId == Contracts.STARTER.id and offer.available then
+					ClientNet.fireContractAction({ action = "Accept", contractId = offer.id })
+					return
+				end
+			end
 			ContractController.openBoard()
 		end)
 		open = frame
 		popIn(frame)
 	end
 
-	local function showFirstJobDone(payout: number, xp: number)
+	-- After the first job: something to spend the first money on, then the next job.
+	local function showFirstTool()
 		close()
-		local frame = makeCard(gui, "First job done!", COLORS.money)
-		local reward = Widgets.label(frame, `+${payout}   ·   +{xp} XP`, 24, true, COLORS.money)
-		reward.TextXAlignment = Enum.TextXAlignment.Center
-		reward.LayoutOrder = 2
-		line(frame, "That's how it works: every job pays money and XP.", 3)
-		line(
-			frame,
-			"Spend your money in the Company menu. Equipment, bigger trucks and crew make every job pay more, and new levels unlock bigger jobs.",
-			4,
-			COLORS.muted
-		)
+		local state = StateController.get()
+		local tool = Equipment.get(FIRST_TOOL)
+		if state == nil or tool == nil or state.money < tool.price or table.find(state.business.equipment, tool.id) then
+			ContractController.openBoard()
+			return
+		end
+		local compact = Widgets.isCompact()
+		local frame = makeCard(gui, "Buy your first tool!", COLORS.gold)
+		local picture = Widgets.icon(frame, "dolly", if compact then 78 else 110)
+		picture.LayoutOrder = 2
+		picture.Size = UDim2.new(1, 0, 0, if compact then 78 else 110)
+		local name = Widgets.title(frame, `{tool.displayName}  ·  {Widgets.money(tool.price)}`, 22, COLORS.money)
+		name.TextXAlignment = Enum.TextXAlignment.Center
+		name.LayoutOrder = 3
+		line(frame, tool.description, 4, COLORS.muted)
 		local row = Instance.new("Frame")
 		row.LayoutOrder = 5
-		row.Size = UDim2.new(1, 0, 0, 44)
+		row.Size = UDim2.new(1, 0, 0, 50)
 		row.BackgroundTransparency = 1
 		row.Parent = frame
 		Widgets.list(row, 10, true).HorizontalFlex = Enum.UIFlexAlignment.Fill
-		local company = Widgets.button(row, "Open Company", COLORS.action, 210, 44)
-		company.Activated:Connect(function()
+		local buy = Widgets.button(row, "Buy it!", COLORS.accept, 240, 50)
+		buy.TextSize = 22
+		buy.LayoutOrder = 1
+		buy.Activated:Connect(function()
 			close()
-			CompanyController.show("Overview")
+			ClientNet.fireCompanyAction({ action = "BuyEquipment", id = tool.id })
+			-- Its reveal runs first.
+			task.delay(BUY_ANSWER_SECONDS, function()
+				RevealController.whenIdle(ContractController.openBoard)
+			end)
 		end)
-		local later = Widgets.button(row, "Next job", COLORS.tab, 170, 44)
+		local later = Widgets.button(row, "Next job", COLORS.tab, 150, 50)
+		later.TextSize = 18
+		later.LayoutOrder = 2
 		later.Activated:Connect(function()
 			close()
 			ContractController.openBoard()
@@ -120,13 +166,9 @@ function GuideController.start()
 
 	local welcomed = false
 	local completedBefore: number? = nil
-	local lastJob: Types.ContractView? = nil
 	local function onState(state: Types.PlayerStateView)
 		local completed = state.company.contractsCompleted
 		local active = state.contracts.active
-		if active then
-			lastJob = active
-		end
 		if not welcomed and completed == 0 and active == nil then
 			welcomed = true
 			showWelcome()
@@ -134,9 +176,9 @@ function GuideController.start()
 			close() -- accepted a job while the welcome was up
 		end
 		if completedBefore == 0 and completed > 0 then
-			local job = lastJob
-			task.delay(CELEBRATE_DELAY, function()
-				showFirstJobDone(if job then job.payout else 0, if job then job.xp else 0)
+			-- After the pay slip and the level-up, which start with the same change.
+			task.delay(0.2, function()
+				RevealController.whenIdle(showFirstTool)
 			end)
 		end
 		completedBefore = completed

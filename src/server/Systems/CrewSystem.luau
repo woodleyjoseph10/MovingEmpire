@@ -97,7 +97,7 @@ end
 
 local function truckStandsAt(contract: Contract, zone: BasePart): boolean
 	return VehicleSystem.isStationary(contract.truck)
-		and Zones.partContains(zone, VehicleSystem.getPosition(contract.truck))
+		and Zones.partContains(zone, VehicleSystem.getPosition(contract.truck), Zones.STREET)
 end
 
 -- Behind the truck, each a step aside.

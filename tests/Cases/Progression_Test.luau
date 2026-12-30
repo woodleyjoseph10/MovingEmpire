@@ -4,6 +4,8 @@
 -- from total XP; invalid XP counts as 0; one award can cross several levels.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
 
@@ -24,6 +26,13 @@ return function(t: RunUnitTest.TestContext)
 			expect.equal(step % 5, 0)
 			expect.truthy(step >= Progression.xpToNext(math.max(1, level - 1)))
 		end
+	end)
+
+	-- A new player's very first job ends with a level-up.
+	t.test("the first job and its goal give level 2", function()
+		local first = Objectives.LIST[1]
+		expect.equal(first.id, "FirstJob")
+		expect.truthy(Progression.levelFor(Contracts.STARTER.xp + first.rewardXp) >= 2)
 	end)
 
 	-- No next level at the cap; invalid levels behave as level 1.

@@ -140,6 +140,16 @@ local function placeCones(folder: Folder, lamps: number)
 	end
 end
 
+-- Phones: half the haze, so houses down the street keep their colours and edges on a small screen.
+function DayController.clear(look: TimeOfDay.Look): TimeOfDay.Look
+	local result = table.clone(look)
+	local air = table.clone(look.Atmosphere)
+	air.Density = (air.Density :: number) * 0.8
+	air.Haze = (air.Haze :: number) * 0.5
+	result.Atmosphere = air
+	return result
+end
+
 function DayController.start()
 	local district = Workspace:WaitForChild("District", 60)
 	if district == nil or district:GetAttribute("Layout") ~= CityLayout.ID then
@@ -172,7 +182,8 @@ function DayController.start()
 		local look, rain = DayCycle.at(now), Weather.rain(now)
 		if look ~= before or rain ~= wet then
 			before, wet = look, rain
-			DayCycle.apply(Weather.look(look, rain))
+			local shown = Weather.look(look, rain)
+			DayCycle.apply(if UserInputService.TouchEnabled then DayController.clear(shown) else shown)
 			if clouds then
 				clouds.Cover = dryCover + (TimeOfDay.RAIN_COVER - dryCover) * rain
 			end

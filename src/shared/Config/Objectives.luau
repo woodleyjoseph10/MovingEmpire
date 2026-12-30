@@ -31,16 +31,8 @@ local LIST: { ObjectiveDefinition } = {
 		kind = "contracts",
 		goal = 1,
 		rewardMoney = 150,
-		rewardXp = 10,
-	},
-	{
-		id = "BoxRunOne",
-		text = "Complete a Box Run",
-		kind = "template",
-		target = "BoxRun",
-		goal = 1,
-		rewardMoney = 100,
-		rewardXp = 10,
+		-- With the job's own XP exactly level 2 (Progression_Test): the first job ends with a level-up.
+		rewardXp = 35,
 	},
 	{
 		id = "Level2",
@@ -57,6 +49,15 @@ local LIST: { ObjectiveDefinition } = {
 		goal = 1,
 		rewardMoney = 150,
 		rewardXp = 15,
+	},
+	{
+		id = "BoxRunOne",
+		text = "Complete a Box Run",
+		kind = "template",
+		target = "BoxRun",
+		goal = 1,
+		rewardMoney = 100,
+		rewardXp = 10,
 	},
 	{
 		id = "StudioOne",

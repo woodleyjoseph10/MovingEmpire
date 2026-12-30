@@ -1,0 +1,56 @@
+{
+  "unit": "1 Blender unit = 1 stud",
+  "front": "Blender +Y = Roblox -Z",
+  "models": [
+    {
+      "name": "ME_RetroTruck",
+      "triangles": 10660,
+      "size_studs_roblox": [
+        8.58,
+        9.5,
+        17.97
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_StepVan",
+      "triangles": 5856,
+      "size_studs_roblox": [
+        6.84,
+        7.62,
+        15.03
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_LutonTruck",
+      "triangles": 9100,
+      "size_studs_roblox": [
+        8.5,
+        10.9,
+        21.97
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_RoadTruck",
+      "triangles": 11000,
+      "size_studs_roblox": [
+        9.0,
+        12.5,
+        30.05
+      ],
+      "min_z": 0.0
+    },
+    {
+      "name": "ME_HeavyTruck",
+      "triangles": 11600,
+      "size_studs_roblox": [
+        9.0,
+        12.5,
+        29.99
+      ],
+      "min_z": 0.0
+    }
+  ]
+}

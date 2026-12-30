@@ -12,7 +12,7 @@ local Widgets = require(script.Parent.Widgets)
 
 export type Window = {
 	gui: ScreenGui,
-	frame: ImageLabel,
+	frame: ImageButton,
 	title: TextLabel,
 	header: Frame,
 	body: Frame,
@@ -81,9 +81,11 @@ function Window.create(parent: Instance, name: string, titleText: string, icon: 
 	dim.Text = ""
 	dim.Parent = gui
 
-	local frame = Instance.new("ImageLabel")
+	-- A button, or taps on an empty spot inside would reach the dark part and close the window.
+	local frame = Instance.new("ImageButton")
 	frame.Name = "Window"
-	frame.Active = true -- taps inside must not reach the dark part
+	frame.AutoButtonColor = false
+	frame.Selectable = false
 	frame.Parent = gui
 	Widgets.panel(frame, 14)
 	local limit = Instance.new("UISizeConstraint")

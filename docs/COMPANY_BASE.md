@@ -97,7 +97,7 @@ Each piece is tested with two players in Studio before the next one. The live ga
 ## Piece 2: six plain lots
 
 **What changes for the player**
-- You start on your own lot, between the office and your truck. The sign over the gate has your company's name; without one it says "<your name>'s Moving Co.". Free lots say "FREE LOT".
+- You start on your own lot, between the office and your truck. The sign over the gate has your company's name; without one it says "<your name>'s Moving Co.". Free lots belong to companies of the city since 2026-12-30 (`docs/RETENTION.md`); before, they said "FREE LOT".
 - You come back to that lot after "Return to base", after a respawn, and when your truck falls out of the world. "At the base" means: on your own lot.
 - Lots are handed out in order, so companies stand next to each other. You keep yours until you leave.
 - The first job of a new company is the one nearest to its lot.

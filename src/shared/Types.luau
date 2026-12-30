@@ -4,6 +4,8 @@
 
 local Bonuses = require(script.Parent.Logic.Bonuses)
 local ContractLogic = require(script.Parent.Logic.ContractLogic)
+local DailyGift = require(script.Parent.Logic.DailyGift)
+local Dispatch = require(script.Parent.Logic.Dispatch)
 local SettingsConfig = require(script.Parent.Config.Settings)
 
 export type Settings = SettingsConfig.Settings
@@ -126,6 +128,10 @@ export type BusinessView = {
 	equipment: { string },
 	employees: { EmployeeView },
 	employeeCapacity: number,
+	-- Drivers out on jobs of their own.
+	trips: { Dispatch.Trip },
+	-- Today's gift, until it is opened.
+	gift: DailyGift.Offer?,
 	-- Step reached on the office and the yard (Shared.Config.Base).
 	base: { [string]: number },
 	districts: { string },
@@ -193,7 +199,8 @@ export type ContractActionArgs =
 
 -- Client -> server: CompanyAction. `id` names a catalog entry (vehicle, equipment, role or
 -- district id), for Train/Fire an employee id, for WearLook a look or a slot to clear,
--- for Rename the new company name. The server checks everything else.
+-- for Rename the new company name, for Dispatch a driver and a job ("<employee>|<template>") or the driver alone
+-- (go again or not), for OpenGift "Daily". The server checks everything else.
 export type CompanyActionKind =
 	"BuyVehicle"
 	| "SelectVehicle"
@@ -205,6 +212,8 @@ export type CompanyActionKind =
 	| "UpgradeBase"
 	| "WearLook"
 	| "Rename"
+	| "Dispatch"
+	| "OpenGift"
 
 export type CompanyActionArgs = {
 	action: CompanyActionKind,

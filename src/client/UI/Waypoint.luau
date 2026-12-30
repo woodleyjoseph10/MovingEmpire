@@ -1,10 +1,16 @@
 --!strict
--- A world-space marker (always on top) with a label and distance readout.
+-- A world-space marker (always on top) with a label and distance readout, and the glowing pad to put things down on.
+
+local Workspace = game:GetService("Workspace")
+
+-- Studs across. Anywhere on the lot counts; the pad only shows a good place.
+local PAD_SIZE = 14
 
 export type Waypoint = {
 	anchor: Part,
 	label: TextLabel,
 	distance: TextLabel,
+	pad: Part,
 }
 
 local Waypoint = {}
@@ -56,8 +62,21 @@ function Waypoint.create(): Waypoint
 	distance.TextStrokeTransparency = 0.3
 	distance.Parent = billboard
 
+	local pad = Instance.new("Part")
+	pad.Name = "MovingEmpirePad"
+	pad.Shape = Enum.PartType.Cylinder
+	pad.Size = Vector3.new(0.3, PAD_SIZE, PAD_SIZE)
+	pad.Anchored = true
+	pad.CanCollide = false
+	pad.CanQuery = false
+	pad.CanTouch = false
+	pad.CastShadow = false
+	pad.Material = Enum.Material.Neon
+	pad.Color = Color3.fromRGB(255, 200, 60)
+	pad.Transparency = 0.45
+
 	-- Not parented until shown.
-	return { anchor = anchor, label = label, distance = distance }
+	return { anchor = anchor, label = label, distance = distance, pad = pad }
 end
 
 function Waypoint.show(waypoint: Waypoint, parent: Instance, position: Vector3, text: string, from: Vector3?)
@@ -66,6 +85,23 @@ function Waypoint.show(waypoint: Waypoint, parent: Instance, position: Vector3, 
 	waypoint.distance.Text = if from then `{math.floor((position - from).Magnitude)} studs` else ""
 	if waypoint.anchor.Parent ~= parent then
 		waypoint.anchor.Parent = parent
+	end
+end
+
+-- Lays the pad on the ground at `position`; nil takes it away.
+function Waypoint.setPad(waypoint: Waypoint, position: Vector3?)
+	if position == nil then
+		waypoint.pad.Parent = nil
+	elseif waypoint.pad.Parent == nil then
+		local params = RaycastParams.new()
+		params.RespectCanCollide = true
+		params.FilterDescendantsInstances = {
+			Workspace:FindFirstChild("Vehicles") :: Instance,
+			Workspace:FindFirstChild("Furniture") :: Instance,
+		}
+		local hit = Workspace:Raycast(position + Vector3.new(0, 2, 0), Vector3.new(0, -20, 0), params)
+		waypoint.pad.CFrame = CFrame.new(if hit then hit.Position else position) * CFrame.Angles(0, 0, math.pi / 2)
+		waypoint.pad.Parent = Workspace
 	end
 end
 
