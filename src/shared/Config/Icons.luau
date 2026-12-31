@@ -31,7 +31,36 @@ local PATTERNS: { [string]: string } = {
 	stripes = "rbxassetid://136493035851235",
 }
 
+-- The game's own look (docs/STYLE_GUIDE.md, "Big moments"): pictures of assets/blender/ui/brand.py.
+local PICTURES: { [string]: string } = {
+	-- The back of a truck without its door, what is inside, and the door; both fit the opening.
+	rear = "rbxassetid://138966174541206",
+	bay = "rbxassetid://106644335355136",
+	door = "rbxassetid://134674771807703",
+	-- The crowned box, twice.
+	cheer = "rbxassetid://134563610340605",
+	thumbs = "rbxassetid://110888020916482",
+	logo = "rbxassetid://118709733416659",
+	slip = "rbxassetid://111255984504873",
+	tag = "rbxassetid://132553846251447",
+	stamp = "rbxassetid://82744449521402",
+	-- A truck from the side, driving to the right.
+	mini = "rbxassetid://86922652557285",
+	-- Eight things that fly around, 128 px each.
+	bits = "rbxassetid://71251268737375",
+	rays = "rbxassetid://97553725353842",
+	glow = "rbxassetid://134950937937971",
+	-- The badge of each rank, in the order of Shared.Config.Ranks.
+	rank1 = "rbxassetid://103130682430417",
+	rank2 = "rbxassetid://70768944509250",
+	rank3 = "rbxassetid://77718652622772",
+	rank4 = "rbxassetid://80325163344496",
+	rank5 = "rbxassetid://94077191646824",
+	rank6 = "rbxassetid://80705395279268",
+}
+
 return {
 	LIST = LIST,
+	PICTURES = PICTURES,
 	PATTERNS = PATTERNS,
 }

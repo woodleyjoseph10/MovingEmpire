@@ -138,6 +138,18 @@ The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.m
 - **Looks for sale:** round shapes must face outwards (Roblox does not draw the back of a face, Blender does). The stage in the shop shows the
   player's own truck or character; a name plate shows there only while plates or titles are being tried.
 
+### Big moments (2026-12-30)
+
+What makes them Moving Empire's own: everything is a thing from a moving company. Pictures: `assets/blender/ui/brand.py`, ids in
+`Icons.PICTURES`; scenes: `UI/Reveal.luau`, `LoadingController`.
+
+- **The crowned box** is the mascot: a taped moving box with a face, gloves, blue boots and a gold crown. It cheers at wins and gives a thumbs up on the job slip.
+- **The back of a truck** is where every reward comes from: orange frame, blue roll-up door, six lamps in the rank colours, the counter on the
+  number plate. The loading screen is the same door, closed; it rolls up when the game is ready.
+- **Rank badges:** one per rank with the level on a plaque; higher ranks get a crown, wings and gold.
+- **New things** hang as shipping tags. **Job pay** is a clipboard slip with a DELIVERED stamp, and XP is a road on which the truck drives to the next badge.
+- What flies around is boxes, tape rolls, keys, coins, notes and stars, never plain confetti.
+
 ## Detail and optimisation standards
 
 | Asset | Triangle budget | Collision |

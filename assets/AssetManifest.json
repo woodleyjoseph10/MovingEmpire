@@ -879,6 +879,31 @@
       "stripes.png": "136493035851235"
     }
   },
+  "brand": {
+    "note": "Pictures of the big moments, made by assets/blender/ui/brand.py; ids are used in Icons.PICTURES.",
+    "uploaded": "2026-12-30, moderation Approved",
+    "images": {
+      "rear.png": "138966174541206",
+      "bay.png": "106644335355136",
+      "door.png": "134674771807703",
+      "cheer.png": "134563610340605",
+      "thumbs.png": "110888020916482",
+      "logo.png": "118709733416659",
+      "slip.png": "111255984504873",
+      "tag.png": "132553846251447",
+      "stamp.png": "82744449521402",
+      "mini.png": "86922652557285",
+      "bits.png": "71251268737375",
+      "rays.png": "97553725353842",
+      "glow.png": "134950937937971",
+      "rank1.png": "103130682430417",
+      "rank2.png": "70768944509250",
+      "rank3.png": "77718652622772",
+      "rank4.png": "80325163344496",
+      "rank5.png": "94077191646824",
+      "rank6.png": "80705395279268"
+    }
+  },
   "homes": {
     "note": "M8 walk-in homes, placed by tools/city/BuildHome.luau; the two M7 houses are under lookTest. In the local city copy only. Per-mesh sizes and triangles are in the .json next to each .glb.",
     "uploaded": "2026-12-22, moderation Approved",

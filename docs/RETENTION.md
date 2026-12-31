@@ -18,10 +18,11 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
 
 ## Rules
 
-- **Big moments** are scenes in `UI/Reveal.luau`: a box shakes harder and harder, its light climbs through the rank colours
-  and it bursts. `RevealController` queues them, from confirmed state only, and never while someone sits in a truck. A scene is
-  drawn from its time alone, so every moment can be looked at in a preview. One press skips the shaking, the next closes.
-- **Nothing in a box is random or for sale.** It shows what the player has already earned.
+- **Big moments** are scenes in `UI/Reveal.luau`: a truck backs in, something knocks on its door from inside, a lamp on the roof
+  lights for each rank, and the door flies up (the look: "Big moments" in `STYLE_GUIDE.md`). `RevealController` queues them, from
+  confirmed state only, and never while someone sits in a truck. A scene is drawn from its time alone, so every moment can be
+  looked at in a preview. One press skips the knocking, the next closes.
+- **Nothing in the truck is random or for sale.** It shows what the player has already earned.
 - **Ranks** (`Shared.Config.Ranks`) are names and colours by level, for show only.
 - **Drivers on their own jobs:** `Shared.Logic.Dispatch` (rules) and `DispatchSystem`. One driver and one spare truck per trip;
   210 s + 25 s per job level, 10 % less per skill above 1; pay 45, 55 or 65 % of the job by skill, a quarter of the XP. A truck or driver that is away

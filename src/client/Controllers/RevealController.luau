@@ -3,6 +3,7 @@
 -- level, and everything bought for the company. Derived from changes in the mirrored state, so it only shows what the
 -- server confirmed. Waits while the player sits in a truck: a scene covers the screen.
 
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -18,6 +19,7 @@ local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
 local Hud = require(script.Parent.Parent.UI.Hud)
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local LooksController = require(script.Parent.LooksController)
 local Ranks = require(ReplicatedStorage.Shared.Config.Ranks)
 local Reveal = require(script.Parent.Parent.UI.Reveal)
@@ -28,7 +30,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
 
--- A press this soon after the box burst was meant to skip the shaking.
+-- A press this soon after the door opened was meant to skip the shaking.
 local CLOSE_AFTER = 0.6
 local SKIP_KEYS: { [Enum.KeyCode]: true } = {
 	[Enum.KeyCode.Space] = true,
@@ -161,7 +163,7 @@ function RevealController.levelWin(old: Types.CompanyView, new: Types.CompanyVie
 	end
 	local promoted = Ranks.get(old.level) ~= rank
 	return {
-		tag = "YOUR COMPANY IS GROWING!",
+		tag = "LEVEL UP!",
 		title = `LEVEL {new.level}!`,
 		sub = if promoted then `New rank: {rank.name}` else rank.name,
 		color = rank.color,
@@ -170,7 +172,8 @@ function RevealController.levelWin(old: Types.CompanyView, new: Types.CompanyVie
 		to = new.totalXp,
 		before = "",
 		after = " XP",
-		icon = if promoted then "crown" else "trophy",
+		icon = "trophy",
+		level = new.level,
 		truck = truck,
 		cards = cards,
 	}
@@ -334,6 +337,9 @@ end
 
 function RevealController.start()
 	sounds = {
+		Reverse = Sfx.create("RevealReverse", Sounds.ReverseBeep, 0.5),
+		Brake = Sfx.create("RevealBrake", Sounds.AirBrake, 0.5),
+		Door = Sfx.create("RevealDoor", Sounds.TruckDoor, 0.9),
 		Thud = Sfx.create("RevealThud", Sounds.BoxPlace, 1),
 		Roll = Sfx.create("RevealRoll", Sounds.DrumRoll, 0.45),
 		Rise = Sfx.create("RevealRise", Sounds.Delivered, 0.4),
@@ -342,6 +348,17 @@ function RevealController.start()
 		Card = Sfx.create("RevealCard", Sounds.UiClick, 0.6),
 		Money = Sfx.create("RevealMoney", Sounds.Payment, 0.8),
 	}
+
+	-- The first scene should not wait for its pictures. Ids alone do not load, labels do.
+	task.spawn(function()
+		local pictures: { Instance } = {}
+		for _, id in Icons.PICTURES do
+			local picture = Instance.new("ImageLabel")
+			picture.Image = id
+			table.insert(pictures, picture)
+		end
+		ContentProvider:PreloadAsync(pictures)
+	end)
 
 	-- One box a day: the server says when there is one, and pays when it is opened.
 	local openedDay = 0

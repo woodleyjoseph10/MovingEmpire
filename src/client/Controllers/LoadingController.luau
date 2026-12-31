@@ -7,13 +7,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
+local Icons = require(ReplicatedStorage.Shared.Config.Icons)
+local Sfx = require(script.Parent.Parent.Audio.Sfx)
+local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StateController = require(script.Parent.StateController)
 local Tips = require(ReplicatedStorage.Shared.Config.Tips)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
 
 -- Never longer than this, whatever is missing.
 local LONGEST = 25
-local ROAD = 340
+local ROAD = 360
+local OPEN_SECONDS = 0.55
 
 local LoadingController = {}
 
@@ -24,38 +28,58 @@ function LoadingController.create(parent: Instance): (ScreenGui, (t: number) -> 
 	gui.ScreenInsets = Enum.ScreenInsets.None
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.DisplayOrder = 30
-	local back = Instance.new("ImageLabel")
-	back.Name = "Back"
-	back.Size = UDim2.fromScale(1, 1)
-	back.BackgroundColor3 = Widgets.COLORS.panel
-	back.BorderSizePixel = 0
-	back.Parent = gui
-	Widgets.pattern(back, "quilt", 44, 0.6)
+	-- The closed door of a truck; it rolls up when the game is ready.
+	local door = Instance.new("ImageLabel")
+	door.Name = "Door"
+	door.Size = UDim2.fromScale(1, 1)
+	door.BackgroundColor3 = Widgets.COLORS.action
+	door.BorderSizePixel = 0
+	door.Image = Icons.PICTURES.door
+	door.Parent = gui
+	local compact = Widgets.isCompact()
 	local function line(text: string, size: number, y: number, color: Color3?): TextLabel
-		local label = Widgets.inline(back, text, size, color)
+		local label = Widgets.inline(door, text, size, color)
 		label.AnchorPoint = Vector2.new(0.5, 0.5)
-		label.Position = UDim2.new(0.5, 0, 0.5, y)
+		label.Position = UDim2.fromScale(0.5, y)
 		label.TextXAlignment = Enum.TextXAlignment.Center
 		return label
 	end
-	line("MOVING EMPIRE", if Widgets.isCompact() then 50 else 76, -76, Widgets.COLORS.gold)
-	local state = line("Opening your company…", 22, 66)
-	line(Tips[math.random(#Tips)], if Widgets.isCompact() then 15 else 18, 104, Widgets.COLORS.muted)
+	-- The name in letters until its picture is there.
+	local name = line("MOVING EMPIRE", if compact then 50 else 76, 0.36, Widgets.COLORS.gold)
+	local logo = Instance.new("ImageLabel")
+	logo.Name = "Logo"
+	logo.AnchorPoint = Vector2.new(0.5, 0.5)
+	logo.Position = UDim2.fromScale(0.5, 0.36)
+	logo.Size = UDim2.fromScale(0.62, 0.62)
+	logo.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	logo.BackgroundTransparency = 1
+	logo.Image = Icons.PICTURES.logo
+	logo.Parent = door
+	local state = line("Opening your company", if compact then 18 else 24, 0.82)
+	local tip = Widgets.tape(door, Tips[math.random(#Tips)], if compact then 13 else 17)
+	tip.AnchorPoint = Vector2.new(0.5, 0.5)
+	tip.Position = UDim2.fromScale(0.5, 0.905)
+	tip.Rotation = -1
 	local road = Instance.new("Frame")
 	road.Name = "Road"
 	road.AnchorPoint = Vector2.new(0.5, 0)
-	road.Position = UDim2.new(0.5, 0, 0.5, 28)
+	road.Position = UDim2.fromScale(0.5, 0.765)
 	road.Size = UDim2.fromOffset(ROAD, 6)
 	road.BackgroundColor3 = Widgets.COLORS.outline
-	road.Parent = back
+	road.Parent = door
 	Widgets.corner(road, 3)
-	local truck = Widgets.icon(road, "truck", 64)
-	truck.AnchorPoint = Vector2.new(0.5, 1)
+	local truck = Instance.new("ImageLabel")
+	truck.Name = "Truck"
+	truck.AnchorPoint = Vector2.new(0.5, 0.9)
+	truck.Size = UDim2.fromOffset(72, 45)
+	truck.BackgroundTransparency = 1
+	truck.Image = Icons.PICTURES.mini
+	truck.Parent = road
 	gui.Parent = parent
 	return gui,
 		function(t: number)
-			-- The picture faces left.
-			truck.Position = UDim2.new(1 - (t * 0.45) % 1, 0, 0, 4 + math.sin(t * 16) * 1.5)
+			name.Visible = not logo.IsLoaded
+			truck.Position = UDim2.new((t * 0.45) % 1, 0, 0, 4 + math.sin(t * 16) * 1.5)
 			state.Text = "Opening your company" .. string.rep(".", math.floor(t * 2) % 4)
 		end
 end
@@ -76,14 +100,13 @@ function LoadingController.init()
 				and character:FindFirstChild("HumanoidRootPart") ~= nil
 		until ready or os.clock() - began > LONGEST
 		task.wait(0.4) -- the camera finds the character
-		local group = Instance.new("CanvasGroup")
-		group.Size, group.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-		for _, child in gui:GetChildren() do
-			child.Parent = group
-		end
-		group.Parent = gui
-		TweenService:Create(group, TweenInfo.new(0.4), { GroupTransparency = 1 }):Play()
-		task.wait(0.4)
+		local up = TweenInfo.new(OPEN_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(gui:FindFirstChild("Door") :: Frame, up, { Position = UDim2.fromScale(0, -1) }):Play()
+		local sound = Sfx.create("LoadingDoor", Sounds.TruckDoor, 0.7)
+		sound.audio.PlaybackSpeed = 1.8
+		Sfx.play(sound)
+		task.wait(OPEN_SECONDS)
+		Sfx.stop(sound)
 		frames:Disconnect()
 		gui:Destroy()
 	end)

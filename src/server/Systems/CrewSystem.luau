@@ -1,16 +1,21 @@
 --!strict
 -- The crew's real work at a job, each by their role (Shared.Config.Employees): a Mover carries items from the house to
--- the truck and from the truck to the pad, a Packer wraps them, a Driver opens and shuts the back door. JobNpcSystem
+-- the truck and from the truck to the lawn, a Packer wraps them, a Driver opens and shuts the back door. JobNpcSystem
 -- brings the people and starts `work` for each. They follow the same rules as the player: the truck stands still at
 -- the place, its door is open, and the server's cargo and delivery checks decide.
 
 local PathfindingService = game:GetService("PathfindingService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local BusinessSystem = require(script.Parent.BusinessSystem)
 local CargoSystem = require(script.Parent.CargoSystem)
+local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
 local ContractSystem = require(script.Parent.ContractSystem)
 local DeliverySystem = require(script.Parent.DeliverySystem)
+local District = require(script.Parent.Parent.World.District)
+local DropSpots = require(script.Parent.Parent.Logic.DropSpots)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
@@ -186,31 +191,64 @@ local function loadOne(worker: Worker, contract: Contract, goOn: () -> boolean):
 	return true
 end
 
--- Free places on the pad, the farthest from the truck first, so the way to it stays clear.
-local function padSpot(contract: Contract, item: Item): CFrame?
-	local zone = contract.destination.zone
-	local behind = contract.truck.tailgate.WorldPosition
-	local margin = math.max(item.root.Size.X, item.root.Size.Z) / 2 + 0.5
-	local spots: { Vector3 } = {}
-	for x = -zone.Size.X / 2 + margin, zone.Size.X / 2 - margin, 2.6 do
-		for z = -zone.Size.Z / 2 + margin, zone.Size.Z / 2 - margin, 2.6 do
-			local spot = zone.CFrame * Vector3.new(x, 0, z)
-			table.insert(spots, Vector3.new(spot.X, contract.destination.marker.Position.Y + 1, spot.Z))
-		end
+-- The part of a zone that belongs to the place itself, along the zone's Z: the lawn and the house of a home, the
+-- sidewalk before the door of a work site.
+local function ownGround(destination: District.Destination): (number, number)
+	local zone = destination.zone
+	local half = zone.Size.Z / 2
+	if destination.model:FindFirstChild("LoadingBay") then
+		return -half, CityLayout.CLASSES.Street.sidewalk - half
 	end
-	table.sort(spots, function(a: Vector3, b: Vector3): boolean
-		return (a - behind).Magnitude > (b - behind).Magnitude
-	end)
-	for _, spot in spots do
-		local rest = InteractionSystem.restOn(item, spot, zone.CFrame.Rotation, nil)
-		if rest and DeliverySystem.isInZone(contract.destination, rest.Position) then
-			return rest
-		end
-	end
-	return nil
+	-- The marker of a home stands at the kerb, on the side of the street.
+	return zone.CFrame:PointToObjectSpace(destination.marker.Position).Z + CityLayout.CLASSES.Home.sidewalk, half
 end
 
--- One item from the truck to the pad. False when there is nothing to do.
+-- Whether somebody with their hands full can go there from the truck in one line: no wall, fence or hedge between.
+local function isOpenWay(contract: Contract, rest: Vector3): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local exclude: { Instance } = {}
+	for _, name in { "Furniture", "Vehicles" } do
+		local folder = Workspace:FindFirstChild(name)
+		if folder then
+			table.insert(exclude, folder)
+		end
+	end
+	for _, player in Players:GetPlayers() do
+		if player.Character then
+			table.insert(exclude, player.Character)
+		end
+	end
+	params.FilterDescendantsInstances = exclude
+	params.RespectCanCollide = true
+	local height = contract.destination.marker.Position.Y + 0.6
+	local behind = contract.truck.tailgate.WorldPosition
+	local from, to = Vector3.new(behind.X, height, behind.Z), Vector3.new(rest.X, height, rest.Z)
+	return Workspace:Raycast(from, to - from, params) == nil
+end
+
+-- A free place on the lawn near the truck; one behind a fence or in the house only when nothing else is left.
+local function dropSpot(contract: Contract, item: Item): CFrame?
+	local zone = contract.destination.zone
+	local margin = math.max(item.root.Size.X, item.root.Size.Z) / 2 + 0.5
+	local behind = zone.CFrame:PointToObjectSpace(contract.truck.tailgate.WorldPosition)
+	local near, far = ownGround(contract.destination)
+	local second: CFrame? = nil
+	for _, place in DropSpots.order(zone.Size, margin, behind, near, far) do
+		local spot = zone.CFrame * place
+		local above = Vector3.new(spot.X, contract.destination.marker.Position.Y + 1, spot.Z)
+		local rest = InteractionSystem.restOn(item, above, zone.CFrame.Rotation, nil)
+		if rest and DeliverySystem.isInZone(contract.destination, rest.Position) then
+			if isOpenWay(contract, rest.Position) then
+				return rest
+			end
+			second = second or rest
+		end
+	end
+	return second
+end
+
+-- One item from the truck to the lawn. False when there is nothing to do.
 local function unloadOne(worker: Worker, contract: Contract, goOn: () -> boolean): boolean
 	local truck = contract.truck
 	local function mayTake(): Item?
@@ -229,7 +267,7 @@ local function unloadOne(worker: Worker, contract: Contract, goOn: () -> boolean
 	if not goOn() or item == nil then
 		return true
 	end
-	local rest = padSpot(contract, item)
+	local rest = dropSpot(contract, item)
 	if rest == nil then
 		return false
 	end
@@ -242,7 +280,7 @@ local function unloadOne(worker: Worker, contract: Contract, goOn: () -> boolean
 	Npc.pose(worker.npc, false)
 	if goOn() and item.crew then
 		-- Somebody may have put something there meanwhile.
-		FurnitureSystem.restAt(item, padSpot(contract, item) or rest, "Delivered")
+		FurnitureSystem.restAt(item, dropSpot(contract, item) or rest, "Delivered")
 	end
 	return true
 end
