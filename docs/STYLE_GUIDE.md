@@ -117,7 +117,8 @@ Standard Roblox R15 proportions (no custom rigs) so default animations work.
 The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.md`). It lives in `client/UI/Widgets.luau`; windows come from
 `client/UI/Window.luau`. No screen sets its own colours or fonts.
 
-- **Type:** titles, buttons and numbers in *Fredoka One*, white with a navy outline; longer text in *Builder Sans* (Medium / Bold / ExtraBold).
+- **Type:** big titles (in capitals) and money in *Luckiest Guy* (`Widgets.loud`; the owner's choice of 2026-12-31, not for small text);
+  small titles, buttons and other numbers in *Fredoka One*; all white or coloured with a navy outline; longer text in *Builder Sans* (Medium / Bold / ExtraBold).
   12 px or more. Small text lies on a plain card, or on the faint pattern of a panel.
 - **Surfaces:** 3 px navy outline (18, 22, 46) and a hard navy edge below, no soft shadows. Windows, cards and tiles carry the stitched
   moving-blanket pattern (`Widgets.pattern`), title bars the slanted stripes, labels like GOAL are strips of packing tape (`Widgets.tape`).
@@ -141,14 +142,17 @@ The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.m
 ### Big moments (2026-12-30)
 
 What makes them Moving Empire's own: everything is a thing from a moving company. Pictures: `assets/blender/ui/brand.py`, ids in
-`Icons.PICTURES`; scenes: `UI/Reveal.luau`, `LoadingController`.
+`Icons.PICTURES`; scenes: `UI/Reveal.luau` (words, badge, tags) in front of `UI/Stage.luau` (the 3D stage), `LoadingController`.
 
+- **A real stage, not a picture:** the player's own truck with its paint and logo, real light and shadow, and a camera that comes closer with
+  every knock and falls back when the door opens. A truck that was just bought is the prize itself: it swings round into the light.
+- **Rhythm:** arrive, knock (one lamp per rank), a moment of silence, then everything at once: flash, boxes past the camera, confetti, title letter by letter.
 - **The crowned box** is the mascot: a taped moving box with a face, gloves, blue boots and a gold crown. It cheers at wins and gives a thumbs up on the job slip.
-- **The back of a truck** is where every reward comes from: orange frame, blue roll-up door, six lamps in the rank colours, the counter on the
-  number plate. The loading screen is the same door, closed; it rolls up when the game is ready.
+- **The back of a truck** is where every reward comes from: blue roll-up door with the news painted on it, six lamps in the rank colours, the counter
+  below the news. The loading screen is the same door, closed; it rolls up when the game is ready.
 - **Rank badges:** one per rank with the level on a plaque; higher ranks get a crown, wings and gold.
 - **New things** hang as shipping tags. **Job pay** is a clipboard slip with a DELIVERED stamp, and XP is a road on which the truck drives to the next badge.
-- What flies around is boxes, tape rolls, keys, coins, notes and stars, never plain confetti.
+- What flies out of the truck is moving boxes, with paper confetti around them; on the job slip it is tape rolls, keys, coins, notes and stars.
 
 ## Detail and optimisation standards
 

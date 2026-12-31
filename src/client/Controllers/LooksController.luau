@@ -94,6 +94,17 @@ function LooksController.truckModel(vehicleId: string): Model?
 	return model
 end
 
+-- The truck the player drives, in its paint and with the company's logo.
+function LooksController.ownTruck(): Model?
+	local state = StateController.get()
+	local model = LooksController.truckModel(if state then state.business.selectedVehicle else Vehicles.STARTER_ID)
+	if model and state then
+		Dress.paint(model, state.business.looks.worn.Paint)
+		Brand.trucks(model, state.business.looks.worn)
+	end
+	return model
+end
+
 -- The hand truck in the look that is tried.
 local function copyTool(): Model?
 	local models = ReplicatedStorage:FindFirstChild("LookModels")

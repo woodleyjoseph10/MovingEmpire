@@ -180,7 +180,9 @@ function DayController.start()
 	while true do
 		local now = Workspace:GetServerTimeNow()
 		local look, rain = DayCycle.at(now), Weather.rain(now)
-		if look ~= before or rain ~= wet then
+		if Lighting:GetAttribute("Stage") then
+			before = nil -- UI/Stage has the light, and leaves it to us again
+		elseif look ~= before or rain ~= wet then
 			before, wet = look, rain
 			local shown = Weather.look(look, rain)
 			DayCycle.apply(if UserInputService.TouchEnabled then DayController.clear(shown) else shown)

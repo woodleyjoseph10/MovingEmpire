@@ -101,7 +101,8 @@ function Window.create(parent: Instance, name: string, titleText: string, icon: 
 	spot.Rotation = -6
 	spot.BackgroundTransparency = 1
 	spot.Parent = header
-	local title = Widgets.title(header, titleText, 44)
+	local title = Widgets.title(header, string.upper(titleText), 44)
+	Widgets.loud(title)
 	title.AutomaticSize = Enum.AutomaticSize.None
 	title.TextWrapped = false
 

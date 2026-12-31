@@ -46,6 +46,7 @@ function LoadingController.create(parent: Instance): (ScreenGui, (t: number) -> 
 	end
 	-- The name in letters until its picture is there.
 	local name = line("MOVING EMPIRE", if compact then 50 else 76, 0.36, Widgets.COLORS.gold)
+	Widgets.loud(name)
 	local logo = Instance.new("ImageLabel")
 	logo.Name = "Logo"
 	logo.AnchorPoint = Vector2.new(0.5, 0.5)

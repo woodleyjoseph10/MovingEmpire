@@ -163,6 +163,8 @@ function Hud.create(parent: Instance): Hud
 	moneyIcon.LayoutOrder = 1
 	local moneyLabel = Widgets.inline(moneyRow, "Loading…", 40, COLORS.money)
 	moneyLabel.Name = "Amount"
+	Widgets.loud(moneyLabel)
+	local moneyEdge = moneyLabel:FindFirstChildOfClass("UIStroke") :: UIStroke
 	moneyLabel.LayoutOrder = 2
 	local moreMoneyButton = Widgets.button(moneyRow, "+", COLORS.accept, 42, 42)
 	moreMoneyButton.Name = "MoreMoney"
@@ -219,7 +221,8 @@ function Hud.create(parent: Instance): Hud
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 
 	-- "+$300" that floats up beside the money when money comes in.
-	local moneyPop = text(gui, "MoneyPop", FONTS.display, 30, COLORS.money)
+	local moneyPop = text(gui, "MoneyPop", FONTS.loud, 30, COLORS.money)
+	Widgets.loud(moneyPop)
 	moneyPop.Size = UDim2.fromOffset(220, 30)
 	moneyPop.TextStrokeTransparency = 0.2
 	moneyPop.TextStrokeColor3 = COLORS.outline
@@ -293,7 +296,8 @@ function Hud.create(parent: Instance): Hud
 			else Enum.HorizontalAlignment.Left
 		moneyRow.Size = UDim2.fromOffset(0, if compact then 42 else 54)
 		moneyIcon.Size = if compact then UDim2.fromOffset(38, 38) else UDim2.fromOffset(58, 58)
-		moneyLabel.TextSize = if compact then 24 elseif touch then 34 else 42
+		moneyLabel.TextSize = if compact then 26 elseif touch then 34 else 42
+		moneyEdge.Thickness = if compact then 2 else 3
 
 		local levelHeight = if compact then 34 else 50
 		levelRow.Size = UDim2.new(1, 0, 0, levelHeight)

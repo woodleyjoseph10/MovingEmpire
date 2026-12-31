@@ -35,8 +35,10 @@ Widgets.COLORS = {
 	tapeText = Color3.fromRGB(90, 52, 19),
 }
 
--- Display type (titles, numbers) and body type. See docs/STYLE_GUIDE.md.
+-- The loudest type (big titles in capitals, money: `Widgets.loud`), display type (small titles, buttons, numbers) and
+-- body type. See docs/STYLE_GUIDE.md.
 Widgets.FONTS = {
+	loud = Font.fromEnum(Enum.Font.LuckiestGuy),
 	display = Font.fromEnum(Enum.Font.FredokaOne),
 	body = Font.fromEnum(Enum.Font.BuilderSansMedium),
 	bold = Font.fromEnum(Enum.Font.BuilderSansBold),
@@ -209,6 +211,20 @@ function Widgets.title(parent: Instance, text: string, size: number, color: Colo
 	l.FontFace = Widgets.FONTS.display
 	Widgets.outlined(l, if size >= 26 then 3 else 2)
 	return l
+end
+
+-- Big titles and money. The letters of this font stand high in their line: a label moves them down to the middle.
+Widgets.LOUD_DROP = 0.1 -- share of the text size
+function Widgets.loud(label: TextLabel)
+	label.FontFace = Widgets.FONTS.loud
+	local shift = Instance.new("UIPadding")
+	shift.Parent = label
+	local function follow()
+		local drop = math.round(label.TextSize * Widgets.LOUD_DROP)
+		shift.PaddingTop, shift.PaddingBottom = UDim.new(0, drop), UDim.new(0, -drop)
+	end
+	follow()
+	label:GetPropertyChangedSignal("TextSize"):Connect(follow)
 end
 
 -- One line in the display font that is as wide as its text.

@@ -39,7 +39,7 @@ local function showBanner(text: string, color: Color3)
 	end
 	bannerToken += 1
 	local token = bannerToken
-	banner.Text = text
+	banner.Text = string.upper(text)
 	banner.TextColor3 = color
 	banner.TextTransparency = 0
 	banner.TextStrokeTransparency = 0.3
@@ -252,7 +252,7 @@ local function popShare(job: Types.ContractView)
 			edge.Thickness, edge.Color = 2, Color3.fromRGB(20, 26, 44)
 			edge.Parent = label
 			if index == 1 then
-				label.FontFace = Widgets.FONTS.display
+				Widgets.loud(label)
 			end
 		end
 		gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")

@@ -25,6 +25,7 @@ local Ranks = require(ReplicatedStorage.Shared.Config.Ranks)
 local Reveal = require(script.Parent.Parent.UI.Reveal)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
+local Stage = require(script.Parent.Parent.UI.Stage)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
@@ -96,8 +97,11 @@ local function play(make: Maker)
 		end
 		t += dt
 		heard = t
-		scene.draw(t)
-		if t > scene.ends then
+		local ok, err = pcall(scene.draw, t)
+		if not ok then
+			warn(`[RevealController] {err}`)
+		end
+		if t > scene.ends or not ok then
 			done:Fire(false)
 		end
 	end)
@@ -105,6 +109,9 @@ local function play(make: Maker)
 	frames:Disconnect()
 	keys:Disconnect()
 	Sfx.stop(sounds.Roll)
+	if scene.leave then
+		scene.leave()
+	end
 	scene.gui:Destroy()
 	done:Destroy()
 	if chosen and onButton then
@@ -129,6 +136,7 @@ local function add(make: Maker)
 			if not ok then
 				warn(`[RevealController] {err}`)
 			end
+			Stage.close() -- whatever happened, the player gets the camera back
 		end
 		playing = false
 		local waiting = idle
@@ -152,13 +160,9 @@ end
 function RevealController.levelWin(old: Types.CompanyView, new: Types.CompanyView): Reveal.Win
 	local rank, index = Ranks.get(new.level)
 	local cards: { Reveal.Card } = {}
-	local truck: Model? = nil
 	for level = old.level + 1, new.level do
 		for _, unlock in Business.unlocks(level) do
 			table.insert(cards, { kind = unlock.kind, name = unlock.name, icon = unlock.icon })
-			if unlock.vehicleId then
-				truck = LooksController.truckModel(unlock.vehicleId)
-			end
 		end
 	end
 	local promoted = Ranks.get(old.level) ~= rank
@@ -174,7 +178,8 @@ function RevealController.levelWin(old: Types.CompanyView, new: Types.CompanyVie
 		after = " XP",
 		icon = "trophy",
 		level = new.level,
-		truck = truck,
+		truck = LooksController.ownTruck(),
+		prize = false,
 		cards = cards,
 	}
 end
@@ -192,6 +197,8 @@ local function bought(tag: string, title: string, sub: string, icon: string, pri
 		before = "$",
 		after = "",
 		icon = icon,
+		truck = LooksController.ownTruck(),
+		prize = false,
 		cards = {},
 	}
 end
@@ -220,7 +227,7 @@ local function purchases(old: Types.BusinessView, new: Types.BusinessView): { Re
 				vehicle.price,
 				vehicle.requiredLevel
 			)
-			win.truck = LooksController.truckModel(id)
+			win.truck, win.prize = LooksController.truckModel(id), true
 			table.insert(wins, win)
 		end
 	end
@@ -294,6 +301,8 @@ function RevealController.giftWin(gift: DailyGift.Offer): Reveal.Win
 		before = "$",
 		after = "",
 		icon = "money",
+		truck = LooksController.ownTruck(),
+		prize = false,
 		cards = {},
 	}
 end
@@ -355,6 +364,11 @@ function RevealController.start()
 		for _, id in Icons.PICTURES do
 			local picture = Instance.new("ImageLabel")
 			picture.Image = id
+			table.insert(pictures, picture)
+		end
+		for _, icon in Icons.LIST do
+			local picture = Instance.new("ImageLabel")
+			picture.Image = icon.image
 			table.insert(pictures, picture)
 		end
 		ContentProvider:PreloadAsync(pictures)

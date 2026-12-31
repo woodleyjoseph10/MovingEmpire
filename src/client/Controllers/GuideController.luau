@@ -35,7 +35,8 @@ local function makeCard(gui: ScreenGui, heading: string, headingColor: Color3): 
 	Widgets.panel(frame, 16)
 	Widgets.padding(frame, if compact then 10 else 18, 22)
 	Widgets.list(frame, if compact then 6 else 10)
-	local title = Widgets.title(frame, heading, if compact then 24 else 32, headingColor)
+	local title = Widgets.title(frame, string.upper(heading), if compact then 24 else 26, headingColor)
+	Widgets.loud(title)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.LayoutOrder = 1
 	return frame

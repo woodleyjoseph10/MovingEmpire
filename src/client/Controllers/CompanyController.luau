@@ -690,7 +690,7 @@ function CompanyController.show(page: PageName)
 	end
 	currentPage = page
 	local own = page == "Goals" or page == "Settings"
-	current.window.title.Text = if own then page else "Company HQ"
+	current.window.title.Text = string.upper(if own then page else "Company HQ")
 	Window.setIcon(current.window, if page == "Goals" then "trophy" elseif page == "Settings" then "gear" else "office")
 	current.showTabs(not own)
 	current.content.CanvasPosition = Vector2.zero

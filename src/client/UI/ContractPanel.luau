@@ -155,8 +155,8 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	banner.Position = UDim2.fromScale(0.5, 0.34)
 	banner.Size = UDim2.fromOffset(700, 80)
 	banner.BackgroundTransparency = 1
-	banner.FontFace = FONTS.display
 	banner.TextSize = 52
+	Widgets.loud(banner)
 	banner.TextColor3 = COLORS.money
 	banner.TextStrokeTransparency = 0
 	banner.TextTransparency = 1
@@ -338,6 +338,7 @@ function ContractPanel.renderBoard(
 
 		local payText = `{Widgets.money(offer.basePay)}{if offer.payPerStud > 0 then "+" else ""}`
 		local pay = Widgets.title(card, payText, 24, if locked then COLORS.muted else COLORS.money)
+		Widgets.loud(pay)
 		pay.AnchorPoint = Vector2.new(1, 0)
 		pay.Position = UDim2.fromScale(1, 0)
 		pay.Size = UDim2.fromOffset(buttonWidth, 28)

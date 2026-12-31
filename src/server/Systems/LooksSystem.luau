@@ -92,6 +92,13 @@ local function shareModels()
 	for _, item in if bodies then bodies:GetChildren() else {} do
 		item:Clone().Parent = models
 	end
+	-- The boxes of the big moments (UI/Stage).
+	local equipment = library and library:FindFirstChild("Equipment")
+	for _, item in if equipment then equipment:GetChildren() else {} do
+		if string.find(item.Name, "^ME_Box") then
+			item:Clone().Parent = models
+		end
+	end
 	for _, look in Looks.LIST do
 		local mesh = if look.mesh and library then library:FindFirstChild(look.mesh, true) else nil
 		if mesh and models:FindFirstChild(mesh.Name) == nil then

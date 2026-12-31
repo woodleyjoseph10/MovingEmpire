@@ -294,7 +294,7 @@ function ContractController.start()
 		end
 		panel.board.Visible = active == nil
 		panel.detail.Visible = active ~= nil
-		panel.window.title.Text = if active then "Your Job" else "Job Board"
+		panel.window.title.Text = if active then "YOUR JOB" else "JOB BOARD"
 		if active and view then
 			panel.jobTitle.Text = active.title
 			panel.checklist.Text = ContractPanel.checklistText(active)

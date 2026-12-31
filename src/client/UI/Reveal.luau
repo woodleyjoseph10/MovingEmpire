@@ -1,6 +1,6 @@
 --!strict
--- The big moments, all out of the back of a moving truck: it backs in, something knocks, its roof lights climb the
--- ranks and the door flies up to show what the company won (a level, a truck, a district). And the pay slip of a
+-- The big moments, all out of the back of a moving truck (UI/Stage): it backs in, something knocks, its lamps climb the
+-- ranks and the door flies up to show what the company won (a level, a tool, a district). And the pay slip of a
 -- finished job, on its clipboard. A scene is drawn from the time since it began and nothing else, so it can be skipped,
 -- and looked at frame by frame. RevealController plays them, with their sounds.
 
@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 
 local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
 local Ranks = require(game:GetService("ReplicatedStorage").Shared.Config.Ranks)
+local Stage = require(script.Parent.Stage)
 local Widgets = require(script.Parent.Widgets)
 
 export type Cue = { at: number, sound: string, pitch: number }
@@ -21,6 +22,8 @@ export type Scene = {
 	ready: number,
 	ends: number,
 	cues: { Cue },
+	-- Back to the game: returns when it is in view again.
+	leave: (() -> ())?,
 }
 export type Card = { kind: string, name: string, icon: string }
 export type Win = {
@@ -39,8 +42,9 @@ export type Win = {
 	icon: string,
 	-- The level that was reached: shows the badge of its rank in place of the icon.
 	level: number?,
-	-- A truck to turn in place of the icon.
+	-- The truck that backs in, and whether it is what was won: then it turns in the light in place of the icon.
 	truck: Model?,
+	prize: boolean,
 	cards: { Card },
 }
 export type Pay = {
@@ -61,14 +65,11 @@ export type Pay = {
 local COLORS = Widgets.COLORS
 local MAX_CARDS = 6
 local BITS = 40
--- The truck in its picture (assets/blender/ui/brand.py), as shares of it: the opening, the lamps on its roof, the plate.
-local OPENING = { at = Vector2.new(0.5, 0.47), size = Vector2.new(0.709, 0.64) }
-local LAMPS = { x = 0.1103, y = 0.105 }
-local PLATE = { at = Vector2.new(0.5, 0.851), size = Vector2.new(0.236, 0.056) }
 -- The plaque on a badge: those with wings are drawn smaller.
 local PLAQUES = { { y = 0.683, size = 0.13 }, { y = 0.671, size = 0.1 } }
--- What the light in the truck goes down to, so the letters before it stand out.
-local BAY_DIM = Color3.fromRGB(150, 118, 128)
+-- Seconds of dark between the game and the stage.
+local FADE = 0.16
+local NIGHT = Color3.fromRGB(10, 10, 28)
 local PAPER_INK = Color3.fromRGB(74, 62, 52)
 
 local Reveal = {}
@@ -225,6 +226,79 @@ local function tagOf(parent: Instance, card: Card, unit: number, order: number):
 	return swing
 end
 
+-- Big letters that drop in one after the other. Each stands on a darker copy, so it looks as thick as a sign.
+local function headline(parent: Instance, text: string, size: number, y: number, gold: boolean): (t: number) -> ()
+	local row = Instance.new("Frame")
+	row.Name = "Title"
+	row.AnchorPoint = Vector2.new(0.5, 0.5)
+	row.Position = UDim2.fromScale(0.5, y)
+	row.Size = UDim2.new(1, 0, 0, size)
+	row.BackgroundTransparency = 1
+	row.ZIndex = 6
+	row.Parent = parent
+	Widgets.list(row, size * 0.02, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+	-- They stand over the row, not in it: a letter that grows must not push the others.
+	local above = row:Clone()
+	above:ClearAllChildren()
+	above.Name = "Letters"
+	above.Parent = parent
+	local letters: { { space: TextLabel, spot: TextLabel, scale: UIScale } } = {}
+	for index, code in utf8.codes(string.upper(text)) do
+		-- Keeps the letter's place in the row.
+		local space = Instance.new("TextLabel")
+		space.Name = "Letter"
+		space.LayoutOrder = index
+		space.AutomaticSize = Enum.AutomaticSize.X
+		space.Size = UDim2.fromOffset(0, size)
+		space.BackgroundTransparency, space.TextTransparency = 1, 1
+		space.FontFace, space.TextSize = Widgets.FONTS.loud, size
+		space.Text = utf8.char(code)
+		space.Parent = row
+		local spot = space:Clone()
+		spot.AutomaticSize = Enum.AutomaticSize.None
+		spot.AnchorPoint, spot.Size = Vector2.new(0.5, 0.5), UDim2.fromOffset(size * 1.5, size)
+		spot.Parent = above
+		for _, layer in { "Depth", "Face" } do
+			local label = spot:Clone()
+			label:ClearAllChildren()
+			label.Name = layer
+			label.TextTransparency = 0
+			label.Size = UDim2.fromScale(1, 1)
+			label.Position = UDim2.new(0.5, 0, 0.5, if layer == "Depth" then size * 0.13 else 0)
+			label.TextColor3 = if layer == "Face"
+				then Color3.new(1, 1, 1)
+				elseif gold then Color3.fromRGB(206, 88, 14)
+				else Color3.fromRGB(150, 166, 206)
+			label.Parent = spot
+			local edge = Widgets.stroke(label, COLORS.outline, size * 0.075)
+			edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+			if layer == "Face" and gold then
+				local shade = Instance.new("UIGradient")
+				shade.Rotation = 90
+				shade.Color = ColorSequence.new({
+					ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 250, 190)),
+					ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 214, 52)),
+					ColorSequenceKeypoint.new(0.52, Color3.fromRGB(255, 186, 22)),
+					ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 150, 20)),
+				})
+				shade.Parent = label
+			end
+		end
+		table.insert(letters, { space = space, spot = spot, scale = scaleOn(spot) })
+	end
+	return function(t: number)
+		for index, letter in letters do
+			local x = span(t, 0.03 * index, 0.03 * index + 0.34)
+			letter.scale.Scale = if x <= 0 then 0 else 1 + 1.5 * (1 - pop(x))
+			-- A wave runs through the word now and then.
+			local wave = math.max(0, math.sin(t * 2.2 - index * 0.32) - 0.86) * 7
+			local middle = letter.space.AbsolutePosition.X + letter.space.AbsoluteSize.X / 2 - row.AbsolutePosition.X
+			letter.spot.Position = UDim2.new(0, middle, 0.5, (Widgets.LOUD_DROP - wave * 0.12) * size)
+			letter.spot.Rotation = (1 - x) * (if index % 2 == 0 then 24 else -24)
+		end
+	end
+end
+
 function Reveal.win(parent: Instance, win: Win): Scene
 	local unit = unitOf()
 	local gui, catch = screen("Reveal")
@@ -237,140 +311,45 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		at += math.max(0.24, 0.52 - 0.07 * index)
 	end
 	local peak = at + 0.1
-	local big = 640 * unit
+	local studio = Stage.new(parent, win.truck, {
+		tag = win.tag,
+		count = function(t: number): string
+			local climbed = span(t, beats[1], peak)
+			return win.before .. Widgets.count(win.from + (win.to - win.from) * climbed * climbed) .. win.after
+		end,
+		color = win.color,
+		power = power,
+		prize = win.prize,
+		beats = beats,
+		peak = peak,
+	})
 
-	local stage = Instance.new("Frame")
-	stage.Name = "Stage"
-	stage.Size = UDim2.fromScale(1, 1)
-	stage.BackgroundTransparency = 1
-	stage.Parent = gui
+	local front = Instance.new("Frame")
+	front.Name = "Front"
+	front.Size = UDim2.fromScale(1, 1)
+	front.BackgroundTransparency = 1
+	front.Parent = gui
 
-	local rays = picture(stage, "rays")
-	rays.Size = UDim2.fromOffset(1900 * unit, 1900 * unit)
-	local glow = picture(stage, "glow")
-	glow.Size = UDim2.fromOffset(1300 * unit, 1300 * unit)
-
-	-- The truck from behind: what is in it, the door in front of that, and the body around both.
-	local back = Instance.new("Frame")
-	back.Name = "Truck"
-	back.AnchorPoint = Vector2.new(0.5, 0.5)
-	back.Size = UDim2.fromOffset(big, big)
-	back.BackgroundTransparency = 1
-	back.ZIndex = 2
-	back.Parent = stage
-	local zoom = scaleOn(back)
-	local opening = Instance.new("Frame")
-	opening.Name = "Opening"
-	opening.AnchorPoint = Vector2.new(0.5, 0.5)
-	opening.Position = UDim2.fromScale(OPENING.at.X, OPENING.at.Y)
-	opening.Size = UDim2.fromScale(OPENING.size.X, OPENING.size.Y)
-	opening.BackgroundColor3 = COLORS.outline
-	opening.BorderSizePixel = 0
-	opening.ClipsDescendants = true
-	opening.Parent = back
-	local bay = picture(opening, "bay")
-	bay.Size = UDim2.fromScale(1, 1)
-	local shine = picture(opening, "rays", 2)
-	shine.Size = UDim2.fromScale(2.2, 2.4)
-	local door = picture(opening, "door", 3)
-	door.Size = UDim2.fromScale(1, 1)
-	door.BackgroundTransparency = 0
-	door.BackgroundColor3 = COLORS.action
-	local tag = centred(door, "Tag", win.tag, 88 * unit, COLORS.text)
-	tag.TextWrapped = true
-	tag.AutomaticSize = Enum.AutomaticSize.None
-	tag.Size = UDim2.fromScale(0.94, 0.6)
-	tag.Position = UDim2.fromScale(0.5, 0.45)
-	-- Light that comes out under the door when it is knocked up.
-	local gap = Instance.new("Frame")
-	gap.Name = "Gap"
-	gap.Position = UDim2.fromScale(0, 1)
-	gap.Size = UDim2.new(1, 0, 0, 10 * unit)
-	gap.BorderSizePixel = 0
-	gap.Parent = door
-	local rear = picture(back, "rear", 4)
-	rear.Size = UDim2.fromScale(1, 1)
-	local lamps: { ImageLabel } = {}
-	for index in Ranks.LIST do
-		local bulb = picture(back, "glow", 5)
-		bulb.Name = "Lamp"
-		bulb.Position = UDim2.fromScale(0.5 + (index - (#Ranks.LIST + 1) / 2) * LAMPS.x, LAMPS.y)
-		lamps[index] = bulb
-	end
-	-- The number that climbs is on the plate.
-	local counter = centred(back, "Counter", "", 30 * unit, COLORS.outline)
-	counter.Position = UDim2.fromScale(PLATE.at.X, PLATE.at.Y)
-	counter.ZIndex = 5
-	local line = counter:FindFirstChild("TextOutline")
-	if line then
-		line:Destroy()
-	end
-
-	local truck = win.truck
-	local view = Instance.new("ViewportFrame")
-	view.Name = "View"
-	view.Size = UDim2.fromScale(1, 1)
-	view.BackgroundTransparency = 1
-	view.Ambient = Color3.fromRGB(176, 180, 196)
-	view.LightColor = Color3.fromRGB(255, 246, 228)
-	view.LightDirection = Vector3.new(-0.5, -0.8, -1)
-	view.Visible = truck ~= nil
-	view.ZIndex = 4
-	view.Parent = stage
-	local camera = Instance.new("Camera")
-	camera.FieldOfView = 30
-	camera.CFrame = CFrame.new(0, 0, 44)
-	camera.Parent = view
-	view.CurrentCamera = camera
-	if truck then
-		-- With tags below it there is less room.
-		local long = if #win.cards > 0 then 14.5 else 21
-		truck:ScaleTo(truck:GetScale() * long / truck:GetExtentsSize().Magnitude)
-		truck.WorldPivot = truck:GetBoundingBox()
-		truck.Parent = view
-	end
-
-	-- After it opened.
-	local ring = Instance.new("Frame")
-	ring.Name = "Ring"
-	ring.AnchorPoint = Vector2.new(0.5, 0.5)
-	ring.Position = UDim2.fromScale(0.5, 0.46)
-	ring.ZIndex = 4
-	ring.BackgroundTransparency = 1
-	ring.Parent = stage
-	Widgets.corner(ring, 0).CornerRadius = UDim.new(0.5, 0)
-	local ringLine = Widgets.stroke(ring, Color3.new(1, 1, 1), 10 * unit)
-
-	-- What was won: the badge of the new level, or the icon of the thing. A truck takes the middle, the badge its side.
+	-- What was won: the badge of the new level, or the icon of the thing. It comes out of the light in the truck.
 	local hero: GuiObject? = nil
-	local size = 250 * unit
-	if win.level then
-		hero = badge(stage, win.level, if truck then size * 0.72 else size)
-	elseif truck == nil then
-		hero = Widgets.icon(stage, win.icon, 210 * unit)
-	end
 	local heroScale: UIScale? = nil
-	if hero then
-		hero.AnchorPoint = Vector2.new(0.5, 0.5)
-		hero.Position = if truck then UDim2.new(0.5, -390 * unit, 0.46, 0) else UDim2.fromScale(0.5, 0.45)
-		hero.ZIndex = 5
-		heroScale = scaleOn(hero)
+	local heroRays: ImageLabel? = nil
+	if not win.prize then
+		local shown = if win.level
+			then badge(front, win.level, 270 * unit)
+			else Widgets.icon(front, win.icon, 210 * unit)
+		shown.AnchorPoint = Vector2.new(0.5, 0.5)
+		shown.ZIndex = 5
+		hero, heroScale = shown, scaleOn(shown)
+		local behind = picture(front, "rays", 4)
+		behind.ImageColor3 = win.color:Lerp(Color3.new(1, 1, 1), 0.35)
+		heroRays = behind
 	end
-	local fan = picture(stage, "cheer", 5)
-	fan.Size = UDim2.fromOffset(230 * unit, 230 * unit)
-	local fanScale = scaleOn(fan)
-	local title = centred(stage, "Title", win.title, 88 * unit, COLORS.gold)
-	title.Position = UDim2.fromScale(0.5, 0.13)
-	title.ZIndex = 6
-	local edge = title:FindFirstChildOfClass("UIStroke")
-	if edge then
-		edge.Thickness = 7 * unit
-	end
-	local titleScale = scaleOn(title)
+	local title = headline(front, win.title, 92 * unit, 0.13, true)
 	local strip = Instance.new("TextLabel")
 	strip.Name = "Strip"
 	strip.AnchorPoint = Vector2.new(0.5, 0.5)
-	strip.Position = UDim2.new(0.5, 0, 0.13, 72 * unit) -- below the tail of a "y"
+	strip.Position = UDim2.new(0.5, 0, 0.13, 78 * unit) -- below the tail of a "y"
 	strip.Size = UDim2.fromOffset(0, 38 * unit)
 	strip.AutomaticSize = Enum.AutomaticSize.X
 	strip.BackgroundColor3 = win.color
@@ -379,7 +358,7 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	strip.TextColor3 = Color3.new(1, 1, 1)
 	strip.Text = win.sub
 	strip.ZIndex = 6
-	strip.Parent = stage
+	strip.Parent = front
 	Widgets.padding(strip, 0, 20 * unit)
 	Widgets.corner(strip, 8)
 	Widgets.stroke(strip, COLORS.outline, 3)
@@ -393,7 +372,7 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	row.Size = UDim2.new(1, 0, 0, 192 * unit)
 	row.BackgroundTransparency = 1
 	row.ZIndex = 6
-	row.Parent = stage
+	row.Parent = front
 	Widgets.list(row, 14 * unit, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 	local cards: { Frame } = {}
 	for index = 1, math.min(#win.cards, MAX_CARDS) do
@@ -403,25 +382,24 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		end
 		cards[index] = tagOf(row, card, unit, index)
 	end
-	local tap = centred(stage, "Tap", "Tap to continue", 24 * unit, COLORS.text)
+	local tap = centred(front, "Tap", "Tap to continue", 24 * unit, COLORS.text)
 	tap.Position = UDim2.new(0.5, 0, 1, -24 * unit)
 	tap.ZIndex = 6
 
-	local flash = Instance.new("Frame")
-	flash.Name = "Flash"
-	flash.Size = UDim2.fromScale(1, 1)
-	flash.BackgroundColor3 = Color3.new(1, 1, 1)
-	flash.BorderSizePixel = 0
-	flash.ZIndex = 8
-	flash.Parent = gui
-	local paper = burst(stage, unit, peak, UDim2.fromScale(0.5, 0.46))
+	-- Goes dark between the game and the stage, and white for a moment when it opens.
+	local cover = Instance.new("Frame")
+	cover.Name = "Cover"
+	cover.Size = UDim2.fromScale(1, 1)
+	cover.BorderSizePixel = 0
+	cover.ZIndex = 8
+	cover.Parent = gui
 	gui.Parent = parent
 
 	local ready = peak + 0.55 + 0.16 * #cards
 	local cues: { Cue } = {
-		{ at = 0.02, sound = "Reverse", pitch = 1 },
-		{ at = 0.4, sound = "Reverse", pitch = 1 },
-		{ at = 0.72, sound = "Brake", pitch = 1 },
+		{ at = 0.12, sound = "Reverse", pitch = 1 },
+		{ at = 0.46, sound = "Reverse", pitch = 1 },
+		{ at = 0.76, sound = "Brake", pitch = 1 },
 		{ at = beats[1], sound = "Roll", pitch = 1 },
 	}
 	for index, beat in beats do
@@ -438,76 +416,33 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	local function draw(t: number)
 		local open = t >= peak
 		local since = t - peak
-		catch.BackgroundTransparency = 1 - 0.88 * span(t, 0, 0.25)
-		-- How many knocks began, and how fresh the last one is.
-		local beat, fresh = 0, 0
-		for index, start in beats do
-			if t >= start then
-				beat, fresh = index, 1 - span(t, start, start + 0.3)
-			end
+		if t >= FADE then
+			studio.draw(t - FADE * (1 - span(t, FADE, beats[1])))
 		end
-		local reached = math.clamp(beat - 2, 0, power)
-		local color = if open then win.color else Ranks.LIST[math.max(1, reached)].color
-		local strength = beat / #beats
-		local kick = if open then 30 * unit * (1 - span(since, 0, 0.35)) else fresh * strength * strength * 16 * unit
-		stage.Position = UDim2.fromOffset(math.sin(t * 71) * kick, math.cos(t * 57) * kick)
-
-		local seen = if open then 0.35 else 1 - 0.45 * strength - 0.25 * fresh * strength
-		rays.Rotation = t * (if open then 16 else 8 + 40 * strength)
-		rays.ImageColor3, rays.ImageTransparency = color, if t < beats[1] then 1 else seen
-		glow.ImageColor3, glow.ImageTransparency = color, if t < beats[1] then 1 else 1 - 0.6 * strength
-
-		-- Backs in from far away, rocks when it stops, swells with every knock, and lets us in when it opens.
-		local jolt = fresh * strength
-		local near = smooth(span(t, 0, 0.75))
-		local rock = math.sin(span(t, 0.75, 1.15) * math.pi * 3) * (1 - span(t, 0.75, 1.15)) * 0.03
-		zoom.Scale = 0.16 + 0.74 * near + rock + 0.05 * strength + 0.04 * jolt + 0.95 * smooth(span(since, 0, 0.5))
-		back.Position = UDim2.fromScale(0.5, 0.42 + 0.105 * near)
-		local lift = 0.05 * strength + 0.09 * jolt
-		door.Position = UDim2.fromScale(0.5, 0.5 - lift - 1.15 * smooth(span(since, 0, 0.22)))
-		gap.BackgroundColor3 = color:Lerp(Color3.new(1, 1, 1), 0.55)
-		bay.ImageColor3 = Color3.new(1, 1, 1):Lerp(BAY_DIM, span(since, 0.15, 0.6))
-		shine.ImageColor3, shine.ImageTransparency = color:Lerp(Color3.new(1, 1, 1), 0.5), if open then 0.35 else 1
-		shine.Rotation = t * 24
-		for index, bulb in lamps do
-			local lit = index <= reached
-			local width = (if lit and index == reached then 0.22 + 0.14 * fresh else 0.22)
-			bulb.Size = UDim2.fromScale(width, width)
-			bulb.ImageColor3 = Ranks.LIST[index].color:Lerp(Color3.new(1, 1, 1), 0.2)
-			bulb.ImageTransparency = if lit then 0 else 1
+		if open then
+			cover.BackgroundColor3 = Color3.new(1, 1, 1)
+			cover.BackgroundTransparency = 0.45 + 0.55 * smooth(span(since, 0, 0.3))
+		else
+			cover.BackgroundColor3 = NIGHT
+			cover.BackgroundTransparency = if t < FADE then 1 - t / FADE else span(t, FADE, FADE + 0.25)
 		end
-		local climbed = span(t, beats[1], peak)
-		counter.Text = win.before .. Widgets.count(win.from + (win.to - win.from) * climbed * climbed) .. win.after
-
-		flash.BackgroundTransparency = if open then smooth(span(since, 0, 0.45)) else 1
-		ring.Visible = open and since < 0.7
-		local width = smooth(span(since, 0, 0.7)) * 1300 * unit
-		ring.Size = UDim2.fromOffset(width, width)
-		ringLine.Transparency = span(since, 0.2, 0.7)
-		view.Visible = open and truck ~= nil
-		if truck and open then
-			truck:PivotTo(
-				CFrame.new(0, if #win.cards > 0 then 0.9 else -1, 4)
-					* CFrame.Angles(0.24, 0, 0)
-					* CFrame.Angles(0, since * 0.9 + 0.7 + 5 * (1 - smooth(span(since, 0, 0.7))), 0)
-			)
+		front.Visible = open
+		if not open then
+			return
 		end
-		if hero and heroScale then
-			hero.Visible = open
-			heroScale.Scale = pop(span(since, 0.05, 0.45)) * (1 + 0.035 * math.sin(since * 4))
-			hero.Rotation = math.sin(since * 2.4) * 4
+		if hero and heroScale and heroRays then
+			local out = span(since, 0.04, 0.5)
+			heroScale.Scale = 0.12 + 0.88 * pop(out) + 0.03 * math.sin(since * 3.2)
+			hero.Position = UDim2.new(0.5, 0, 0.51, (1 - pop(out)) * 40 * unit + math.sin(since * 1.9) * 5 * unit)
+			hero.Rotation = math.sin(since * 1.6) * 3
+			heroRays.Position = hero.Position
+			local width = (430 + 40 * math.sin(since * 2.3)) * unit * pop(out)
+			heroRays.Size = UDim2.fromOffset(width, width)
+			heroRays.Rotation = since * 34
+			heroRays.ImageTransparency = 0.25
 		end
-		-- The crowned box jumps up beside it.
-		fan.Visible = open
-		fanScale.Scale = pop(span(since, 0.35, 0.65))
-		local hop = math.abs(math.sin(since * 5.5))
-		fan.Position = UDim2.new(0.5, 390 * unit, 0.52, -34 * unit * hop)
-		fan.Rotation = math.sin(since * 5.5) * 7
-		title.Visible, strip.Visible, row.Visible = open, open, open
-		-- Slams down onto the screen.
-		titleScale.Scale = 1 + 2.2 * (1 - smooth(span(since, 0.08, 0.3))) + 0.02 * math.sin(since * 5)
-		title.TextTransparency = 1 - span(since, 0.08, 0.2)
-		stripScale.Scale = pop(span(since, 0.32, 0.6))
+		title(since - 0.08)
+		stripScale.Scale = pop(span(since, 0.42, 0.7))
 		for index, card in cards do
 			-- Dropped on its string, then it swings out.
 			local age = since - 0.4 - 0.16 * index
@@ -520,10 +455,30 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		end
 		tap.Visible = t >= ready
 		tap.TextTransparency = 0.25 + 0.25 * math.sin(t * 5)
-		paper(t)
+	end
+	local function leave()
+		local function fade(to: number)
+			local move = TweenService:Create(cover, TweenInfo.new(FADE), { BackgroundTransparency = to })
+			move:Play()
+			move.Completed:Wait()
+		end
+		cover.BackgroundColor3, cover.BackgroundTransparency = NIGHT, 1
+		fade(0)
+		front.Visible = false
+		Stage.close()
+		fade(1)
 	end
 	draw(0)
-	return { gui = gui, catch = catch, draw = draw, peak = peak, ready = ready, ends = ready + 7, cues = cues }
+	return {
+		gui = gui,
+		catch = catch,
+		draw = draw,
+		peak = peak,
+		ready = ready,
+		ends = ready + 7,
+		cues = cues,
+		leave = leave,
+	}
 end
 
 -- The pay slip. `button` closes it like a press beside it; `Scene.catch` is the space around it.
@@ -548,22 +503,28 @@ function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 		label.AnchorPoint = Vector2.new(0.5, 0.5)
 		label.Position = UDim2.fromScale(0.5, y)
 	end
-	local head = centred(card, "Head", "JOB DONE!", 58 * unit, COLORS.text)
-	place(head, 0.25)
+	local head = headline(card, "JOB DONE!", 60 * unit, 0.245, false)
 	local job = Widgets.label(card, pay.title, math.max(12, 22 * unit), true, PAPER_INK)
 	job.FontFace = Widgets.FONTS.heavy
 	job.TextXAlignment = Enum.TextXAlignment.Center
 	place(job, 0.375)
 	local stars: { UIScale } = {}
 	for index = 1, 5 do
-		local star =
-			centred(card, "Star", "★", 62 * unit, if index <= pay.stars then COLORS.gold else COLORS.disabled)
+		local star = picture(card, "bits", 2)
+		star.Name = "Star"
+		star.ImageRectOffset, star.ImageRectSize = Vector2.new(384, 0), Vector2.new(128, 128)
+		if index > pay.stars then
+			star.ImageColor3, star.ImageTransparency = Color3.fromRGB(120, 130, 255), 0.6
+		end
+		star.Size = UDim2.fromOffset(74 * unit, 74 * unit)
 		star.Position = UDim2.new(0.5, (index - 3) * 70 * unit, 0.465, math.abs(index - 3) * 5 * unit)
 		star.Rotation = (index - 3) * 7
 		stars[index] = scaleOn(star)
 	end
-	local total = centred(card, "Total", "", 76 * unit, COLORS.money)
-	place(total, 0.6)
+	local total = centred(card, "Total", "", 66 * unit, COLORS.money)
+	Widgets.loud(total)
+	place(total, 0.605)
+	Widgets.shade(total, 0.28)
 	local totalScale = scaleOn(total)
 	local details = Widgets.label(card, pay.details, math.max(12, 18 * unit), true, PAPER_INK)
 	details.Name = "Details"
@@ -629,7 +590,7 @@ function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 	local function draw(t: number)
 		catch.BackgroundTransparency = 1 - 0.5 * span(t, 0, 0.25)
 		holderScale.Scale = pop(span(t, 0, 0.3))
-		head.Rotation = -2 + math.sin(t * 3) * 1.5
+		head(t - 0.28)
 		for index, star in stars do
 			local x = span(t, 0.3 + 0.18 * index, 0.55 + 0.18 * index)
 			star.Scale = if x <= 0 then 0 else 1 + 1.6 * (1 - pop(x))

@@ -33,9 +33,7 @@ local PATTERNS: { [string]: string } = {
 
 -- The game's own look (docs/STYLE_GUIDE.md, "Big moments"): pictures of assets/blender/ui/brand.py.
 local PICTURES: { [string]: string } = {
-	-- The back of a truck without its door, what is inside, and the door; both fit the opening.
-	rear = "rbxassetid://138966174541206",
-	bay = "rbxassetid://106644335355136",
+	-- The roll-up door of the loading screen.
 	door = "rbxassetid://134674771807703",
 	-- The crowned box, twice.
 	cheer = "rbxassetid://134563610340605",

@@ -1,6 +1,6 @@
 # Keeping players: first minutes, celebrations, drivers
 
-Built 2026-12-30 on the owner's seven wishes. Not published yet.
+Built 2026-12-30 on the owner's seven wishes; live since the same day (version 134), the 3D scenes and the title font since 2026-12-31 (version 136).
 
 ## What the numbers said (Creator Hub, 2026-12-30)
 
@@ -18,7 +18,7 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
 
 ## Rules
 
-- **Big moments** are scenes in `UI/Reveal.luau`: a truck backs in, something knocks on its door from inside, a lamp on the roof
+- **Big moments** are scenes in `UI/Reveal.luau` on the 3D stage of `UI/Stage.luau`: a truck backs in, something knocks on its door from inside, a lamp on the roof
   lights for each rank, and the door flies up (the look: "Big moments" in `STYLE_GUIDE.md`). `RevealController` queues them, from
   confirmed state only, and never while someone sits in a truck. A scene is drawn from its time alone, so every moment can be
   looked at in a preview. One press skips the knocking, the next closes.
