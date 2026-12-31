@@ -2,8 +2,9 @@
 -- Builds the main screen (plain Instances, no UI framework). Returns handles the HUD controller updates; this module
 -- holds no state. Look: docs/STYLE_GUIDE.md, measures: docs/ui/.
 --
--- Menu tiles on the left, Jobs and Base on top, money and level bottom left (top right on touch screens, where the
--- thumbstick needs that corner), goal on the right. Toasts drop in under the top buttons; level-ups take the centre.
+-- Menu boxes on the left, Jobs and Base on top, money and level bottom left, goal on the right. Touch screens: money and
+-- level top right, the boxes in two rows under Roblox's top bar. Roblox's thumbstick takes the left 40% of the lower two
+-- thirds of the screen, so nothing to press may reach far into that. Toasts drop in under the top buttons; level-ups take the centre.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -33,11 +34,13 @@ export type Hud = {
 	levelBadge: TextLabel,
 	xpLabel: TextLabel,
 	xpFill: Frame,
+	-- Share of the level that is done, at once or driving there.
+	setXp: (share: number, drive: boolean?) -> (),
 	-- Current company goal.
 	goalFrame: Frame,
 	goalText: TextLabel,
 	goalReward: TextLabel,
-	goalFill: Frame,
+	setGoal: (share: number, drive: boolean?) -> (),
 	goalCount: TextLabel,
 	moneyPop: TextLabel,
 	-- Where "+$300" starts to rise, beside the money.
@@ -131,19 +134,17 @@ function Hud.create(parent: Instance): Hud
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.Parent = tileGrid
 	local tiles: { [TileName]: TextButton } = {}
-	local tileLabels: { TextLabel } = {}
 	for index, tile in TILES do
 		local button = Widgets.tile(tileGrid, tile.icon, tile.name, tile.color)
 		button.LayoutOrder = index
 		tiles[tile.name] = button
-		table.insert(tileLabels, button:FindFirstChild("Label") :: TextLabel)
 	end
 	local companyBadge = Widgets.badge(tiles.Company, "!")
 	companyBadge.Visible = false
 	local crewBadge = Widgets.badge(tiles.Crew, "!")
 	crewBadge.Visible = false
 
-	-- The daily roll, a wide tile under the others; on phones a small one beside them.
+	-- The daily roll: a wide box under the others, on touch screens the last one of the second row.
 	local rollButton = Widgets.tile(gui, nil, "Dice", COLORS.disabled)
 	rollButton.Name = "Roll"
 	local rollLabel = rollButton:FindFirstChild("Label") :: TextLabel
@@ -189,14 +190,17 @@ function Hud.create(parent: Instance): Hud
 	levelRow.LayoutOrder = 2
 	levelRow.BackgroundTransparency = 1
 	levelRow.Parent = stats
-	local xpTrack, xpFill = Widgets.bar(levelRow, 28, XP_FILL_COLOR)
-	xpTrack.Name = "XpBar"
+	-- The way to the next level is a road.
+	local xpTrack, setXp = Widgets.road(levelRow, 28)
+	local xpFill = xpTrack:FindFirstChild("Fill") :: Frame
 	xpTrack.AnchorPoint = Vector2.new(0, 0.5)
 	local xpLabel = Widgets.title(levelRow, "", 17)
 	xpLabel.Name = "Xp"
-	xpLabel.TextXAlignment = Enum.TextXAlignment.Center
+	xpLabel.ZIndex = 4
+	xpLabel.TextXAlignment = Enum.TextXAlignment.Right
 	local badge = text(levelRow, "LevelBadge", FONTS.display, 28, COLORS.text, Enum.TextXAlignment.Center)
 	badge.Text = "1"
+	badge.ZIndex = 5
 	Widgets.face(badge, COLORS.gold, 9)
 	Widgets.outlined(badge)
 
@@ -206,18 +210,18 @@ function Hud.create(parent: Instance): Hud
 	goalFrame.Visible = false
 	local goalPadding = Widgets.padding(goalCard, 14, 12)
 	goalPadding.PaddingTop = UDim.new(0, 18)
-	local goalText = Widgets.title(goalCard, "", 18)
+	local goalText = Widgets.heading(goalCard, "", 18)
 	goalText.Name = "Text"
 	goalText.LayoutOrder = 1
-	local goalReward = Widgets.title(goalCard, "", 18, COLORS.money)
+	local goalReward = Widgets.heading(goalCard, "", 18, COLORS.inkMoney)
 	goalReward.Name = "Reward"
 	goalReward.LayoutOrder = 2
-	local goalTrack, goalFill = Widgets.bar(goalCard, 22, COLORS.gold, 3)
-	local goalCount = Widgets.title(goalTrack, "", 15)
+	local goalCount = Widgets.heading(goalReward, "", 15, COLORS.inkSoft)
 	goalCount.Name = "Count"
 	goalCount.AutomaticSize = Enum.AutomaticSize.None
 	goalCount.Size = UDim2.fromScale(1, 1)
-	goalCount.TextXAlignment = Enum.TextXAlignment.Center
+	goalCount.TextXAlignment = Enum.TextXAlignment.Right
+	local goalTrack, setGoal = Widgets.road(goalCard, 18, 3)
 
 	-- Toasts have a screen above the windows: most toasts answer a click in one.
 	local toastGui = Hud.screen("Toasts")
@@ -258,10 +262,11 @@ function Hud.create(parent: Instance): Hud
 		levelBadge = badge,
 		xpLabel = xpLabel,
 		xpFill = xpFill,
+		setXp = setXp,
 		goalFrame = goalFrame,
 		goalText = goalText,
 		goalReward = goalReward,
-		goalFill = goalFill,
+		setGoal = setGoal,
 		goalCount = goalCount,
 		moneyPop = moneyPop,
 		moneyPopStart = UDim2.new(),
@@ -272,33 +277,37 @@ function Hud.create(parent: Instance): Hud
 		local sidePosition, sideWidth = Hud.sideSpot(compact)
 		local edge = if compact then 8 else 16
 
-		-- Two columns beside the game. Touch: under Roblox's own buttons, above the thumbstick.
-		local tileSize = if compact then 58 elseif touch then 84 else 92
-		grid.CellSize = UDim2.fromOffset(tileSize, tileSize)
-		grid.CellPadding = if compact then UDim2.fromOffset(6, 6) else UDim2.fromOffset(14, 14)
-		grid.FillDirectionMaxCells = 2
+		-- Two columns beside the game. Touch: two rows under Roblox's own buttons, above the thumb.
+		local tileSize = if compact
+			then Vector2.new(56, 44)
+			elseif touch then Vector2.new(88, 80)
+			else Vector2.new(92, 92)
+		local gap = if compact then 6 else 14
+		grid.CellSize = UDim2.fromOffset(tileSize.X, tileSize.Y)
+		grid.CellPadding = UDim2.fromOffset(gap, gap)
+		grid.FillDirectionMaxCells = if touch then 4 else 2
 		tileGrid.AnchorPoint = Vector2.new(0, if touch then 0 else 0.5)
 		tileGrid.Position = if touch
 			then UDim2.fromOffset(edge + 2, if compact then 58 else 76)
 			else UDim2.new(0, 18, 0.47, 0)
-		for _, label in tileLabels do
-			label.TextSize = if compact then 12 else 18
+		local bandHeight, word = if compact then 17 else 26, if compact then 12 else 17
+		for _, tile in tiles do
+			Widgets.setTileLabel(tile, bandHeight, word)
 		end
+		Widgets.setTileLabel(rollButton, bandHeight, word)
 
-		local gap = grid.CellPadding.X.Offset
-		rollButton.Position = if compact
-			then tileGrid.Position + UDim2.fromOffset(2 * (tileSize + gap), 0)
-			elseif touch then tileGrid.Position + UDim2.fromOffset(0, 3 * (tileSize + gap))
-			else tileGrid.Position + UDim2.fromOffset(0, 1.5 * tileSize + 2 * gap)
-		rollButton.Size = if compact
-			then UDim2.fromOffset(tileSize, tileSize)
-			else UDim2.fromOffset(2 * tileSize + gap, 0.7 * tileSize)
-		dice.AnchorPoint = Vector2.new(0.5, 0.5)
-		dice.Position = if compact then UDim2.fromScale(0.5, 0.38) else UDim2.fromScale(0.24, 0.5)
-		dice.Size = if compact then UDim2.fromScale(0.86, 0.7) else UDim2.fromScale(0.42, 0.86)
-		rollLabel.AnchorPoint = Vector2.new(0.5, if compact then 1 else 0.5)
-		rollLabel.Position = if compact then UDim2.new(0.5, 0, 1, -3) else UDim2.fromScale(0.7, 0.5)
-		rollLabel.TextSize = if compact then 12 else 22
+		rollButton.Position = tileGrid.Position
+			+ (
+				if touch
+					then UDim2.fromOffset(2 * (tileSize.X + gap), tileSize.Y + gap)
+					else UDim2.fromOffset(0, 1.5 * tileSize.Y + 2 * gap)
+			)
+		rollButton.Size = if touch
+			then UDim2.fromOffset(tileSize.X, tileSize.Y)
+			else UDim2.fromOffset(2 * tileSize.X + gap, 0.9 * tileSize.Y)
+		dice.AnchorPoint = Vector2.new(0.5, 0)
+		dice.Position = UDim2.new(0.5, 0, 0, if compact then 0 else 4)
+		dice.Size = UDim2.new(1, 0, 1, if compact then -bandHeight else -bandHeight - 6)
 
 		-- Phones: beside the money, clear of Roblox's own buttons on the left.
 		top.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 0)
@@ -336,13 +345,15 @@ function Hud.create(parent: Instance): Hud
 		xpTrack.Position = UDim2.new(0, levelHeight - 6, 0.5, 0)
 		xpTrack.Size = UDim2.new(1, 6 - levelHeight, 0, if compact then 22 else 30)
 		xpLabel.Position = UDim2.fromOffset(levelHeight, 0)
-		xpLabel.Size = UDim2.new(1, -levelHeight, 1, 0)
+		xpLabel.Size = UDim2.new(1, -levelHeight - 10, 1, 0)
 		xpLabel.TextSize = if compact then 13 else 17
 
 		goalFrame.Position = sidePosition
 		goalFrame.Size = UDim2.fromOffset(sideWidth, 0)
+		goalTrack.Size = UDim2.new(1, 0, 0, if compact then 12 else 18)
 		Widgets.setTextSize(goalText, if compact then 14 else 19)
 		Widgets.setTextSize(goalReward, if compact then 14 else 19)
+		goalCount.TextSize = if compact then 12 else 16
 
 		-- Under the top buttons; on phones between the tiles and the column on the right.
 		toastList.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 0)
@@ -359,7 +370,7 @@ end
 
 local TOAST_STYLE = {
 	Info = { color = COLORS.action, icon = "ℹ️" },
-	Success = { color = COLORS.money, icon = "✅" },
+	Success = { color = COLORS.accept, icon = "✅" },
 	Error = { color = COLORS.danger, icon = "⚠️" },
 }
 
@@ -383,7 +394,7 @@ function Hud.createToast(hud: Hud, kind: "Info" | "Success" | "Error", message: 
 	icon.Size = UDim2.new(0, 26, 1, 0)
 	icon.Text = style.icon
 
-	local label = text(toast, "Text", FONTS.bold, 16, COLORS.text)
+	local label = text(toast, "Text", FONTS.bold, 16, COLORS.ink)
 	label.Position = UDim2.fromOffset(40, 0)
 	label.Size = UDim2.new(1, -52, 0, 0)
 	label.AutomaticSize = Enum.AutomaticSize.Y

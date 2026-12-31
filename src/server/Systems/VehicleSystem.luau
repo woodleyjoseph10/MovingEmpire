@@ -5,8 +5,8 @@
 -- (plane mode: no sideways drift, gravity free) and an AngularVelocity (yaw only; pitch and
 -- roll held at zero so it cannot flip). The authorized driver gets network ownership and
 -- their client sets the constraint targets (VehicleController). The server's own targets
--- stay zero, so a truck nobody drives holds still. The server checks speed and position
--- every SANITY_INTERVAL and resets trucks that move impossibly.
+-- stay zero, so a truck nobody drives holds still. The server checks the way it made every
+-- SANITY_INTERVAL and resets trucks that move impossibly (Logic.MoveBudget).
 
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -19,6 +19,7 @@ local BayOccupancy = require(script.Parent.Parent.Logic.BayOccupancy)
 local CargoLayout = require(ReplicatedStorage.Shared.Logic.CargoLayout)
 local CollisionGroups = require(script.Parent.Parent.World.CollisionGroups)
 local Janitor = require(ReplicatedStorage.Shared.Util.Janitor)
+local MoveBudget = require(script.Parent.Parent.Logic.MoveBudget)
 local Seating = require(ReplicatedStorage.Shared.Logic.Seating)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 local TruckDoor = require(ReplicatedStorage.Shared.Util.TruckDoor)
@@ -46,6 +47,8 @@ export type Truck = {
 	-- The bays of its owner's lot: it is put back in one of these.
 	bays: { BasePart },
 	lastGoodCFrame: CFrame,
+	-- How far it may have moved by the next check (Logic.MoveBudget).
+	moveBudget: number,
 	-- While os.clock() is below this, the server holds the truck after a reset.
 	heldUntil: number,
 	driver: Player?,
@@ -460,6 +463,7 @@ function VehicleSystem.spawnTruck(owner: Player, spawns: { BasePart }, options: 
 		spawnPart = spawnPart,
 		bays = spawns,
 		lastGoodCFrame = chassis.CFrame,
+		moveBudget = 0,
 		heldUntil = 0,
 		driver = nil,
 		janitor = Janitor.new(),
@@ -551,6 +555,7 @@ local function moveTruck(truck: Truck, cframe: CFrame)
 	truck.model:PivotTo(cframe)
 	stopTruck(truck)
 	truck.lastGoodCFrame = cframe
+	truck.moveBudget = 0
 	truck.heldUntil = os.clock() + RESET_HOLD_SECONDS
 	task.delay(RESET_HOLD_SECONDS, releaseHold, truck)
 end
@@ -593,10 +598,14 @@ local function sanityCheck(dt: number)
 		local moved = (cframe.Position - truck.lastGoodCFrame.Position).Magnitude
 		if cframe.Position.Y < FALL_LIMIT_Y then
 			resetTruck(truck, landingFor(truck), "fell out of the world")
-		elseif VehicleSystem.getSpeed(truck) > maxSpeed or moved > maxSpeed * dt + 5 then
-			resetTruck(truck, truck.lastGoodCFrame, "moved faster than the truck can drive")
-		else
+			continue
+		end
+		local budget, possible = MoveBudget.spend(truck.moveBudget, moved, maxSpeed, dt)
+		if possible then
+			truck.moveBudget = budget
 			truck.lastGoodCFrame = cframe
+		else
+			resetTruck(truck, truck.lastGoodCFrame, "moved faster than the truck can drive")
 		end
 	end
 end

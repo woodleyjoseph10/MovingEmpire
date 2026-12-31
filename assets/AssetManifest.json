@@ -855,7 +855,7 @@
   },
   "ui": {
     "note": "Icons and patterns of the screens, made by assets/blender/ui/icons.py; ids are used in Shared.Config.Icons. crown, roller, van and vest are for shop items that are not built yet.",
-    "uploaded": "2026-12-26, moderation Approved",
+    "uploaded": "2026-12-26, the last eight 2026-12-31, moderation Approved",
     "images": {
       "shop.png": "133171366579212",
       "office.png": "116933222411738",
@@ -876,7 +876,15 @@
       "van.png": "90912988391992",
       "vest.png": "94544714305490",
       "quilt.png": "78489522298311",
-      "stripes.png": "136493035851235"
+      "stripes.png": "136493035851235",
+      "flatDolly.png": "79599994362941",
+      "blankets.png": "95284814663522",
+      "straps.png": "107404390615012",
+      "route.png": "133458993945793",
+      "engine.png": "107475706345840",
+      "shelf.png": "115688893416300",
+      "padding.png": "110372694025121",
+      "headset.png": "122374285339916"
     }
   },
   "brand": {

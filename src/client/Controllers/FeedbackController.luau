@@ -242,7 +242,7 @@ local function popShare(job: Types.ContractView)
 		local money = ContractLogic.itemShare(job.payout, job.total, job.loaded)
 		local xp = ContractLogic.itemShare(job.xp, job.total, job.loaded)
 		for index, text in { `+{Hud.formatMoney(money)} · +{xp} XP`, "paid on delivery" } do
-			local label = Widgets.label(group, text, if index == 1 then 30 else 17, true)
+			local label = Widgets.label(group, text, if index == 1 then 30 else 17, true, Widgets.COLORS.text)
 			label.TextColor3 = if index == 1 then Widgets.COLORS.gold else Widgets.COLORS.text
 			label.TextXAlignment = Enum.TextXAlignment.Center
 			label.AutomaticSize = Enum.AutomaticSize.None

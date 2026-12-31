@@ -178,7 +178,7 @@ local function setStage(current: LooksPanel.LooksPanel, fresh: boolean)
 		return
 	end
 	if kind == "Truck" then
-		focus, radius = Vector3.zero, model:GetExtentsSize().Magnitude * 0.44
+		focus, radius = Vector3.zero, model:GetExtentsSize().Magnitude * 0.52
 		Dress.paint(model, trying.Paint)
 		Brand.trucks(model, trying)
 		return

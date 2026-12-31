@@ -224,7 +224,7 @@ function ContractController.start()
 				.. (if Widgets.isCompact() then "" else `\n{ContractPanel.checklistText(active)}`)
 				-- The rating is news only once it dropped.
 				.. (if active.stars < 5 then `\nRating {ContractPanel.stars(active.stars)}` else "")
-			panel.progressFill.Size = UDim2.fromScale(Objective.progressFraction(active), 1)
+			panel.setProgress(Objective.progressFraction(active))
 			panel.dropButton.Visible = active.carrying
 
 			if objective.target == "truck" and not driving then

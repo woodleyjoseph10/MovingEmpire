@@ -137,7 +137,6 @@ end
 local function take(worker: Worker, contract: Contract, item: Item): number
 	local hold = Handling.hold(item.definition, BusinessSystem.getEquipment(contract.owner))
 	FurnitureSystem.crewCarry(item, worker.npc.root, hold, contract.owner:GetAttribute("ToolLook") :: string?)
-	Npc.pose(worker.npc, true)
 	return CARRY_SPEED * hold.speedFactor
 end
 
@@ -186,7 +185,6 @@ local function loadOne(worker: Worker, contract: Contract, goOn: () -> boolean):
 			end
 		end
 	end
-	Npc.pose(npc, false)
 	claimed[item.id] = nil
 	return true
 end
@@ -277,7 +275,6 @@ local function unloadOne(worker: Worker, contract: Contract, goOn: () -> boolean
 	walkTo(worker, rest.Position - Vector3.new(0, item.definition.restHeight, 0), REACH, speed, function(): boolean
 		return goOn() and item.crew
 	end, true)
-	Npc.pose(worker.npc, false)
 	if goOn() and item.crew then
 		-- Somebody may have put something there meanwhile.
 		FurnitureSystem.restAt(item, dropSpot(contract, item) or rest, "Delivered")

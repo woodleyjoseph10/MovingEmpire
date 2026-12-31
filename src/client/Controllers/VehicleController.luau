@@ -77,7 +77,7 @@ local function createHint()
 	gui.Name = "DrivingHint"
 	gui.ResetOnSpawn = false
 	gui.Enabled = false
-	local label = Widgets.label(gui, "", 15, true)
+	local label = Widgets.label(gui, "", 15, true, Widgets.COLORS.text)
 	Widgets.onLayout(function(compact: boolean)
 		-- Phones: between the thumbstick area (the left 40%) and the jump button.
 		label.AnchorPoint = Vector2.new(if compact then 0 else 0.5, 1)

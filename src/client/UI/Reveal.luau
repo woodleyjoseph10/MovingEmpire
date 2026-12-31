@@ -11,6 +11,7 @@ local DailyGift = require(game:GetService("ReplicatedStorage").Shared.Logic.Dail
 local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
 local Ranks = require(game:GetService("ReplicatedStorage").Shared.Config.Ranks)
 local Stage = require(script.Parent.Stage)
+local Unpack = require(script.Parent.Unpack)
 local Widgets = require(script.Parent.Widgets)
 
 export type Cue = { at: number, sound: string, pitch: number }
@@ -591,6 +592,105 @@ function Reveal.win(parent: Instance, win: Win): Scene
 end
 
 -- The pay slip. `button` closes it like a press beside it; `Scene.catch` is the space around it.
+-- A new building on the company's lot: the camera flies round it while it unpacks (UI/Unpack), then says what it is.
+-- `street` points from the lot to the street, `yard` is the middle of the lot.
+function Reveal.build(
+	parent: Instance,
+	tag: string,
+	name: string,
+	sub: string,
+	unpack: Unpack.Unpack,
+	street: Vector3,
+	yard: Vector3
+): Scene
+	local unit = unitOf()
+	local camera = Stage.outside(parent)
+	local gui, catch = screen("Build")
+	local front = Instance.new("Frame")
+	front.Name = "Front"
+	front.Size = UDim2.fromScale(1, 1)
+	front.BackgroundTransparency = 1
+	front.Active = false
+	front.Parent = gui
+	-- Black bars, like a film: the title stands out on them against a bright sky.
+	local bars: { Frame } = {}
+	for index = 1, 2 do
+		local bar = Instance.new("Frame")
+		bar.Name = "Bar"
+		bar.AnchorPoint = Vector2.new(0, index - 1)
+		bar.Position = UDim2.fromScale(0, index - 1)
+		bar.BackgroundColor3 = NIGHT
+		bar.BorderSizePixel = 0
+		bar.Parent = front
+		bars[index] = bar
+	end
+	local tape = Widgets.tape(front, tag, 22 * unit)
+	tape.AnchorPoint = Vector2.new(0.5, 0.5)
+	tape.Position = UDim2.fromScale(0.5, 0.07)
+	tape.ZIndex = 7
+	local tapeScale = scaleOn(tape)
+	local title = headline(front, name, 74 * unit, 0.2, true)
+	local strip = centred(front, "Strip", sub, 26 * unit, COLORS.text)
+	strip.Position = UDim2.fromScale(0.5, 0.93)
+	strip.ZIndex = 7
+	local stripScale = scaleOn(strip)
+
+	gui.Parent = parent
+
+	local side = if (yard - unpack.center):Cross(street).Y > 0 then 1 else -1
+	local peak, ends = Unpack.DONE, Unpack.DONE + 4.5
+	local cues: { Cue } = {
+		{ at = Unpack.LANDS, sound = "Thud", pitch = 0.6 },
+		{ at = Unpack.LANDS + 0.05, sound = "Roll", pitch = 1 },
+		{ at = Unpack.BURSTS, sound = "Burst", pitch = 1 },
+		{ at = peak, sound = "Win", pitch = 1 },
+	}
+	for index = 1, 9 do
+		table.insert(cues, { at = Unpack.BURSTS + 0.3 * index, sound = "Card", pitch = 0.8 + index * 0.07 })
+	end
+	table.sort(cues, function(a: Cue, b: Cue): boolean
+		return a.at < b.at
+	end)
+	return {
+		gui = gui,
+		catch = catch,
+		peak = peak,
+		ready = peak,
+		ends = ends,
+		cues = cues,
+		draw = function(t: number)
+			unpack.draw(t)
+			if t >= Unpack.DONE + 0.1 then
+				unpack.finish()
+			end
+			-- From the street away from the yard, which then lies behind the building; closer all the time. A kick when
+			-- the box lands and when it opens.
+			local x = smooth(math.clamp(t / ends, 0, 1))
+			local turn = CFrame.Angles(0, side * math.rad(-12 + 62 * x), 0)
+			local far = unpack.reach * (1.45 - 0.25 * x) + 16
+			local eye = unpack.center
+				+ turn:VectorToWorldSpace(street) * far
+				+ Vector3.new(0, far * ((if unpack.flat then 0.75 else 0.42) - 0.12 * x), 0)
+			local kick = 0
+			for _, at in { Unpack.LANDS, Unpack.BURSTS } do
+				if t > at then
+					kick += math.exp(-(t - at) * 7)
+				end
+			end
+			camera.FieldOfView = 55
+			camera.CFrame = CFrame.lookAt(eye, unpack.center)
+				* CFrame.Angles(math.sin(t * 71) * kick * 0.012, math.sin(t * 57) * kick * 0.012, 0)
+			for _, bar in bars do
+				bar.Size = UDim2.fromScale(1, 0.13 * span(t, 0, 0.3))
+			end
+			tapeScale.Scale = pop(span(t, peak - 0.3, peak))
+			title(t - peak)
+			stripScale.Scale = pop(span(t, peak + 0.5, peak + 0.8))
+		end,
+		leave = unpack.finish,
+	}
+end
+
 function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 	local unit = math.min(unitOf(), 1.15)
 	local gui, catch = screen("PaySlip")

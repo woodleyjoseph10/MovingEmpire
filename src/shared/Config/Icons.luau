@@ -22,6 +22,14 @@ local LIST: { [string]: Icon } = {
 	roller = { image = "rbxassetid://130044797938521", emoji = "🎨" },
 	vest = { image = "rbxassetid://94544714305490", emoji = "🦺" },
 	dolly = { image = "rbxassetid://127812327897197", emoji = "🧰" },
+	flatDolly = { image = "rbxassetid://79599994362941", emoji = "🛹" },
+	blankets = { image = "rbxassetid://95284814663522", emoji = "🧣" },
+	straps = { image = "rbxassetid://107404390615012", emoji = "🪢" },
+	route = { image = "rbxassetid://133458993945793", emoji = "🧭" },
+	engine = { image = "rbxassetid://107475706345840", emoji = "🔩" },
+	shelf = { image = "rbxassetid://115688893416300", emoji = "🗄️" },
+	padding = { image = "rbxassetid://110372694025121", emoji = "🫧" },
+	headset = { image = "rbxassetid://122374285339916", emoji = "🎧" },
 }
 
 local PATTERNS: { [string]: string } = {

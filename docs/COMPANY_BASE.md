@@ -242,6 +242,18 @@ A save and reload in the running test left everything as it was, once each.
 
 Speed on a phone and joining with a saved company: checked in piece 6.
 
+## The building unpacks itself (2026-12-31)
+
+A new step of the base arrives as a giant moving box: it drops on the lot, shakes, bursts open, and the building flies out piece by piece, from the
+ground up. The owner gets a camera flight around it with the name of the step and what it gives; everybody else within 450 studs sees it on the lot.
+
+| File | What it does |
+| --- | --- |
+| `UI/Unpack.luau` | The box and the flying pieces. They are copies; the real building stands there all the time and is only hidden on this client |
+| `Controllers/BaseController.luau` | Plays it for others when `LotSystem` sets `Built` (`"<track>:<step>"`) on the lot; the floating READY TO BUILD parcel over your own sign while you can pay the next step |
+| `UI/Reveal.luau` `build` | The owner's camera flight and words. A lot that is not loaded on the client gets the truck-door scene instead |
+| `LotSystem` `plan` | Puts the next office and yard into `PlayerGui.BasePlans`, so the Base page can show the real thing on its blueprint |
+
 ## Piece 3: upgrades
 
 | Office | Level | Price | Gives (in total) |

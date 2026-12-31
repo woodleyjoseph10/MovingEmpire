@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
+local BaseController = require(script.Parent.BaseController)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractController = require(script.Parent.ContractController)
@@ -258,16 +259,6 @@ local function purchases(old: Types.BusinessView, new: Types.BusinessView): { Re
 			)
 		end
 	end
-	for _, track in Base.TRACKS do
-		local before, now = Base.current(old.base, track), Base.current(new.base, track)
-		if now.index > before.index then
-			local icon = if track == "Office" then "office" else "garage"
-			table.insert(
-				wins,
-				bought("YOUR BASE GROWS!", now.displayName, now.description, icon, now.price, now.requiredLevel)
-			)
-		end
-	end
 	local known: { [string]: boolean } = {}
 	for _, employee in old.employees do
 		known[employee.id] = true
@@ -289,6 +280,39 @@ local function purchases(old: Types.BusinessView, new: Types.BusinessView): { Re
 		end
 	end
 	return wins
+end
+
+-- A new step of the base: its building unpacks on the lot. If that part of the city is not here, a truck brings the news.
+local function addBuilding(step: Base.Step)
+	add(function(parent: Instance)
+		local lot = BaseController.ownLot()
+		local unpack = lot and BaseController.unpack(lot, step.track, step.index)
+		local yard = lot and lot:FindFirstChild("Yard")
+		if lot and unpack and yard and yard:IsA("BasePart") then
+			local street = BaseController.street(lot)
+			return Reveal.build(
+				parent,
+				"YOUR BASE GROWS!",
+				step.displayName,
+				step.description,
+				unpack,
+				street,
+				yard.Position
+			),
+				nil,
+				nil
+		end
+		if unpack then
+			unpack.finish()
+		end
+		local icon = if step.track == "Office" then "office" else "garage"
+		return Reveal.win(
+			parent,
+			bought("YOUR BASE GROWS!", step.displayName, step.description, icon, step.price, step.requiredLevel)
+		),
+			nil,
+			nil
+	end)
 end
 
 -- The daily roll. `roll` and `result`: see Reveal.Dice.
@@ -465,6 +489,12 @@ function RevealController.start()
 				add(function(parent: Instance)
 					return Reveal.win(parent, win), nil, nil
 				end)
+			end
+			for _, track in Base.TRACKS do
+				local step = Base.current(now.business.base, track)
+				if step.index > Base.current(oldBusiness.base, track).index then
+					addBuilding(step)
+				end
 			end
 			offerGift(now.business.gift)
 		end

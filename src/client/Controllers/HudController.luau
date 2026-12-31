@@ -19,13 +19,13 @@ local ShopController = require(script.Parent.ShopController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
+local Window = require(script.Parent.Parent.UI.Window)
 
 local MONEY: Types.StateSection = "money"
 local COMPANY: Types.StateSection = "company"
 local BUSINESS: Types.StateSection = "business"
 local CONTRACTS: Types.StateSection = "contracts"
 
-local BAR_TWEEN = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local LEVEL_UP_COLOR = Color3.fromRGB(255, 240, 150)
 
 -- Goal kinds completed by buying something in the Company menu.
@@ -64,6 +64,7 @@ function HudController.start()
 		if state == nil then
 			return
 		end
+		Window.setMoney(Hud.formatMoney(state.money))
 		local gained = if shownMoney then state.money - shownMoney else 0
 		shownMoney = state.money
 		if gained <= 0 then
@@ -110,7 +111,7 @@ function HudController.start()
 		local xp = if objective.rewardXp > 0 then ` · {objective.rewardXp} XP` else ""
 		hud.goalReward.Text = `+{Hud.formatMoney(objective.rewardMoney)}{xp}`
 		local fraction = if objective.goal > 0 then math.clamp(objective.progress / objective.goal, 0, 1) else 0
-		TweenService:Create(hud.goalFill, BAR_TWEEN, { Size = UDim2.fromScale(fraction, 1) }):Play()
+		hud.setGoal(fraction, true)
 	end
 
 	-- "120 / 420 XP", and the time left while an XP boost runs.
@@ -132,7 +133,8 @@ function HudController.start()
 		end
 		local ready = state.business.gift ~= nil
 		hud.rollBadge.Visible = ready
-		Widgets.recolor(hud.rollButton, if ready then Widgets.COLORS.gold else Widgets.COLORS.disabled)
+		local band = hud.rollButton:FindFirstChild("Band") :: Frame
+		band.BackgroundColor3 = if ready then Widgets.COLORS.accept else Widgets.COLORS.disabled
 		hud.rollLabel.Text = if ready
 			then "Roll!"
 			elseif state.company.contractsCompleted < DailyGift.JOBS_FIRST then "Dice"
@@ -148,20 +150,18 @@ function HudController.start()
 		local company = state.company
 		hud.levelBadge.Text = tostring(company.level)
 		renderXpText()
-		local fill = UDim2.fromScale(Hud.xpFraction(company), 1)
+		local share = Hud.xpFraction(company)
 		if shownLevel ~= nil and company.level > shownLevel then
 			-- Level up: flash the bar.
-			hud.xpFill.Size = UDim2.fromScale(1, 1)
+			hud.setXp(1)
 			hud.xpFill.BackgroundColor3 = LEVEL_UP_COLOR
 			local flash = TweenService:Create(hud.xpFill, TweenInfo.new(0.8), { BackgroundColor3 = Hud.XP_FILL_COLOR })
 			flash:Play()
 			flash.Completed:Once(function()
-				TweenService:Create(hud.xpFill, BAR_TWEEN, { Size = fill }):Play()
+				hud.setXp(share, true)
 			end)
-		elseif shownLevel == nil then
-			hud.xpFill.Size = fill
 		else
-			TweenService:Create(hud.xpFill, BAR_TWEEN, { Size = fill }):Play()
+			hud.setXp(share, shownLevel ~= nil)
 		end
 		shownLevel = company.level
 	end

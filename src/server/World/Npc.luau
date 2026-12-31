@@ -13,6 +13,8 @@ local Workspace = game:GetService("Workspace")
 local Bonuses = require(ReplicatedStorage.Shared.Logic.Bonuses)
 local CollisionGroups = require(script.Parent.CollisionGroups)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
+local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Handling = require(ReplicatedStorage.Shared.Logic.Handling)
 local WalkPath = require(ReplicatedStorage.Shared.Logic.WalkPath)
 
 export type AnimationName = "idle" | "wave" | "cheer" | "point" | "carry" | "sit" | "walk"
@@ -44,7 +46,7 @@ export type Look = {
 }
 
 -- Default R15 animations (the ids in every character's Animate script). "carry" is the
--- arms-forward tool hold, used with a box welded to the hands.
+-- arms-forward tool hold, used while wrapping.
 local ANIMATION_IDS: { [AnimationName]: string } = {
 	idle = "rbxassetid://507766388",
 	wave = "rbxassetid://507770239",
@@ -397,31 +399,30 @@ function Npc.gesture(npc: Npc, animationName: AnimationName)
 	end
 end
 
--- Holds `prop` (a part, cloned) in front of the chest with the carry pose; nil puts it away.
+-- Holds a copy of `prop`, a cardboard box; nil puts it away. The clients put the hands on it (MotionController).
 function Npc.carry(npc: Npc, prop: BasePart?)
 	if npc.prop then
 		npc.prop:Destroy()
 		npc.prop = nil
 	end
 	if prop == nil then
-		npc.tracks.carry:Stop(0.2)
 		return
 	end
 	local held = prop:Clone()
+	held.Name = "HeldBox"
 	held.Anchored = false
 	held.CanCollide = false
 	held.CanQuery = false
 	held.CanTouch = false
 	held.Massless = true
-	held.Size = prop.Size * 0.8
-	held.CFrame = npc.root.CFrame * CFrame.new(0, 0.3, -1.4)
+	local box = Furniture.get("CardboardBox") :: Furniture.FurnitureDefinition
+	held.CFrame = npc.root.CFrame * Handling.hold(box, {}).offset
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = npc.root
 	weld.Part1 = held
 	weld.Parent = held
 	held.Parent = npc.model
 	npc.prop = held
-	npc.tracks.carry:Play(0.2)
 end
 
 -- Bobs the "!" marker so it reads as "talk to me".

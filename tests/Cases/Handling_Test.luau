@@ -55,6 +55,26 @@ return function(t: RunUnitTest.TestContext)
 		end
 	end)
 
+	-- An R15 arm reaches about 1.7 studs from the shoulder to the palm, and its wrist bends 30 degrees: fingers that
+	-- point straight up never arrive (0.81 on the hand truck does; both measured in a running game).
+	t.test("both hands reach every piece, by hand and with its tool", function()
+		for _, definition in Furniture.DEFINITIONS do
+			for _, owned in { {}, { Dolly = true, HandTruck = true } } :: { { [string]: boolean } } do
+				local hold = Handling.hold(definition, owned)
+				local waist = CFrame.new(0, -0.6, 0) * CFrame.Angles(-math.rad(hold.lean), 0, 0)
+				for side, palm in { [-1] = hold.left, [1] = hold.right } do
+					local shoulder = waist * Vector3.new(side, 1.15, 0)
+					expect.truthy(((hold.offset * palm).Position - shoulder).Magnitude < 2.1)
+					expect.truthy((hold.offset * palm).UpVector.Y > -0.85)
+					if hold.tool ~= "HandTruck" then
+						local inside = palm.Position:Abs() - definition.dimensions / 2
+						expect.truthy(math.max(inside.X, inside.Y, inside.Z) < 0.16)
+					end
+				end
+			end
+		end
+	end)
+
 	t.test("a held item comes to rest exactly in its place", function()
 		for _, size in { "Small", "Medium", "Large" } :: { Furniture.Size } do
 			expect.equal(Handling.sway(size, false, 40, 0, 5), CFrame.new())

@@ -8,6 +8,8 @@ local Equipment = require(script.Parent.Equipment)
 
 export type RoleDefinition = {
 	id: string,
+	-- Name in Shared.Config.Icons.
+	icon: string,
 	displayName: string,
 	description: string,
 	order: number,
@@ -22,6 +24,7 @@ export type RoleDefinition = {
 local ROLES: { [string]: RoleDefinition } = {
 	Mover = {
 		id = "Mover",
+		icon = "boxes",
 		displayName = "Mover",
 		description = "Carries boxes to and from the truck with you, bigger pieces once trained. +10% contract pay per skill.",
 		order = 1,
@@ -32,6 +35,7 @@ local ROLES: { [string]: RoleDefinition } = {
 	},
 	Packer = {
 		id = "Packer",
+		icon = "blankets",
 		displayName = "Packer",
 		description = "Wraps your items: a wrapped one that falls costs half the rating. +6% carry speed per skill.",
 		order = 2,
@@ -42,6 +46,7 @@ local ROLES: { [string]: RoleDefinition } = {
 	},
 	Driver = {
 		id = "Driver",
+		icon = "cap",
 		displayName = "Driver",
 		description = "Does jobs without you in a second truck and brings the money home. Or comes along: works the truck's door, +4% truck speed per skill.",
 		order = 3,
@@ -52,6 +57,7 @@ local ROLES: { [string]: RoleDefinition } = {
 	},
 	Dispatcher = {
 		id = "Dispatcher",
+		icon = "headset",
 		displayName = "Dispatcher",
 		description = "Runs the office and sends your free tow 1 minute sooner per skill. +10% contract XP per skill.",
 		order = 4,

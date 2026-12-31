@@ -1,5 +1,5 @@
 --!strict
--- Builds the shop window: a tab per kind of item and a card per item with its icon, what you get and the price button.
+-- Builds the shop window: a tab per kind of item and a shipping label per item with its icon, what you get and the price button.
 -- ShopController decides what is for sale and what a button does.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,10 +10,10 @@ local Window = require(script.Parent.Window)
 
 export type ShopWindow = {
 	window: Window.Window,
-	tabBar: Frame,
 	items: ScrollingFrame,
 	-- Places the Looks page where the cards of the other tabs are.
 	setPage: (page: Frame) -> (),
+	setRoomy: (wanted: boolean) -> (),
 }
 
 -- Roblox's own Robux sign, part of its fonts.
@@ -37,13 +37,7 @@ end
 function ShopWindow.create(parent: Instance): ShopWindow
 	local window = Window.create(parent, "Shop", "Company Shop", "shop")
 
-	local tabBar = Instance.new("Frame")
-	tabBar.Name = "Tabs"
-	tabBar.BackgroundTransparency = 1
-	tabBar.Parent = window.body
-	local bar = Widgets.list(tabBar, 8, true)
-	bar.HorizontalFlex = Enum.UIFlexAlignment.Fill
-
+	Window.showRail(window, true)
 	local items = Widgets.scroll(window.body, UDim2.new())
 	items.Name = "Items"
 	local list = items:FindFirstChildOfClass("UIListLayout")
@@ -59,7 +53,7 @@ function ShopWindow.create(parent: Instance): ShopWindow
 		"Everything here is optional. Jobs, trucks and levels are earned by playing.",
 		17,
 		true,
-		COLORS.muted
+		COLORS.tapeText
 	)
 	note.Name = "Note"
 	note.AnchorPoint = Vector2.new(0, 1)
@@ -67,28 +61,28 @@ function ShopWindow.create(parent: Instance): ShopWindow
 	note.TextXAlignment = Enum.TextXAlignment.Center
 
 	local page: Frame? = nil
+	-- What has a long list in it needs higher cards.
+	local roomy = false
 	local function arrange(compact: boolean)
-		local tabHeight, noteHeight = if compact then 48 else 58, if compact then 18 else 30
-		note.TextSize = if compact then 12 else 17
-		tabBar.Size = UDim2.new(1, 0, 0, tabHeight)
-		items.Position = UDim2.fromOffset(0, tabHeight)
-		items.Size = UDim2.new(1, 0, 1, -tabHeight - noteHeight)
+		local noteHeight = if compact then 18 else 28
+		note.TextSize = if compact then 12 else 16
+		items.Size = UDim2.new(1, 0, 1, -noteHeight)
 		if page then
-			page.Position, page.Size = items.Position, items.Size
+			page.Size = items.Size
 		end
-		-- Phones: one row to swipe sideways. Large screens: two columns.
-		items.ScrollingDirection = if compact then Enum.ScrollingDirection.X else Enum.ScrollingDirection.Y
-		items.AutomaticCanvasSize = if compact then Enum.AutomaticSize.X else Enum.AutomaticSize.Y
-		grid.FillDirection = if compact then Enum.FillDirection.Vertical else Enum.FillDirection.Horizontal
-		grid.FillDirectionMaxCells = if compact then 1 else 2
-		grid.CellSize = if compact then UDim2.new(0, 330, 1, -8) else UDim2.new(0.5, -14, 0, 200)
-		grid.CellPadding = UDim2.fromOffset(16, 18)
+		grid.FillDirectionMaxCells = 2
+		local height = (if compact then 132 else 212) + (if not roomy then 0 elseif compact then 44 else 30)
+		grid.CellSize = UDim2.new(0.5, if compact then -6 else -9, 0, height)
+		grid.CellPadding = if compact then UDim2.fromOffset(10, 12) else UDim2.fromOffset(16, 18)
 	end
 	Widgets.onLayout(arrange)
 	return {
 		window = window,
-		tabBar = tabBar,
 		items = items,
+		setRoomy = function(wanted: boolean)
+			roomy = wanted
+			arrange(Widgets.isCompact())
+		end,
 		setPage = function(added: Frame)
 			page = added
 			arrange(Widgets.isCompact())
@@ -97,12 +91,7 @@ function ShopWindow.create(parent: Instance): ShopWindow
 end
 
 function ShopWindow.addTab(shop: ShopWindow, category: Shop.CategoryDefinition, order: number): TextButton
-	local compact = Widgets.isCompact()
-	local tab = Widgets.button(shop.tabBar, "", COLORS.tab, if compact then 90 else 120, if compact then 42 else 50)
-	tab.Name = category.id
-	tab.LayoutOrder = order
-	Widgets.iconText(tab, category.icon, category.displayName, if compact then 24 else 34, if compact then 15 else 20)
-	return tab
+	return Window.addTab(shop.window, category.id, category.icon, category.displayName, order)
 end
 
 -- `price` in Robux, nil while Roblox has not answered yet. `owned` is a short line such as "You have 2".
@@ -118,27 +107,35 @@ function ShopWindow.addCard(
 	card.Name = product.id
 	card.LayoutOrder = order
 	card.Parent = shop.items
-	Widgets.face(card, CARD_COLORS[product.category] or COLORS.action, 12, "quilt")
+	-- A shipping label: the picture on a coloured side, then what is in it, the price at the bottom.
+	card.BackgroundColor3 = COLORS.paper
+	Widgets.corner(card, 12)
+	Widgets.stroke(card, COLORS.outline, 3)
+	Widgets.dropEdge(card, 4)
+	local left = if compact then 84 else 150
+	local side = Instance.new("Frame")
+	side.Name = "Side"
+	side.Size = UDim2.new(0, left - 10, 1, 0)
+	side.Parent = card
+	Widgets.face(side, CARD_COLORS[product.category] or COLORS.action, 12, "quilt")
+	local icon = Widgets.icon(card, product.icon, if compact then 74 else 132)
+	icon.AnchorPoint = Vector2.new(0.5, 0.5)
+	icon.Position = UDim2.new(0, (left - 10) / 2, 0.5, 0)
 
-	local icon = Widgets.icon(card, product.icon, if compact then 74 else 126)
-	icon.AnchorPoint = Vector2.new(0, 0.5)
-	icon.Position = if compact then UDim2.new(0, 6, 0.5, 0) else UDim2.new(0, 14, 0.5, 0)
-
-	local left = if compact then 84 else 152
 	local text = Instance.new("Frame")
-	text.Position = UDim2.fromOffset(left, if compact then 8 else 14)
+	text.Position = UDim2.fromOffset(left, if compact then 6 else 12)
 	text.Size = UDim2.new(1, -left - 10, 1, 0)
 	text.BackgroundTransparency = 1
 	text.Parent = card
 	Widgets.list(text, if compact then 2 else 5)
-	Widgets.title(text, product.displayName, if compact then 17 else 26).LayoutOrder = 1
+	Widgets.heading(text, product.displayName, if compact then 16 else 25).LayoutOrder = 1
 	for index, detail in product.details do
 		local line = Widgets.label(text, `✓ {detail}`, if compact then 12 else 17, true)
 		line.FontFace = Widgets.FONTS.heavy
 		line.LayoutOrder = 1 + index
 	end
 	if owned then
-		Widgets.label(text, owned, if compact then 12 else 17, true, COLORS.gold).LayoutOrder = 10
+		Widgets.label(text, owned, if compact then 12 else 17, true, COLORS.inkGold).LayoutOrder = 10
 	end
 
 	local buy = Widgets.button(

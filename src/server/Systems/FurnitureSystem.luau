@@ -377,8 +377,8 @@ function FurnitureSystem.endCarry(player: Player): Item?
 	return item
 end
 
--- Welds the tool's mesh under (dolly) or behind (hand truck) the carried item.
-local function addToolProp(item: Item, tool: string, carrier: BasePart, toolLook: string?)
+-- Welds the tool's mesh to the carried item, at its place in `hold`.
+local function addToolProp(item: Item, tool: string, place: CFrame, toolLook: string?)
 	local meshName = TOOL_MESHES[tool]
 	local source = if meshName then findMesh(meshName) else nil
 	if source == nil then
@@ -392,20 +392,13 @@ local function addToolProp(item: Item, tool: string, carrier: BasePart, toolLook
 	prop.CanQuery = false
 	prop.CanTouch = false
 	prop.Massless = true
-	local rootCFrame = item.root.CFrame
 	local size = item.definition.dimensions
 	if tool == "Dolly" then
 		prop.Size = Vector3.new(math.max(size.X * 0.8, 1.5), source.Size.Y, math.max(size.Z * 0.6, 1.2))
-		prop.CFrame = rootCFrame * CFrame.new(0, -size.Y / 2 - source.Size.Y / 2, 0)
 	else
-		-- Upright frame between the carrier and the item, tilted back toward the carrier.
-		local look = carrier.CFrame.LookVector
-		local flat = Vector3.new(look.X, 0, look.Z).Unit
-		local base = rootCFrame.Position - flat * (math.min(size.X, size.Z) / 2 + 0.6)
-		prop.Size = Vector3.new(source.Size.X, math.max(size.Y * 0.9, source.Size.Y), source.Size.Z)
-		local position = Vector3.new(base.X, rootCFrame.Position.Y, base.Z)
-		prop.CFrame = CFrame.lookAt(position, position + flat) * CFrame.Angles(math.rad(-12), math.pi, 0)
+		prop.Size = source.Size * (Handling.TRUCK_HEIGHT / source.Size.Y)
 	end
+	prop.CFrame = item.root.CFrame * place
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0 = item.root
 	weld.Part1 = prop
@@ -427,8 +420,8 @@ local function hang(item: Item, root: BasePart, hold: Handling.Hold, toolLook: s
 	weld.Part1 = item.root
 	weld.Parent = item.root
 	item.weld = weld
-	if hold.tool then
-		addToolProp(item, hold.tool, root, toolLook)
+	if hold.tool and hold.prop then
+		addToolProp(item, hold.tool, hold.prop, toolLook)
 	end
 	setPhysics(item, false, false, true)
 	item.moved = true

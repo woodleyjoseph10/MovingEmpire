@@ -132,6 +132,43 @@ local function build(lot: District.Lot, progress: Base.Progress)
 	end
 end
 
+-- Sends a player the buildings that come next on their lot, for the pictures of the Base page. In a screen that is never
+-- on: what is in PlayerGui goes to that player only, and this one survives a respawn.
+local function plan(player: Player, lot: District.Lot, progress: Base.Progress)
+	local gui = player:FindFirstChildOfClass("PlayerGui")
+	local designs = ServerStorage:FindFirstChild("CompanyLots")
+	local own = designs and designs:FindFirstChild(lot.name)
+	if gui == nil or own == nil then
+		return
+	end
+	local old = gui:FindFirstChild("BasePlans")
+	if old then
+		old:Destroy()
+	end
+	local plans = Instance.new("ScreenGui")
+	plans.Name = "BasePlans"
+	plans.ResetOnSpawn = false
+	plans.Enabled = false
+	for _, track in Base.TRACKS do
+		local step = Base.next(progress, track)
+		local design = step and own:FindFirstChild(step.id)
+		if design then
+			local model = design:Clone()
+			model.Name = track
+			for _, item in model:GetDescendants() do
+				for _, tag in item:GetTags() do
+					item:RemoveTag(tag)
+				end
+				if (item:IsA("BasePart") and item.Transparency == 1) or item:IsA("ProximityPrompt") then
+					item:Destroy()
+				end
+			end
+			model.Parent = plans
+		end
+	end
+	plans.Parent = gui
+end
+
 -- Gives a free lot to its neighbor.
 local function settle(lot: District.Lot)
 	local number = tonumber(string.match(lot.name, "%d+$")) or 1
@@ -184,8 +221,11 @@ function LotSystem.get(player: Player): District.Lot?
 			trucks:Destroy()
 		end
 		lot.folder:SetAttribute("OwnerUserId", player.UserId)
+		lot.folder:SetAttribute("Built", nil)
 		brand(player)
-		build(lot, if data then data.base else Base.start())
+		local base = if data then data.base else Base.start()
+		build(lot, base)
+		plan(player, lot, base)
 	end
 	return lot
 end
@@ -235,7 +275,18 @@ function LotSystem.init()
 	PlayerDataSystem.DataChanged:Connect(function(player: Player, section: string)
 		local lot, data = lots[player], PlayerDataSystem.getData(player)
 		if section == "base" and lot and data and lot.folder:GetAttribute("OwnerUserId") == player.UserId then
+			for _, track in Base.TRACKS do
+				local step = Base.current(data.base, track).index
+				if step > (tonumber(lot.folder:GetAttribute(track)) or 0) then
+					-- Clients play the building of it (BaseController); the owner may be far from the lot.
+					lot.folder:SetAttribute("Built", `{track}:{step}`)
+					task.spawn(function()
+						player:RequestStreamAroundAsync(lot.yard.Position, 5)
+					end)
+				end
+			end
 			build(lot, data.base)
+			plan(player, lot, data.base)
 		elseif section == "cosmetics" then
 			brand(player)
 		end

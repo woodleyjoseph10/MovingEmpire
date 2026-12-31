@@ -104,6 +104,8 @@ local function render()
 	local state = StateController.get()
 	local tows = if state then state.contracts.tows else 0
 	local passes = if state then state.business.looks.passes else {}
+	current.window.arrange()
+	current.setRoomy(currentTab == "Passes" or currentTab == "Help")
 	Widgets.clear(current.items)
 	for index, product in Shop.PRODUCTS do
 		local has = product.grant.pass ~= nil and table.find(passes, product.id) ~= nil

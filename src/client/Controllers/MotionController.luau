@@ -1,11 +1,13 @@
 --!strict
--- Small movements that give the work weight: carried items sway (for every player near you), dust puffs up where
+-- Small movements that give the work weight: whoever carries something holds it with both hands (Shared.Util.CarryPose)
+-- and it sways (players and crew, on every screen), dust puffs up where
 -- furniture is put down, what falls off a truck tumbles onto the road, and the back of your truck glows when the next step is there. Display only.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 
+local CarryPose = require(ReplicatedStorage.Shared.Util.CarryPose)
 local ContractLogic = require(ReplicatedStorage.Shared.Logic.ContractLogic)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Handling = require(ReplicatedStorage.Shared.Logic.Handling)
@@ -13,7 +15,7 @@ local StateController = require(script.Parent.StateController)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
 
-type Carried = { hold: CFrame, walked: number, pace: number, age: number }
+type Carried = { hold: CFrame, walked: number, pace: number, age: number, letGo: () -> () }
 
 -- The walking speed at which an item sways fully, and how fast the sway starts and stops (per second).
 local FULL_PACE, PACE_RATE = 5, 5
@@ -31,6 +33,40 @@ local function sizeOf(item: Instance): Furniture.Size
 end
 
 local carried: { [Weld]: Carried } = {}
+-- What the crew on a lot stand with (Server.World.Npc), and what lets go of it.
+local props: { [BasePart]: () -> () } = {}
+
+-- The hands of the carrier on the item, as Handling says.
+local function grab(item: Instance, root: BasePart, carrier: BasePart): () -> ()
+	local id = item:GetAttribute("FurnitureId")
+	local definition = if type(id) == "string" then Furniture.get(id) else nil
+	if definition == nil or carrier.Parent == nil then
+		return function() end
+	end
+	local tool = definition.tool
+	local owned: { [string]: boolean } = {}
+	if tool and item:FindFirstChild("CarryTool") then
+		owned[tool] = true
+	end
+	return CarryPose.start(carrier.Parent, root, Handling.hold(definition, owned))
+end
+
+local function poseProps()
+	local people = Workspace:FindFirstChild("JobNpcs")
+	for _, person in if people then people:GetChildren() else {} do
+		local prop = person:FindFirstChild("HeldBox")
+		if prop and prop:IsA("BasePart") and props[prop] == nil then
+			local box = Furniture.get("CardboardBox") :: Furniture.FurnitureDefinition
+			props[prop] = CarryPose.start(person, prop, Handling.hold(box, {}))
+		end
+	end
+	for prop, letGo in props do
+		if prop.Parent == nil then
+			letGo()
+			props[prop] = nil
+		end
+	end
+end
 
 local function sway(dt: number)
 	local folder = Workspace:FindFirstChild("Furniture")
@@ -45,7 +81,13 @@ local function sway(dt: number)
 		held[weld] = true
 		local state = carried[weld]
 		if state == nil then
-			state = { hold = weld.C0, walked = 0, pace = 0, age = 0 }
+			state = {
+				hold = weld.C0,
+				walked = 0,
+				pace = 0,
+				age = 0,
+				letGo = grab(item, root :: BasePart, carrier),
+			}
 			carried[weld] = state
 		end
 		local velocity = carrier.AssemblyLinearVelocity
@@ -56,8 +98,9 @@ local function sway(dt: number)
 		weld.C0 = state.hold
 			* Handling.sway(sizeOf(item), item:FindFirstChild("CarryTool") ~= nil, state.walked, state.pace, state.age)
 	end
-	for weld in carried do
+	for weld, state in carried do
 		if not held[weld] then
+			state.letGo()
 			carried[weld] = nil
 		end
 	end
@@ -209,6 +252,7 @@ function MotionController.start()
 	folder.Parent = Workspace
 	RunService.PreRender:Connect(function(dt: number)
 		sway(dt)
+		poseProps()
 		pulse(folder)
 	end)
 	local furniture = Workspace:WaitForChild("Furniture")

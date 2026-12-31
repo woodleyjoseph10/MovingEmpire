@@ -113,7 +113,7 @@ function LooksPanel.create(parent: Instance): LooksPanel
 	bar.HorizontalFlex = Enum.UIFlexAlignment.Fill
 	Widgets.padding(slotBar, 0, 5)
 
-	local who = Widgets.label(side, "", 17, true, COLORS.gold)
+	local who = Widgets.label(side, "", 17, true, COLORS.tapeText)
 	who.Name = "Who"
 
 	local tiles = Widgets.scroll(side, UDim2.new())

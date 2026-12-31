@@ -112,16 +112,35 @@ Standard Roblox R15 proportions (no custom rigs) so default animations work.
 - **Crew:** blue overalls over an orange shirt; the cap has the role's colour.
 - **Pedestrians:** muted everyday colours so they never compete with customers or crew.
 
+## Carrying
+
+How movers hold things follows the guides for real movers (sources below). The numbers are in `Shared.Logic.Handling`; the item's `grip`
+in `Shared.Config.Furniture` picks the pose; `Shared.Util.CarryPose` brings the hands there with `IKControl` over the walking animation.
+
+- The load is close to the body, between hip and chest. Big items lean the upper body back against the weight, picking up bends it forward.
+- A box is held by opposite corners: one hand low in front, one high at the back. A chair by the rails of its seat.
+- Tall pieces lean back against the shoulder, one hand high and one low. Handles are held as handles, palms inwards.
+- On the dolly or hand truck both hands are on the grips and the item stands on the tool, the hand truck tilted back.
+- An arm reaches 1.73 studs from the shoulder: a grip point further away leaves the hand hanging in the air.
+- Crew and players use the same poses. The server owns the place of the item, each client draws the arms.
+
+Sources: hse.gov.uk (good handling technique), ccohs.ca (compact loads; pushing), Museum of London (handling furniture),
+familyhandyman.com and lugg.com (moving a dresser).
+
 ## UI
 
-The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.md`). It lives in `client/UI/Widgets.luau`; windows come from
+Since 2026-12-31 every screen is part of a moving company (before that: `SHOP_AND_UI_PLAN.md`). It lives in `client/UI/Widgets.luau`; windows come from
 `client/UI/Window.luau`. No screen sets its own colours or fonts.
 
 - **Type:** big titles (in capitals) and money in *Luckiest Guy* (`Widgets.loud`; the owner's choice of 2026-12-31, not for small text);
   small titles, buttons and other numbers in *Fredoka One*; all white or coloured with a navy outline; longer text in *Builder Sans* (Medium / Bold / ExtraBold).
   12 px or more. Small text lies on a plain card, or on the faint pattern of a panel.
-- **Surfaces:** 3 px navy outline (18, 22, 46) and a hard navy edge below, no soft shadows. Windows, cards and tiles carry the stitched
-  moving-blanket pattern (`Widgets.pattern`), title bars the slanted stripes, labels like GOAL are strips of packing tape (`Widgets.tape`).
+- **The idea:** a window is the open back of a moving truck: roof lamps, the blue door rolled up under the header, a red and white bumper, your money on the licence plate.
+  Inside is cardboard (`kraft`) with paper on it (`Widgets.card`): jobs are work orders on clipboards, things to buy are shipping labels, the base is a blueprint
+  with the real next building on it, trucks stand in a bay with a data sheet. Progress is always a road with a truck on it (`Widgets.road`).
+- **On paper** text is dark ink without an outline (`Widgets.heading`, `ink*` colours: 4.5 to 1 or better); white with an outline is for buttons, tiles and coloured bands.
+- **Surfaces:** 3 px navy outline (18, 22, 46) and a hard navy edge below, no soft shadows. The stitched
+  moving-blanket pattern (`Widgets.pattern`) is behind goods in the shop; labels like GOAL are strips of packing tape (`Widgets.tape`).
 - **Buttons:** `Widgets.button`: glossy, light upper and dark lower edge. Hover grows 4%, a press turns the shine over (never shrink: presses on the edge got lost), click sound.
   Green = go and buy, orange = shop and main action, blue = company and navigation, purple = crew, red = close and abandon, grey = not now.
 - **Colours:** `Widgets.COLORS` is the list; the table above is the brand (trucks, uniforms).
@@ -130,8 +149,11 @@ The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.m
 - **Motion:** windows pop in (0.25 s); numbers count up; messages slide in below the top buttons, above an open window. Nothing loops except attention pulses.
 - **One place per message:** the goal card gives its place to the job card while a job runs. Job hints are a place and a key: "Back of the truck: press E."
 - **Red "!":** on Jobs without a job, on Company when the goal is bought there. On the daily roll when it is ready. Never on the shop, and the shop never opens by itself.
-- **Layout:** six tiles and the daily roll on the left (a wide button under the tiles, on phones a small one beside them), Jobs and Base on top, money and level bottom left, goal or job card on the right.
-  Touch screens keep the lower left corner free for the thumbstick: the tiles start right under Roblox's top bar, money and level top right.
+- **Layout:** six tiles and the daily roll on the left (a wide button under the tiles), Jobs and Base on top, money and level bottom left, goal or job card on the right.
+  Pages of a window are on a rail on its left, cards stand in two columns (`Widgets.columns`).
+  Touch screens: tiles in two rows of four right under Roblox's top bar, money and level top right. They end at 39% of the height, because Roblox's thumbstick takes the
+  left 40% of the width and the lower two thirds. The put-down button is left of the jump button (70 px wide, 25 from the side and 20 from the bottom
+  on screens up to 500 px high; 120 px, 50 and 90 on others: Roblox's own numbers).
 - **Way to a job:** gold arrows on the road (`UI/RouteTrail.luau`), only the next 280 studs, from taking the job until 70 studs before the place.
   Phones (short side up to 620 px, `Widgets.isCompact`) get their own sizes in `Widgets.onLayout`: text 12 px or more, buttons 42 px or more.
   Windows on phones start under Roblox's top bar (`CoreUISafeInsets`): its row of buttons is wider for players with voice chat.

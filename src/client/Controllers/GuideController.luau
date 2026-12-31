@@ -35,7 +35,7 @@ local function makeCard(gui: ScreenGui, heading: string, headingColor: Color3): 
 	Widgets.panel(frame, 16)
 	Widgets.padding(frame, if compact then 10 else 18, 22)
 	Widgets.list(frame, if compact then 6 else 10)
-	local title = Widgets.title(frame, string.upper(heading), if compact then 24 else 26, headingColor)
+	local title = Widgets.heading(frame, string.upper(heading), if compact then 24 else 26, headingColor)
 	Widgets.loud(title)
 	title.TextXAlignment = Enum.TextXAlignment.Center
 	title.LayoutOrder = 1
@@ -76,7 +76,7 @@ function GuideController.start()
 	local function showWelcome()
 		close()
 		local compact = Widgets.isCompact()
-		local frame = makeCard(gui, "Your moving company is open!", COLORS.gold)
+		local frame = makeCard(gui, "Your moving company is open!", COLORS.inkGold)
 		local steps = Instance.new("Frame")
 		steps.LayoutOrder = 2
 		steps.Size = UDim2.new(1, 0, 0, if compact then 104 else 132)
@@ -87,7 +87,7 @@ function GuideController.start()
 			local tile = Instance.new("Frame")
 			tile.LayoutOrder = index
 			tile.Size = UDim2.fromScale(0.3, 1)
-			tile.BackgroundColor3 = COLORS.row
+			tile.BackgroundColor3 = COLORS.kraft
 			tile.Parent = steps
 			Widgets.corner(tile, 10)
 			Widgets.stroke(tile, COLORS.outline, 3)
@@ -129,14 +129,14 @@ function GuideController.start()
 			return
 		end
 		local compact = Widgets.isCompact()
-		local frame = makeCard(gui, "Buy your first tool!", COLORS.gold)
+		local frame = makeCard(gui, "Buy your first tool!", COLORS.inkGold)
 		local picture = Widgets.icon(frame, "dolly", if compact then 78 else 110)
 		picture.LayoutOrder = 2
 		picture.Size = UDim2.new(1, 0, 0, if compact then 78 else 110)
-		local name = Widgets.title(frame, `{tool.displayName}  ·  {Widgets.money(tool.price)}`, 22, COLORS.money)
+		local name = Widgets.heading(frame, `{tool.displayName}  ·  {Widgets.money(tool.price)}`, 22, COLORS.inkMoney)
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.LayoutOrder = 3
-		line(frame, tool.description, 4, COLORS.muted)
+		line(frame, tool.description, 4, COLORS.inkSoft)
 		local row = Instance.new("Frame")
 		row.LayoutOrder = 5
 		row.Size = UDim2.new(1, 0, 0, 50)

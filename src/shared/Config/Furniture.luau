@@ -11,6 +11,8 @@
 
 export type Size = "Small" | "Medium" | "Large"
 export type Tool = "Dolly" | "HandTruck"
+-- How it is held by hand (Shared.Logic.Handling).
+export type Grip = "Corners" | "Seat" | "HighLow" | "End" | "Top"
 
 -- A sticker on the sides of a box.
 export type Label = { text: string, color: Color3 }
@@ -22,6 +24,7 @@ export type FurnitureDefinition = {
 	noun: string,
 	icon: string,
 	size: Size,
+	grip: Grip,
 	-- Root part size: X across, Y up, Z front to back. Truck footprint is X by Z rounded up.
 	dimensions: Vector3,
 	-- Half the item's height, used to rest it on the ground or in the truck.
@@ -57,6 +60,7 @@ local function box(
 		noun = noun,
 		icon = icon,
 		size = "Small" :: Size,
+		grip = "Corners" :: Grip,
 		dimensions = Vector3.new(2, 2, 2),
 		restHeight = 1,
 		payWeight = 1,
@@ -72,6 +76,7 @@ local function piece(
 	noun: string,
 	icon: string,
 	size: Size,
+	grip: Grip,
 	dimensions: Vector3,
 	tool: Tool?,
 	payWeight: number,
@@ -84,6 +89,7 @@ local function piece(
 		noun = noun,
 		icon = icon,
 		size = size,
+		grip = grip,
 		dimensions = dimensions,
 		restHeight = dimensions.Y / 2,
 		tool = tool,
@@ -134,6 +140,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"chair",
 		"🪑",
 		"Medium",
+		"Seat",
 		Vector3.new(1.8, 3.9, 1.8),
 		nil,
 		1,
@@ -145,6 +152,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"nightstand",
 		"🗃️",
 		"Medium",
+		"Corners",
 		Vector3.new(1.9, 2.2, 1.8),
 		nil,
 		1,
@@ -156,6 +164,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"filing cabinet",
 		"🗂️",
 		"Medium",
+		"HighLow",
 		Vector3.new(1.8, 4.4, 2),
 		"HandTruck",
 		1.5,
@@ -166,8 +175,9 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"CoffeeTable",
 		"Coffee Table",
 		"coffee table",
-		"🟫",
+		"☕", -- there is no emoji of a table
 		"Medium",
+		"Top",
 		Vector3.new(2, 1.5, 4),
 		"Dolly",
 		1.5,
@@ -179,6 +189,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"TV stand",
 		"📺",
 		"Medium",
+		"End",
 		Vector3.new(1.7, 2, 5),
 		"Dolly",
 		1.5,
@@ -190,6 +201,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"dresser",
 		"🗄️",
 		"Medium",
+		"HighLow",
 		Vector3.new(2, 3.6, 3.9),
 		"Dolly",
 		2,
@@ -201,18 +213,20 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"bookshelf",
 		"📚",
 		"Medium",
+		"HighLow",
 		Vector3.new(1.2, 6, 3.2),
 		"Dolly",
 		2,
 		"ME_Bookshelf"
 	),
-	Desk = piece("Desk", "Desk", "desk", "🖥️", "Medium", Vector3.new(2, 3, 4.8), "Dolly", 2, "ME_Desk"),
+	Desk = piece("Desk", "Desk", "desk", "🖥️", "Medium", "Top", Vector3.new(2, 3, 4.8), "Dolly", 2, "ME_Desk"),
 	Armchair = piece(
 		"Armchair",
 		"Armchair",
 		"armchair",
 		"💺",
 		"Medium",
+		"End",
 		Vector3.new(3, 3, 3.4),
 		"Dolly",
 		2,
@@ -225,6 +239,7 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"wardrobe",
 		"🚪",
 		"Large",
+		"HighLow",
 		Vector3.new(2, 6.6, 3.8),
 		"Dolly",
 		2.5,
@@ -237,18 +252,31 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"washing machine",
 		"🧺",
 		"Large",
+		"HighLow",
 		Vector3.new(2.8, 3.2, 2.9),
 		"HandTruck",
 		2.5,
 		"ME_WashingMachine"
 	),
-	Stove = piece("Stove", "Stove", "stove", "🍳", "Large", Vector3.new(3, 4, 2.4), "HandTruck", 2.5, "ME_Stove"),
+	Stove = piece(
+		"Stove",
+		"Stove",
+		"stove",
+		"🍳",
+		"Large",
+		"HighLow",
+		Vector3.new(3, 4, 2.4),
+		"HandTruck",
+		2.5,
+		"ME_Stove"
+	),
 	Refrigerator = piece(
 		"Refrigerator",
 		"Refrigerator",
 		"fridge",
 		"🧊",
 		"Large",
+		"HighLow",
 		Vector3.new(3.2, 7, 3.1),
 		"HandTruck",
 		3,
@@ -260,14 +288,15 @@ local DEFINITIONS: { [string]: FurnitureDefinition } = {
 		"dining table",
 		"🍽️",
 		"Large",
+		"Top",
 		Vector3.new(3.5, 3, 6),
 		"Dolly",
 		2.5,
 		"ME_DiningTable"
 	),
-	Sofa = piece("Sofa", "Sofa", "sofa", "🛋️", "Large", Vector3.new(3, 3, 6), "Dolly", 3, "ME_Sofa"),
+	Sofa = piece("Sofa", "Sofa", "sofa", "🛋️", "Large", "End", Vector3.new(3, 3, 6), "Dolly", 3, "ME_Sofa"),
 	-- A single bed (the house beds are doubles; the mesh is stretched to fit).
-	Bed = piece("Bed", "Bed", "bed", "🛏️", "Large", Vector3.new(3.9, 3.2, 7.8), "Dolly", 3, "ME_Bed"),
+	Bed = piece("Bed", "Bed", "bed", "🛏️", "Large", "End", Vector3.new(3.9, 3.2, 7.8), "Dolly", 3, "ME_Bed"),
 }
 
 for id, definition in DEFINITIONS do

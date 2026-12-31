@@ -1,8 +1,7 @@
 --!strict
 -- Local ProximityPrompts for the player's own items and for the tailgate and back door of their truck. Prompts are
 -- only a convenience: each fires a FurnitureAction request that the server fully re-validates.
--- Other players' items get no prompts. Also plays the carry pose on your own character while you
--- hold something, and flashes items as they are delivered.
+-- Other players' items get no prompts. Also flashes items as they are delivered.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,9 +13,6 @@ local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 local localPlayer = Players.LocalPlayer
-
--- Arms-forward holding pose (the standard R15 "tool none" animation, also used by the NPC crew).
-local CARRY_ANIMATION = "rbxassetid://507768375"
 
 local InteractionController = {}
 
@@ -212,42 +208,9 @@ local function watchFolder(name: string, onChild: (Instance) -> ())
 	end)
 end
 
--- Holds the carry pose while CarryingItemId is set (client-played animations on your own
--- character replicate to everyone).
-local carryTrack: AnimationTrack? = nil
-
-local function updateCarryPose()
-	local character = localPlayer.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-	if isCarrying() and animator then
-		if carryTrack == nil then
-			local animation = Instance.new("Animation")
-			animation.AnimationId = CARRY_ANIMATION
-			local track = animator:LoadAnimation(animation)
-			track.Priority = Enum.AnimationPriority.Action
-			track.Looped = true
-			carryTrack = track
-		end
-		local track = carryTrack :: AnimationTrack
-		if not track.IsPlaying then
-			track:Play(0.2)
-		end
-	else
-		local track = carryTrack
-		if track then
-			track:Stop(0.2)
-		end
-	end
-end
-
 function InteractionController.start()
 	localPlayer:GetAttributeChangedSignal("CarryingItemId"):Connect(function()
 		refreshAll()
-		updateCarryPose()
-	end)
-	localPlayer.CharacterAdded:Connect(function()
-		carryTrack = nil
 	end)
 	-- Equipment purchases change the item hints, a job's state how long unloading takes.
 	StateController.Changed:Connect(function(_state, sections)

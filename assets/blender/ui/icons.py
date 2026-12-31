@@ -128,7 +128,46 @@ def trophy():
 def boxes():
     box((0,0,0.9),(2.7,2.2,1.8),"card"); box((0,0,0.95),(0.5,2.24,1.8),"tape",0.02); box((0.25,-0.1,2.45),(1.8,1.6,1.3),"card_d"); box((0.25,-0.1,2.5),(0.35,1.64,1.3),"tape",0.02)
     box((-0.8,1.1,0.55),(0.7,0.06,0.5),"red",0.02)
-ICONS = dict(truck=(truck,SIDE), van=(van,SIDE), office=(office,SIDE), dolly=(dolly,SIDE), shop=(shop,(-0.3,1,0.35)), money=(money,(-0.45,1,0.6)), crown=(crown,FRONT), roller=(roller,FRONT),
+def flatDolly():
+    box((0,0,0.62),(3.2,2.3,0.34),"wood",0.1)
+    for x in (-1.05, 1.05): box((x,0,0.82),(0.62,2.34,0.12),"blue",0.05)
+    for x in (-1.15, 1.15):
+        for y in (-0.8, 0.8): cyl((x,y,0.05),0.4,0.3,"dark",(90,0,0)); cyl((x,y,0.05),0.17,0.34,"grey",(90,0,0),0.02)
+def blankets():
+    for i, c in enumerate(("blue","orange","blue","cyan")):
+        z = i * 0.52
+        box((0,0,z),(3.0,2.1,0.44),c,0.2); box((0,1.03,z),(2.7,0.06,0.06),"white",0.02)
+    for x in (-0.75, 0.0, 0.75): box((x,0,1.8),(0.07,1.7,0.05),"white",0.02)
+def straps():
+    ring((0,0,1.2),0.95,0.36,"orange"); ring((0,0.12,1.2),0.95,0.3,"gold"); cyl((0,0,1.2),0.5,0.5,"grey"); cyl((0,0.1,1.2),0.2,0.56,"dark")
+    box((1.35,0,0.05),(2.0,0.5,0.24),"orange",0.05); box((2.3,0,0.1),(0.6,0.8,0.6),"grey",0.1)
+def route():
+    box((0,0,1.4),(2.5,0.4,3.0),"dark",0.22); box((0,0.2,1.45),(2.1,0.1,2.4),"green",0.06)
+    box((-0.45,0.27,1.0),(0.32,0.06,1.4),"white",0.03); box((0.1,0.27,1.65),(1.4,0.06,0.32),"white",0.03); box((0.65,0.27,2.1),(0.32,0.06,0.9),"white",0.03)
+    ball((0.65,0.42,2.65),(0.36,0.2,0.36),"red"); slab([(0.38,2.5),(0.92,2.5),(0.65,1.95)],0.2,"red",0.42,0.03); ball((0.65,0.62,2.67),(0.13,0.06,0.13),"white")
+def engine():
+    box((0,0,1.0),(2.5,1.7,1.5),"grey",0.15); box((0,0,1.95),(2.1,1.3,0.5),"red",0.14)
+    for x in (-0.7, 0.0, 0.7): cyl((x,0,2.35),0.22,0.4,"dark",(0,0,0)); box((x,0.88,0.95),(0.3,0.14,1.0),"dark",0.04)
+    cyl((-1.45,0.2,0.85),0.62,0.3,"dark",(0,90,0)); cyl((-1.62,0.2,0.85),0.3,0.2,"gold",(0,90,0)); cyl((1.5,0.2,0.75),0.26,0.9,"dark",(0,90,0))
+def shelf():
+    for x in (-1.4, 1.4): box((x,0,1.7),(0.24,1.5,3.6),"blue",0.05)
+    for z in (0.25, 1.75, 3.25): box((0,0,z),(2.9,1.5,0.2),"orange",0.05)
+    box((-0.65,0.1,0.85),(1.1,1.1,1.0),"card"); box((-0.65,0.1,0.86),(0.25,1.14,1.02),"tape",0.02); box((0.6,0.1,0.7),(0.9,1.1,0.7),"card_d")
+    box((0.45,0.1,2.35),(1.2,1.1,1.0),"card"); box((0.45,0.1,2.36),(0.25,1.14,1.02),"tape",0.02); box((-0.75,0.1,2.15),(0.7,1.1,0.6),"red")
+def padding():
+    cyl((0,0,1.2),1.25,2.4,"cyan",(0,90,0),0.12); cyl((0,0,1.2),0.95,2.5,"white",(0,90,0),0.05); cyl((0,0,1.2),0.42,2.6,"card_d",(0,90,0),0.03)
+    box((0,1.2,0.02),(2.4,2.2,0.2),"cyan",0.08)
+    for x in (-0.8, 0.0, 0.8):
+        for y in (0.8, 1.4, 2.0): ball((x,y,0.14),(0.25,0.25,0.12),"white")
+def headset():
+    me = [(1.5*math.cos(math.radians(a)), 1.7*math.sin(math.radians(a))) for a in range(0,181,12)]
+    slab(me + [(x*0.8, z*0.82) for x, z in reversed(me)],0.42,"dark",0,0.1)
+    for x in (-1.38, 1.38): cyl((x,0,-0.35),0.72,0.62,"orange",(0,90,0),0.14); cyl((x*0.82,0,-0.35),0.6,0.3,"dark",(0,90,0),0.1)
+
+    for i in range(15): t = i / 14; ball((-1.38 + 0.95*t, 0.4 + 0.5*t, -0.75 - 0.85*math.sin(t*1.57)),(0.12,0.12,0.12),"grey")
+    ball((-0.35,0.95,-1.6),(0.34,0.28,0.25),"red")
+ICONS = dict(flatDolly=(flatDolly,(-0.5,1,0.62)), blankets=(blankets,(-0.5,1,0.5)), straps=(straps,(-0.35,1,0.3)), route=(route,FRONT), engine=(engine,(-0.5,1,0.5)), shelf=(shelf,(-0.45,1,0.25)), padding=(padding,(-0.75,1,0.55)), headset=(headset,(-0.4,1,0.12)),
+  truck=(truck,SIDE), van=(van,SIDE), office=(office,SIDE), dolly=(dolly,SIDE), shop=(shop,(-0.3,1,0.35)), money=(money,(-0.45,1,0.6)), crown=(crown,FRONT), roller=(roller,FRONT),
   garage=(garage,(-0.5,1,0.35)), cap=(cap,(-0.7,1,0.45)), clipboard=(clipboard,FRONT), gear=(gear,FRONT), vest=(vest,FRONT), sign=(sign,FRONT), hook=(hook,FRONT), bolt=(bolt,(-0.3,1,0.15)), trophy=(trophy,FRONT), boxes=(boxes,(-0.6,1,0.5)))
 
 def render(name, view):

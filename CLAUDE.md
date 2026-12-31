@@ -52,6 +52,8 @@ profile has loaded (`SpawnSystem`).
 - Design and order of work: `docs/COMPANY_BASE.md`. `FleetSystem` owns the one truck each player has out: it spawns when the profile is ready, outlives jobs and leaves
   with the player. `ContractSystem` borrows it (`VehicleSystem.setContract`); never spawn or delete a truck for a job. Trucks are switched at the base only.
 - The base is the player's own lot: `CityLayout.LOTS`, built by `buildCompanyLot` in `tools/city/BuildCityRoads.luau`, handed out by `LotSystem.get(player)`. Never look up a bay or spawn point without the player.
+- An upgrade unpacks itself from a giant moving box (`UI/Unpack.luau`, `BaseController`, `Reveal.build`; "The building unpacks itself" in `docs/COMPANY_BASE.md`).
+  Clients know it from the lot's `Built` attribute; the next buildings for the blueprint page are in `PlayerGui.BasePlans`.
 - Life on the lot only shows what the profile says: `FleetSystem.park` puts the other owned trucks in the bays, `LotLifeSystem` the crew (`Shared.Logic.CrewPlaces`) and the equipment on the rack.
 - Upgrades: steps in `Shared.Config.Base`, saved as `base`, bought through `BusinessSystem` (`UpgradeBase`). What a step looks like is `ServerStorage.CompanyLots.<lot>.<Office|Yard><n>`,
   made by `BuildCityRoads` from the models of `assets/blender/base/` (`lots.py` checks, renders and exports, one design per lot in `lot1.py` to `lot6.py`, made with the home kit); `LotSystem` puts the owner's steps on the lot. `CheckCityRoads` returns `(count, problems)`: read both.
@@ -73,7 +75,7 @@ profile has loaded (`SpawnSystem`).
   `PassSystem.ownedLooks`. Test: `MovingEmpireDebug:Invoke("pass", userId, passId, true)`.
 - The company's name goes through `CompanySystem.rename` (Roblox's text filter). Show others only `CompanySystem.getName`, never `company.name` from the profile.
 - An XP boost counts down only while its owner plays (`BoostEndsAt` on the player is for the display). The tow (`ContractAction` "Tow") is free every 5 minutes; a bought one skips the wait.
-- Windows are made with `client/UI/Window.luau` (one open at a time); icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.
+- Windows are the open back of a moving truck, made with `client/UI/Window.luau` (one open at a time, pages through `addTab`); cards are paper with dark ink, progress is `Widgets.road`; icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.
   Main screen: `UI/Hud.luau`; job card and Job Board window: `UI/ContractPanel.luau`; Goals and Settings are pages of the company window.
 
 ### City and imported assets
@@ -136,7 +138,9 @@ profile has loaded (`SpawnSystem`).
   the same packer decides whether a job may be accepted. Boxes stack, furniture does not. The floor must stay in front of the closed door and inside the side walls (`TruckDoor_Test`). `cargo.maxStack` is the
   measured roof height: re-measure it when a body or `scale` changes.
 - Loading and unloading happen only at the `Tailgate` attachment; the server picks where each item sits.
-- `Shared.Logic.Handling` decides how an item is held and how fast you walk (Dolly and Hand Truck).
+- `Shared.Logic.Handling` decides how an item is held (place, both hands, lean; by the item's `grip`) and how fast you walk (Dolly and Hand Truck); `Shared.Util.CarryPose` puts the
+  hands there on every client, for players and crew. Rules and sources: "Carrying" in `docs/STYLE_GUIDE.md`.
+- The speed check of trucks saves up distance while a phone's connection stutters (`Server.Logic.MoveBudget`): never compare one step with the speed limit, that threw drivers back.
 - `PropertySystem` hides the matching house decor (`ClaimedBy` attribute) and spawns the job's item in its place;
   `release` shows it again.
 - A carried item hangs on a `Weld` named `CarryWeld`; each client sways it through `C0` (`MotionController`, `Handling.sway`), so the server's place for it never moves.
@@ -165,7 +169,7 @@ profile has loaded (`SpawnSystem`).
 - Approved design and order of work: `docs/M8_CITY_PLAN.md`. Roads, lots and sites are data in `Shared.Config.CityLayout`.
 - `tools/city/BuildCityRoads.luau` builds them in a separate copy (`rojo build tools/city/copy.project.json -o citytest.rbxl`);
   `CheckCityRoads.luau` slides the biggest truck along every lane, `CheckHomeJobs.luau` checks that every job piece can be reached.
-  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125), the Job Board with new jobs after finished ones since the same day (version 127), without jobs above the player's level since version 128, trained crew that walk faster since version 129, phone menus below Roblox's top bar since version 130, the update of `docs/RETENTION.md` since 2026-12-30 (version 134), the brand scenes and the short walks of the movers since 2026-12-31 (version 135); the 3D scenes and the title font since the same day (version 136); the daily roll with two dice since the same day (version 137); its button on the main screen since the same day (version 138); version 137 is the way back (131 to 133 were only saved from an open Studio window, never live).
+  The live game has used this city since 2026-12-24 (version 117, `docs/M8_LIVE_SWITCH.md`) and the company bases since 2026-12-25 (version 118), the shop and the new screens since 2026-12-26 (version 121), the music and the job arrows since the same day (version 122), the truck door, rating and working crew too (version 124), the load that stays inside the closed truck since 2026-12-27 (version 125), the Job Board with new jobs after finished ones since the same day (version 127), without jobs above the player's level since version 128, trained crew that walk faster since version 129, phone menus below Roblox's top bar since version 130, the update of `docs/RETENTION.md` since 2026-12-30 (version 134), the brand scenes and the short walks of the movers since 2026-12-31 (version 135); the 3D scenes and the title font since the same day (version 136); the daily roll with two dice since the same day (version 137); its button on the main screen since the same day (version 138); the menus in the look of an open truck, the carrying poses, the unpacking buildings and the speed check that forgives stutters since the same day (version 139); version 138 is the way back (131 to 133 were only saved from an open Studio window, never live).
 - Homes: `assets/blender/homes/homes.py`, `lake.py`, `estates.py` (one function per lot; run `homes.py` with `ME_STYLE=m7`) writes the meshes and `tools/city/homes/<lot>.json`;
   `tools/city/BuildHome.luau` places them. A lot without a home is a garden and never a job place.
 - Work sites, depot and streets: `tools/city/DressCity.luau` (called by `BuildCityRoads`) places one building per site (eight Downtown sites use one that stands in `BLOCKS`), lights, trees, parked cars and street furniture;

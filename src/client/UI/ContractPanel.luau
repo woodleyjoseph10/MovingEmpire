@@ -21,7 +21,7 @@ export type ContractPanel = {
 	-- How-to line for the current step (first job only).
 	hint: TextLabel,
 	progress: TextLabel,
-	progressFill: Frame,
+	setProgress: (share: number, drive: boolean?) -> (),
 	dropButton: TextButton,
 	banner: TextLabel,
 	window: Window.Window,
@@ -121,7 +121,7 @@ local function label(name: string, parent: Instance, order: number, size: number
 	text.TextSize = size
 	text.TextWrapped = true
 	text.TextXAlignment = Enum.TextXAlignment.Left
-	text.TextColor3 = COLORS.text
+	text.TextColor3 = COLORS.ink
 	text.Text = ""
 	text.Parent = parent
 	return text
@@ -135,13 +135,12 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	card.Visible = false
 	Widgets.padding(body, 12, 12).PaddingTop = UDim.new(0, 18)
 	local objective = label("Objective", body, 1, 18, FONTS.display)
-	Widgets.outlined(objective)
 	local hint = label("Hint", body, 2, 14, FONTS.bold)
-	hint.TextColor3 = COLORS.gold
+	hint.TextColor3 = COLORS.inkGold
 	hint.Visible = false
 	local progress = label("Progress", body, 3, 14, FONTS.bold)
-	progress.TextColor3 = COLORS.muted
-	local _, progressFill = Widgets.bar(body, 14, COLORS.money, 4)
+	progress.TextColor3 = COLORS.inkSoft
+	local road, setProgress = Widgets.road(body, 16, 4)
 
 	-- Put down sits bottom-centre, or beside the jump button on phones.
 	local dropButton = Widgets.button(gui, "Put down  [G]", COLORS.accent, 220, 54)
@@ -174,12 +173,15 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		Widgets.setTextSize(hint, if compact then 12 else 15)
 		Widgets.setTextSize(progress, if compact then 12 else 15)
 		bannerScale.Scale = if compact then 0.6 else 1
-		dropButton.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 1)
-		if compact then
-			-- Roblox's jump button is 70 px on phones and 120 px on tablets.
+		road.Size = UDim2.new(1, 0, 0, if compact then 12 else 16)
+		local touch = Hud.isTouchLayout(compact)
+		dropButton.AnchorPoint = Vector2.new(if touch then 1 else 0.5, 1)
+		if touch then
+			-- Left of Roblox's jump button, at the height of its middle. That one is 70 px wide, 25 from the side and 20
+			-- from the bottom, on screens up to 500 px high; on others 120 px, 50 and 90.
 			local camera = workspace.CurrentCamera
 			local short = if camera then math.min(camera.ViewportSize.X, camera.ViewportSize.Y) else 0
-			dropButton.Position = UDim2.new(1, if short <= 500 then -110 else -185, 1, -28)
+			dropButton.Position = if short <= 500 then UDim2.new(1, -110, 1, -28) else UDim2.new(1, -190, 1, -123)
 			dropButton.Size = UDim2.fromOffset(150, 54)
 		else
 			dropButton.Position = UDim2.new(0.5, 0, 1, -110)
@@ -194,27 +196,30 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	local detail = Widgets.scroll(window.body, UDim2.fromScale(1, 1))
 	detail.Name = "Detail"
 	detail.Visible = false
-	local job = Widgets.card(detail, 1)
-	local jobTitle = Widgets.title(job, "", 24)
+	local both = Widgets.columns(detail, 1)
+	local job = Widgets.card(both, 1)
+	job.Size = Widgets.share(2)
+	local jobTitle = Widgets.heading(job, "", 24)
 	jobTitle.LayoutOrder = 1
 	local checklist = label("Checklist", job, 2, 20, FONTS.heavy)
 	local reward = label("Reward", job, 3, 18, FONTS.heavy)
-	reward.TextColor3 = COLORS.money
-	local help = Widgets.card(detail, 2)
-	Widgets.title(help, "Truck stuck?", 20).LayoutOrder = 1
+	reward.TextColor3 = COLORS.inkMoney
+	local help = Widgets.card(both, 2)
+	help.Size = Widgets.share(2)
+	Widgets.heading(help, "Truck stuck?", 20).LayoutOrder = 1
 	local towText = label("TowText", help, 2, 15, FONTS.bold)
-	towText.TextColor3 = COLORS.muted
+	towText.TextColor3 = COLORS.inkSoft
 	local towRow = Instance.new("Frame")
 	towRow.LayoutOrder = 3
 	towRow.Size = UDim2.new(1, 0, 0, 48)
 	towRow.BackgroundTransparency = 1
 	towRow.Parent = help
-	Widgets.list(towRow, 12, true)
-	local towButton = Widgets.button(towRow, "Tow to base", COLORS.action, 220, 44)
+	Widgets.list(towRow, 8, true).HorizontalFlex = Enum.UIFlexAlignment.Fill
+	local towButton = Widgets.button(towRow, "Tow to base", COLORS.action, 150, 44)
 	towButton.Name = "Tow"
 	towButton.LayoutOrder = 1
 	towButton.TextSize = 18
-	local getTowButton = Widgets.button(towRow, "Get a tow", COLORS.accept, 150, 44)
+	local getTowButton = Widgets.button(towRow, "Get a tow", COLORS.accept, 100, 44)
 	getTowButton.Name = "GetTow"
 	getTowButton.LayoutOrder = 2
 	getTowButton.TextSize = 18
@@ -232,7 +237,7 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		objective = objective,
 		hint = hint,
 		progress = progress,
-		progressFill = progressFill,
+		setProgress = setProgress,
 		dropButton = dropButton,
 		banner = banner,
 		window = window,
@@ -274,6 +279,120 @@ local function offerSignature(offers: { Types.ContractOfferView }, highlightTemp
 	return table.concat(parts, ";")
 end
 
+-- One job as a work order on a clipboard: its name on a band in the colour of its kind, what to move, the pay and the
+-- button to take it.
+local function slip(
+	parent: Instance,
+	offer: Types.ContractOfferView,
+	order: number,
+	first: boolean,
+	bonus: string?,
+	onAccept: (string) -> ()
+)
+	local compact = Widgets.isCompact()
+	local locked = offer.locked
+	local card = Instance.new("Frame")
+	card.Name = offer.templateId
+	card.LayoutOrder = order
+	card.BackgroundColor3 = if locked then COLORS.paperOff else COLORS.paper
+	card.Parent = parent
+	Widgets.corner(card, 9)
+	Widgets.stroke(card, COLORS.outline, 3)
+	Widgets.dropEdge(card, 4)
+	local clip = Instance.new("Frame")
+	clip.Name = "Clip"
+	clip.AnchorPoint = Vector2.new(0.5, 0.5)
+	clip.Position = UDim2.fromScale(0.5, 0)
+	clip.Size = if compact then UDim2.fromOffset(44, 9) else UDim2.fromOffset(74, 15)
+	clip.ZIndex = 3
+	clip.Parent = card
+	Widgets.face(clip, Color3.fromRGB(196, 208, 230), 5)
+
+	local bandHeight, side = if compact then 30 else 44, if compact then 9 else 14
+	local band = Instance.new("Frame")
+	band.Name = "Band"
+	band.Size = UDim2.new(1, 0, 0, bandHeight)
+	band.BackgroundColor3 = if locked then COLORS.disabled else TIER_COLORS[offer.tier] or COLORS.action
+	band.Parent = card
+	Widgets.corner(band, 9)
+	Widgets.stroke(band, COLORS.outline, 3)
+	Widgets.shade(band, 0.12)
+	local title = Widgets.title(band, offer.title, if compact then 15 else 21)
+	title.AutomaticSize, title.TextWrapped = Enum.AutomaticSize.None, false
+	title.TextTruncate = Enum.TextTruncate.AtEnd
+	title.Position, title.Size = UDim2.fromOffset(side, 2), UDim2.new(1, -side * 2 - (if compact then 66 else 96), 1, 0)
+	local stars = Widgets.title(
+		band,
+		ContractPanel.stars(ContractPanel.difficulty(offer.templateId, offer.version)),
+		if compact then 13 else 18,
+		COLORS.gold
+	)
+	stars.Name = "Difficulty"
+	stars.AutomaticSize = Enum.AutomaticSize.None
+	stars.AnchorPoint = Vector2.new(1, 0)
+	stars.Position, stars.Size = UDim2.new(1, -side, 0, 2), UDim2.new(0, 96, 1, 0)
+	stars.TextXAlignment = Enum.TextXAlignment.Right
+
+	local text = Instance.new("Frame")
+	text.Name = "Text"
+	text.Position = UDim2.fromOffset(side, bandHeight + (if compact then 4 else 9))
+	text.Size, text.AutomaticSize = UDim2.new(1, -2 * side, 0, 0), Enum.AutomaticSize.Y
+	text.BackgroundTransparency = 1
+	text.Parent = card
+	Widgets.list(text, if compact then 3 else 6)
+	local small = if compact then 12 else 16
+	Widgets.heading(text, ContractPanel.cargoText(offer.templateId, offer.version), if compact then 14 else 19).LayoutOrder =
+		1
+	local note = if locked
+		then `🔒 {locked}`
+		elseif first and bonus then bonus
+		else `{offer.districtName}. {offer.description}`
+	Widgets.label(text, note, small, true, if first then COLORS.inkGold else COLORS.inkSoft).LayoutOrder = 2
+
+	-- The bottom of the slip: pay on the left, the button on the right.
+	local foot = if compact then 42 else 50
+	local payText = `{Widgets.money(offer.basePay)}{if offer.payPerStud > 0 then "+" else ""}`
+	local pay =
+		Widgets.heading(card, payText, if compact then 21 else 32, if locked then COLORS.inkSoft else COLORS.inkMoney)
+	pay.Name = "Pay"
+	Widgets.loud(pay)
+	pay.AutomaticSize = Enum.AutomaticSize.None
+	pay.AnchorPoint = Vector2.new(0, 1)
+	pay.Position = UDim2.new(0, side, 1, if compact then -20 else -30)
+	pay.Size = UDim2.new(0.5, -side, 0, if compact then 22 else 34)
+	local xp = Widgets.label(card, `⭐ {offer.xp} XP`, if compact then 12 else 15, true, COLORS.inkSoft)
+	xp.Name = "Xp"
+	xp.AnchorPoint = Vector2.new(0, 1)
+	xp.Position = UDim2.new(0, side, 1, if compact then -5 else -9)
+	xp.Size = UDim2.new(0.5, -side, 0, if compact then 14 else 18)
+	if locked then
+		return
+	end
+	local accept = Widgets.button(
+		card,
+		if offer.available then "Take job" else "All sites busy",
+		if offer.available then COLORS.accept else COLORS.disabled,
+		0,
+		foot
+	)
+	accept.Name = "Accept"
+	accept.TextSize = if not offer.available then (if compact then 13 else 16) elseif compact then 18 else 22
+	accept.AnchorPoint = Vector2.new(1, 1)
+	accept.Position = UDim2.new(1, -side, 1, if compact then -7 else -11)
+	accept.Size = UDim2.new(0.5, -side, 0, foot)
+	accept.Activated:Connect(function()
+		if offer.available then
+			onAccept(offer.id)
+		end
+	end)
+	if first then
+		local start = Widgets.tape(card, "START HERE", if compact then 12 else 14)
+		start.AnchorPoint = Vector2.new(1, 0.5)
+		start.Position = UDim2.new(1, 4, 0, bandHeight + 4)
+		start.ZIndex = 3
+	end
+end
+
 -- Rebuilds the job board rows when the offers changed. `onAccept` gets the offer id.
 -- `highlightTemplate` marks one job as the place to start (new players); `bonus` is what that first job pays on top.
 function ContractPanel.renderBoard(
@@ -296,75 +415,24 @@ function ContractPanel.renderBoard(
 	panel.boardSignature = signature
 	Widgets.clear(panel.board)
 	if coming ~= "" then
-		local comingLabel = Widgets.label(panel.board, coming, 16, true, COLORS.muted)
+		local comingLabel = Widgets.label(panel.board, coming, 16, true, COLORS.tapeText)
 		comingLabel.Name = "Coming"
 		comingLabel.LayoutOrder = 0
 	end
-	local buttonWidth = if Widgets.isCompact() then 130 else 160
+	local compact = Widgets.isCompact()
+	local slips = Instance.new("Frame")
+	slips.Name = "Slips"
+	slips.LayoutOrder = 1
+	slips.Size, slips.AutomaticSize = UDim2.fromScale(1, 0), Enum.AutomaticSize.Y
+	slips.BackgroundTransparency = 1
+	slips.Parent = panel.board
+	local grid = Instance.new("UIGridLayout")
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.CellSize = UDim2.new(0.5, if compact then -5 else -9, 0, if compact then 144 else 204)
+	grid.CellPadding = if compact then UDim2.fromOffset(10, 14) else UDim2.fromOffset(18, 24)
+	grid.Parent = slips
 	for index, offer in offers do
-		local locked = offer.locked
-		local card = Widgets.card(panel.board, index, if locked then COLORS.rowLocked else nil)
-		card.Name = offer.templateId
-		local first = offer.templateId == highlightTemplate and not locked
-
-		-- What the job is on the left; pay and the button on the right.
-		local list = card:FindFirstChildOfClass("UIListLayout")
-		if list then
-			list:Destroy()
-		end
-		local left = Instance.new("Frame")
-		left.Name = "Left"
-		left.Size = UDim2.new(1, -buttonWidth - 14, 0, 0)
-		left.AutomaticSize = Enum.AutomaticSize.Y
-		left.BackgroundTransparency = 1
-		left.Parent = card
-		Widgets.list(left, 6)
-		Widgets.title(left, offer.title, 20, if locked then COLORS.muted elseif first then COLORS.gold else nil).LayoutOrder =
-			1
-		local chips = Widgets.chipRow(left, 2)
-		local function tone(color: Color3): Color3
-			return if locked then COLORS.disabled else color
-		end
-		local stars = ContractPanel.stars(ContractPanel.difficulty(offer.templateId, offer.version))
-		Widgets.chip(chips, stars, tone(TIER_COLORS[offer.tier] or COLORS.action), 1)
-		Widgets.chip(chips, `🗺️ {offer.districtName}`, tone(COLORS.action), 2)
-		Widgets.chip(chips, ContractPanel.cargoText(offer.templateId, offer.version), tone(COLORS.accent), 3)
-		Widgets.chip(chips, `⭐ {offer.xp} XP`, tone(COLORS.gold), 4)
-		local note = if locked
-			then `🔒 {locked}`
-			elseif first and bonus then `{offer.description}\n{bonus}`
-			else offer.description
-		Widgets.label(left, note, 14, true, COLORS.muted).LayoutOrder = 4
-
-		local payText = `{Widgets.money(offer.basePay)}{if offer.payPerStud > 0 then "+" else ""}`
-		local pay = Widgets.title(card, payText, 24, if locked then COLORS.muted else COLORS.money)
-		Widgets.loud(pay)
-		pay.AnchorPoint = Vector2.new(1, 0)
-		pay.Position = UDim2.fromScale(1, 0)
-		pay.Size = UDim2.fromOffset(buttonWidth, 28)
-		pay.TextXAlignment = Enum.TextXAlignment.Center
-		if not locked then
-			local accept = Widgets.button(
-				card,
-				if offer.available then "Accept" else "All sites busy",
-				if offer.available then COLORS.accept else COLORS.disabled,
-				buttonWidth,
-				44
-			)
-			accept.Name = "Accept"
-			accept.TextSize = if offer.available then 20 else 14
-			accept.AnchorPoint = Vector2.new(1, 0)
-			accept.Position = UDim2.new(1, 0, 0, 34)
-			accept.Activated:Connect(function()
-				if offer.available then
-					onAccept(offer.id)
-				end
-			end)
-			if first then
-				local start = Widgets.tape(card, "START HERE", 13)
-				start.Position = UDim2.new(1, -buttonWidth - 130, 0, -4)
-			end
-		end
+		slip(slips, offer, index, offer.templateId == highlightTemplate and offer.locked == nil, bonus, onAccept)
 	end
 end
 

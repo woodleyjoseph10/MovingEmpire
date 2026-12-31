@@ -3,7 +3,9 @@
 -- light and a camera of its own. While it is on, it holds the camera and the lighting and hides the other screens;
 -- Stage.close() gives everything back. Drawn from the time since the scene began, like the scene in front of it.
 
+local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -74,6 +76,7 @@ local SIDES: { Enum.NormalId } = {
 	Enum.NormalId.Bottom,
 }
 local QUARTER = math.pi / 2
+local HIDDEN_SIGN = "HiddenSign"
 local TO_TOP = {
 	CFrame.identity,
 	CFrame.Angles(QUARTER, 0, 0),
@@ -88,7 +91,7 @@ local Stage = {
 	HITS = { 0.66, 1.12, 1.42, 1.6 },
 }
 
-local held: { folder: Instance, restore: () -> () }? = nil
+local held: { folder: Instance, restore: () -> (), signs: RBXScriptConnection? }? = nil
 
 local function span(t: number, a: number, b: number): number
 	return math.clamp((t - a) / (b - a), 0, 1)
@@ -210,13 +213,13 @@ local function bounce(age: number, from: number): number
 	return 0
 end
 
--- The camera, the light and the screen belong to the scene from here on.
-local function hold(folder: Instance, guis: Instance)
+-- The camera, the screen and with `dark` the light belong to the scene from here on.
+local function hold(folder: Instance, guis: Instance, dark: boolean)
 	Stage.close()
 	local camera = workspace.CurrentCamera
 	local kind, view, fov = camera.CameraType, camera.CFrame, camera.FieldOfView
 	local before: { [string]: { [string]: any } } = {}
-	for class, properties in LOOK :: { [string]: { [string]: any } } do
+	for class, properties in if dark then LOOK :: { [string]: { [string]: any } } else {} do
 		local target: any = if class == "Lighting" then Lighting else Lighting:FindFirstChildOfClass(class)
 		if target then
 			before[class] = {}
@@ -232,14 +235,18 @@ local function hold(folder: Instance, guis: Instance)
 			table.insert(hidden, gui)
 		end
 	end
-	Lighting:SetAttribute("Stage", true) -- DayController waits
-	DayCycle.apply(LOOK :: any)
+	if dark then
+		Lighting:SetAttribute("Stage", true) -- DayController waits
+		DayCycle.apply(LOOK :: any)
+	end
 	folder.Parent = workspace
 	held = {
 		folder = folder,
 		restore = function()
-			DayCycle.apply(before)
-			Lighting:SetAttribute("Stage", nil)
+			if dark then
+				DayCycle.apply(before)
+				Lighting:SetAttribute("Stage", nil)
+			end
 			for _, gui in hidden do
 				gui.Enabled = true
 			end
@@ -255,7 +262,36 @@ function Stage.close()
 	if current then
 		current.folder:Destroy()
 		current.restore()
+		if current.signs then
+			current.signs:Disconnect()
+			for _, sign in CollectionService:GetTagged(HIDDEN_SIGN) do
+				sign:RemoveTag(HIDDEN_SIGN);
+				(sign :: any).PlayerToHideFrom = nil -- the type leaves nil out
+			end
+		end
 	end
+end
+
+-- Names and signs that float in the city would stand in the picture. `Enabled` belongs to the server (speech bubbles).
+local function hideSign(instance: Instance)
+	if instance:IsA("BillboardGui") and instance.PlayerToHideFrom == nil then
+		instance.PlayerToHideFrom = Players.LocalPlayer
+		instance:AddTag(HIDDEN_SIGN)
+	end
+end
+
+-- For a scene in the city itself: only the camera and the screens are borrowed. Give them back with `Stage.close`.
+function Stage.outside(guis: Instance): Camera
+	local folder = Instance.new("Folder")
+	folder.Name = "Outside"
+	hold(folder, guis, false)
+	for _, instance in workspace:GetDescendants() do
+		hideSign(instance)
+	end
+	assert(held).signs = workspace.DescendantAdded:Connect(hideSign)
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	return camera
 end
 
 function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
@@ -549,7 +585,7 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 	local function draw(t: number)
 		if not held0 then
 			held0 = true
-			hold(folder, guis)
+			hold(folder, guis, true)
 		end
 		local since = t - show.peak
 		local open = since >= 0

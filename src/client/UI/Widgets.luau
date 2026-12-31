@@ -1,7 +1,7 @@
 --!strict
 -- Small builders for plain-Instance UI (no framework) and the game's visual theme
--- (docs/STYLE_GUIDE.md): thick navy outlines, glossy colours, a stitched moving-blanket pattern, strips of packing
--- tape. Every builder returns the Instance it made, parented to `parent`.
+-- (docs/STYLE_GUIDE.md): things of a moving company: cardboard boxes, white paper with ink on it, strips of packing
+-- tape, roads and lamps, all with thick navy outlines. Every builder returns the Instance it made, parented to `parent`.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -33,6 +33,18 @@ Widgets.COLORS = {
 	tabActive = Color3.fromRGB(255, 176, 16),
 	tape = Color3.fromRGB(246, 220, 154),
 	tapeText = Color3.fromRGB(90, 52, 19),
+	-- The paint of the truck around every window, cardboard, and paper with what is written on it.
+	body = Color3.fromRGB(255, 132, 24),
+	kraft = Color3.fromRGB(222, 178, 120),
+	kraftDark = Color3.fromRGB(180, 132, 80),
+	paper = Color3.fromRGB(255, 250, 236),
+	paperOff = Color3.fromRGB(226, 214, 192),
+	ink = Color3.fromRGB(44, 40, 66),
+	inkSoft = Color3.fromRGB(104, 90, 92),
+	inkMoney = Color3.fromRGB(12, 128, 52),
+	inkGold = Color3.fromRGB(176, 84, 4),
+	road = Color3.fromRGB(62, 66, 84),
+	lamp = Color3.fromRGB(255, 206, 60),
 }
 
 -- The loudest type (big titles in capitals, money: `Widgets.loud`), display type (small titles, buttons, numbers) and
@@ -126,19 +138,15 @@ function Widgets.pattern(label: ImageLabel | ImageButton, name: "quilt" | "strip
 	label.ImageTransparency = 1 - (strength or 1)
 end
 
--- Styles a frame as a panel: blanket blue, navy outline, light inner edge, a hard drop edge. A picture (label or button) also gets
--- the stitched pattern (its own picture, so lists and padding inside it don't mind).
+-- Styles a frame as a sheet of paper on a piece of cardboard: navy outline, cardboard edge, a hard drop edge.
 function Widgets.panel(frame: GuiObject, radius: number?): GuiObject
-	frame.BackgroundColor3 = Widgets.COLORS.panel
+	frame.BackgroundColor3 = Widgets.COLORS.paper
 	frame.BackgroundTransparency = 0
 	frame.BorderSizePixel = 0
 	Widgets.corner(frame, radius or 10)
 	Widgets.stroke(frame, Widgets.COLORS.outline, 3)
-	Widgets.stroke(frame, Widgets.COLORS.rowStroke, 2).BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	Widgets.stroke(frame, Widgets.COLORS.kraft, 4).BorderStrokePosition = Enum.BorderStrokePosition.Inner
 	Widgets.dropEdge(frame, 4)
-	if frame:IsA("ImageLabel") or frame:IsA("ImageButton") then
-		Widgets.pattern(frame, "quilt", 28, 0.5) -- faint: small text lies on it
-	end
 	return frame
 end
 
@@ -175,7 +183,7 @@ function Widgets.list(parent: Instance, spacing: number, horizontal: boolean?): 
 	return layout
 end
 
--- A wrapping text label that grows to fit its text.
+-- A wrapping text label that grows to fit its text; ink on paper unless told otherwise.
 function Widgets.label(parent: Instance, text: string, size: number, bold: boolean?, color: Color3?): TextLabel
 	local l = Instance.new("TextLabel")
 	l.Size = UDim2.new(1, 0, 0, size + 4)
@@ -185,7 +193,7 @@ function Widgets.label(parent: Instance, text: string, size: number, bold: boole
 	l.TextSize = size
 	l.TextWrapped = true
 	l.TextXAlignment = Enum.TextXAlignment.Left
-	l.TextColor3 = color or Widgets.COLORS.text
+	l.TextColor3 = color or Widgets.COLORS.ink
 	l.Text = text
 	l.Parent = parent
 	return l
@@ -205,9 +213,16 @@ function Widgets.outlined(text: GuiObject, thickness: number?): UIStroke
 	return s
 end
 
--- A heading in the display font.
-function Widgets.title(parent: Instance, text: string, size: number, color: Color3?): TextLabel
+-- A heading printed on paper: display font, no outline.
+function Widgets.heading(parent: Instance, text: string, size: number, color: Color3?): TextLabel
 	local l = Widgets.label(parent, text, size, true, color)
+	l.FontFace = Widgets.FONTS.display
+	return l
+end
+
+-- A heading in the display font, white with an outline: for everything that is not paper.
+function Widgets.title(parent: Instance, text: string, size: number, color: Color3?): TextLabel
+	local l = Widgets.label(parent, text, size, true, color or Widgets.COLORS.text)
 	l.FontFace = Widgets.FONTS.display
 	Widgets.outlined(l, if size >= 26 then 3 else 2)
 	return l
@@ -300,6 +315,7 @@ function Widgets.feedback(button: GuiButton)
 	end)
 end
 
+local COLUMN_GAP = 12
 local WHITE, BLACK = Color3.new(1, 1, 1), Color3.new()
 
 -- See-through shine: a light edge on top, clear in the middle, a dark edge at the bottom.
@@ -415,23 +431,57 @@ function Widgets.iconText(button: TextButton, icon: string, text: string, iconSi
 	return label
 end
 
--- A square menu button: icon with its name over the lower edge. The caller sizes it.
+-- A menu button that is a moving box: cardboard, taped down the middle, with a coloured label that says what is in it.
+-- The caller sizes it, and the label with `Widgets.setTileLabel`.
 function Widgets.tile(parent: Instance, icon: string?, text: string, color: Color3): TextButton
-	local b = Widgets.button(parent, "", color)
+	local b = Widgets.button(parent, "", Widgets.COLORS.kraft)
 	b.Name = text
-	cover(b, 8, "quilt")
+	local tape = Instance.new("Frame")
+	tape.Name = "Strip"
+	tape.ZIndex = 0
+	tape.AnchorPoint = Vector2.new(0.5, 0)
+	tape.Position = UDim2.fromScale(0.5, 0)
+	tape.Size = UDim2.fromScale(0.26, 1)
+	tape.BackgroundColor3 = Widgets.COLORS.tape
+	tape.BackgroundTransparency = 0.25
+	tape.BorderSizePixel = 0
+	tape.Parent = b
+	local band = Instance.new("Frame")
+	band.Name = "Band"
+	band.AnchorPoint = Vector2.new(0, 1)
+	band.Position = UDim2.fromScale(0, 1)
+	band.BackgroundColor3 = color
+	band.BorderSizePixel = 0
+	band.Parent = b
+	Widgets.corner(band, 8)
+	Widgets.stroke(band, Widgets.COLORS.outline, 2)
+	Widgets.shade(band, 0.22)
 	if icon then
 		local picture = Widgets.icon(b, icon, 0)
 		picture.AnchorPoint = Vector2.new(0.5, 0)
-		picture.Position = UDim2.fromScale(0.5, 0.03)
-		picture.Size = UDim2.fromScale(0.72, 0.72)
+		picture.ZIndex = 2
 	end
 	local label = Widgets.inline(b, text, 14)
 	label.Name = "Label"
-	label.AnchorPoint = Vector2.new(0.5, 1)
-	label.Position = UDim2.new(0.5, 0, 1, -3)
+	label.ZIndex = 3
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.TextXAlignment = Enum.TextXAlignment.Center
+	Widgets.setTileLabel(b, 24, 14)
 	return b
+end
+
+-- Height of the label on a tile and size of the word on it; the icon takes the rest and stands a little over both edges.
+function Widgets.setTileLabel(tile: TextButton, height: number, textSize: number)
+	local band = tile:FindFirstChild("Band") :: Frame
+	band.Size = UDim2.new(1, 0, 0, height)
+	local label = tile:FindFirstChild("Label") :: TextLabel
+	Widgets.setTextSize(label, textSize)
+	label.Position = UDim2.new(0.5, 0, 1, -height / 2)
+	local picture = tile:FindFirstChild("Icon")
+	if picture and picture:IsA("GuiObject") then
+		picture.Position = UDim2.new(0.5, 0, 0, -4)
+		picture.Size = UDim2.new(1, 0, 1, 8 - height)
+	end
 end
 
 -- The colours of a die.
@@ -525,6 +575,95 @@ function Widgets.tape(parent: Instance, text: string, size: number): TextLabel
 	return t
 end
 
+-- A road: grey, with a dashed line; `share` of it is behind the little truck that drives on it. Returns the road and a
+-- function that moves the truck, at once or by driving there.
+function Widgets.road(parent: Instance, height: number, order: number?): (Frame, (share: number, drive: boolean?) -> ())
+	local track = Instance.new("Frame")
+	track.Name = "Road"
+	track.LayoutOrder = order or 0
+	track.Size = UDim2.new(1, 0, 0, height)
+	track.BackgroundColor3 = Widgets.COLORS.road
+	track.Parent = parent
+	Widgets.corner(track, height // 4)
+	Widgets.stroke(track, Widgets.COLORS.outline, 2)
+	local done = Instance.new("Frame")
+	done.Name = "Fill"
+	done.Size = UDim2.fromScale(0, 1)
+	done.BackgroundColor3 = Widgets.COLORS.gold
+	done.Parent = track
+	Widgets.corner(done, height // 4)
+	Widgets.shade(done, 0.2)
+	for index = 1, 9 do
+		local dash = Instance.new("Frame")
+		dash.Name = "Dash"
+		dash.AnchorPoint = Vector2.new(0.5, 0.5)
+		dash.Position = UDim2.fromScale((index - 0.5) / 9, 0.5)
+		dash.Size = UDim2.new(0.055, 0, 0, math.max(2, height // 8))
+		dash.BackgroundColor3 = Color3.new(1, 1, 1)
+		dash.BackgroundTransparency = 0.35
+		dash.BorderSizePixel = 0
+		dash.Parent = track
+	end
+	local truck = Instance.new("ImageLabel")
+	truck.Name = "Truck"
+	truck.AnchorPoint = Vector2.new(0.5, 0.86)
+	truck.Size = UDim2.fromOffset(height * 2.1, height * 1.3)
+	truck.BackgroundTransparency = 1
+	truck.Image = Icons.PICTURES.mini
+	truck.ZIndex = 3
+	truck.Parent = track
+	local function set(share: number, drive: boolean?)
+		local at = math.clamp(share, 0, 1)
+		local fill, place = UDim2.fromScale(at, 1), UDim2.new(at, (0.5 - at) * height * 2.2, 1, 0)
+		if drive then
+			local move = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenService:Create(done, move, { Size = fill }):Play()
+			TweenService:Create(truck, move, { Position = place }):Play()
+		else
+			done.Size, truck.Position = fill, place
+		end
+	end
+	set(0)
+	return track, set
+end
+
+-- A licence plate with something to read on it (the player's money on every window).
+function Widgets.plate(parent: Instance, text: string, size: number): TextLabel
+	local plate = Instance.new("TextLabel")
+	plate.Name = "Plate"
+	plate.AutomaticSize = Enum.AutomaticSize.X
+	plate.Size = UDim2.fromOffset(0, size + 14)
+	plate.BackgroundColor3 = Color3.fromRGB(240, 246, 255)
+	plate.TextColor3 = Widgets.COLORS.inkMoney
+	plate.FontFace = Widgets.FONTS.display
+	plate.TextSize = size
+	plate.Text = text
+	plate.Parent = parent
+	Widgets.padding(plate, 0, 14)
+	Widgets.corner(plate, 7)
+	Widgets.stroke(plate, Widgets.COLORS.outline, 3)
+	return plate
+end
+
+-- A round stamp in ink, for what is done or yours ("OWNED").
+function Widgets.stamp(parent: Instance, text: string, size: number, color: Color3): TextLabel
+	local stamp = Instance.new("TextLabel")
+	stamp.Name = "Stamp"
+	stamp.AutomaticSize = Enum.AutomaticSize.X
+	stamp.Size = UDim2.fromOffset(0, size + 12)
+	stamp.Rotation = -7
+	stamp.BackgroundTransparency = 1
+	stamp.TextColor3 = color
+	stamp.FontFace = Widgets.FONTS.heavy
+	stamp.TextSize = size
+	stamp.Text = text
+	stamp.Parent = parent
+	Widgets.padding(stamp, 0, 9)
+	Widgets.corner(stamp, 5)
+	Widgets.stroke(stamp, color, 3)
+	return stamp
+end
+
 -- A panel with a tape label over its top left corner. Returns the holder to place, the panel to fill (top to bottom)
 -- and the label.
 function Widgets.tagCard(parent: Instance, name: string, tag: string): (Frame, ImageLabel, TextLabel)
@@ -546,21 +685,38 @@ function Widgets.tagCard(parent: Instance, name: string, tag: string): (Frame, I
 	return holder, card, tape
 end
 
--- A rounded card that grows with its content, laid out top to bottom.
+-- A sheet of paper that grows with its content, laid out top to bottom.
 function Widgets.card(parent: Instance, order: number, color: Color3?): Frame
 	local f = Instance.new("Frame")
 	f.LayoutOrder = order
 	f.Size = UDim2.fromScale(1, 0)
 	f.AutomaticSize = Enum.AutomaticSize.Y
-	f.BackgroundColor3 = color or Widgets.COLORS.row
+	f.BackgroundColor3 = color or Widgets.COLORS.paper
 	f.Parent = parent
 	Widgets.corner(f, 9)
 	Widgets.stroke(f, Widgets.COLORS.outline, 3)
-	Widgets.stroke(f, Widgets.COLORS.rowStroke, 2, if color == Widgets.COLORS.rowLocked then 0.75 else 0.4).BorderStrokePosition =
-		Enum.BorderStrokePosition.Inner
 	Widgets.padding(f, 10, 14)
 	Widgets.list(f, 4)
 	return f
+end
+
+-- Cards side by side, `count` in a row, as high as their content; give each one the size `Widgets.share(count)`.
+function Widgets.columns(parent: Instance, order: number): Frame
+	local f = Instance.new("Frame")
+	f.LayoutOrder = order
+	f.Size = UDim2.fromScale(1, 0)
+	f.AutomaticSize = Enum.AutomaticSize.Y
+	f.BackgroundTransparency = 1
+	f.Parent = parent
+	local layout = Widgets.list(f, COLUMN_GAP, true)
+	layout.Wraps = true
+	layout.VerticalAlignment = Enum.VerticalAlignment.Top
+	layout.ItemLineAlignment = Enum.ItemLineAlignment.Stretch
+	return f
+end
+
+function Widgets.share(count: number): UDim2
+	return UDim2.new(1 / count, -math.ceil(COLUMN_GAP * (count - 1) / count) - 1, 0, 0)
 end
 
 -- A pill-shaped tag ("Residential", "★★☆", "3 boxes").
@@ -570,10 +726,10 @@ function Widgets.chip(parent: Instance, text: string, color: Color3, order: numb
 	c.Size = UDim2.fromOffset(0, 20)
 	c.AutomaticSize = Enum.AutomaticSize.X
 	c.BackgroundColor3 = color
-	c.BackgroundTransparency = 0.75
+	c.BackgroundTransparency = 0.72
 	c.FontFace = Widgets.FONTS.bold
 	c.TextSize = if Widgets.isCompact() then 12 else 13
-	c.TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.55)
+	c.TextColor3 = color:Lerp(Widgets.COLORS.ink, 0.7)
 	c.Text = text
 	c.Parent = parent
 	Widgets.corner(c, 10)
@@ -637,7 +793,8 @@ function Widgets.scroll(parent: Instance, size: UDim2): ScrollingFrame
 	s.BackgroundTransparency = 1
 	s.BorderSizePixel = 0
 	s.ScrollBarThickness = 6
-	s.ScrollBarImageColor3 = Widgets.COLORS.rowStroke
+	s.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	s.ScrollBarImageColor3 = Widgets.COLORS.outline
 	s.CanvasSize = UDim2.new()
 	s.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	s.ScrollingDirection = Enum.ScrollingDirection.Y

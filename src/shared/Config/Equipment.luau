@@ -21,6 +21,8 @@ export type Effect = {
 
 export type EquipmentDefinition = {
 	id: string,
+	-- Name in Shared.Config.Icons.
+	icon: string,
 	displayName: string,
 	description: string,
 	order: number,
@@ -32,6 +34,7 @@ export type EquipmentDefinition = {
 local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	Dolly = {
 		id = "Dolly",
+		icon = "flatDolly",
 		displayName = "Furniture Dolly",
 		description = "Roll sofas, beds, dressers and tables at nearly full speed. +15% carry speed.",
 		order = 1,
@@ -41,6 +44,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	MovingBlankets = {
 		id = "MovingBlankets",
+		icon = "blankets",
 		displayName = "Moving Blankets",
 		description = "Careful handling: +10% contract pay.",
 		order = 2,
@@ -50,6 +54,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	HandTruck = {
 		id = "HandTruck",
+		icon = "dolly",
 		displayName = "Hand Truck",
 		description = "Wheel fridges, washers, stoves and cabinets at nearly full speed. +20% carry speed.",
 		order = 3,
@@ -59,6 +64,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	CargoStraps = {
 		id = "CargoStraps",
+		icon = "straps",
 		displayName = "Cargo Straps",
 		description = "Strap boxes one layer higher in every truck.",
 		order = 4,
@@ -68,6 +74,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	RouteGps = {
 		id = "RouteGps",
+		icon = "route",
 		displayName = "Route Planner",
 		description = "Smarter routes: +15% contract XP.",
 		order = 5,
@@ -77,6 +84,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	EngineTune = {
 		id = "EngineTune",
+		icon = "engine",
 		displayName = "Engine Tune-Up",
 		description = "Trucks get +10% top speed and acceleration.",
 		order = 6,
@@ -86,6 +94,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	CargoOrganizer = {
 		id = "CargoOrganizer",
+		icon = "shelf",
 		displayName = "Cargo Organizer",
 		description = "Everything sorted and easy to unpack: +10% contract pay.",
 		order = 7,
@@ -95,6 +104,7 @@ local DEFINITIONS: { [string]: EquipmentDefinition } = {
 	},
 	PremiumPadding = {
 		id = "PremiumPadding",
+		icon = "padding",
 		displayName = "Premium Padding",
 		description = "White-glove service: +15% contract pay.",
 		order = 8,

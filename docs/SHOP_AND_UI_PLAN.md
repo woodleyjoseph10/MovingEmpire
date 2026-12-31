@@ -1,5 +1,7 @@
 # Shop and new screens: plan
 
+**The look below was replaced on 2026-12-31** by "the open back of a moving truck" ("UI" in `STYLE_GUIDE.md`). Rules for purchases still hold.
+
 Status 2026-12-26: approved by the owner. Steps 1 to 5 of the order of work are built and tested: purchases, cash packs,
 XP boosts, tow and all screens. The 18 icons and 2 patterns are uploaded (ids in `assets/AssetManifest.json`, "ui"); the live game has no
 access to them yet. Two-player test on 2026-12-26: purchases (same receipt again, three times at once, after a reload), XP boost, free and
