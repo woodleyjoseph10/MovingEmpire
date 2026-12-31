@@ -130,8 +130,9 @@ export type BusinessView = {
 	employeeCapacity: number,
 	-- Drivers out on jobs of their own.
 	trips: { Dispatch.Trip },
-	-- Today's gift, until it is opened.
+	-- Today's roll of the dice until it is taken, and then what they showed.
 	gift: DailyGift.Offer?,
+	roll: DailyGift.Roll?,
 	-- Step reached on the office and the yard (Shared.Config.Base).
 	base: { [string]: number },
 	districts: { string },

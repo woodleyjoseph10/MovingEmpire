@@ -87,12 +87,12 @@ let in younger players too.
 | Violence, blood, gore | **No** | No weapons, no fighting, no damage. Moving cars never hit anybody |
 | Fear | **No** | A bright cartoon city |
 | Sexual content, dating | **No** | |
-| Gambling | **No** | No betting and no casino. Pixel Arcade is a shop front with a game pad on it |
+| Gambling | **No** | No betting and no casino. The daily roll (two dice, free, once a day) takes nothing from the player. Pixel Arcade is a shop front with a game pad on it |
 | Bad language | **No** | All lines of the customers are written by us and friendly |
 | Alcohol, tobacco, drugs | **No** | Fizz Factory makes soda: its bottle and sign say so. Riverside Club is only a building with a name |
 | Crude humor | **No** | Some homes have a bathroom, without any joke |
 | **Digital purchases** | **Yes** | 4 passes and 40 products for Robux: looks, game cash, XP boosts, tows |
-| Random items for money | **No** | Every item shows what you get. No boxes, wheels or paid rerolls. See "Two answers to know about" |
+| Random items for money | **No** | Every item shows what you get. No boxes, wheels or paid rerolls. The daily roll is free, and Roblox says a free reward is no paid random item (read 2026-12-31). See "Two answers to know about" |
 | Trading, rewards worth real money, NFTs | **No** | Players cannot trade or give each other anything |
 | **Players can talk or share** | **Yes** | Roblox text chat; voice chat is switched on as well |
 | Block, report, chat moderation | **Yes** (all three) | Built into Roblox |

@@ -63,7 +63,9 @@ local function play(make: Maker)
 	local done = Instance.new("BindableEvent")
 	local t, heard = 0, 0
 	local function press()
-		if t < scene.peak then
+		if scene.begin then
+			scene.begin()
+		elseif t < scene.peak then
 			t = scene.peak
 		elseif t > scene.peak + CLOSE_AFTER then
 			done:Fire(false)
@@ -289,21 +291,28 @@ local function purchases(old: Types.BusinessView, new: Types.BusinessView): { Re
 	return wins
 end
 
-function RevealController.giftWin(gift: DailyGift.Offer): Reveal.Win
+-- The daily roll. `roll` and `result`: see Reveal.Dice.
+function RevealController.giftWin(gift: DailyGift.Offer, roll: () -> (), result: () -> DailyGift.Roll?): Reveal.Win
 	return {
-		tag = "YOUR DAILY GIFT!",
-		title = `+{Widgets.money(gift.money)}`,
-		sub = `Day {gift.streak} in a row  ·  Tomorrow: {Widgets.money(gift.tomorrow)}`,
+		tag = "YOUR DAILY ROLL!",
+		title = "",
+		sub = "",
 		color = Widgets.COLORS.money,
 		power = math.min(gift.streak, #Ranks.LIST),
 		from = 0,
-		to = gift.money,
-		before = "$",
+		to = 0,
+		before = "",
 		after = "",
 		icon = "money",
 		truck = LooksController.ownTruck(),
 		prize = false,
 		cards = {},
+		dice = {
+			roll = roll,
+			result = result,
+			dot = gift.dot,
+			note = `Day {gift.streak} in a row  ·  Tomorrow: {Widgets.money(gift.tomorrow)} a dot`,
+		},
 	}
 end
 
@@ -374,7 +383,7 @@ function RevealController.start()
 		ContentProvider:PreloadAsync(pictures)
 	end)
 
-	-- One box a day: the server says when there is one, and pays when it is opened.
+	-- One roll a day: the server says when there is one, and throws and pays when it is asked to.
 	local openedDay = 0
 	local function offerGift(gift: DailyGift.Offer?)
 		local today = DailyGift.today(os.time())
@@ -383,8 +392,20 @@ function RevealController.start()
 		end
 		openedDay = today
 		add(function(parent: Instance)
-			ClientNet.fireCompanyAction({ action = "OpenGift", id = "Daily" })
-			return Reveal.win(parent, RevealController.giftWin(gift)), nil, nil
+			-- The level may have grown while this waited for its turn.
+			local latest = StateController.get()
+			local offer = latest and latest.business.gift or gift
+			return Reveal.win(
+				parent,
+				RevealController.giftWin(offer, function()
+					ClientNet.fireCompanyAction({ action = "OpenGift", id = "Daily" })
+				end, function()
+					local current = StateController.get()
+					return if current and current.business.gift == nil then current.business.roll else nil
+				end)
+			),
+				nil,
+				nil
 		end)
 	end
 

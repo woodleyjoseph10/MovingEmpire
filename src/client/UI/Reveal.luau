@@ -2,10 +2,12 @@
 -- The big moments, all out of the back of a moving truck (UI/Stage): it backs in, something knocks, its lamps climb the
 -- ranks and the door flies up to show what the company won (a level, a tool, a district). And the pay slip of a
 -- finished job, on its clipboard. A scene is drawn from the time since it began and nothing else, so it can be skipped,
--- and looked at frame by frame. RevealController plays them, with their sounds.
+-- and looked at frame by frame; only the dice wait for the player and the server first (`begin`). RevealController plays
+-- them, with their sounds.
 
 local TweenService = game:GetService("TweenService")
 
+local DailyGift = require(game:GetService("ReplicatedStorage").Shared.Logic.DailyGift)
 local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
 local Ranks = require(game:GetService("ReplicatedStorage").Shared.Config.Ranks)
 local Stage = require(script.Parent.Stage)
@@ -17,6 +19,8 @@ export type Scene = {
 	-- Fills the screen behind everything: a press skips or closes.
 	catch: TextButton,
 	draw: (t: number) -> (),
+	-- While this is there, the scene waits for a press and does this with it.
+	begin: (() -> ())?,
 	-- A press before this jumps to it; after `ready` it closes. `ends` closes by itself.
 	peak: number,
 	ready: number,
@@ -46,6 +50,16 @@ export type Win = {
 	truck: Model?,
 	prize: boolean,
 	cards: { Card },
+	-- Two dice in place of the icon. `title` and `sub` are then made from what they show.
+	dice: Dice?,
+}
+export type Dice = {
+	-- Asks for the throw when the player taps; `result` is nil until it is there.
+	roll: () -> (),
+	result: () -> DailyGift.Roll?,
+	-- Money per dot, and the line at the bottom: "Day 3 in a row · Tomorrow: $50 a dot"
+	dot: number,
+	note: string,
 }
 export type Pay = {
 	title: string,
@@ -67,6 +81,12 @@ local MAX_CARDS = 6
 local BITS = 40
 -- The plaque on a badge: those with wings are drawn smaller.
 local PLAQUES = { { y = 0.683, size = 0.13 }, { y = 0.671, size = 0.1 } }
+-- Dice: they roll by themselves for a player who is away, and the scene goes if the server never answers.
+local ALONE, NO_ANSWER = 14, 6
+-- They shake at least this long after a tap.
+local SHAKE = 0.35
+-- Later than anything.
+local LATER = 1e6
 -- Seconds of dark between the game and the stage.
 local FADE = 0.16
 local NIGHT = Color3.fromRGB(10, 10, 28)
@@ -303,26 +323,29 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	local unit = unitOf()
 	local gui, catch = screen("Reveal")
 	local power = math.clamp(win.power, 1, #Ranks.LIST)
-	-- The truck stops, then one knock per rank, each sooner and harder than the last.
-	local beats: { number } = {}
-	local at = 0.95
-	for index = 1, power + 2 do
-		beats[index] = at
-		at += math.max(0.24, 0.52 - 0.07 * index)
-	end
-	local peak = at + 0.1
-	local studio = Stage.new(parent, win.truck, {
+	local dice = win.dice
+	-- The truck stops, then one knock per rank (`schedule`).
+	local beats: { number } = table.create(power + 2, LATER)
+	beats[1] = 0.95
+	local show: Stage.Show
+	show = {
 		tag = win.tag,
 		count = function(t: number): string
-			local climbed = span(t, beats[1], peak)
+			if dice then
+				return `{Widgets.money(dice.dot)} A DOT`
+			end
+			local climbed = span(t, beats[1], show.peak)
 			return win.before .. Widgets.count(win.from + (win.to - win.from) * climbed * climbed) .. win.after
 		end,
 		color = win.color,
 		power = power,
 		prize = win.prize,
+		dice = if dice then { 1, 1 } else nil,
+		shake = false,
 		beats = beats,
-		peak = peak,
-	})
+		peak = LATER,
+	}
+	local studio = Stage.new(parent, win.truck, show)
 
 	local front = Instance.new("Frame")
 	front.Name = "Front"
@@ -334,7 +357,7 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	local hero: GuiObject? = nil
 	local heroScale: UIScale? = nil
 	local heroRays: ImageLabel? = nil
-	if not win.prize then
+	if not win.prize and not dice then
 		local shown = if win.level
 			then badge(front, win.level, 270 * unit)
 			else Widgets.icon(front, win.icon, 210 * unit)
@@ -345,7 +368,7 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		behind.ImageColor3 = win.color:Lerp(Color3.new(1, 1, 1), 0.35)
 		heroRays = behind
 	end
-	local title = headline(front, win.title, 92 * unit, 0.13, true)
+	local title: ((t: number) -> ())? = if dice then nil else headline(front, win.title, 92 * unit, 0.13, true)
 	local strip = Instance.new("TextLabel")
 	strip.Name = "Strip"
 	strip.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -386,6 +409,26 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	tap.Position = UDim2.new(0.5, 0, 1, -24 * unit)
 	tap.ZIndex = 6
 
+	-- The dice wait for a press anywhere on the screen: this says so.
+	local wait = Instance.new("Frame")
+	wait.Name = "Wait"
+	wait.Size = UDim2.fromScale(1, 1)
+	wait.BackgroundTransparency = 1
+	wait.Visible = false
+	wait.Parent = gui
+	local waitScale: UIScale? = nil
+	if dice then
+		local call = centred(wait, "Call", "TAP TO ROLL!", 62 * unit, COLORS.gold)
+		call.Position = UDim2.new(0.5, 0, 1, -92 * unit)
+		Widgets.loud(call)
+		waitScale = scaleOn(call)
+		local rule = centred(wait, "Rule", "Every dot pays. Doubles count twice!", 24 * unit, COLORS.text)
+		rule.Position = UDim2.new(0.5, 0, 1, -34 * unit)
+		local note = centred(front, "Note", dice.note, 24 * unit, COLORS.text)
+		note.Position = UDim2.new(0.5, 0, 1, -58 * unit)
+		note.ZIndex = 6
+	end
+
 	-- Goes dark between the game and the stage, and white for a moment when it opens.
 	local cover = Instance.new("Frame")
 	cover.Name = "Cover"
@@ -395,27 +438,86 @@ function Reveal.win(parent: Instance, win: Win): Scene
 	cover.Parent = gui
 	gui.Parent = parent
 
-	local ready = peak + 0.55 + 0.16 * #cards
-	local cues: { Cue } = {
-		{ at = 0.12, sound = "Reverse", pitch = 1 },
-		{ at = 0.46, sound = "Reverse", pitch = 1 },
-		{ at = 0.76, sound = "Brake", pitch = 1 },
-		{ at = beats[1], sound = "Roll", pitch = 1 },
-	}
-	for index, beat in beats do
-		table.insert(cues, { at = beat, sound = "Thud", pitch = 0.7 + 0.05 * index })
-		table.insert(cues, { at = beat, sound = "Rise", pitch = 0.75 + 0.16 * index })
+	local cues: { Cue } = {}
+	local scene: Scene
+	local function cue(at: number, sound: string, pitch: number)
+		table.insert(cues, { at = at, sound = sound, pitch = pitch })
 	end
-	table.insert(cues, { at = peak, sound = "Burst", pitch = 1 })
-	table.insert(cues, { at = peak, sound = "Door", pitch = 1.8 })
-	table.insert(cues, { at = peak + 0.05, sound = "Win", pitch = 1 })
-	for index in cards do
-		table.insert(cues, { at = peak + 0.5 + 0.16 * index, sound = "Card", pitch = 0.9 + 0.1 * index })
+	cue(0.12, "Reverse", 1)
+	cue(0.46, "Reverse", 1)
+	cue(0.76, "Brake", 1)
+	cue(beats[1], "Thud", 0.75)
+	cue(beats[1], "Rise", 0.91)
+	local now, asked = 0, LATER
+	-- The other knocks from `at` on, each sooner and harder than the last, and all that follows. Dice are thrown at `at`.
+	local function schedule(at: number)
+		if dice then
+			cue(at, "Door", 2)
+			for index, hit in Stage.HITS do
+				cue(at + hit, "Thud", 1.7 + 0.15 * index)
+				cue(at + hit + 0.24, "Thud", 1.8 + 0.15 * index)
+			end
+			show.peak = at + Stage.ROLL
+			cue(show.peak, "Money", 1)
+		else
+			cue(at - 0.45, "Roll", 1)
+			for index = 2, power + 2 do
+				beats[index] = at
+				cue(at, "Thud", 0.7 + 0.05 * index)
+				cue(at, "Rise", 0.75 + 0.16 * index)
+				at += math.max(0.24, 0.52 - 0.07 * index)
+			end
+			show.peak = at + 0.1
+			cue(show.peak, "Door", 1.8)
+		end
+		cue(show.peak, "Burst", 1)
+		cue(show.peak + 0.05, "Win", 1)
+		for index in cards do
+			cue(show.peak + 0.5 + 0.16 * index, "Card", 0.9 + 0.1 * index)
+		end
+		scene.peak, scene.ready = show.peak, show.peak + 0.55 + 0.16 * #cards
+		scene.ends = scene.ready + 7
+	end
+
+	local function begin(): ()
+		if dice and asked == LATER and now > beats[1] + 0.3 then
+			asked = now
+			show.shake = true
+			dice.roll()
+		end
+	end
+	local function drawWait(t: number)
+		if dice == nil or scene.begin == nil then
+			wait.Visible = false
+			return
+		end
+		now = t
+		wait.Visible = t > beats[1] + 0.3 and asked == LATER
+		if waitScale then
+			waitScale.Scale = pop(span(t, beats[1] + 0.3, beats[1] + 0.6)) * (1 + 0.05 * math.sin(t * 6))
+		end
+		if t > ALONE then
+			begin()
+		end
+		local roll = if asked < LATER then dice.result() else nil
+		if roll and t > asked + SHAKE then
+			show.dice = roll.dice
+			title = headline(front, `+{Widgets.money(roll.money)}`, 92 * unit, 0.13, true)
+			local double = roll.dice[1] == roll.dice[2]
+			strip.Text = if double
+				then `Doubles! {roll.dots} dots  ×  {Widgets.money(dice.dot)}`
+				else `{roll.dots} dots  ×  {Widgets.money(dice.dot)}`
+			scene.begin = nil
+			schedule(t)
+		elseif t > asked + NO_ANSWER then
+			scene.ends = asked + NO_ANSWER
+		end
 	end
 
 	local function draw(t: number)
-		local open = t >= peak
-		local since = t - peak
+		drawWait(t)
+		local open = t >= show.peak
+		local since = t - show.peak
 		if t >= FADE then
 			studio.draw(t - FADE * (1 - span(t, FADE, beats[1])))
 		end
@@ -441,7 +543,9 @@ function Reveal.win(parent: Instance, win: Win): Scene
 			heroRays.Rotation = since * 34
 			heroRays.ImageTransparency = 0.25
 		end
-		title(since - 0.08)
+		if title then
+			title(since - 0.08)
+		end
 		stripScale.Scale = pop(span(since, 0.42, 0.7))
 		for index, card in cards do
 			-- Dropped on its string, then it swings out.
@@ -453,10 +557,10 @@ function Reveal.win(parent: Instance, win: Win): Scene
 				* (if index % 2 == 0 then -1 else 1)
 			card.Position = UDim2.new(0.5, 0, 0, -260 * unit * (1 - pop(span(age, 0, 0.3))))
 		end
-		tap.Visible = t >= ready
+		tap.Visible = t >= scene.ready
 		tap.TextTransparency = 0.25 + 0.25 * math.sin(t * 5)
 	end
-	local function leave()
+	local function leave(): ()
 		local function fade(to: number)
 			local move = TweenService:Create(cover, TweenInfo.new(FADE), { BackgroundTransparency = to })
 			move:Play()
@@ -464,21 +568,26 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		end
 		cover.BackgroundColor3, cover.BackgroundTransparency = NIGHT, 1
 		fade(0)
-		front.Visible = false
+		front.Visible, wait.Visible = false, false
 		Stage.close()
 		fade(1)
 	end
-	draw(0)
-	return {
+	scene = {
 		gui = gui,
 		catch = catch,
 		draw = draw,
-		peak = peak,
-		ready = ready,
-		ends = ready + 7,
+		begin = if dice then begin else nil,
+		peak = LATER,
+		ready = LATER,
+		ends = LATER,
 		cues = cues,
 		leave = leave,
-	}
+	} :: Scene
+	if dice == nil then
+		schedule(beats[1] + 0.45)
+	end
+	draw(0)
+	return scene
 end
 
 -- The pay slip. `button` closes it like a press beside it; `Scene.catch` is the space around it.

@@ -3,8 +3,10 @@
 -- a truck keeps everything that rides on it.
 
 local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
+local DailyGift = require(ReplicatedStorage.Shared.Logic.DailyGift)
 local Reveal = require(StarterPlayer.StarterPlayerScripts.Client.UI.Reveal)
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
 local Stage = require(StarterPlayer.StarterPlayerScripts.Client.UI.Stage)
@@ -41,6 +43,86 @@ end
 
 return function(t: RunUnitTest.TestContext)
 	local expect = t.expect
+	t.test("dice wait for a press and the server, then lie with their number on top", function()
+		for number = 1, 6 do
+			local screens = Instance.new("Folder")
+			local answer: DailyGift.Roll? = nil
+			local asked = 0
+			local news = win(false)
+			news.dice = {
+				roll = function()
+					asked += 1
+				end,
+				result = function()
+					return answer
+				end,
+				dot = 40,
+				note = "",
+			}
+			local scene = Reveal.win(screens, news)
+			scene.draw(0.5)
+			assert(scene.begin, "waits for a press")
+			scene.begin() -- still dark: not a throw
+			expect.equal(asked, 0)
+			scene.draw(3)
+			scene.begin()
+			scene.begin()
+			expect.equal(asked, 1)
+			scene.draw(3.1)
+			expect.truthy(scene.begin ~= nil and scene.peak > 1000) -- no answer yet
+			answer = { dice = { number, 7 - number }, dots = 7, money = 280 }
+			scene.draw(3.2)
+			expect.truthy(scene.begin ~= nil) -- they still shake
+			scene.draw(3.5)
+			expect.equal(scene.begin, nil)
+			expect.truthy(scene.peak < 10)
+			for at = 3.6, scene.ready, 0.1 do
+				scene.draw(at)
+			end
+			local tops: { number } = {}
+			local heights: { number } = {}
+			for _, item in (workspace:FindFirstChild("RevealStage") :: Instance):GetChildren() do
+				if item.Name ~= "Die" or not item:IsA("BasePart") then
+					continue
+				end
+				for _, gui in item:GetChildren() do
+					local side = gui :: SurfaceGui
+					if item.CFrame:VectorToWorldSpace(Vector3.FromNormalId(side.Face)).Y > 0.99 then
+						table.insert(tops, #side:GetChildren())
+						table.insert(heights, item.Position.Y)
+					end
+				end
+			end
+			table.sort(tops)
+			expect.equal(#tops, 2)
+			expect.equal(tops[1], math.min(number, 7 - number))
+			expect.equal(tops[2], math.max(number, 7 - number))
+			expect.truthy(math.abs(heights[1] - heights[2]) < 0.01) -- both on the floor
+			Stage.close()
+			screens:Destroy()
+		end
+	end)
+
+	t.test("dice without an answer close by themselves", function()
+		local screens = Instance.new("Folder")
+		local news = win(false)
+		news.dice = {
+			roll = function() end,
+			result = function()
+				return nil
+			end,
+			dot = 40,
+			note = "",
+		}
+		local scene = Reveal.win(screens, news)
+		for at = 0.5, 25, 0.5 do
+			scene.draw(at)
+		end
+		expect.truthy(scene.ends < 25)
+		Stage.close()
+		screens:Destroy()
+	end)
+
 	for _, prize in { false, true } do
 		t.test(if prize then "a truck that turns" else "a door that opens", function()
 			local screens = Instance.new("Folder")

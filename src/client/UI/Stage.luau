@@ -23,6 +23,10 @@ export type Show = {
 	power: number,
 	-- The truck itself is the prize: it turns in the light, and its door stays shut.
 	prize: boolean,
+	-- Two dice wait in front of the truck, whose door stays shut. Their numbers may still change until they are thrown,
+	-- and `peak` is when they lie still (Stage.ROLL after the throw). `shake`: they were tapped.
+	dice: { number }?,
+	shake: boolean,
 	-- When it stops and is knocked on from inside, and when everything opens.
 	beats: { number },
 	peak: number,
@@ -59,8 +63,40 @@ local PIECES, PIECES_TOUCH = 130, 70
 -- The crowned box: how high it is, and where it stands beside an open truck.
 local FAN, FAN_AT = 6.6, Vector3.new(10.5, 0, 3.5)
 local BOXES = { "ME_BoxSmall", "ME_BoxMedium", "ME_BoxLarge" }
+-- A die: its number per side (two opposite sides make 7), and the turn that brings each number to the top.
+local DIE, ROUND, IVORY, INK = 3.6, 0.5, rgb(244, 242, 234), rgb(24, 24, 32)
+local SIDES: { Enum.NormalId } = {
+	Enum.NormalId.Top,
+	Enum.NormalId.Front,
+	Enum.NormalId.Right,
+	Enum.NormalId.Left,
+	Enum.NormalId.Back,
+	Enum.NormalId.Bottom,
+}
+local QUARTER = math.pi / 2
+local TO_TOP = {
+	CFrame.identity,
+	CFrame.Angles(QUARTER, 0, 0),
+	CFrame.Angles(0, 0, QUARTER),
+	CFrame.Angles(0, 0, -QUARTER),
+	CFrame.Angles(-QUARTER, 0, 0),
+	CFrame.Angles(math.pi, 0, 0),
+}
+-- Where the dots of each number are: 1 to 3 across and down.
+local DOTS: { { { number } } } = {
+	{ { 2, 2 } },
+	{ { 1, 1 }, { 3, 3 } },
+	{ { 1, 1 }, { 2, 2 }, { 3, 3 } },
+	{ { 1, 1 }, { 1, 3 }, { 3, 1 }, { 3, 3 } },
+	{ { 1, 1 }, { 1, 3 }, { 2, 2 }, { 3, 1 }, { 3, 3 } },
+	{ { 1, 1 }, { 1, 2 }, { 1, 3 }, { 3, 1 }, { 3, 2 }, { 3, 3 } },
+}
 
-local Stage = {}
+local Stage = {
+	-- Seconds from the throw until the dice lie still, and when they hit the floor.
+	ROLL = 1.9,
+	HITS = { 0.66, 1.12, 1.42, 1.6 },
+}
 
 local held: { folder: Instance, restore: () -> () }? = nil
 
@@ -126,6 +162,69 @@ local function spot(parent: BasePart, at: Vector3): Attachment
 	made.Parent = parent
 	made.WorldPosition = at
 	return made
+end
+
+-- A die with round edges: three crossed blocks, a rod along each edge and a ball in each corner.
+local function die(parent: Instance): { [BasePart]: CFrame }
+	local pieces: { [BasePart]: CFrame } = {}
+	local flat, out = DIE - 2 * ROUND, DIE / 2 - ROUND
+	local function piece(size: Vector3, at: CFrame, shape: Enum.PartType): Part
+		local made = part(parent, "Die", size, at, IVORY)
+		made.Shape = shape
+		pieces[made] = at
+		return made
+	end
+	for axis = 0, 2 do
+		local along = Vector3.new(if axis == 0 then 1 else 0, if axis == 1 then 1 else 0, if axis == 2 then 1 else 0)
+		local block = piece(Vector3.one * flat + along * 2 * ROUND, CFrame.identity, Enum.PartType.Block)
+		for number, side in SIDES do
+			if math.abs(Vector3.FromNormalId(side):Dot(along)) < 0.5 then
+				continue
+			end
+			local gui = Instance.new("SurfaceGui")
+			gui.Name, gui.Face, gui.LightInfluence, gui.PixelsPerStud = tostring(number), side, 1, 60
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.Parent = block
+			for _, at in DOTS[number] do
+				local dot = Instance.new("Frame")
+				dot.Name, dot.BackgroundColor3, dot.AnchorPoint = "Dot", INK, Vector2.new(0.5, 0.5)
+				dot.Position = UDim2.fromScale(at[1] * 0.35 - 0.2, at[2] * 0.35 - 0.2)
+				dot.Size = UDim2.fromScale(0.26, 0.26)
+				dot.Parent = gui
+				Widgets.corner(dot, 0).CornerRadius = UDim.new(0.5, 0)
+			end
+		end
+		-- A rod lies along X by itself.
+		local turn = if axis == 0
+			then CFrame.identity
+			elseif axis == 1 then CFrame.Angles(0, 0, QUARTER)
+			else CFrame.Angles(0, QUARTER, 0)
+		for _, a in { -out, out } do
+			for _, b in { -out, out } do
+				piece(Vector3.new(flat, 2 * ROUND, 2 * ROUND), turn * CFrame.new(0, a, b), Enum.PartType.Cylinder)
+				if axis == 0 then
+					for _, c in { -out, out } do
+						piece(Vector3.one * 2 * ROUND, CFrame.new(c, a, b), Enum.PartType.Ball)
+					end
+				end
+			end
+		end
+	end
+	return pieces
+end
+
+-- Height of a die over the floor: thrown up from `from`, then three bounces, each lower.
+local function bounce(age: number, from: number): number
+	local last = 0
+	for index, hit in Stage.HITS do
+		if age < hit then
+			local x = (age - last) / (hit - last)
+			local fall = if index == 1 then from * (1 - x) else 0
+			return fall + (if index == 1 then 48 else 30) * (hit - last) ^ 2 * x * (1 - x)
+		end
+		last = hit
+	end
+	return 0
 end
 
 -- The camera, the light and the screen belong to the scene from here on.
@@ -423,7 +522,8 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 			rest = 0.12,
 		}
 	end
-	if not show.prize then
+	local dice: { { [BasePart]: CFrame } } = if show.dice then { die(folder), die(folder) } else {}
+	if not show.prize and not show.dice then
 		for index = 1, 10 do
 			local made = box(index % 3 + 1, home)
 			table.insert(flyers, {
@@ -445,8 +545,10 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 	local arrived: Shot = { eye = Vector3.new(-6, 1.9, 15) * tall, at = Vector3.new(0.3, 4.8, 0) * tall, fov = 56 }
 	local near: Shot = { eye = Vector3.new(0, 4.2, 17) * tall, at = Vector3.new(0, 5.2, 0) * tall, fov = 48 }
 	local nearer: Shot = { eye = Vector3.new(0, 5.2, 12.5) * tall, at = Vector3.new(0, 5.6, 0) * tall, fov = 44 }
+	local ahead: Shot = { eye = Vector3.new(0, 9.5, 28), at = Vector3.new(0, 3.2, 2), fov = 44 }
 	local wideShot: Shot = if show.prize
 		then { eye = Vector3.new(0, 6, far), at = Vector3.new(0, size.Y * 0.58, 0), fov = 44 }
+		elseif show.dice then { eye = Vector3.new(0, 20.5, 18), at = Vector3.new(0, 2.6, 5.4), fov = 44 }
 		else { eye = Vector3.new(0, 6, 22) * tall, at = Vector3.new(0, 6.3, 0) * tall, fov = 44 }
 	local function mix(a: Shot, b: Shot, share: number): Shot
 		return {
@@ -505,7 +607,7 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 		end
 		-- The door hops up a crack with each knock, light falls out; then it shoots up.
 		local lift = 0.02 * strength + 0.09 * jolt
-		if open and not show.prize then
+		if open and not show.prize and not show.dice then
 			lift = 0.1 + 0.95 * ease(span(since, 0, 0.26), Enum.EasingStyle.Quad)
 		end
 		for index, slat in slats do
@@ -548,6 +650,31 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 			)
 			flyer.part.Transparency = if open then 0 else 1
 		end
+		for index, pieces in dice do
+			-- They hang in the air, shake when tapped, and roll forward until their number is on top; the second is a
+			-- little behind.
+			local side = index * 2 - 3
+			local age = math.max(since + Stage.ROLL - 0.24 * (index - 1), 0)
+			local left = (1 - span(age, 0, Stage.HITS[#Stage.HITS])) ^ 1.8
+			local shake = if show.shake and age == 0 then 1 else 0
+			local turn = CFrame.Angles(
+				-left * (11 + 0.25 * math.sin(t * 1.7 + index)) + shake * 0.2 * math.sin(t * 71 + index),
+				side * (0.22 + left * 2) + left * 0.5 * math.sin(t * 1.1 + index),
+				side * left * 5 + shake * 0.2 * math.sin(t * 83)
+			) * TO_TOP[(show.dice :: { number })[index]]
+			-- Its lowest corner is what stands on the floor.
+			local under = (DIE / 2 - ROUND)
+					* (math.abs(turn.XVector.Y) + math.abs(turn.YVector.Y) + math.abs(turn.ZVector.Y))
+				+ ROUND
+			local hang = (1.6 + 0.4 * math.sin(t * 2.4 + index * 1.3)) * math.min(left, 1)
+			local at = home
+				* CFrame.new(side * (3 + 1.1 * left), under + bounce(age, hang), 8 + side * 0.5 + 1.5 * left)
+				* turn
+			for made, place in pieces do
+				table.insert(parts, made)
+				table.insert(places, at * place)
+			end
+		end
 		workspace:BulkMoveTo(parts, places, Enum.BulkMoveMode.FireCFrameChanged)
 
 		-- Jumps up when it opens and keeps hopping, squeezed when it lands.
@@ -561,7 +688,7 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 		shadow.ImageTransparency = 1 - (if open then grown * (0.75 - 0.35 * hop) else 0)
 
 		-- Light.
-		local crack = if show.prize then 0 elseif open then 1 else math.clamp(lift * 7, 0, 1)
+		local crack = if show.prize or show.dice then 0 elseif open then 1 else math.clamp(lift * 7, 0, 1)
 		flood.Brightness = if open then 3 + 9 * burst else 5 * crack
 		bloom.ImageTransparency = 1 - (if open then 0.42 + 0.5 * burst else 0.4 * crack)
 		gateRays.Rotation = t * 26
@@ -593,18 +720,29 @@ function Stage.new(guis: Instance, truck: Model?, show: Show): Stage
 			)
 			searcher.beam.Transparency = NumberSequence.new(0.3 - 0.2 * math.max(jolt, burst), 1)
 		end
-		Lighting.Brightness = 1 + 0.35 * strength + (if open then 1 * lit else 0)
-		Lighting.Ambient = DARK:Lerp(BRIGHT, lit)
+		-- Dice are white from the start.
+		local day = if show.dice then math.max(lit, 0.7 * span(t, stop, stop + 0.5)) else lit
+		Lighting.Brightness = 1 + 0.35 * strength + day
+		Lighting.Ambient = DARK:Lerp(BRIGHT, day)
 		Lighting.OutdoorAmbient = Lighting.Ambient
 		Lighting.ExposureCompensation = 0.1 + 0.8 * burst * burst
 
 		-- The camera: low beside the bay, then in front of the door and closer, then thrown back.
 		local shot = mix(arrive, arrived, span(t, 0.1, stop))
-		shot =
-			mix(shot, near, ease(span(t, stop + 0.05, stop + 0.75), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut))
-		shot = mix(shot, nearer, ease(span(t, stop + 0.6, show.peak), Enum.EasingStyle.Sine, Enum.EasingDirection.In))
+		local settle = ease(span(t, stop + 0.05, stop + 0.75), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+		if show.dice then
+			-- In front of the dice, then over them while they roll.
+			shot = mix(shot, ahead, settle)
+			shot = mix(shot, wideShot, ease(span(since + Stage.ROLL, 0.1, 1.3), Enum.EasingStyle.Sine))
+		else
+			shot = mix(shot, near, settle)
+			shot =
+				mix(shot, nearer, ease(span(t, stop + 0.6, show.peak), Enum.EasingStyle.Sine, Enum.EasingDirection.In))
+		end
 		if open then
-			shot = mix(shot, wideShot, ease(span(since, 0, 0.75), Enum.EasingStyle.Quint))
+			if not show.dice then
+				shot = mix(shot, wideShot, ease(span(since, 0, 0.75), Enum.EasingStyle.Quint))
+			end
 			local drift = math.sin(since * 0.45) * 2.4 * span(since, 0.3, 1.5)
 			shot.eye += Vector3.new(drift, 0, -0.25 * math.min(since, 8))
 		end

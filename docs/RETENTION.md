@@ -1,6 +1,6 @@
 # Keeping players: first minutes, celebrations, drivers
 
-Built 2026-12-30 on the owner's seven wishes; live since the same day (version 134), the 3D scenes and the title font since 2026-12-31 (version 136).
+Built 2026-12-30 on the owner's seven wishes; live since the same day (version 134), the 3D scenes and the title font since 2026-12-31 (version 136), the daily roll since the same day (version 137).
 
 ## What the numbers said (Creator Hub, 2026-12-30)
 
@@ -14,7 +14,7 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
 | Drive to a house before anything happens | The first job is loaded at the company's own lot (`PropertySystem.atBase`), the truck door works itself |
 | First reward after minutes, level 2 after two jobs | The first job and its goal give level 2 and a big reveal |
 | No picture of where they stop | `AnalyticsSystem`: a funnel of 8 steps on the Creator Hub |
-| No reason to come back tomorrow | A daily gift, and drivers that work alone |
+| No reason to come back tomorrow | A daily gift (since 2026-12-31 a daily roll of the dice), and drivers that work alone |
 
 ## Rules
 
@@ -22,13 +22,16 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
   lights for each rank, and the door flies up (the look: "Big moments" in `STYLE_GUIDE.md`). `RevealController` queues them, from
   confirmed state only, and never while someone sits in a truck. A scene is drawn from its time alone, so every moment can be
   looked at in a preview. One press skips the knocking, the next closes.
-- **Nothing in the truck is random or for sale.** It shows what the player has already earned.
+- **Nothing in the truck is for sale, and only the daily roll is random.** Everything else shows what the player has already earned.
 - **Ranks** (`Shared.Config.Ranks`) are names and colours by level, for show only.
 - **Drivers on their own jobs:** `Shared.Logic.Dispatch` (rules) and `DispatchSystem`. One driver and one spare truck per trip;
   210 s + 25 s per job level, 10 % less per skill above 1; pay 45, 55 or 65 % of the job by skill, a quarter of the XP. A truck or driver that is away
   is missing everywhere else (bays, crew at jobs, bonuses). "Repeat" goes on only while the owner plays; of the time away
   only the running trip is paid.
-- **Daily gift:** `Shared.Logic.DailyGift`, days of UTC, from the second finished job on, growing up to the 7th day in a row.
+- **Daily roll:** `Shared.Logic.DailyGift`, days of UTC, from the second finished job on. Two regular white dice wait
+  in front of the truck and roll at a tap anywhere (owner's wish: no boxes); every dot pays (level 3: $40 on day 1, $120 from the 7th day in a row on), doubles count twice. An average throw pays about 17 % more than
+  the fixed gift it replaced. The server throws, saves and pays when it is asked, before the dice are seen: leaving gives no second try. It rolls by itself for a
+  player who is away. Roblox forbids betting of any kind, so nothing is ever staked, no roll, second try or better odds is ever sold, and nothing looks like a casino.
 - **Neighbours:** a lot without a player belongs to a company of the city (`NEIGHBORS` in `LotSystem`), with a bigger office and
   parked trucks. `OwnerUserId` stays empty there.
 - **Phones** (`PhoneController`): no bloom, sun rays or moving clouds, less haze, no shadows of things under 5 studs; all shadows go

@@ -7,6 +7,7 @@
 -- right after, and refunded through EconomySystem.grant if that write cannot happen.
 
 local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
@@ -138,6 +139,10 @@ function BusinessSystem.objectiveFacts(data: ProfileData): ObjectiveLogic.Facts
 	}
 end
 
+-- Today's dice, for the scene: they are thrown and paid before anyone sees them.
+local random = Random.new()
+local rolls: { [Player]: DailyGift.Roll } = {}
+
 local function giftOf(data: ProfileData): DailyGift.Offer?
 	return DailyGift.offer(data.daily, DailyGift.today(os.time()), levelOf(data), data.stats.contractsCompleted)
 end
@@ -168,6 +173,7 @@ function BusinessSystem.buildView(player: Player, data: ProfileData): Types.Busi
 		employeeCapacity = Business.employeeCapacity(levelOf(data), Base.crew(data.base)),
 		trips = table.clone(data.dispatches),
 		gift = giftOf(data),
+		roll = rolls[player],
 		base = table.clone(data.base),
 		districts = sortedIds(openDistricts(data)),
 		looks = {
@@ -392,14 +398,16 @@ local function onCompanyAction(player: Player, args: Types.CompanyActionArgs)
 	elseif action == "OpenGift" then
 		local gift = giftOf(data)
 		if gift == nil then
-			return denied(player, "You have opened today's gift. Come back tomorrow!")
+			return denied(player, "You have rolled today's dice. Come back tomorrow!")
 		end
-		-- Taken before it is paid: no gift comes twice.
+		local roll = DailyGift.roll(gift, random)
+		rolls[player] = roll
+		-- Taken before it is paid: no roll comes twice.
 		local taken = PlayerDataSystem.update(player, "daily", function(d)
 			d.daily = { day = DailyGift.today(os.time()), streak = gift.streak }
 		end)
 		if taken then
-			EconomySystem.grant(player, gift.money, "dailyGift")
+			EconomySystem.grant(player, roll.money, "dailyGift")
 		end
 	elseif action == "Rename" then
 		local err = CompanySystem.rename(player, id)
@@ -413,6 +421,9 @@ end
 function BusinessSystem.init()
 	StateSyncSystem.setBusinessProvider(BusinessSystem.buildView)
 	ServerNet.onEvent(Net.Names.CompanyAction, Schemas.CompanyAction, onCompanyAction)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		rolls[player] = nil
+	end)
 end
 
 return BusinessSystem
