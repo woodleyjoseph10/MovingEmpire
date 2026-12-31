@@ -416,20 +416,76 @@ function Widgets.iconText(button: TextButton, icon: string, text: string, iconSi
 end
 
 -- A square menu button: icon with its name over the lower edge. The caller sizes it.
-function Widgets.tile(parent: Instance, icon: string, text: string, color: Color3): TextButton
+function Widgets.tile(parent: Instance, icon: string?, text: string, color: Color3): TextButton
 	local b = Widgets.button(parent, "", color)
 	b.Name = text
 	cover(b, 8, "quilt")
-	local picture = Widgets.icon(b, icon, 0)
-	picture.AnchorPoint = Vector2.new(0.5, 0)
-	picture.Position = UDim2.fromScale(0.5, 0.03)
-	picture.Size = UDim2.fromScale(0.72, 0.72)
+	if icon then
+		local picture = Widgets.icon(b, icon, 0)
+		picture.AnchorPoint = Vector2.new(0.5, 0)
+		picture.Position = UDim2.fromScale(0.5, 0.03)
+		picture.Size = UDim2.fromScale(0.72, 0.72)
+	end
 	local label = Widgets.inline(b, text, 14)
 	label.Name = "Label"
 	label.AnchorPoint = Vector2.new(0.5, 1)
 	label.Position = UDim2.new(0.5, 0, 1, -3)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	return b
+end
+
+-- The colours of a die.
+Widgets.IVORY = Color3.fromRGB(244, 242, 234)
+local INK = Color3.fromRGB(24, 24, 32)
+-- Where the dots of each number are: 1 to 3 across and down.
+local DOTS: { { { number } } } = {
+	{ { 2, 2 } },
+	{ { 1, 1 }, { 3, 3 } },
+	{ { 1, 1 }, { 2, 2 }, { 3, 3 } },
+	{ { 1, 1 }, { 1, 3 }, { 3, 1 }, { 3, 3 } },
+	{ { 1, 1 }, { 1, 3 }, { 2, 2 }, { 3, 1 }, { 3, 3 } },
+	{ { 1, 1 }, { 1, 2 }, { 1, 3 }, { 3, 1 }, { 3, 2 }, { 3, 3 } },
+}
+
+-- The dots of a die with `number` on top, across all of `parent`.
+function Widgets.dots(parent: Instance, number: number)
+	for _, at in DOTS[number] do
+		local dot = Instance.new("Frame")
+		dot.Name, dot.BackgroundColor3, dot.AnchorPoint = "Dot", INK, Vector2.new(0.5, 0.5)
+		dot.Position = UDim2.fromScale(at[1] * 0.35 - 0.2, at[2] * 0.35 - 0.2)
+		dot.Size = UDim2.fromScale(0.26, 0.26)
+		dot.Parent = parent
+		Widgets.corner(dot, 0).CornerRadius = UDim.new(0.5, 0)
+	end
+end
+
+-- Two dice, drawn: the picture of the daily roll.
+function Widgets.dice(parent: Instance): Frame
+	local pair = Instance.new("Frame")
+	pair.Name = "Dice"
+	pair.BackgroundTransparency = 1
+	pair.Parent = parent
+	local shape = Instance.new("UIAspectRatioConstraint")
+	shape.AspectRatio = 1.25
+	shape.Parent = pair
+	for index, number in { 5, 3 } do
+		local die = Instance.new("Frame")
+		die.Name = "Die"
+		die.AnchorPoint = Vector2.new(0.5, 0.5)
+		die.Position = if index == 1 then UDim2.fromScale(0.31, 0.42) else UDim2.fromScale(0.71, 0.62)
+		die.Size = UDim2.fromScale(0.5, 0.625)
+		die.Rotation = if index == 1 then -14 else 12
+		die.BackgroundColor3 = Widgets.IVORY
+		die.Parent = pair
+		Widgets.corner(die, 0).CornerRadius = UDim.new(0.2, 0)
+		Widgets.stroke(die, Widgets.COLORS.outline, 2)
+		local face = Instance.new("Frame")
+		face.Position, face.Size = UDim2.fromScale(0.1, 0.1), UDim2.fromScale(0.8, 0.8)
+		face.BackgroundTransparency = 1
+		face.Parent = die
+		Widgets.dots(face, number)
+	end
+	return pair
 end
 
 -- A small red mark on a button's corner ("!").

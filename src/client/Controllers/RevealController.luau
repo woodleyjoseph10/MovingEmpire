@@ -353,6 +353,47 @@ function RevealController.paySlip(
 	}
 end
 
+-- The daily roll: the server says when there is one, and throws and pays when it is asked to. It shows by itself once;
+-- `rollWaits` for its turn.
+local rollShown, rollWaits = false, false
+
+local function addRoll(gift: DailyGift.Offer)
+	rollWaits = true
+	add(function(parent: Instance)
+		rollWaits = false
+		-- The level may have grown while this waited for its turn.
+		local latest = StateController.get()
+		local offer = latest and latest.business.gift or gift
+		return Reveal.win(
+			parent,
+			RevealController.giftWin(offer, function()
+				ClientNet.fireCompanyAction({ action = "OpenGift", id = "Daily" })
+			end, function()
+				local current = StateController.get()
+				return if current and current.business.gift == nil then current.business.roll else nil
+			end)
+		),
+			nil,
+			nil
+	end)
+end
+
+local function offerGift(gift: DailyGift.Offer?)
+	if gift and not rollShown then
+		addRoll(gift)
+	end
+	rollShown = gift ~= nil
+end
+
+-- The button of the daily roll. False if there is a roll but the player must leave the truck first.
+function RevealController.openRoll(): boolean
+	local state = StateController.get()
+	if state and state.business.gift and not rollWaits then
+		addRoll(state.business.gift)
+	end
+	return not busy()
+end
+
 function RevealController.start()
 	sounds = {
 		Reverse = Sfx.create("RevealReverse", Sounds.ReverseBeep, 0.5),
@@ -382,32 +423,6 @@ function RevealController.start()
 		end
 		ContentProvider:PreloadAsync(pictures)
 	end)
-
-	-- One roll a day: the server says when there is one, and throws and pays when it is asked to.
-	local openedDay = 0
-	local function offerGift(gift: DailyGift.Offer?)
-		local today = DailyGift.today(os.time())
-		if gift == nil or openedDay == today then
-			return
-		end
-		openedDay = today
-		add(function(parent: Instance)
-			-- The level may have grown while this waited for its turn.
-			local latest = StateController.get()
-			local offer = latest and latest.business.gift or gift
-			return Reveal.win(
-				parent,
-				RevealController.giftWin(offer, function()
-					ClientNet.fireCompanyAction({ action = "OpenGift", id = "Daily" })
-				end, function()
-					local current = StateController.get()
-					return if current and current.business.gift == nil then current.business.roll else nil
-				end)
-			),
-				nil,
-				nil
-		end)
-	end
 
 	local state = StateController.get()
 	if state then

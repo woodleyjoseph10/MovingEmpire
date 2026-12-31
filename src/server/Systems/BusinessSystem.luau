@@ -426,4 +426,14 @@ function BusinessSystem.init()
 	end)
 end
 
+function BusinessSystem.start()
+	-- A new day brings a new roll, also to who is here already.
+	while true do
+		task.wait(86400 - os.time() % 86400 + 1)
+		for _, player in Players:GetPlayers() do
+			StateSyncSystem.markDirty(player, "business")
+		end
+	end
+end
+
 return BusinessSystem

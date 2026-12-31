@@ -1,6 +1,6 @@
 # Keeping players: first minutes, celebrations, drivers
 
-Built 2026-12-30 on the owner's seven wishes; live since the same day (version 134), the 3D scenes and the title font since 2026-12-31 (version 136), the daily roll since the same day (version 137).
+Built 2026-12-30 on the owner's seven wishes; live since the same day (version 134), the 3D scenes and the title font since 2026-12-31 (version 136), the daily roll since the same day (version 137), its button since the same day (version 138).
 
 ## What the numbers said (Creator Hub, 2026-12-30)
 
@@ -31,7 +31,8 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
 - **Daily roll:** `Shared.Logic.DailyGift`, days of UTC, from the second finished job on. Two regular white dice wait
   in front of the truck and roll at a tap anywhere (owner's wish: no boxes); every dot pays (level 3: $40 on day 1, $120 from the 7th day in a row on), doubles count twice. An average throw pays about 17 % more than
   the fixed gift it replaced. The server throws, saves and pays when it is asked, before the dice are seen: leaving gives no second try. It rolls by itself for a
-  player who is away. Roblox forbids betting of any kind, so nothing is ever staked, no roll, second try or better odds is ever sold, and nothing looks like a casino.
+  player who is away. It shows by itself once; the dice button on the left opens it again, or shows the time until the next one (midnight UTC, `DailyGift.countdown`;
+  the server then tells everyone who is playing). Roblox forbids betting of any kind, so nothing is ever staked, no roll, second try or better odds is ever sold, and nothing looks like a casino.
 - **Neighbours:** a lot without a player belongs to a company of the city (`NEIGHBORS` in `LotSystem`), with a bigger office and
   parked trucks. `OwnerUserId` stays empty there.
 - **Phones** (`PhoneController`): no bloom, sun rays or moving clouds, less haze, no shadows of things under 5 studs; all shadows go

@@ -23,6 +23,10 @@ export type Hud = {
 	jobsBadge: TextLabel,
 	companyBadge: TextLabel,
 	crewBadge: TextLabel,
+	-- The daily roll: "Roll!" or the time until the next one.
+	rollButton: TextButton,
+	rollLabel: TextLabel,
+	rollBadge: TextLabel,
 	moneyLabel: TextLabel,
 	-- Next to the money: opens the shop's cash page.
 	moreMoneyButton: TextButton,
@@ -139,6 +143,14 @@ function Hud.create(parent: Instance): Hud
 	local crewBadge = Widgets.badge(tiles.Crew, "!")
 	crewBadge.Visible = false
 
+	-- The daily roll, a wide tile under the others; on phones a small one beside them.
+	local rollButton = Widgets.tile(gui, nil, "Dice", COLORS.disabled)
+	rollButton.Name = "Roll"
+	local rollLabel = rollButton:FindFirstChild("Label") :: TextLabel
+	local rollBadge = Widgets.badge(rollButton, "!")
+	rollBadge.Visible = false
+	local dice = Widgets.dice(rollButton)
+
 	-- Jobs and Base.
 	local top = row(gui, "Top", 1, 12)
 	local jobsButton = Widgets.button(top, "", COLORS.accept)
@@ -238,6 +250,9 @@ function Hud.create(parent: Instance): Hud
 		jobsBadge = jobsBadge,
 		companyBadge = companyBadge,
 		crewBadge = crewBadge,
+		rollButton = rollButton,
+		rollLabel = rollLabel,
+		rollBadge = rollBadge,
 		moneyLabel = moneyLabel,
 		moreMoneyButton = moreMoneyButton,
 		levelBadge = badge,
@@ -269,6 +284,21 @@ function Hud.create(parent: Instance): Hud
 		for _, label in tileLabels do
 			label.TextSize = if compact then 12 else 18
 		end
+
+		local gap = grid.CellPadding.X.Offset
+		rollButton.Position = if compact
+			then tileGrid.Position + UDim2.fromOffset(2 * (tileSize + gap), 0)
+			elseif touch then tileGrid.Position + UDim2.fromOffset(0, 3 * (tileSize + gap))
+			else tileGrid.Position + UDim2.fromOffset(0, 1.5 * tileSize + 2 * gap)
+		rollButton.Size = if compact
+			then UDim2.fromOffset(tileSize, tileSize)
+			else UDim2.fromOffset(2 * tileSize + gap, 0.7 * tileSize)
+		dice.AnchorPoint = Vector2.new(0.5, 0.5)
+		dice.Position = if compact then UDim2.fromScale(0.5, 0.38) else UDim2.fromScale(0.24, 0.5)
+		dice.Size = if compact then UDim2.fromScale(0.86, 0.7) else UDim2.fromScale(0.42, 0.86)
+		rollLabel.AnchorPoint = Vector2.new(0.5, if compact then 1 else 0.5)
+		rollLabel.Position = if compact then UDim2.new(0.5, 0, 1, -3) else UDim2.fromScale(0.7, 0.5)
+		rollLabel.TextSize = if compact then 12 else 22
 
 		-- Phones: beside the money, clear of Roblox's own buttons on the left.
 		top.AnchorPoint = Vector2.new(if compact then 1 else 0.5, 0)

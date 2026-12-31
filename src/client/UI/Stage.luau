@@ -64,7 +64,7 @@ local PIECES, PIECES_TOUCH = 130, 70
 local FAN, FAN_AT = 6.6, Vector3.new(10.5, 0, 3.5)
 local BOXES = { "ME_BoxSmall", "ME_BoxMedium", "ME_BoxLarge" }
 -- A die: its number per side (two opposite sides make 7), and the turn that brings each number to the top.
-local DIE, ROUND, IVORY, INK = 3.6, 0.5, rgb(244, 242, 234), rgb(24, 24, 32)
+local DIE, ROUND = 3.6, 0.5
 local SIDES: { Enum.NormalId } = {
 	Enum.NormalId.Top,
 	Enum.NormalId.Front,
@@ -82,16 +82,6 @@ local TO_TOP = {
 	CFrame.Angles(-QUARTER, 0, 0),
 	CFrame.Angles(math.pi, 0, 0),
 }
--- Where the dots of each number are: 1 to 3 across and down.
-local DOTS: { { { number } } } = {
-	{ { 2, 2 } },
-	{ { 1, 1 }, { 3, 3 } },
-	{ { 1, 1 }, { 2, 2 }, { 3, 3 } },
-	{ { 1, 1 }, { 1, 3 }, { 3, 1 }, { 3, 3 } },
-	{ { 1, 1 }, { 1, 3 }, { 2, 2 }, { 3, 1 }, { 3, 3 } },
-	{ { 1, 1 }, { 1, 2 }, { 1, 3 }, { 3, 1 }, { 3, 2 }, { 3, 3 } },
-}
-
 local Stage = {
 	-- Seconds from the throw until the dice lie still, and when they hit the floor.
 	ROLL = 1.9,
@@ -169,7 +159,7 @@ local function die(parent: Instance): { [BasePart]: CFrame }
 	local pieces: { [BasePart]: CFrame } = {}
 	local flat, out = DIE - 2 * ROUND, DIE / 2 - ROUND
 	local function piece(size: Vector3, at: CFrame, shape: Enum.PartType): Part
-		local made = part(parent, "Die", size, at, IVORY)
+		local made = part(parent, "Die", size, at, Widgets.IVORY)
 		made.Shape = shape
 		pieces[made] = at
 		return made
@@ -185,14 +175,7 @@ local function die(parent: Instance): { [BasePart]: CFrame }
 			gui.Name, gui.Face, gui.LightInfluence, gui.PixelsPerStud = tostring(number), side, 1, 60
 			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 			gui.Parent = block
-			for _, at in DOTS[number] do
-				local dot = Instance.new("Frame")
-				dot.Name, dot.BackgroundColor3, dot.AnchorPoint = "Dot", INK, Vector2.new(0.5, 0.5)
-				dot.Position = UDim2.fromScale(at[1] * 0.35 - 0.2, at[2] * 0.35 - 0.2)
-				dot.Size = UDim2.fromScale(0.26, 0.26)
-				dot.Parent = gui
-				Widgets.corner(dot, 0).CornerRadius = UDim.new(0.5, 0)
-			end
+			Widgets.dots(gui, number)
 		end
 		-- A rod lies along X by itself.
 		local turn = if axis == 0

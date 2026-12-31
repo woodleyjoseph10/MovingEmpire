@@ -49,6 +49,15 @@ return function(t: RunUnitTest.TestContext)
 		expect.truthy(math.abs(sum / throws - 49 / 6) < 0.25) -- 8.17 dots on average
 	end)
 
+	t.test("the time until the next roll", function()
+		expect.equal(DailyGift.countdown(86400 * 5), "24h 0m")
+		expect.equal(DailyGift.countdown(86400 * 5 + 1), "24h 0m")
+		expect.equal(DailyGift.countdown(86400 * 6 - 5 * 3600 - 12 * 60), "5h 12m")
+		expect.equal(DailyGift.countdown(86400 * 6 - 3600), "1h 0m")
+		expect.equal(DailyGift.countdown(86400 * 6 - 3540), "59m")
+		expect.equal(DailyGift.countdown(86400 * 6 - 1), "1m")
+	end)
+
 	t.test("not for brand-new players", function()
 		expect.equal(DailyGift.offer({ day = 0, streak = 0 }, 100, 1, 1), nil)
 		expect.truthy(DailyGift.offer({ day = 0, streak = 0 }, 100, 1, 2) ~= nil)

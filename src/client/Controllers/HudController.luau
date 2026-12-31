@@ -10,9 +10,11 @@ local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local CompanyController = require(script.Parent.CompanyController)
 local ContractController = require(script.Parent.ContractController)
 local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
+local DailyGift = require(ReplicatedStorage.Shared.Logic.DailyGift)
 local Dispatch = require(ReplicatedStorage.Shared.Logic.Dispatch)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
+local RevealController = require(script.Parent.RevealController)
 local ShopController = require(script.Parent.ShopController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -123,6 +125,20 @@ function HudController.start()
 		end
 	end
 
+	local function renderRoll()
+		local state = StateController.get()
+		if state == nil then
+			return
+		end
+		local ready = state.business.gift ~= nil
+		hud.rollBadge.Visible = ready
+		Widgets.recolor(hud.rollButton, if ready then Widgets.COLORS.gold else Widgets.COLORS.disabled)
+		hud.rollLabel.Text = if ready
+			then "Roll!"
+			elseif state.company.contractsCompleted < DailyGift.JOBS_FIRST then "Dice"
+			else DailyGift.countdown(Workspace:GetServerTimeNow())
+	end
+
 	local shownLevel: number? = nil
 	local function renderCompany()
 		local state = StateController.get()
@@ -159,17 +175,20 @@ function HudController.start()
 		end
 		if table.find(sections, BUSINESS) or table.find(sections, CONTRACTS) then
 			renderGoal()
+			renderRoll()
 		end
 	end)
 	renderMoney()
 	renderCompany()
 	renderGoal()
+	renderRoll()
 	Players.LocalPlayer:GetAttributeChangedSignal("BoostEndsAt"):Connect(renderXpText)
 	task.spawn(function()
 		while true do
 			task.wait(1)
 			-- The countdown, and the shop's buttons once Roblox has told us what is for sale.
 			renderXpText()
+			renderRoll()
 			hud.tiles.Shop.Visible = ShopController.sellsAnything()
 			hud.moreMoneyButton.Visible = ShopController.sells("FundsSmall")
 		end
@@ -202,9 +221,9 @@ function HudController.start()
 
 	local toastCount = 0
 	local toasts: { GuiObject } = {}
-	ClientNet.onNotify(function(payload)
+	local function show(kind: "Info" | "Success" | "Error", message: string)
 		toastCount += 1
-		local toast = Hud.createToast(hud, payload.kind, payload.text, toastCount)
+		local toast = Hud.createToast(hud, kind, message, toastCount)
 		table.insert(toasts, toast)
 		if #toasts > MAX_TOASTS then
 			local oldest = table.remove(toasts, 1)
@@ -219,6 +238,27 @@ function HudController.start()
 			end
 			toast:Destroy()
 		end)
+	end
+	ClientNet.onNotify(function(payload)
+		show(payload.kind, payload.text)
+	end)
+
+	hud.rollButton.Activated:Connect(function()
+		local state = StateController.get()
+		if state == nil then
+			return
+		end
+		local missing = DailyGift.JOBS_FIRST - state.company.contractsCompleted
+		if state.business.gift then
+			if not RevealController.openRoll() then
+				show("Info", "Your dice are ready! Get out of the truck to roll.")
+			end
+		elseif missing > 0 then
+			show("Info", `Finish {missing} more {if missing == 1 then "job" else "jobs"} to get your first daily roll!`)
+		else
+			local left = DailyGift.countdown(Workspace:GetServerTimeNow())
+			show("Info", `Next daily roll in {left}. Every day in a row makes the dots worth more!`)
+		end
 	end)
 end
 

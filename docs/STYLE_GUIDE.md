@@ -129,8 +129,8 @@ The look of 2026-12-26 (approved by the owner; why and what: `SHOP_AND_UI_PLAN.m
   Emojis stay for the furniture kinds and small marks: 📦 box, ⭐ XP, 🗺️ district, 🔒 locked, ✅ done.
 - **Motion:** windows pop in (0.25 s); numbers count up; messages slide in below the top buttons, above an open window. Nothing loops except attention pulses.
 - **One place per message:** the goal card gives its place to the job card while a job runs. Job hints are a place and a key: "Back of the truck: press E."
-- **Red "!":** on Jobs without a job, on Company when the goal is bought there. Never on the shop, and the shop never opens by itself.
-- **Layout:** six tiles on the left, Jobs and Base on top, money and level bottom left, goal or job card on the right.
+- **Red "!":** on Jobs without a job, on Company when the goal is bought there. On the daily roll when it is ready. Never on the shop, and the shop never opens by itself.
+- **Layout:** six tiles and the daily roll on the left (a wide button under the tiles, on phones a small one beside them), Jobs and Base on top, money and level bottom left, goal or job card on the right.
   Touch screens keep the lower left corner free for the thumbstick: the tiles start right under Roblox's top bar, money and level top right.
 - **Way to a job:** gold arrows on the road (`UI/RouteTrail.luau`), only the next 280 studs, from taking the job until 70 studs before the place.
   Phones (short side up to 620 px, `Widgets.isCompact`) get their own sizes in `Widgets.onLayout`: text 12 px or more, buttons 42 px or more.

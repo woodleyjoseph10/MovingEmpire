@@ -19,10 +19,16 @@ local BASE, PER_LEVEL = 100, 60
 -- Nobody rolls before they know what the money is for.
 local JOBS_FIRST = 2
 
-local DailyGift = {}
+local DailyGift = { JOBS_FIRST = JOBS_FIRST }
 
 function DailyGift.today(now: number): number
 	return now // 86400
+end
+
+-- Until the next day starts: "5h 12m", or "12m".
+function DailyGift.countdown(now: number): string
+	local minutes = math.ceil((86400 - now % 86400) / 60)
+	return if minutes >= 60 then `{minutes // 60}h {minutes % 60}m` else `{minutes}m`
 end
 
 local function dot(streak: number, level: number): number
