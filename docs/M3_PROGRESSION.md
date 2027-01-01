@@ -71,7 +71,7 @@ trucks and pays 93 to 109% of the first one; XP is the same. The board says how 
 - If the player can do no job that is left, the next one they can do comes at once (a new company has only three jobs).
 - Nothing is saved: joining again gives a full board, with a random version of every job type done before.
 
-### Special orders (2027-01-01)
+### Special orders (2027-01-01, live as version 156)
 
 From level 3 one job on the board wears a tag and pays a tip of 25% on top when its challenge is met. Missing it costs the tip and nothing else.
 Numbers: `Shared.Config.SpecialOrders`; rules: `Shared.Logic.SpecialOrder`; design and reasons: `docs/superpowers/specs/2027-01-01-special-orders-design.md`.
