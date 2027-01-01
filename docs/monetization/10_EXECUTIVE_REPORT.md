@@ -17,7 +17,7 @@ Six simulated players (Claude Sonnet agents) each got 500 simulated Robux and pl
 5. **Fleet is too expensive** for all six.
 6. **Most real players leave before the shop matters:** 9 of 100 reach minute 12. Staying players are the bigger lever than any price.
 
-Points 1 to 3 are fixed in the working copy since 2027-01-01, not yet live.
+Points 1 to 3 are fixed in the live game since version 141 (2027-01-01).
 
 ## Recommendation
 

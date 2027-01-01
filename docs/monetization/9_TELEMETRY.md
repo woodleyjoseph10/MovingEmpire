@@ -1,6 +1,6 @@
 # 9. Shop statistics
 
-**Built** in the working copy: `src/server/Systems/ShopStatsSystem.luau`, the remote `ShopReport`, tests in `tests/Cases/ShopStats_Test.luau`. Not live.
+**Live** since version 141 (2027-01-01): `src/server/Systems/ShopStatsSystem.luau`, the remote `ShopReport`, tests in `tests/Cases/ShopStats_Test.luau`.
 Studio sends nothing, so the first real numbers come after a live version, in Creator Hub under Analytics.
 
 ## Two sources, kept apart

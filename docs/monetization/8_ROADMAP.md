@@ -1,6 +1,6 @@
 # 8. Plan
 
-Status on 2027-01-01: **all of Priority 1 is built and tested**, in the working copy only (not committed, not live). The column "Now" describes live version 140.
+Status on 2027-01-01: **all of Priority 1 is live** as version 141, with the statistics. The column "Now" describes version 140, before it.
 Priority 2 and 3 wait for your yes. Revenue effects are hypotheses.
 
 ## Priority 1: now, no new products

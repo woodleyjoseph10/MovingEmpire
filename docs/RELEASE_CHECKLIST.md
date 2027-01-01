@@ -2,7 +2,7 @@
 
 Rewritten 2026-12-26 for version 118, brought up to **version 121** (shop, new screens, phone layout) and **version 122** (music, job arrows, menu buttons on the left) the same day. The December 17 checklist for version 8, with its Phase 1 and Phase 2 results, is in git: `git show cad7f62:docs/RELEASE_CHECKLIST.md`.
 
-**The game is public since 2026-12-27** (ages 16+, made public by the owner). Live version: 134 (2026-12-30, `docs/RETENTION.md`). Publishes reach real players: every one needs the owner's yes.
+**The game is public since 2026-12-27** (ages 16+, made public by the owner). Live version: 141 (2027-01-01, `docs/monetization/8_ROADMAP.md`). Publishes reach real players: every one needs the owner's yes.
 
 ## Blockers
 
@@ -19,7 +19,7 @@ Done on Roblox 2026-12-26: VR off, description, icon and pictures. Not a blocker
 
 | Setting | Now | For launch |
 | --- | --- | --- |
-| Published version | 134 (2026-12-30) | 134 or newer |
+| Published version | 141 (2027-01-01) | 141 or newer |
 | Who can play | Public for ages 16+ (seen on 2026-12-27 at 1:59 AM; still private at 1:46 AM) | Public, the owner's decision |
 | Max players | 6 (six lots) | 6. Never higher: there is one lot per player |
 | Name and description | "[NEW] Moving Empire", new description, genre Simulation, Tycoon | The same (the owner keeps "[NEW]") |
