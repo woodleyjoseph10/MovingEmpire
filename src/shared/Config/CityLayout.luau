@@ -170,6 +170,9 @@ local LOTS: { Lot } = {
 	{ name = "Lot_6", center = v(153, 46), size = v(106, 72) },
 }
 
+-- The lots in the order they are handed out: the quickest first drive to a home first (Route_Test measures it).
+local LOT_ORDER = { "Lot_4", "Lot_3", "Lot_2", "Lot_5", "Lot_1", "Lot_6" }
+
 -- Where the truck stops, on the road's centre line.
 local SITES: { Site } = {
 	{ name = "Site_MarketRow", displayName = "Market Row", district = "Commercial", center = v(320, -240) },
@@ -222,6 +225,7 @@ return {
 	TURNING_CIRCLES = TURNING_CIRCLES,
 	HOMES = HOMES,
 	LOTS = LOTS,
+	LOT_ORDER = LOT_ORDER,
 	GATE_X = GATE_X,
 	SITES = SITES,
 }

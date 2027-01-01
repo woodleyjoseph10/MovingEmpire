@@ -90,6 +90,34 @@ return function(t: RunUnitTest.TestContext)
 		end
 	end)
 
+	t.test("lots are handed out from the shortest first drive to the longest", function()
+		local district = Workspace:FindFirstChild("District")
+		if district == nil or district:GetAttribute("Layout") ~= "M8" then
+			return -- only the place file has the city
+		end
+		local function at(path: string): Vector2
+			local place: Instance = district
+			for _, name in string.split(path, ".") do
+				place = place:WaitForChild(name, 1) :: Instance
+			end
+			local position = (place :: BasePart).Position
+			return Vector2.new(position.X, position.Z)
+		end
+		local before = 0
+		for _, name in CityLayout.LOT_ORDER do
+			local start, drive = at(`Lots.{name}.ReturnPoint`), math.huge
+			for _, home in CityLayout.HOMES do
+				local _, seconds = Route.find(edges, start, at(`Properties.{home.name}.Marker`))
+				drive = math.min(drive, seconds)
+			end
+			if drive < before or drive == math.huge then
+				error(`{name} is {drive} s from a home, the lot before it {before} s`)
+			end
+			before = drive
+		end
+		expect.equal(#CityLayout.LOT_ORDER, #CityLayout.LOTS)
+	end)
+
 	t.test("the arrows lie on the asphalt", function()
 		for number = 1, #places, 3 do
 			local start, goal = places[number], places[(number * 7 + 20) % #places + 1]

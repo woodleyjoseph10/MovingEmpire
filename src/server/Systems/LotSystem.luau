@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Brand = require(ReplicatedStorage.Shared.Util.Brand)
+local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
 local CompanySystem = require(script.Parent.CompanySystem)
 local District = require(ServerScriptService.Server.World.District)
 local HouseReservations = require(ServerScriptService.Server.Logic.HouseReservations)
@@ -52,7 +53,7 @@ local NEIGHBORS: { Neighbor } = {
 -- Moving a player home is checked and repeated this often; this close to the spawn point they have arrived.
 local MOVE_ATTEMPTS, MOVE_CHECK_SECONDS, ARRIVED = 5, 0.5, 12
 
--- The first free lot, so companies stand next to each other.
+-- The first free lot of CityLayout.LOT_ORDER.
 local book = HouseReservations.new(function(): number
 	return 1
 end)
@@ -211,7 +212,11 @@ function LotSystem.get(player: Player): District.Lot?
 	for index, lot in all do
 		names[index] = lot.name
 	end
-	local name = HouseReservations.reserve(book, names, tostring(player.UserId))
+	local order = table.clone(names)
+	table.sort(order, function(a: string, b: string): boolean
+		return (table.find(CityLayout.LOT_ORDER, a) or math.huge) < (table.find(CityLayout.LOT_ORDER, b) or math.huge)
+	end)
+	local name = HouseReservations.reserve(book, order, tostring(player.UserId))
 	local lot = all[if name then table.find(names, name) :: number else 1]
 	lots[player] = lot
 	if name then

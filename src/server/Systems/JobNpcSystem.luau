@@ -89,10 +89,11 @@ local function pickupSpots(contract: Contract): (Vector3, Vector3)
 	centre = if #property.boxSpots > 0 then centre / #property.boxSpots else property.zone.Position
 	local away = flat(centre - property.zone.Position)
 	if away.Magnitude < 0.5 then
-		-- The first job at the base: the row of boxes lies right behind the truck, so stand at its end, the crew in
-		-- line with it: beside it stands the next parked truck.
-		local spot = centre + flat(property.zone.CFrame.RightVector) * 7
-		return spot, spot + flat(property.zone.CFrame.LookVector) * 20
+		-- The first job at the base: the row of boxes lies right behind the truck. Stand at its far end, facing the
+		-- player across it (SpawnSystem), so that nobody hides the boxes.
+		local across = flat(property.zone.CFrame.RightVector)
+		local spot = centre - across * 7
+		return spot, spot + across * 20
 	end
 	return centre + away.Unit * 4, property.zone.Position
 end

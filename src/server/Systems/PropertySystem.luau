@@ -10,11 +10,13 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local CityLayout = require(ReplicatedStorage.Shared.Config.CityLayout)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local District = require(ServerScriptService.Server.World.District)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local HouseReservations = require(script.Parent.Parent.Logic.HouseReservations)
+local Route = require(ReplicatedStorage.Shared.Logic.Route)
 
 type Property = District.Property
 type Destination = District.Destination
@@ -131,7 +133,21 @@ local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector2.new(a.X - b.X, a.Z - b.Z).Magnitude
 end
 
--- Lets `reserve` choose among `places`, or with `near` offers them one by one from that point out.
+local roads: { Route.Edge }? = nil
+
+-- How far `place` is for a truck at `near`: seconds over the roads of the city plan, or studs on any other map.
+local function drive(near: Vector3, place: Vector3): number
+	local district = Workspace:FindFirstChild("District")
+	if district == nil or district:GetAttribute("Layout") ~= CityLayout.ID then
+		return flatDistance(near, place)
+	end
+	local edges = roads or Route.network()
+	roads = edges
+	local _, seconds = Route.find(edges, Vector2.new(near.X, near.Z), Vector2.new(place.X, place.Z))
+	return seconds
+end
+
+-- Lets `reserve` choose among `places`, or with `near` offers them one by one, the shortest drive first.
 local function reserveAmong(
 	places: { [string]: Vector3 },
 	near: Vector3?,
@@ -145,9 +161,12 @@ local function reserveAmong(
 		table.sort(names)
 		return reserve(names)
 	end
+	local drives: { [string]: number } = {}
+	for name, place in places do
+		drives[name] = drive(near, place)
+	end
 	table.sort(names, function(a: string, b: string): boolean
-		local distanceA, distanceB = flatDistance(places[a], near), flatDistance(places[b], near)
-		return if math.abs(distanceA - distanceB) > 0.01 then distanceA < distanceB else a < b
+		return if drives[a] == drives[b] then a < b else drives[a] < drives[b]
 	end)
 	for _, name in names do
 		local reserved = reserve({ name })
@@ -159,7 +178,7 @@ local function reserveAmong(
 end
 
 -- Reserves a free property in `district` (any district if nil) for `contractId` and marks who is
--- working there: the one missing longest from `recent`, or with `near` the one nearest to that point. Places where
+-- working there: the one missing longest from `recent`, or with `near` the one with the shortest drive from there. Places where
 -- `isClear` is false (somebody's truck is parked there) are used only when nothing else is free.
 function PropertySystem.reserve(
 	contractId: string,

@@ -79,6 +79,8 @@ local vehiclesFolder: Folder? = nil
 local VehicleSystem = {
 	-- (truck, player) when someone not allowed to drive is removed from the seat.
 	AccessDenied = Signal.new() :: Signal.Signal<Truck, Player>,
+	-- (player) when they take the driver's seat of their truck.
+	DriverSeated = Signal.new() :: Signal.Signal<Player>,
 }
 
 local function getVehiclesFolder(): Folder
@@ -208,6 +210,7 @@ local function onOccupantChanged(truck: Truck)
 		return
 	end
 	setDriver(truck, player)
+	VehicleSystem.DriverSeated:Fire(player)
 end
 
 -- Adds the four frictionless, massless ball skids (see SKID_DIAMETER). Called on the template

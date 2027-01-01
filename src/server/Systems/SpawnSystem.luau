@@ -1,14 +1,32 @@
 --!strict
 -- Characters only spawn once the player's profile is loaded (Players.CharacterAutoLoads is
 -- false in default.project.json), so a player whose data failed to load never enters play.
--- This system spawns ready players on their own lot and respawns them there after death.
+-- This system spawns ready players on their own lot and respawns them there after death. Until the first job is done
+-- that is beside the back of their truck, so that the boxes of that job stand in plain view.
 
 local Players = game:GetService("Players")
 
 local LotSystem = require(script.Parent.LotSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 
+-- From the first bay, where a new company's truck stands: PropertySystem.atBase puts the boxes behind it, to the left
+-- of this view.
+local BESIDE_BOXES = CFrame.new(13, 0, 10) * CFrame.Angles(0, math.pi / 2, 0)
+
 local SpawnSystem = {}
+
+-- A spawn point for one use, or nil for a company that has done a job or shares its lot.
+local function firstStart(player: Player, home: SpawnLocation): SpawnLocation?
+	local lot, data = LotSystem.getOwn(player), PlayerDataSystem.getData(player)
+	if lot == nil or data == nil or data.stats.contractsCompleted > 0 then
+		return nil
+	end
+	local start = home:Clone()
+	start.Name = "FirstStart"
+	start.CFrame = lot.bays[1].CFrame * BESIDE_BOXES
+	start.Parent = lot.folder
+	return start
+end
 
 local function spawnCharacter(player: Player)
 	if player.Parent ~= Players or not PlayerDataSystem.isReady(player) then
@@ -16,14 +34,19 @@ local function spawnCharacter(player: Player)
 	end
 	local lot = LotSystem.get(player)
 	local home = lot and lot.returnPoint
+	local start: SpawnLocation? = nil
 	if home and home:IsA("SpawnLocation") then
-		player.RespawnLocation = home
+		start = firstStart(player, home)
+		player.RespawnLocation = start or home
 	end
 	local ok, err = pcall(function()
 		player:LoadCharacterAsync()
 	end)
 	if not ok then
 		warn(`[SpawnSystem] could not spawn {player.UserId}: {err}`)
+	end
+	if start then
+		start:Destroy()
 	end
 end
 

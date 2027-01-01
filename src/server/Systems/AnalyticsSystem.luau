@@ -6,12 +6,17 @@ local AnalyticsService = game:GetService("AnalyticsService")
 local Players = game:GetService("Players")
 
 local ContractSystem = require(script.Parent.ContractSystem)
+local FurnitureSystem = require(script.Parent.FurnitureSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
+local VehicleSystem = require(script.Parent.VehicleSystem)
 
+-- Roblox refuses names with a comma or a quotation mark, single ones too.
 local STEPS = {
 	"Company opened",
 	"First job taken",
-	"First job loading",
+	"First box picked up",
+	"First box in the truck",
+	"Driver seat taken",
 	"First job on the road",
 	"First job arrived",
 	"First job paid",
@@ -19,7 +24,8 @@ local STEPS = {
 	"Second job paid",
 }
 -- Step of a job's state for the first job.
-local OF_STATE: { [string]: number } = { Accepted = 2, Loading = 3, InTransit = 4, Unloading = 5, Completed = 6 }
+local OF_STATE: { [string]: number } = { Accepted = 2, Loading = 4, InTransit = 6, Unloading = 7, Completed = 8 }
+local PICKED_UP, DRIVING, PAID = 3, 5, 8
 
 local reached: { [Player]: number } = {}
 
@@ -44,7 +50,7 @@ function AnalyticsSystem.init()
 		if data and data.stats.contractsCompleted == 0 then
 			reach(player, 1)
 		elseif data and data.stats.contractsCompleted == 1 and reached[player] == nil then
-			reached[player] = 6
+			reached[player] = PAID
 		end
 	end)
 	ContractSystem.StateChanged:Connect(function(contract: ContractSystem.Contract)
@@ -52,10 +58,22 @@ function AnalyticsSystem.init()
 		local before = reached[player]
 		if before == nil then
 			return
-		elseif before < 6 then
+		elseif before < PAID then
 			reach(player, OF_STATE[contract.state] or 0)
 		else
-			reach(player, if contract.state == "Completed" then 8 else 7)
+			reach(player, if contract.state == "Completed" then #STEPS else PAID + 1)
+		end
+	end)
+	FurnitureSystem.ItemChanged:Connect(function(item: FurnitureSystem.Item)
+		local player = item.holder
+		if player and (reached[player] or PAID) < PICKED_UP then
+			reach(player, PICKED_UP)
+		end
+	end)
+	VehicleSystem.DriverSeated:Connect(function(player: Player)
+		-- Before the first box is in, taking a seat is no step forward.
+		if reached[player] == DRIVING - 1 then
+			reach(player, DRIVING)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
