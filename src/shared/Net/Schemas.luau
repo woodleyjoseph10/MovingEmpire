@@ -5,6 +5,7 @@
 -- pre-check its own requests, but only the server's result counts.
 
 local CompanyName = require(script.Parent.Parent.Logic.CompanyName)
+local LoadTime = require(script.Parent.Parent.Logic.LoadTime)
 local Looks = require(script.Parent.Parent.Config.Looks)
 local SettingsConfig = require(script.Parent.Parent.Config.Settings)
 local Shop = require(script.Parent.Parent.Config.Shop)
@@ -232,6 +233,19 @@ function Schemas.ShopReport(value: unknown): Result<Types.ShopReportArgs>
 		return { ok = true, value = { step = "Press", id = id } }
 	end
 	return { ok = false, err = "unknown step or id" }
+end
+
+local LOAD_REPORT_KEYS: { [string]: true } = { device = true }
+
+function Schemas.LoadReport(value: unknown): Result<Types.LoadReportArgs>
+	local t, err = Schemas.exactTable(value, LOAD_REPORT_KEYS)
+	if t == nil then
+		return { ok = false, err = err or "invalid" }
+	end
+	if type(t.device) ~= "string" or not LoadTime.DEVICES[t.device :: string] then
+		return { ok = false, err = "unknown device" }
+	end
+	return { ok = true, value = { device = t.device :: string } }
 end
 
 return Schemas

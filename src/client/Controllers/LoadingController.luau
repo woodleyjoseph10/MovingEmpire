@@ -2,13 +2,17 @@
 -- Covers the screen until the company is loaded and the player's character stands: without it a new player's first
 -- seconds are an empty view.
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
+local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local Language = require(script.Parent.Parent.UI.Language)
+local LoadTime = require(ReplicatedStorage.Shared.Logic.LoadTime)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StateController = require(script.Parent.StateController)
@@ -86,6 +90,11 @@ function LoadingController.create(parent: Instance): (ScreenGui, (t: number) -> 
 		end
 end
 
+local function canPlay(player: Player): boolean
+	local character = player.Character
+	return StateController.get() ~= nil and character ~= nil and character:FindFirstChild("HumanoidRootPart") ~= nil
+end
+
 function LoadingController.init()
 	local player = Players.LocalPlayer
 	task.spawn(function()
@@ -96,11 +105,7 @@ function LoadingController.init()
 		end)
 		repeat
 			task.wait(0.1)
-			local character = player.Character
-			local ready = StateController.get() ~= nil
-				and character ~= nil
-				and character:FindFirstChild("HumanoidRootPart") ~= nil
-		until ready or os.clock() - began > LONGEST
+		until canPlay(player) or os.clock() - began > LONGEST
 		task.wait(0.4) -- the camera finds the character
 		local up = TweenInfo.new(OPEN_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		TweenService:Create(gui:FindFirstChild("Door") :: Frame, up, { Position = UDim2.fromScale(0, -1) }):Play()
@@ -110,7 +115,20 @@ function LoadingController.init()
 		task.wait(OPEN_SECONDS)
 		Sfx.stop(sound)
 		frames:Disconnect()
+		local screen = gui.AbsoluteSize
 		gui:Destroy()
+		-- The door may have opened because LONGEST was over.
+		while not canPlay(player) do
+			task.wait(0.1)
+		end
+		ClientNet.fireLoadReport({
+			device = LoadTime.device(
+				GuiService:IsTenFootInterface(),
+				UserInputService.TouchEnabled,
+				UserInputService.KeyboardEnabled,
+				screen
+			),
+		})
 	end)
 end
 

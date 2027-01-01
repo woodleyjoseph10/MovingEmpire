@@ -229,6 +229,9 @@ export type ShopReportArgs = {
 	id: string,
 }
 
+-- Client -> server: LoadReport, for statistics only: this player can move now. The server has the clock.
+export type LoadReportArgs = { device: string }
+
 -- Client -> server: FurnitureAction. The client names *what* to act on (ids); every position,
 -- including where an item sits in the truck, is decided by the server.
 export type FurnitureActionArgs =

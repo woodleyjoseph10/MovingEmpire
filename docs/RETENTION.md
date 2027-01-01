@@ -16,6 +16,21 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
 | No picture of where they stop | `AnalyticsSystem`: a funnel of 10 steps on the Creator Hub |
 | No reason to come back tomorrow | A daily gift (since 2026-12-31 a daily roll of the dice), and drivers that work alone |
 
+## How long players wait
+
+Nobody knew how long it takes until a player can move, and Creator Hub has no chart for it. `AnalyticsSystem` sends two custom events (Creator Hub, Analytics, Custom events):
+
+| Event | When | Number |
+| --- | --- | --- |
+| Loading finished | The door of the loading screen is open and the character stands | Seconds since the player connected to the server, 120 at most |
+| Left while loading | The player left before that | The same |
+
+Both carry the device (Phone, Tablet, Computer, Console; "Unknown" for those who left), the wait in groups (0-5 s to 60+ s, because Creator Hub shows averages only)
+and whether the company is new. The server has the clock; the client only says "I can move" and its kind of device (`LoadReport`, counted once per visit).
+Not in it: the time between pressing Play and reaching the server, which the game cannot see. Studio sends nothing.
+
+What to look at: the share of "30-60 s" and "60+ s" on phones, and "Left while loading" against "Loading finished".
+
 ## Rules
 
 - **Big moments** are scenes in `UI/Reveal.luau` on the 3D stage of `UI/Stage.luau`: a truck backs in, something knocks on its door from inside, a lamp on the roof

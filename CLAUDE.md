@@ -163,6 +163,7 @@ profile has loaded (`SpawnSystem`).
 - Why and how: `docs/RETENTION.md`. Big moments are scenes in `UI/Reveal.luau` on a 3D stage (`UI/Stage.luau`: it borrows camera, lighting and screens, and `Stage.close` gives them back), played by `RevealController` from confirmed state only; never add a text banner for a level or purchase.
   Their look (crowned box, truck door, badges, tags, job slip): "Big moments" in `docs/STYLE_GUIDE.md`; pictures from `assets/blender/ui/brand.py`, ids in `Icons.PICTURES`.
 - The daily roll (`Shared.Logic.DailyGift`): the server throws the two dice, saves and pays on `OpenGift`; the scene only shows them. Never sell rolls or let anyone stake something (`docs/RETENTION.md`).
+- How long players wait until they can move, and who leaves before: `AnalyticsSystem` with `Shared.Logic.LoadTime` ("How long players wait" in `docs/RETENTION.md`).
 - `DispatchSystem` sends drivers with a spare truck on jobs (rules: `Shared.Logic.Dispatch`). For who and what is here now ask `Dispatch.present` and `Dispatch.isTruckOut`, not `employees` or `fleet.owned` alone.
 - Lots without a player show a company of the city (`NEIGHBORS` in `LotSystem`). `PhoneController` holds what phones leave out.
 - The five trucks are separate designs with their own colour sheet (`assets/blender/vehicles/Trucks.py`, sizes in `Specs.py`); the attribute `OwnColors` keeps `CityLook` off them.

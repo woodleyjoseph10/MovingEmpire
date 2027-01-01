@@ -53,6 +53,13 @@ local DEFINITIONS: { RemoteDefinition } = {
 		rateLimit = { capacity = 20, refillPerSecond = 3 },
 	},
 	{
+		-- For statistics only. Sent once per visit.
+		name = RemoteNames.LoadReport,
+		className = "RemoteEvent",
+		direction = "ClientToServer",
+		rateLimit = { capacity = 2, refillPerSecond = 0.1 },
+	},
+	{
 		name = RemoteNames.StateSync,
 		className = "RemoteEvent",
 		direction = "ServerToClient",

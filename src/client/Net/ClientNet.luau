@@ -49,6 +49,11 @@ function ClientNet.fireShopReport(args: Types.ShopReportArgs)
 	getEvent(Net.Names.ShopReport):FireServer(args)
 end
 
+-- Statistics only (AnalyticsSystem).
+function ClientNet.fireLoadReport(args: Types.LoadReportArgs)
+	getEvent(Net.Names.LoadReport):FireServer(args)
+end
+
 function ClientNet.onStateSync(handler: (payload: Types.StateSyncPayload) -> ()): RBXScriptConnection
 	return getEvent(Net.Names.StateSync).OnClientEvent:Connect(function(payload: unknown)
 		handler(payload :: Types.StateSyncPayload)

@@ -1,13 +1,21 @@
 --!strict
 -- Tells Roblox how far new players get (Creator Hub, Analytics, Funnels): one step each, for a company that has not
--- finished its first two jobs. Counts only; nothing in the game depends on it. Studio sends nothing.
+-- finished its first two jobs. Also how long everybody waits before they can move, and who leaves before that (Custom
+-- events; docs/RETENTION.md). Counts only; nothing in the game depends on it. Studio sends nothing.
 
 local AnalyticsService = game:GetService("AnalyticsService")
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local ContractSystem = require(script.Parent.ContractSystem)
 local FurnitureSystem = require(script.Parent.FurnitureSystem)
+local LoadTime = require(ReplicatedStorage.Shared.Logic.LoadTime)
+local Net = require(ReplicatedStorage.Shared.Net)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
+local Schemas = require(ReplicatedStorage.Shared.Net.Schemas)
+local ServerNet = require(ServerScriptService.Server.Net.ServerNet)
+local Types = require(ReplicatedStorage.Shared.Types)
 local VehicleSystem = require(script.Parent.VehicleSystem)
 
 -- Roblox refuses names with a comma or a quotation mark, single ones too.
@@ -29,6 +37,11 @@ local PICKED_UP, DRIVING, PAID = 3, 5, 8
 
 local reached: { [Player]: number } = {}
 
+-- Players who cannot move yet: when they connected and whose company it is.
+type Arrival = { at: number, who: string }
+
+local arrivals: { [Player]: Arrival } = {}
+
 local AnalyticsSystem = {}
 
 -- Reports every step up to this one that has not been: a funnel has no gaps.
@@ -44,9 +57,46 @@ local function reach(player: Player, step: number)
 	end
 end
 
+local function arrive(player: Player)
+	if arrivals[player] == nil then
+		arrivals[player] = { at = os.clock(), who = "Company not loaded" }
+	end
+end
+
+-- Ends the wait of a player, once: they can move, or they left.
+local function endWait(player: Player, event: string, device: string)
+	local arrival = arrivals[player]
+	if arrival == nil then
+		return
+	end
+	arrivals[player] = nil
+	local seconds = os.clock() - arrival.at
+	local ok, err = pcall(function()
+		AnalyticsService:LogCustomEvent(player, event, LoadTime.value(seconds), {
+			[Enum.AnalyticsCustomFieldKeys.CustomField01.Name] = `Device - {device}`,
+			[Enum.AnalyticsCustomFieldKeys.CustomField02.Name] = `Wait - {LoadTime.group(seconds)}`,
+			[Enum.AnalyticsCustomFieldKeys.CustomField03.Name] = arrival.who,
+		})
+	end)
+	if not ok then
+		warn(`[AnalyticsSystem] {event}: {err}`)
+	end
+end
+
 function AnalyticsSystem.init()
+	Players.PlayerAdded:Connect(arrive)
+	for _, player in Players:GetPlayers() do
+		arrive(player)
+	end
+	ServerNet.onEvent(Net.Names.LoadReport, Schemas.LoadReport, function(player: Player, args: Types.LoadReportArgs)
+		endWait(player, "Loading finished", args.device)
+	end)
 	PlayerDataSystem.PlayerReady:Connect(function(player: Player)
 		local data = PlayerDataSystem.getData(player)
+		local arrival = arrivals[player]
+		if data and arrival then
+			arrival.who = if data.stats.contractsCompleted == 0 then "New company" else "Returning company"
+		end
 		if data and data.stats.contractsCompleted == 0 then
 			reach(player, 1)
 		elseif data and data.stats.contractsCompleted == 1 and reached[player] == nil then
@@ -78,6 +128,7 @@ function AnalyticsSystem.init()
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		reached[player] = nil
+		endWait(player, "Left while loading", "Unknown")
 	end)
 end
 
