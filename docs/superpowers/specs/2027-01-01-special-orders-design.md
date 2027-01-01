@@ -35,7 +35,7 @@ Players at levels 1 and 2 see none of this.
 | What | Value | Why |
 | --- | --- | --- |
 | Tip | 25% of the pay | With a pause of 3 to 5 minutes about every second job can be special: at most about 12% more money per hour |
-| Rush time | 60 s + 18 s per item + the way by road at 45% of the truck's top speed | A guess; to be measured in play, alone and without crew. An ordinary careful run should have about a quarter of the time left |
+| Rush time | 60 s (90 s since the measurements of 2027-01-01) + 18 s per item + the way by road at 45% of the truck's top speed | A guess; to be measured in play, alone and without crew. An ordinary careful run should have about a quarter of the time left |
 | Hard crash | 16 studs/s or more lost within 0.2 s | The best brakes lose about 8 in that time |
 | Hits | 3 | One mistake and one stutter of a phone are forgiven |
 

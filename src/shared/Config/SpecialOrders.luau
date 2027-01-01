@@ -12,7 +12,7 @@ return {
 	NEXT_MAX = 300,
 
 	-- Rush: seconds to begin with, for each item, and for each second of driving without a mistake at the wheel (Logic.Route).
-	RUSH_SECONDS = 60,
+	RUSH_SECONDS = 90,
 	RUSH_ITEM_SECONDS = 18,
 	RUSH_DRIVE_FACTOR = 2.2,
 	-- The top speed those driving seconds are made for; a slower truck gets more.

@@ -76,8 +76,10 @@ trucks and pays 93 to 109% of the first one; XP is the same. The board says how 
 From level 3 one job on the board wears a tag and pays a tip of 25% on top when its challenge is met. Missing it costs the tip and nothing else.
 Numbers: `Shared.Config.SpecialOrders`; rules: `Shared.Logic.SpecialOrder`; design and reasons: `docs/superpowers/specs/2027-01-01-special-orders-design.md`.
 
-- **Rush**: the clock starts with the first item picked up and stops with the last one delivered. Time = 60 s + 18 s per item + 2.2 × the driving seconds
-  of `Route.find`, more for a truck slower than 40. Measured alone without crew: 7 items, 152 of 212 seconds used.
+- **Rush**: the clock starts with the first item picked up and stops with the last one delivered. Time = 90 s + 18 s per item + 2.2 × the driving seconds
+  of `Route.find`, more for a truck slower than 40. Measured alone without crew or tools, of the time there is now:
+  7 items 152 of 242 s, Office Relocation (Large Mover) 295 of 464, Appliance Haul (Heavy Hauler) 354 of 470. It began with 60 s: too tight for a Family Move
+  by hand in the homes with the longest walks (Park 2, Cedar 3).
 - **Fragile**: the third hit costs the tip. A hit is an item that falls off, or a crash: 16 studs/s lost within 0.2 s (`CrashSystem`). Measured: full
   brakes lose 8 to 9, also with a device that freezes for half a second; driving into a wall loses 25 to 38.
 - `JobBoard.tag` gives the tag to a job the player can do now; the two kinds take turns. It leaves the board when the job is taken: who gives up gets that
