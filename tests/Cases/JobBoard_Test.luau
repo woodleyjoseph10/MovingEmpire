@@ -31,6 +31,18 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(board[2].template.title, Contracts.list()[2].title)
 	end)
 
+	t.test("only a new job pays for loading again", function()
+		local board = JobBoard.new({})
+		local first = board[1]
+		expect.equal(first.advance, 0)
+		first.advance = 60
+		JobBoard.restock(board, 1e9) -- abandoned: it keeps its place
+		expect.equal(first.advance, 60)
+		JobBoard.finish(board, first.id, 0)
+		JobBoard.restock(board, 0)
+		expect.equal(first.advance, 0)
+	end)
+
 	t.test("every version comes by before one returns", function()
 		local board = JobBoard.new({})
 		local seen: { [string]: boolean } = {}

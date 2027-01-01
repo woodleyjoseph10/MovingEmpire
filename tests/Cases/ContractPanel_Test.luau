@@ -68,6 +68,7 @@ return function(t: RunUnitTest.TestContext)
 			templateId = "NeighborhoodMove",
 			state = state,
 			payout = 1299,
+			advance = 0,
 			xp = 80,
 			grossPay = 1299,
 			bonusPay = 0,

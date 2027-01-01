@@ -5,7 +5,6 @@ Key,Context,Example,Source
 ,,,"$6,000 for your company"
 ,,,+25% job XP
 ,,,+{1} in {2}
-,,,+{1} · +{2} XP
 ,,,1. Load
 ,,,15 minutes of play
 ,,,"2 bookshelves, a filing cabinet, 4 crates and 3 boxes"
@@ -369,6 +368,7 @@ Key,Context,Example,Source
 ,,,"Load the big pieces first, they take the most room!"
 ,,,Loaded {1}/{2}
 ,,,Loaded {1}/{2}   ·   Truck {3}% full
+,,,Loading {1}
 ,,,Loading…
 ,,,Local Movers
 ,,,Loft Move
@@ -443,7 +443,6 @@ Key,Context,Example,Source
 ,,,Over your head
 ,,,Overview
 ,,,PACKER
-,,,PAID ON DELIVERY
 ,,,PREMIUM ESTATES
 ,,,PREMIUM PADDING
 ,,,Packer
@@ -574,6 +573,7 @@ Key,Context,Example,Source
 ,,,Studio Move
 ,,,Sunset
 ,,,TAP TO ROLL!
+,,,THE REST ON DELIVERY
 ,,,THE ROAD AHEAD
 ,,,THREE-BAY YARD
 ,,,TRUCK GARAGE
@@ -773,7 +773,6 @@ Key,Context,Example,Source
 ,,,nightstand
 ,,,none yet
 ,,,not in the drop-off zone
-,,,paid on delivery
 ,,,press A
 ,,,press B
 ,,,press D-pad down
@@ -791,6 +790,7 @@ Key,Context,Example,Source
 ,,,tap Jump
 ,,,tap Put down
 ,,,tap the prompt
+,,,the rest on delivery
 ,,,wardrobe
 ,,,washing machine
 ,,,your base

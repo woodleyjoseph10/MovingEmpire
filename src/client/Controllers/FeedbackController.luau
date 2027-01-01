@@ -9,7 +9,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
-local ContractLogic = require(ReplicatedStorage.Shared.Logic.ContractLogic)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
@@ -229,8 +228,8 @@ end
 
 local POP = TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
--- The item's share of the pay floats up from the back of the truck. The money itself comes when the job is done.
-local function popShare(job: Types.ContractView)
+-- The money for loading floats up from the back of the truck.
+local function popShare(job: Types.ContractView, money: number)
 	local vehicles = Workspace:FindFirstChild("Vehicles")
 	for _, truck in if vehicles then vehicles:GetChildren() else {} do
 		local chassis = truck:GetAttribute("TruckId") == job.truckId and truck:FindFirstChild("Chassis")
@@ -246,9 +245,7 @@ local function popShare(job: Types.ContractView)
 		local group = Instance.new("CanvasGroup")
 		group.Size, group.BackgroundTransparency = UDim2.fromScale(1, 1), 1
 		group.Parent = gui
-		local money = ContractLogic.itemShare(job.payout, job.total, job.loaded)
-		local xp = ContractLogic.itemShare(job.xp, job.total, job.loaded)
-		for index, text in { `+{Hud.formatMoney(money)} · +{xp} XP`, "paid on delivery" } do
+		for index, text in { `+{Hud.formatMoney(money)}`, "the rest on delivery" } do
 			local label = Widgets.label(group, text, if index == 1 then 30 else 17, true, Widgets.COLORS.text)
 			label.TextColor3 = if index == 1 then Widgets.COLORS.gold else Widgets.COLORS.text
 			label.TextXAlignment = Enum.TextXAlignment.Center
@@ -318,7 +315,9 @@ function FeedbackController.start()
 			showBanner(text, Color3.fromRGB(200, 225, 255))
 			burst(Color3.fromRGB(235, 225, 205), 14, 8)
 			Sfx.play(loaded)
-			popShare(current)
+			if current.advance > before.advance then
+				popShare(current, current.advance - before.advance)
+			end
 		end
 		if current.delivered > before.delivered and current.state ~= "Completed" then
 			Sfx.play(delivered)

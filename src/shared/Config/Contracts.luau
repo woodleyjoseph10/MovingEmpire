@@ -467,6 +467,8 @@ local Contracts = {
 	TEMPLATES = TEMPLATES,
 	-- Seconds the completed delivery stays visible before the job is cleaned up.
 	COMPLETION_CLEANUP_SECONDS = 6,
+	-- Percent of a job's pay that comes while loading, a little for each item. A rating can cost up to 40 percent.
+	LOADING_PERCENT = 20,
 	-- Items stack on a property's spots up to this many high.
 	MAX_STACK = 3,
 	-- Seconds until a new job takes the place of a finished one.

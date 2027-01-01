@@ -97,6 +97,8 @@ props in Studio (`GetPartBoundsInBox`, ground at 0.1).
   (`SpillSystem`). Fallen items must be loaded again.
 - Rating: a job starts at 5 stars; each item that falls costs one, a wrapped one half, never below 1. Each lost star takes 10% off the pay
   (`ContractLogic.stars`, `ratedPay`).
+- A fifth of the pay comes while loading, a little for each item (`Contracts.LOADING_PERCENT`, `ContractLogic.loadPay`); the rest on delivery. The job
+  pays no more than before. An abandoned job keeps what it paid, but stays on the board with that number (`JobBoard.Offer.advance`) and pays it only once.
 
 ## Known limitations
 

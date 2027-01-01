@@ -39,7 +39,7 @@ profile has loaded (`SpawnSystem`).
   Movers put things down where `Server.Logic.DropSpots` says: own ground, nearest to the truck. Crew walk on the server's path (`Walk` attribute); `CrewController` moves them smoothly on each client.
 - `ContractSystem` owns contracts. Clients can only accept an offer or abandon; every later state is
   derived on the server (`Shared.Logic.ContractLogic`), and payment happens once (`paid` flag) through
-  `EconomySystem`. XP and stats go through `CompanySystem`.
+  `EconomySystem`. A fifth of it comes while loading (`LOADING_PERCENT`), noted on the job's place on the board (`JobBoard.Offer.advance`): an abandoned job never pays for loading twice. XP and stats go through `CompanySystem`.
 - `FurnitureSystem` (items, carrying welds), `CargoSystem` (truck cargo), `VehicleSystem` (trucks, seat
   access, network ownership, speed sanity checks), `PropertySystem` and `DeliverySystem` are driven by
   `InteractionSystem`, the single `FurnitureAction` handler. Clients send ids only, never

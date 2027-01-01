@@ -79,9 +79,9 @@ function ContractLogic.ratedPay(pay: number, stars: number): number
 	return math.floor(pay * (1 - 0.1 * (5 - stars)) + 0.5)
 end
 
--- The part of a job's pay that comes with its `index`-th item; all parts add up to `total`.
-function ContractLogic.itemShare(total: number, count: number, index: number): number
-	return total * index // count - total * (index - 1) // count
+-- What a job of `count` items has paid once `loaded` of them have been on the truck; the rest comes on delivery.
+function ContractLogic.loadPay(payout: number, count: number, loaded: number): number
+	return payout * Contracts.LOADING_PERCENT * loaded // (100 * count)
 end
 
 function ContractLogic.itemCount(template: Contracts.ContractTemplate): number

@@ -163,15 +163,19 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(ContractLogic.ratedPay(300, 1), 180)
 	end)
 
-	t.test("the shares of a job's pay add up to the pay", function()
+	t.test("loading pays a part of the job, a little for each item", function()
+		expect.equal(ContractLogic.loadPay(300, 3, 0), 0)
+		expect.equal(ContractLogic.loadPay(300, 3, 1), 20)
+		expect.equal(ContractLogic.loadPay(300, 3, 3), 60)
 		for _, case in { { 1299, 7 }, { 80, 9 }, { 5, 8 }, { 0, 3 } } do
-			local sum = 0
-			for index = 1, case[2] do
-				local share = ContractLogic.itemShare(case[1], case[2], index)
-				expect.truthy(share >= 0 and share <= math.ceil(case[1] / case[2]))
-				sum += share
+			local before = 0
+			for loaded = 1, case[2] do
+				local now = ContractLogic.loadPay(case[1], case[2], loaded)
+				expect.truthy(now >= before and now % 1 == 0)
+				before = now
 			end
-			expect.equal(sum, case[1])
+			-- Even the worst rating leaves more to pay on delivery than came before it.
+			expect.truthy(before * 2 <= ContractLogic.ratedPay(case[1], 1))
 		end
 	end)
 end

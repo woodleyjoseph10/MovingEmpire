@@ -49,7 +49,7 @@ type ContractState = ContractLogic.ContractState
 export type Contract = {
 	id: string,
 	-- Its place on the owner's Job Board.
-	offerId: string,
+	offer: JobBoard.Offer,
 	owner: Player,
 	template: Contracts.ContractTemplate,
 	-- The company's very first job: its boxes wait behind the truck and the back door works itself.
@@ -67,7 +67,7 @@ export type Contract = {
 	property: District.Property,
 	destination: District.Destination,
 	truck: VehicleSystem.Truck,
-	-- Set before any money moves; a contract is paid at most once.
+	-- Set before the payment on delivery; it comes at most once.
 	paid: boolean,
 	ended: boolean,
 	-- Summary of what the client last saw; a Patch is sent only when it changes.
@@ -235,6 +235,7 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 			templateId = contract.template.id,
 			state = contract.state,
 			payout = payNow(contract),
+			advance = contract.offer.advance,
 			xp = contract.xp,
 			grossPay = contract.grossPay,
 			bonusPay = contract.bonusPay,
@@ -315,7 +316,7 @@ local function teardown(contract: Contract)
 	if board then
 		local now = Workspace:GetServerTimeNow()
 		if contract.paid then
-			JobBoard.finish(board, contract.offerId, now + math.random(Contracts.NEW_JOB_MIN, Contracts.NEW_JOB_MAX))
+			JobBoard.finish(board, contract.offer.id, now + math.random(Contracts.NEW_JOB_MIN, Contracts.NEW_JOB_MAX))
 		end
 		local facts = contractFacts(owner)
 		JobBoard.restock(board, now, function(template: Contracts.ContractTemplate): boolean
@@ -325,6 +326,20 @@ local function teardown(contract: Contract)
 	markOffersDirty()
 end
 
+-- A part of the pay comes while loading. `loaded`: how many items are or were on the truck.
+local function payLoading(contract: Contract, loaded: number)
+	local offer = contract.offer
+	local due = ContractLogic.loadPay(contract.payout, contract.total, loaded) - offer.advance
+	if due <= 0 or contract.paid then
+		return
+	end
+	offer.advance += due -- before the money moves, like `paid`
+	local result = EconomySystem.grant(contract.owner, due, `loading:{contract.template.id}`)
+	if not result.ok then
+		offer.advance -= due
+	end
+end
+
 local function complete(contract: Contract)
 	if contract.paid then
 		return
@@ -332,8 +347,9 @@ local function complete(contract: Contract)
 	contract.paid = true -- before any money moves: a second call can never pay again
 	local owner = contract.owner
 	local payout = payNow(contract)
-	local result: Types.Result<number> = if payout > 0
-		then EconomySystem.grant(owner, payout, `contract:{contract.template.id}`)
+	local rest = payout - contract.offer.advance
+	local result: Types.Result<number> = if rest > 0
+		then EconomySystem.grant(owner, rest, `contract:{contract.template.id}`)
 		else { ok = true, value = EconomySystem.getBalance(owner) or 0 }
 	if result.ok then
 		-- Kept on the contract: the completion screens show what was really given.
@@ -355,6 +371,7 @@ function ContractSystem.refresh(contract: Contract)
 		return
 	end
 	local collected, loaded, delivered = countItems(contract)
+	payLoading(contract, loaded + delivered)
 	local truckPosition = VehicleSystem.getPosition(contract.truck)
 	local facts: ContractLogic.Facts = {
 		total = contract.total,
@@ -484,7 +501,7 @@ local function accept(player: Player, offerId: string)
 	local pay = Bonuses.applyPay(ContractLogic.payout(template, distance), bonuses)
 	local contract: Contract = {
 		id = id,
-		offerId = offerId,
+		offer = offer,
 		owner = player,
 		template = template,
 		firstJob = parked ~= nil,

@@ -12,6 +12,8 @@ export type Offer = {
 	id: string,
 	template: Contracts.ContractTemplate,
 	version: number,
+	-- Money this job has already paid for loading. It stays when the job is abandoned, so nothing is paid twice.
+	advance: number,
 	-- Set while the place is empty: when the next job comes.
 	readyAt: number?,
 }
@@ -22,6 +24,7 @@ local function put(offer: Offer, version: number)
 	offer.id = HttpService:GenerateGUID(false)
 	offer.version = version
 	offer.template = Contracts.version(offer.template.id, version) or offer.template
+	offer.advance = 0
 	offer.readyAt = nil
 end
 
@@ -29,7 +32,7 @@ end
 function JobBoard.new(done: { [string]: number }): { Offer }
 	local board: { Offer } = {}
 	for _, template in Contracts.list() do
-		local offer: Offer = { id = "", template = template, version = 1 }
+		local offer: Offer = { id = "", template = template, version = 1, advance = 0 }
 		put(offer, if (done[template.id] or 0) > 0 then math.random(Contracts.versionCount(template.id)) else 1)
 		table.insert(board, offer)
 	end

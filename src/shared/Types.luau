@@ -47,6 +47,8 @@ export type ContractView = {
 	state: ContractState,
 	-- What the job pays on completion (after bonuses and wages) and its XP (after bonuses).
 	payout: number,
+	-- The part of the payout that already came, for loading (ContractLogic.loadPay).
+	advance: number,
 	xp: number,
 	-- Breakdown of payout: base pay, equipment/employee bonus, crew wages.
 	grossPay: number,

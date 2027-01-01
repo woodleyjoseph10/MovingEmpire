@@ -347,14 +347,19 @@ function RevealController.giftWin(gift: DailyGift.Offer, roll: () -> (), result:
 	}
 end
 
--- The pay slip of `job`; `money` is all that came in with it (goal rewards too).
+-- The pay slip of `job`; `money` is all that came in on delivery (goal rewards too). The total counts the money for
+-- loading as well.
 function RevealController.paySlip(
 	job: Types.ContractView,
 	money: number,
 	old: Types.CompanyView,
 	new: Types.CompanyView
 ): Reveal.Pay
-	local parts = { `Pay {Widgets.money(job.grossPay)}` }
+	local all = money + job.advance
+	local parts = { `Pay {Widgets.money(job.grossPay - job.advance)}` }
+	if job.advance > 0 then
+		table.insert(parts, 1, `Loading {Widgets.money(job.advance)}`)
+	end
 	if job.bonusPay > 0 then
 		table.insert(parts, `Bonus +{Widgets.money(job.bonusPay)}`)
 	end
@@ -365,14 +370,14 @@ function RevealController.paySlip(
 	if lost > 0 then
 		table.insert(parts, `Fell off -{Widgets.money(lost)}`)
 	end
-	if money > job.payout then
-		table.insert(parts, `Goal +{Widgets.money(money - job.payout)}`)
+	if all > job.payout then
+		table.insert(parts, `Goal +{Widgets.money(all - job.payout)}`)
 	end
 	local levelUp = new.level > old.level
 	return {
 		title = job.title,
 		stars = job.stars,
-		total = math.max(money, job.payout),
+		total = math.max(all, job.payout),
 		xp = new.totalXp - old.totalXp,
 		details = Language.join(parts, "  ·  "),
 		level = old.level,

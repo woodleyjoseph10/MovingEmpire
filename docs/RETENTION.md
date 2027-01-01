@@ -41,6 +41,8 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
   ways ended without "arrived" (`Route_Test` checks all places in the place file).
 - **The pad** (`UI/Waypoint.luau`) only shows a good place at the drop-off; anywhere on the lot counts.
 - **The first job cannot go wrong:** its door works itself, nothing falls out, and it counts 3 steps instead of 5.
+- **The first money comes with the first box,** not after the drive: $20 for each of the three boxes of the first $300 job, part of its pay
+  ("A fifth of the pay" in `docs/M3_PROGRESSION.md`).
 - **Three screens between the first and the second job, not five:** pay slip, level-up, "Buy your first tool!". Both buttons of that card start the
   next job (`ContractController.takeNext`): no scene for the tool, no Job Board. The board comes after the second job.
 - **The first drive is the shortest there is:** lots are handed out in the order of `CityLayout.LOT_ORDER` (shortest drive to a home first) and the home is chosen by the
