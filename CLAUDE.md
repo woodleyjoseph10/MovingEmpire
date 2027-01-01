@@ -73,7 +73,10 @@ profile has loaded (`SpawnSystem`).
   is everybody's and no product: ask `Looks.owns`, never `cosmetics.owned` alone.
 - Passes are sets of looks (`pass` in `Shared.Config.Looks`; `Shop` category "Passes"). `PassSystem` asks Roblox on every join and never saves the answer: for what a player may wear use
   `PassSystem.ownedLooks`. Test: `MovingEmpireDebug:Invoke("pass", userId, passId, true)`.
+- `WearLook` with the id of a pass puts on all of it (`Looks.putOn`): the "Put it all on" button. Every button that leads to a purchase shows its price (`ShopController.price`).
 - The company's name goes through `CompanySystem.rename` (Roblox's text filter). Show others only `CompanySystem.getName`, never `company.name` from the profile.
+- `ShopStatsSystem` tells Creator Hub how the shop is used. The client's `ShopReport` is only counted; sales come from `ShopSystem.Answered` and `PassSystem.Bought`.
+  Study with six simulated players, plan and limits: `docs/monetization/10_EXECUTIVE_REPORT.md`.
 - An XP boost counts down only while its owner plays (`BoostEndsAt` on the player is for the display). The tow (`ContractAction` "Tow") is free every 5 minutes; a bought one skips the wait.
 - Windows are the open back of a moving truck, made with `client/UI/Window.luau` (one open at a time, pages through `addTab`); cards are paper with dark ink, progress is `Widgets.road`; icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.
   Main screen: `UI/Hud.luau`; job card and Job Board window: `UI/ContractPanel.luau`; Goals and Settings are pages of the company window.
@@ -140,6 +143,7 @@ profile has loaded (`SpawnSystem`).
 - Loading and unloading happen only at the `Tailgate` attachment; the server picks where each item sits.
 - `Shared.Logic.Handling` decides how an item is held (place, both hands, lean; by the item's `grip`) and how fast you walk (Dolly and Hand Truck); `Shared.Util.CarryPose` puts the
   hands there on every client, for players and crew. Rules and sources: "Carrying" in `docs/STYLE_GUIDE.md`.
+- A truck without a driver stands: `VehicleSystem.getSpeed` says 0 then, because its physics number jumps when somebody walks against it.
 - The speed check of trucks saves up distance while a phone's connection stutters (`Server.Logic.MoveBudget`): never compare one step with the speed limit, that threw drivers back.
 - `PropertySystem` hides the matching house decor (`ClaimedBy` attribute) and spawns the job's item in its place;
   `release` shows it again.

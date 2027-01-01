@@ -127,7 +127,17 @@ local function setCompanyStage(current: LooksPanel.LooksPanel)
 	LooksPanel.addSign(current, function(holder: Frame)
 		Brand.sign(holder, if name ~= "" then name else CompanyName.default(Players.LocalPlayer.DisplayName), trying)
 	end)
-	if slotId == "Logo" then
+	if slotId == "Logo" and trying.Logo == nil then
+		-- Without a logo trucks keep the moving box that is painted on them.
+		local model = LooksController.truckModel(if state then state.business.selectedVehicle else Vehicles.STARTER_ID)
+		if model then
+			Dress.paint(model, trying.Paint)
+			Brand.trucks(model, trying)
+			model.Parent = current.world
+			focus, radius = Vector3.zero, model:GetExtentsSize().Magnitude * 0.52
+		end
+		return
+	elseif slotId == "Logo" then
 		LooksPanel.addLogo(current, function(holder: Frame)
 			Brand.panel(holder, trying)
 		end)
@@ -135,7 +145,7 @@ local function setCompanyStage(current: LooksPanel.LooksPanel)
 	end
 	Brand.mockGate(trying).Parent = current.world
 	close = true
-	if slotId == "Figure" then
+	if slotId == "Figure" and trying.Figure then
 		focus, radius = Vector3.new(0, 4.5, 0), 9
 	else
 		focus, radius, tall = Vector3.new(0, 3, 0), 21, 9
@@ -247,6 +257,7 @@ function LooksController.render(fresh: boolean)
 	local function add(id: string?, name: string, status: string, color: Color3, order: number)
 		LooksPanel.addTile(current, name, status, color, order, chosen == id).Activated:Connect(function()
 			if id then
+				ClientNet.fireShopReport({ step = "Look", id = id })
 				trying[slotId] = id
 			else
 				trying[slotId] = nil

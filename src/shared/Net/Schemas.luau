@@ -5,7 +5,9 @@
 -- pre-check its own requests, but only the server's result counts.
 
 local CompanyName = require(script.Parent.Parent.Logic.CompanyName)
+local Looks = require(script.Parent.Parent.Config.Looks)
 local SettingsConfig = require(script.Parent.Parent.Config.Settings)
+local Shop = require(script.Parent.Parent.Config.Shop)
 local Types = require(script.Parent.Parent.Types)
 
 type Result<T> = Types.Result<T>
@@ -198,6 +200,38 @@ function Schemas.FurnitureAction(value: unknown): Result<Types.FurnitureActionAr
 		return { ok = true, value = args }
 	end
 	return { ok = false, err = "unknown action" }
+end
+
+function Schemas.isShopTab(id: string): boolean
+	for _, category in Shop.CATEGORIES do
+		if category.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+local SHOP_REPORT_KEYS: { [string]: true } = { step = true, id = true }
+
+function Schemas.ShopReport(value: unknown): Result<Types.ShopReportArgs>
+	local t, err = Schemas.exactTable(value, SHOP_REPORT_KEYS)
+	if t == nil then
+		return { ok = false, err = err or "invalid" }
+	end
+	if not Schemas.isId(t.id) then
+		return { ok = false, err = "invalid id" }
+	end
+	local id = t.id :: string
+	local isTab = Schemas.isShopTab(id)
+	-- Only ids of the catalog: what a client sends ends up as a name in the statistics.
+	if t.step == "Open" and isTab then
+		return { ok = true, value = { step = "Open", id = id } }
+	elseif t.step == "Look" and (isTab or Looks.get(id) ~= nil) then
+		return { ok = true, value = { step = "Look", id = id } }
+	elseif t.step == "Press" and Shop.get(id) ~= nil then
+		return { ok = true, value = { step = "Press", id = id } }
+	end
+	return { ok = false, err = "unknown step or id" }
 end
 
 return Schemas

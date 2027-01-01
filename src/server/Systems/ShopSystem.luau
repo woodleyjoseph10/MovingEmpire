@@ -16,10 +16,14 @@ local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local Receipts = require(ServerScriptService.Server.Logic.Receipts)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
 local BOOST_TICK_SECONDS = 1
 
-local ShopSystem = {}
+local ShopSystem = {
+	-- (player, product id, safely saved), once per paid receipt: for statistics.
+	Answered = Signal.new() :: Signal.Signal<Player, string, boolean>,
+}
 
 -- Gives the goods and remembers the purchase. No yields in here: nothing may be saved in between.
 local function grant(player: Player, product: Shop.ProductDefinition, purchaseId: string): boolean
@@ -60,15 +64,21 @@ function ShopSystem.process(userId: number, product: Shop.ProductDefinition, pur
 	if player == nil or data == nil then
 		return false
 	end
-	if not Receipts.has(data.purchases.receipts, purchaseId) then
+	local isNew = not Receipts.has(data.purchases.receipts, purchaseId)
+	if isNew then
 		if not grant(player, product, purchaseId) then
+			ShopSystem.Answered:Fire(player, product.id, false)
 			return false
 		end
 		NotificationSystem.notify(player, "Success", `Thank you! {product.displayName}: {product.details[1]}.`)
 	end
-	return PlayerDataSystem.saveUntil(player, function(saved)
-		return Receipts.has(saved.purchases.receipts, purchaseId)
+	local saved = PlayerDataSystem.saveUntil(player, function(stored)
+		return Receipts.has(stored.purchases.receipts, purchaseId)
 	end)
+	if isNew then
+		ShopSystem.Answered:Fire(player, product.id, saved)
+	end
+	return saved
 end
 
 -- Job XP including a running boost.

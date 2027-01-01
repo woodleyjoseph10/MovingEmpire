@@ -1,0 +1,72 @@
+agent,persona,kind,product,price,gives,seen_s,seen_when,noticed_naturally,considered,bought,reason,perceived_value_1_5,perceived_necessity_1_5,worth_it_after,genuine_or_pressured,robux_after
+Agent1,Value-conscious,Cash,Small Funds,19,$400,626,pressed + while $1 short of City Van,true,true,false,one job earns about the same,2,1,,n/a,500
+Agent1,Value-conscious,Cash,Medium / Large / Premium Funds,49-199,"$1,200 / $2,800 / $6,000",626,Cash tab,true,false,false,skips the game,2,1,,n/a,500
+Agent1,Value-conscious,Pass: Pro,Professional Mover,149,"2 uniforms, golden and chrome tools, title, effect",670,Passes tab,false,true,false,good bundle but only looks; too early,4,1,,genuine,500
+Agent1,Value-conscious,Pass: Branding,Branding Pack,99,"4 logos, 4 signs, giant hand truck, ice lights",670,Passes tab,false,true,false,"good per item, free logos are enough for now",4,1,,genuine,500
+Agent1,Value-conscious,Pass: VIP,Company VIP,299,"suit, crown, purple truck, plate, title, effect, gate items",670,Passes tab,false,false,false,most of my budget for looks,3,1,,n/a,500
+Agent1,Value-conscious,Pass: Fleet,Premium Fleet,399,"4 paints, glows, roof lights",670,Passes tab,false,false,false,too expensive for truck looks,2,1,,n/a,500
+Agent1,Value-conscious,Truck paint,Ocean Blue paint,49,blue paint on all trucks,640,Looks tab,false,true,false,"nice, not needed",3,1,,genuine,500
+Agent1,Value-conscious,Truck paint,"other paints, uniforms, hats, name plates, titles, effects",29-149,cosmetics,660,Looks slots,false,false,false,cosmetic,2,1,,n/a,500
+Agent1,Value-conscious,Personal looks,"other paints, uniforms, hats, name plates, titles, effects",29-149,cosmetics,660,Looks slots,false,false,false,cosmetic,2,1,,n/a,500
+Agent1,Value-conscious,Company looks,"paid logos, signs, figures, gate lights",49-149,company cosmetics,665,Company slots,false,false,false,free logos and signs exist,2,1,,n/a,500
+Agent1,Value-conscious,XP boost,Short / Long / Mega XP Boost,19-49,+25% job XP for 15/30/60 minutes of play,690,Boosts tab,false,false,false,"temporary, about +10 XP a job",2,1,,n/a,500
+Agent1,Value-conscious,Tow,Emergency Tow,10,one tow without the wait,700,Help tab,false,false,false,"free every 5 minutes, never stuck",1,1,,n/a,500
+Agent2,Progression-focused,Cash,Medium Funds,49,"$1,200",465,short of City Van after 2 jobs,true,true,true,Declined for the van; bought after it to hire the $800 Mover now,4,2,true,genuine,451
+Agent2,Progression-focused,Cash,Small Funds,19,$400,465,Cash tab,true,true,false,Not enough for the van or the Mover,2,1,,n/a,500
+Agent2,Progression-focused,Cash,Large Funds,99,"$2,800",465,Cash tab,true,true,false,More than I could use with levels locking things,3,1,,n/a,500
+Agent2,Progression-focused,Cash,Premium Funds,199,"$6,000",465,Cash tab,true,false,false,Too much this early,2,1,,n/a,500
+Agent2,Progression-focused,XP boost,Short / Long / Mega XP Boost,19 / 29 / 49,+25% job XP for 15 / 30 / 60 min of play,480,shop tour,false,true,false,Small gain; Level 3 was close,2,1,,n/a,500
+Agent2,Progression-focused,Pass: VIP,"Company VIP, Premium Fleet, Professional Mover, Branding Pack","VIP 299, Fleet 399, others not seen",cosmetic sets,485,shop tour,false,true,false,No speed or progress,2,1,,n/a,500
+Agent2,Progression-focused,Pass: Fleet,"Company VIP, Premium Fleet, Professional Mover, Branding Pack","VIP 299, Fleet 399, others not seen",cosmetic sets,485,shop tour,false,true,false,No speed or progress,2,1,,n/a,500
+Agent2,Progression-focused,Pass: Pro,"Company VIP, Premium Fleet, Professional Mover, Branding Pack","VIP 299, Fleet 399, others not seen",cosmetic sets,485,shop tour,false,true,false,No speed or progress,2,1,,n/a,500
+Agent2,Progression-focused,Pass: Branding,"Company VIP, Premium Fleet, Professional Mover, Branding Pack","VIP 299, Fleet 399, others not seen",cosmetic sets,485,shop tour,false,true,false,No speed or progress,2,1,,n/a,500
+Agent2,Progression-focused,Tow,Emergency Tow,10,one tow without the wait,490,Help tab,false,true,false,Free every 5 minutes,2,1,,n/a,500
+Agent2,Progression-focused,Truck paint,"Looks: paints, uniforms, hats, plates, titles, effects (extras and tools are pass only)",29-149,cosmetics,500,shop tour,false,false,false,Cosmetic,1,1,,n/a,500
+Agent2,Progression-focused,Personal looks,"Looks: paints, uniforms, hats, plates, titles, effects (extras and tools are pass only)",29-149,cosmetics,500,shop tour,false,false,false,Cosmetic,1,1,,n/a,500
+Agent2,Progression-focused,Company looks,"Company looks: logos, signs, figures, lights","49-149, some free",gate and truck cosmetics,520,shop tour,false,false,false,Cosmetic,1,1,,n/a,500
+Agent3,Convenience-focused,Tow,Emergency Tow,10,"One tow without the wait, kept until used",650,Help tab after job 3,false,true,false,"Goes to base only, not the pickup; free every 5 minutes",2,1,,n/a,500
+Agent3,Convenience-focused,XP boost,Short XP Boost,19,"+25% job XP, 15 min of play",650,Boosts tab,false,true,false,Removes no chore,2,1,,n/a,500
+Agent3,Convenience-focused,XP boost,Long / Mega XP Boost,29 / 49,"+25% job XP, 30 / 60 min",650,Boosts tab,false,false,false,Same as above,2,1,,n/a,500
+Agent3,Convenience-focused,Cash,Small Funds,19,$400 game money,660,Cash tab,false,true,false,One job pays more,2,1,,n/a,500
+Agent3,Convenience-focused,Cash,Medium / Large / Premium Funds,49 / 99 / 199,"$1,200 / $2,800 / $6,000",660,Cash tab,false,false,false,Earning is quick enough early on,2,1,,n/a,500
+Agent3,Convenience-focused,Pass: Pro,Professional Mover pass,149,"2 uniforms, golden and chrome tools, title, effect",670,"Passes tab, after scrolling",false,false,false,"Looks only, no extra help",1,1,,n/a,500
+Agent3,Convenience-focused,Pass: VIP,Company VIP / Premium Fleet / Branding Pack,299 / 399 / 99,Decoration sets,665,Passes tab,false,false,false,"Decoration, and dear for me",1,1,,n/a,500
+Agent3,Convenience-focused,Pass: Fleet,Company VIP / Premium Fleet / Branding Pack,299 / 399 / 99,Decoration sets,665,Passes tab,false,false,false,"Decoration, and dear for me",1,1,,n/a,500
+Agent3,Convenience-focused,Pass: Branding,Company VIP / Premium Fleet / Branding Pack,299 / 399 / 99,Decoration sets,665,Passes tab,false,false,false,"Decoration, and dear for me",1,1,,n/a,500
+Agent3,Convenience-focused,Truck paint,truck paints,49-149,Paint on all trucks; some pass only,640,Shop opening screen,false,false,false,Cosmetic,2,1,,n/a,500
+Agent3,Convenience-focused,Personal looks,"other Looks (extras, uniforms, hats, tools, plates, titles, effects)",29-99 or pass only,Cosmetics,690,Looks tab,false,false,false,Cosmetic,1,1,,n/a,500
+Agent3,Convenience-focused,Company looks,"Company looks (logos, signs, gate figures, lights)","49-149, some free or pass only","Decoration of sign, trucks and gate",700,Company tab,false,false,false,Cosmetic,1,1,,n/a,500
+Agent4,"Competitive, higher spending",Pass: VIP,Company VIP,299,"VIP suit, crown, purple truck, name plate, title, effect, gate crown, sign and lights",800,Passes tab after 2 jobs,true,true,true,most visible status for one price,5,1,true,genuine,201
+Agent4,"Competitive, higher spending",Pass: Fleet,Premium Fleet,399,"4 shiny paints with rims, blue and pink glow, roof lights",800,Passes; previewed Solid Gold,true,true,false,truck only; VIP covers more,4,1,,n/a,500
+Agent4,"Competitive, higher spending",Pass: Pro,Professional Mover,149,"2 uniforms, gold and chrome tools, title, Gold Shower effect",810,"Passes, scrolled",true,true,false,VIP already covers my outfit,3,1,,n/a,500
+Agent4,"Competitive, higher spending",Pass: Branding,Branding Pack,99,"4 logos, 4 signs, giant hand truck, gate lights",810,"Passes, scrolled",true,false,false,base branding can wait,2,1,,n/a,500
+Agent4,"Competitive, higher spending",Cash,Small Funds,19,$400,770,"+ button, $370 short of City Van",true,true,false,one job away anyway,3,2,,n/a,500
+Agent4,"Competitive, higher spending",Cash,Medium / Large / Premium Funds,49 / 99 / 199,"$1,200 / $2,800 / $6,000",770,Cash tab,true,false,false,would skip the progress I enjoy,2,1,,n/a,500
+Agent4,"Competitive, higher spending",XP boost,Short / Long / Mega XP Boost,19 / 29 / 49,+25% job XP for 15 / 30 / 60 minutes,830,Boosts tab,false,true,false,small and temporary,2,1,,n/a,500
+Agent4,"Competitive, higher spending",Tow,Emergency Tow,10,one tow without the wait,484,stuck on first job (button); price seen in Help,true,true,false,free tow every 5 minutes; tow did not solve my problem,2,1,,n/a,500
+Agent4,"Competitive, higher spending",Truck paint,paints,49-149,truck paint,820,Looks,true,true,false,VIP Purple included,3,1,,n/a,500
+Agent4,"Competitive, higher spending",Company looks,"other looks: uniforms 49-99, hats 29-49, name plates 49-99, titles 49, effects 49-99, logos 49-79",29-99,cosmetics,830,Looks and Company,true,false,false,bundle is better,2,1,,n/a,500
+Agent4,"Competitive, higher spending",Personal looks,"other looks: uniforms 49-99, hats 29-49, name plates 49-99, titles 49, effects 49-99, logos 49-79",29-99,cosmetics,830,Looks and Company,true,false,false,bundle is better,2,1,,n/a,500
+Agent5,Social and cosmetic,Pass: VIP,Company VIP,299,"VIP suit, crown, purple truck, name plate, title, effect, gate crown, sign, lights",360,"paint tiles, then Passes tab",true,true,true,complete matching identity others can read,5,1,true,genuine,201
+Agent5,Social and cosmetic,Truck paint,Midnight Gold,149,paint on all trucks,360,Looks/Paint,true,true,false,"loved it, but VIP gave a truck colour plus much more",4,1,,n/a,500
+Agent5,Social and cosmetic,Truck paint,other paints,49-79,truck colour,355,Looks/Paint,true,false,false,plain single colours,2,1,,n/a,500
+Agent5,Social and cosmetic,Personal looks,uniforms,49-99,outfit for me and crew,375,Looks/Uniforms,true,false,false,VIP Suit is better,3,1,,n/a,500
+Agent5,Social and cosmetic,Personal looks,"hats, name plates, titles, job effects",29-99,personal looks,380,Looks tabs,true,false,false,VIP covers these,3,1,,n/a,500
+Agent5,Social and cosmetic,Company looks,"logos, signs, gate figures and lights (incl. Golden Truck 149)","49-149, some free",company looks,400,Company tab,true,false,false,VIP covers the gate; Golden Truck maybe later,3,1,,n/a,500
+Agent5,Social and cosmetic,Pass: Fleet,Premium Fleet,399,"4 paints, glow, roof lights",420,Passes,true,true,false,too much for truck only,3,1,,n/a,500
+Agent5,Social and cosmetic,Pass: Pro,Professional Mover / Branding Pack,149 / 99,"pro uniforms and tools / logos, signs, gate items",430,Passes,true,true,false,less showy than VIP,3,1,,n/a,500
+Agent5,Social and cosmetic,Pass: Branding,Professional Mover / Branding Pack,149 / 99,"pro uniforms and tools / logos, signs, gate items",430,Passes,true,true,false,less showy than VIP,3,1,,n/a,500
+Agent5,Social and cosmetic,Cash,Cash funds,19-199,"$400-$6,000",433,Cash,true,false,false,does not make me stand out,2,1,,n/a,500
+Agent5,Social and cosmetic,XP boost,XP Boosts,19-49,+25% job XP for 15-60 min,437,Boosts,true,false,false,not in a hurry,2,1,,n/a,500
+Agent5,Social and cosmetic,Tow,Emergency Tow,10,one tow without waiting,440,Help,true,false,false,free every 5 minutes,1,1,,n/a,500
+Agent6,Reluctant non-spender,Tow,Get a tow / Emergency Tow,10,one tow without the 5-minute wait,360,job window after using the free tow; price seen later in Help,true,true,false,free tow exists; no price on the job-window button,2,1,,n/a,500
+Agent6,Reluctant non-spender,Truck paint,Ocean Blue / Forest Green / Cherry Red paint,49,paint on all trucks,690,Looks > Paint,false,true,false,looks only,2,1,,n/a,500
+Agent6,Reluctant non-spender,Truck paint,Bubblegum / Midnight Gold paint,79-149,paint,690,Looks > Paint,false,true,false,too dear for a colour,1,1,,n/a,500
+Agent6,Reluctant non-spender,Personal looks,"other looks: uniforms, hats, name plates, titles, job effects (extras and tools are pass-only)",29-99,cosmetics,710,Looks slots,false,true,false,changes nothing,1,1,,n/a,500
+Agent6,Reluctant non-spender,Company looks,"company logos, signs, gate figures, gate lights",49-149,"cosmetics on sign, trucks and gate",720,Company slots,false,true,false,free logos and signs are enough,2,1,,n/a,500
+Agent6,Reluctant non-spender,Pass: VIP,Company VIP,299,"VIP suit, crown, purple truck, plate, title, effect, gate items",740,Passes,false,true,false,expensive decoration,2,1,,n/a,500
+Agent6,Reluctant non-spender,Pass: Fleet,Premium Fleet,399,"4 paints with rims, glow, roof lights",740,Passes,false,true,false,most of my wallet for paint and lights,1,1,,n/a,500
+Agent6,Reluctant non-spender,Pass: Pro,Professional Mover,149,"2 uniforms, golden and chrome tools, title, effect",740,Passes,false,true,false,"name sounds useful, contents are looks",2,1,,n/a,500
+Agent6,Reluctant non-spender,Pass: Branding,Branding Pack,99,"4 logos, 4 signs, gate figure, ice lights",740,Passes,false,true,false,free options are enough,2,1,,n/a,500
+Agent6,Reluctant non-spender,Cash,Small / Medium / Large / Premium Funds,19 / 49 / 99 / 199,"$400 / $1,200 / $2,800 / $6,000",745,Cash,false,true,false,game money comes fast,1,1,,n/a,500
+Agent6,Reluctant non-spender,XP boost,Short / Long / Mega XP Boost,19 / 29 / 49,+25% job XP for 15/30/60 minutes of play,750,Boosts,false,true,false,small and temporary,1,1,,n/a,500

@@ -63,8 +63,14 @@ local function refresh(player: Player)
 	end
 end
 
--- Puts on a look the player owns or that is free. A slot instead of a look goes back to normal.
+-- Puts on a look the player owns or that is free. A slot instead of a look goes back to normal, a pass they have goes on whole.
 function LooksSystem.wear(player: Player, id: string)
+	if PassSystem.get(player)[id] then
+		PlayerDataSystem.update(player, "cosmetics", function(d)
+			Looks.putOn(d.cosmetics.worn, id)
+		end)
+		return
+	end
 	local data = PlayerDataSystem.getData(player)
 	local look = Looks.get(id)
 	if

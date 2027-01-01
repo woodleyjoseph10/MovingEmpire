@@ -142,8 +142,8 @@ pass("Fleet", "Premium Fleet", "truck", 2133812952, 399, {
 	"Roof lights",
 })
 pass("Pro", "Professional Mover", "vest", 2134212372, 149, {
-	"2 pro uniforms for you and your crew",
-	"Golden and chrome tools",
+	"Looks for you, your crew and your tools",
+	"2 pro uniforms, golden and chrome tools",
 	"Pro title and Gold Shower effect",
 })
 pass("Branding", "Branding Pack", "sign", 2133583168, 99, {
@@ -193,6 +193,15 @@ local Shop = {
 function Shop.byProductId(productId: number): ProductDefinition?
 	for _, product in PRODUCTS do
 		if product.productId ~= 0 and product.productId == productId and product.grant.pass == nil then
+			return product
+		end
+	end
+	return nil
+end
+
+function Shop.byPassId(passId: number): ProductDefinition?
+	for _, product in PRODUCTS do
+		if passId ~= 0 and product.productId == passId and product.grant.pass then
 			return product
 		end
 	end

@@ -46,6 +46,13 @@ local DEFINITIONS: { RemoteDefinition } = {
 		rateLimit = { capacity = 5, refillPerSecond = 2 },
 	},
 	{
+		-- For statistics only. Enough to tap through the looks.
+		name = RemoteNames.ShopReport,
+		className = "RemoteEvent",
+		direction = "ClientToServer",
+		rateLimit = { capacity = 20, refillPerSecond = 3 },
+	},
+	{
 		name = RemoteNames.StateSync,
 		className = "RemoteEvent",
 		direction = "ServerToClient",

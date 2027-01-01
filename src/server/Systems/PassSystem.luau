@@ -10,12 +10,16 @@ local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
+local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
 local ATTEMPTS, RETRY_SECONDS = 4, 10
 
 local held: { [Player]: { [string]: boolean } } = {}
 
-local PassSystem = {}
+local PassSystem = {
+	-- (player, pass id): bought just now in the game, for statistics.
+	Bought = Signal.new() :: Signal.Signal<Player, string>,
+}
 
 -- Ids of the player's passes. Read-only.
 function PassSystem.get(player: Player): { [string]: boolean }
@@ -78,10 +82,11 @@ function PassSystem.init()
 		for _, product in Shop.PRODUCTS do
 			if paid and product.grant.pass and product.productId ~= 0 and product.productId == passId then
 				PassSystem.set(player, product.id, true)
+				PassSystem.Bought:Fire(player, product.id)
 				NotificationSystem.notify(
 					player,
 					"Success",
-					`Thank you! {product.displayName}: your new looks are in the shop, ready to use.`
+					`Thank you! {product.displayName}: press "Put it all on" in the shop to wear it.`
 				)
 			end
 		end

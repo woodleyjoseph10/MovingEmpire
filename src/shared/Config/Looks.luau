@@ -401,6 +401,27 @@ function Looks.takeOff(worn: { [string]: string }, pass: string)
 	end
 end
 
+-- Puts on a whole pass: one look for each kind of thing. What is already on from this pass stays.
+function Looks.putOn(worn: { [string]: string }, pass: string)
+	for _, look in LIST do
+		local now = Looks.get(worn[look.slot])
+		if look.pass == pass and (now == nil or now.pass ~= pass) then
+			worn[look.slot] = look.id
+		end
+	end
+end
+
+-- Whether there is nothing left of a pass to put on.
+function Looks.isOn(worn: { [string]: string }, pass: string): boolean
+	for _, look in LIST do
+		local now = Looks.get(worn[look.slot])
+		if look.pass == pass and (now == nil or now.pass ~= pass) then
+			return false
+		end
+	end
+	return true
+end
+
 function Looks.isSlot(id: string): boolean
 	for _, slot in SLOTS do
 		if slot.id == id then

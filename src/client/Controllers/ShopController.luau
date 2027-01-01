@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local LooksController = require(script.Parent.LooksController)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
@@ -54,6 +55,7 @@ local function buy(product: ProductDefinition)
 		warn(`[ShopController] {product.id} has no product on Roblox yet; test it with the debug hook "buy" or "pass"`)
 		return
 	end
+	ClientNet.fireShopReport({ step = "Press", id = product.id })
 	if product.grant.pass then
 		MarketplaceService:PromptGamePassPurchase(Players.LocalPlayer, product.productId)
 	else
@@ -67,6 +69,12 @@ local function priceOf(product: ProductDefinition): number?
 		return product.plannedPrice
 	end
 	return answer
+end
+
+-- The price of an item as it stands on buttons.
+function ShopController.price(id: string): string
+	local product = Shop.get(id)
+	return ShopWindow.price(if product then priceOf(product) else nil)
 end
 
 local function render()
@@ -104,6 +112,7 @@ local function render()
 	local state = StateController.get()
 	local tows = if state then state.contracts.tows else 0
 	local passes = if state then state.business.looks.passes else {}
+	local worn = if state then state.business.looks.worn else {}
 	current.window.arrange()
 	current.setRoomy(currentTab == "Passes" or currentTab == "Help")
 	Widgets.clear(current.items)
@@ -112,9 +121,15 @@ local function render()
 		if group == nil and product.category == currentTab and (has or isShown(product)) then
 			local owned = if product.grant.tows and tows > 0 then `You have {tows}` else nil
 			local button = ShopWindow.addCard(current, product, index, priceOf(product), owned)
-			if has then
-				button.Text = "✓ Yours"
+			if has and Looks.isOn(worn, product.id) then
+				button.Text = "✓ All on"
 				Widgets.recolor(button, COLORS.disabled)
+			elseif has then
+				ShopWindow.setWide(button, "Put it all on")
+				Widgets.recolor(button, COLORS.action)
+				button.Activated:Connect(function()
+					ClientNet.fireCompanyAction({ action = "WearLook", id = product.id })
+				end)
 			else
 				button.Activated:Connect(function()
 					buy(product)
@@ -155,6 +170,7 @@ function ShopController.show(category: string?)
 	currentTab = category or currentTab
 	current.items.CanvasPosition = Vector2.zero
 	if current.window.gui.Enabled then
+		ClientNet.fireShopReport({ step = "Look", id = currentTab })
 		render()
 	else
 		Window.setOpen(current.window, true)
@@ -171,7 +187,7 @@ function ShopController.start()
 			local product = Shop.get(pass or id)
 			return {
 				shown = product ~= nil and isShown(product),
-				price = if pass then `{pass} pass` else ShopWindow.price(if product then priceOf(product) else nil),
+				price = if pass then `{pass} pass  {ShopController.price(pass)}` else ShopController.price(id),
 				arriving = product ~= nil and arriving[product.productId] == true,
 			}
 		end,
@@ -196,6 +212,7 @@ function ShopController.start()
 	end)
 	created.window.Toggled:Connect(function(open: boolean)
 		if open then
+			ClientNet.fireShopReport({ step = "Open", id = currentTab })
 			loadPrices()
 			render()
 		else

@@ -113,8 +113,10 @@ function VehicleSystem.listAll(): { Truck }
 	return result
 end
 
+-- A truck without a driver stands (setDriver stops it). Its own number can't be trusted then: somebody who walks against it
+-- makes the server read up to 27 studs/s, and the load fell out of a parked truck.
 function VehicleSystem.getSpeed(truck: Truck): number
-	return truck.chassis.AssemblyLinearVelocity.Magnitude
+	return if truck.driver == nil then 0 else truck.chassis.AssemblyLinearVelocity.Magnitude
 end
 
 function VehicleSystem.isStationary(truck: Truck): boolean

@@ -311,6 +311,7 @@ function ContractController.start()
 				else `Free tow in {ContractPanel.clock(wait)}`
 			Widgets.recolor(panel.towButton, if canTow then Widgets.COLORS.action else Widgets.COLORS.disabled)
 			panel.getTowButton.Visible = not canTow and ShopController.sells("Tow")
+			panel.getTowButton.Text = `Get a tow  {ShopController.price("Tow")}`
 			panel.abandonButton.Visible = active.state ~= "Completed"
 			panel.abandonButton.Text = if os.clock() < abandonArmedUntil then "Tap again to abandon" else "Abandon job"
 		else

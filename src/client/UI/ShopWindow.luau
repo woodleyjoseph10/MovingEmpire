@@ -31,7 +31,8 @@ local ShopWindow = {}
 
 -- A price in Robux, "…" while Roblox has not answered yet.
 function ShopWindow.price(price: number?): string
-	return if price then `{ROBUX} {price}` else "…"
+	-- A space that keeps the sign and the number on one line.
+	return if price then `{ROBUX}\u{00A0}{price}` else "…"
 end
 
 function ShopWindow.create(parent: Instance): ShopWindow
@@ -150,6 +151,14 @@ function ShopWindow.addCard(
 	buy.AnchorPoint = Vector2.new(1, 1)
 	buy.Position = UDim2.new(1, if compact then -8 else -14, 1, if compact then -10 else -12)
 	return buy
+end
+
+-- Words instead of a price on the button of a card.
+function ShopWindow.setWide(button: TextButton, text: string)
+	local compact = Widgets.isCompact()
+	button.Text = text
+	button.TextSize = if compact then 16 else 22
+	button.Size = UDim2.fromOffset(if compact then 118 else 170, button.Size.Y.Offset)
 end
 
 return ShopWindow

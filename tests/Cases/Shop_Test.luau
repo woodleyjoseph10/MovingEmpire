@@ -88,6 +88,25 @@ return function(t: RunUnitTest.TestContext)
 		expect.deepEqual(worn, { Paint = "PaintRuby", Hat = "Beanie", Logo = "LogoTruck" })
 	end)
 
+	t.test("a whole pass goes on at once", function()
+		for _, product in Shop.PRODUCTS do
+			if product.grant.pass then
+				-- WearLook takes either kind of id.
+				expect.falsy(Looks.isSlot(product.id) or Looks.get(product.id) ~= nil)
+				local worn: { [string]: string } = {}
+				expect.falsy(Looks.isOn(worn, product.id))
+				Looks.putOn(worn, product.id)
+				expect.truthy(Looks.isOn(worn, product.id))
+			end
+		end
+		local worn = { Hat = "Beanie", Tools = "ToolsChrome", Plate = "PlateGold" }
+		Looks.putOn(worn, "Pro")
+		expect.equal(worn.Hat, "Beanie")
+		expect.equal(worn.Tools, "ToolsChrome")
+		expect.equal(worn.Plate, "PlateGold")
+		expect.truthy(worn.Uniform ~= nil and worn.Title ~= nil and worn.Effect ~= nil)
+	end)
+
 	t.test("every pass has looks", function()
 		for _, product in Shop.PRODUCTS do
 			if product.grant.pass then
