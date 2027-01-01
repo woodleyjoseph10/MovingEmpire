@@ -24,7 +24,7 @@ It is free. We only keep the list complete.
 
 ## What the owner does on Roblox
 
-Publish the version of the game with `Language.luau` first.
+The game can do its part since version 148 (2027-01-01).
 
 1. **Upload the list.** Open the live game in Studio. Window > Localization > Localization Tools. Under "Cloud Localization
    Table" press **Update**, choose `tools/language/texts.csv`, press **Confirm**.
