@@ -21,6 +21,7 @@ local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
 local Hud = require(script.Parent.Parent.UI.Hud)
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
+local Language = require(script.Parent.Parent.UI.Language)
 local LooksController = require(script.Parent.LooksController)
 local Ranks = require(ReplicatedStorage.Shared.Config.Ranks)
 local Reveal = require(script.Parent.Parent.UI.Reveal)
@@ -373,7 +374,7 @@ function RevealController.paySlip(
 		stars = job.stars,
 		total = math.max(money, job.payout),
 		xp = new.totalXp - old.totalXp,
-		details = table.concat(parts, "  ·  "),
+		details = Language.join(parts, "  ·  "),
 		level = old.level,
 		from = Hud.xpFraction(old),
 		to = if levelUp then 1 else Hud.xpFraction(new),

@@ -53,6 +53,7 @@ function Brand.sign(parent: Instance, name: string, worn: Worn): Frame
 	local side = if logo then 0.13 else 0.03
 	local label = Instance.new("TextLabel")
 	label.Name = "CompanyName"
+	label.AutoLocalize = false
 	label.Position = UDim2.fromScale(side, 0.1)
 	label.Size = UDim2.fromScale(1 - side * 2, 0.8)
 	label.BackgroundTransparency = 1

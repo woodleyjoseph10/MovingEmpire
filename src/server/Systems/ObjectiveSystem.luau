@@ -46,8 +46,13 @@ function ObjectiveSystem.check(player: Player): number
 		if current.rewardXp > 0 then
 			CompanySystem.addXp(player, current.rewardXp)
 		end
-		local xpText = if current.rewardXp > 0 then ` and +{current.rewardXp} XP` else ""
-		NotificationSystem.notify(player, "Success", `Goal complete: {current.text}! +${current.rewardMoney}{xpText}`)
+		NotificationSystem.notify(
+			player,
+			"Success",
+			if current.rewardXp > 0
+				then `Goal complete: {current.text}! +${current.rewardMoney} and +{current.rewardXp} XP`
+				else `Goal complete: {current.text}! +${current.rewardMoney}`
+		)
 	end
 	return completed
 end

@@ -25,6 +25,7 @@ local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local Language = require(script.Parent.Parent.UI.Language)
 local LooksController = require(script.Parent.LooksController)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local StateController = require(script.Parent.StateController)
@@ -92,7 +93,7 @@ end
 local function buyButton(row: Frame, verb: string, price: number, money: number, onClick: () -> ())
 	statusButton(
 		row,
-		`{verb} {Widgets.money(price)}`,
+		`{Language.text(verb)} {Widgets.money(price)}`,
 		if money >= price then COLORS.accept else COLORS.disabled,
 		onClick
 	)
@@ -108,7 +109,14 @@ local function lede(content: Instance, text: string, order: number)
 	Widgets.label(content, text, if Widgets.isCompact() then 13 else 16, true, COLORS.tapeText).LayoutOrder = order
 end
 
-local function line(card: Instance, text: string, order: number, size: number?, color: Color3?, bold: boolean?)
+local function line(
+	card: Instance,
+	text: string,
+	order: number,
+	size: number?,
+	color: Color3?,
+	bold: boolean?
+): TextLabel
 	local fontSize = (size or 13) + (if Widgets.isCompact() then 0 else 2)
 	local l = Widgets.label(card, text, fontSize, bold, color or COLORS.inkSoft)
 	if bold and (size or 13) >= 16 then
@@ -116,6 +124,7 @@ local function line(card: Instance, text: string, order: number, size: number?, 
 		l.FontFace = Widgets.FONTS.display
 	end
 	l.LayoutOrder = order
+	return l
 end
 
 -- A card with a coloured band on top for its name, and room for something small at the right end of the band. Returns
@@ -214,7 +223,7 @@ local function bonusSummary(bonuses: Bonuses.Totals): string
 	if bonuses.towSeconds > 0 then
 		table.insert(parts, `Free tow {bonuses.towSeconds // 60} min sooner`)
 	end
-	return if #parts > 0 then table.concat(parts, " · ") else "None yet: buy equipment and hire a crew."
+	return if #parts > 0 then Language.join(parts, " · ") else "None yet: buy equipment and hire a crew."
 end
 
 local function effectText(effect: Equipment.Effect, times: number): string
@@ -237,7 +246,7 @@ local function effectText(effect: Equipment.Effect, times: number): string
 	if effect.towSeconds then
 		table.insert(parts, `Free tow {effect.towSeconds * times // 60} min sooner`)
 	end
-	return table.concat(parts, " · ")
+	return Language.join(parts, " · ")
 end
 
 -- The company's name, for the sign over the gate. The server lets Roblox check it.
@@ -297,7 +306,7 @@ local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateV
 	setShare(if company.isMaxLevel then 1 else company.xpIntoLevel / math.max(company.xpForLevel, 1))
 	local nextUnlock = Business.nextUnlock(company.level)
 	if nextUnlock then
-		line(level, `At level {nextUnlock.level}: {table.concat(nextUnlock.names, ", ")}`, 2, 14, COLORS.inkGold, true)
+		line(level, `At level {nextUnlock.level}: {Language.join(nextUnlock.names, ", ")}`, 2, 14, COLORS.inkGold, true)
 	end
 
 	local both = Widgets.columns(content, 2)
@@ -312,7 +321,7 @@ local function renderOverview(content: ScrollingFrame, state: Types.PlayerStateV
 	line(ops, if truck then truck.displayName else "?", 1, 17, COLORS.ink, true)
 	line(
 		ops,
-		`Fits {if cargo then Business.cargoText(cargo) else "?"} · crew {#business.employees} / {business.employeeCapacity}`,
+		`Fits {if cargo then Language.text(Business.cargoText(cargo)) else "?"} · crew {#business.employees} / {business.employeeCapacity}`,
 		2
 	)
 	line(ops, `Bonuses: {bonusSummary(business.bonuses)}`, 3, 13, COLORS.inkGold, true)
@@ -602,12 +611,13 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		entry.Parent = sheet
 		local size = if compact then 12 else 16
 		local name = Widgets.label(entry, skill.name, size, true)
-		name.AutomaticSize, name.Size = Enum.AutomaticSize.None, UDim2.new(0, if compact then 50 else 72, 1, 0)
+		name.AutomaticSize, name.Size, name.TextWrapped = Enum.AutomaticSize.X, UDim2.fromScale(0, 1), false
 		local bar, fill = Widgets.bar(entry, if compact then 8 else 13, COLORS.accent)
 		bar.AnchorPoint = Vector2.new(0, 0.5)
 		bar.Position = UDim2.new(0, if compact then 52 else 74, 0.5, 0)
 		bar.Size = UDim2.new(1, if compact then -130 else -178, 0, if compact then 8 else 13)
 		fill.Size = UDim2.fromScale(math.clamp(skill.share, 0, 1), 1)
+		Widgets.fit(name, entry, if compact then 80 else 106, bar) -- what the bar leaves on its left
 		local value = Widgets.label(entry, skill.text, size, true, COLORS.inkSoft)
 		value.AutomaticSize, value.Size = Enum.AutomaticSize.None, UDim2.fromScale(1, 1)
 		value.TextXAlignment = Enum.TextXAlignment.Right
@@ -759,7 +769,9 @@ local function renderDriver(card: Frame, beside: Frame, state: Types.PlayerState
 		local job = jobs[index]
 		local button = statusButton(
 			row,
-			`{job.template.title}\n+{Widgets.money(job.terms.pay)} · {ContractPanel.clock(job.terms.seconds)}`,
+			`{Language.text(job.template.title)}\n+{Widgets.money(job.terms.pay)} · {ContractPanel.clock(
+				job.terms.seconds
+			)}`,
 			COLORS.accept,
 			function()
 				send("Dispatch", `{employee.id}|{job.template.id}`)
@@ -801,7 +813,7 @@ local function renderCrew(content: ScrollingFrame, state: Types.PlayerStateView)
 				stars(employee.skill)
 			)
 			local text = pictured(card, role.icon, photo)
-			line(text, employee.name, 1, 18, COLORS.ink, true)
+			line(text, employee.name, 1, 18, COLORS.ink, true).AutoLocalize = false
 			line(text, effectText(role.perSkill, employee.skill), 2, 13, COLORS.inkGold, true)
 			line(text, `Wage {Widgets.money(role.wagePerSkill * employee.skill)} per job`, 3)
 			local row = buttonRow(card, 10) -- below a driver's jobs
@@ -915,7 +927,7 @@ local function renderDistricts(content: ScrollingFrame, state: Types.PlayerState
 				table.insert(jobs, template.title)
 			end
 		end
-		line(card, `Jobs: {if #jobs > 0 then table.concat(jobs, ", ") else "none yet"}`, 3)
+		line(card, `Jobs: {if #jobs > 0 then Language.join(jobs, ", ") else "none yet"}`, 3)
 		local row = buttonRow(card, 4)
 		if isOpen then
 			statusButton(row, "✓ Open", COLORS.positive, nil)

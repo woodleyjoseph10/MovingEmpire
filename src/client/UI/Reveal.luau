@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 
 local DailyGift = require(game:GetService("ReplicatedStorage").Shared.Logic.DailyGift)
 local Icons = require(game:GetService("ReplicatedStorage").Shared.Config.Icons)
+local Language = require(script.Parent.Language)
 local Ranks = require(game:GetService("ReplicatedStorage").Shared.Config.Ranks)
 local Stage = require(script.Parent.Stage)
 local Unpack = require(script.Parent.Unpack)
@@ -113,6 +114,12 @@ local function unitOf(): number
 	local camera = workspace.CurrentCamera
 	local view = if camera then camera.ViewportSize else Vector2.new(1100, 620)
 	return math.clamp(math.min(view.X / 1100, view.Y / 620), 0.6, 1.6)
+end
+
+-- The room for a title across the screen.
+local function wide(): number
+	local camera = workspace.CurrentCamera
+	return if camera then camera.ViewportSize.X * 0.94 else 1000
 end
 
 local function scaleOn(target: Instance): UIScale
@@ -248,7 +255,17 @@ local function tagOf(parent: Instance, card: Card, unit: number, order: number):
 end
 
 -- Big letters that drop in one after the other. Each stands on a darker copy, so it looks as thick as a sign.
-local function headline(parent: Instance, text: string, size: number, y: number, gold: boolean): (t: number) -> ()
+-- `room`: how wide it may get. Longer words in another language make it smaller.
+local function headline(
+	parent: Instance,
+	text: string,
+	fullSize: number,
+	y: number,
+	gold: boolean,
+	room: number
+): (t: number) -> ()
+	local shown = Language.text(string.upper(text))
+	local size = math.min(fullSize, room / Language.width(shown))
 	local row = Instance.new("Frame")
 	row.Name = "Title"
 	row.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -264,7 +281,7 @@ local function headline(parent: Instance, text: string, size: number, y: number,
 	above.Name = "Letters"
 	above.Parent = parent
 	local letters: { { space: TextLabel, spot: TextLabel, scale: UIScale } } = {}
-	for index, code in utf8.codes(string.upper(text)) do
+	for index, letter in Language.letters(shown) do
 		-- Keeps the letter's place in the row.
 		local space = Instance.new("TextLabel")
 		space.Name = "Letter"
@@ -273,7 +290,8 @@ local function headline(parent: Instance, text: string, size: number, y: number,
 		space.Size = UDim2.fromOffset(0, size)
 		space.BackgroundTransparency, space.TextTransparency = 1, 1
 		space.FontFace, space.TextSize = Widgets.FONTS.loud, size
-		space.Text = utf8.char(code)
+		space.Text = letter
+		space.AutoLocalize = false
 		space.Parent = row
 		local spot = space:Clone()
 		spot.AutomaticSize = Enum.AutomaticSize.None
@@ -369,7 +387,7 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		behind.ImageColor3 = win.color:Lerp(Color3.new(1, 1, 1), 0.35)
 		heroRays = behind
 	end
-	local title: ((t: number) -> ())? = if dice then nil else headline(front, win.title, 92 * unit, 0.13, true)
+	local title: ((t: number) -> ())? = if dice then nil else headline(front, win.title, 92 * unit, 0.13, true, wide())
 	local strip = Instance.new("TextLabel")
 	strip.Name = "Strip"
 	strip.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -503,7 +521,7 @@ function Reveal.win(parent: Instance, win: Win): Scene
 		local roll = if asked < LATER then dice.result() else nil
 		if roll and t > asked + SHAKE then
 			show.dice = roll.dice
-			title = headline(front, `+{Widgets.money(roll.money)}`, 92 * unit, 0.13, true)
+			title = headline(front, `+{Widgets.money(roll.money)}`, 92 * unit, 0.13, true, wide())
 			local double = roll.dice[1] == roll.dice[2]
 			strip.Text = if double
 				then `Doubles! {roll.dots} dots  ×  {Widgets.money(dice.dot)}`
@@ -629,7 +647,7 @@ function Reveal.build(
 	tape.Position = UDim2.fromScale(0.5, 0.07)
 	tape.ZIndex = 7
 	local tapeScale = scaleOn(tape)
-	local title = headline(front, name, 74 * unit, 0.2, true)
+	local title = headline(front, name, 74 * unit, 0.2, true, wide())
 	local strip = centred(front, "Strip", sub, 26 * unit, COLORS.text)
 	strip.Position = UDim2.fromScale(0.5, 0.93)
 	strip.ZIndex = 7
@@ -712,7 +730,7 @@ function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 		label.AnchorPoint = Vector2.new(0.5, 0.5)
 		label.Position = UDim2.fromScale(0.5, y)
 	end
-	local head = headline(card, "JOB DONE!", 60 * unit, 0.245, false)
+	local head = headline(card, "JOB DONE!", 60 * unit, 0.245, false, 500 * unit)
 	local job = Widgets.label(card, pay.title, math.max(12, 22 * unit), true, PAPER_INK)
 	job.FontFace = Widgets.FONTS.heavy
 	job.TextXAlignment = Enum.TextXAlignment.Center

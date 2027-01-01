@@ -144,7 +144,7 @@ function Objective.describe(view: Types.ContractView, context: Context): Objecti
 	return make(
 		`Pick up the items at {view.propertyName}.`,
 		"property",
-		`Glowing item: {keys.interact}.{if #view.cargo > 1 then " Big pieces first." else ""}`,
+		if #view.cargo > 1 then `Glowing item: {keys.interact}. Big pieces first.` else `Glowing item: {keys.interact}.`,
 		3
 	)
 end

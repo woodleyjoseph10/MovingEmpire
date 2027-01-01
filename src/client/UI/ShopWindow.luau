@@ -4,6 +4,7 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Language = require(script.Parent.Language)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local Widgets = require(script.Parent.Widgets)
 local Window = require(script.Parent.Window)
@@ -131,7 +132,7 @@ function ShopWindow.addCard(
 	Widgets.list(text, if compact then 2 else 5)
 	Widgets.heading(text, product.displayName, if compact then 16 else 25).LayoutOrder = 1
 	for index, detail in product.details do
-		local line = Widgets.label(text, `✓ {detail}`, if compact then 12 else 17, true)
+		local line = Widgets.label(text, `✓ {Language.text(detail)}`, if compact then 12 else 17, true)
 		line.FontFace = Widgets.FONTS.heavy
 		line.LayoutOrder = 1 + index
 	end

@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local Language = require(script.Parent.Parent.UI.Language)
 local Objective = require(script.Parent.Parent.UI.Objective)
 local Objectives = require(ReplicatedStorage.Shared.Config.Objectives)
 local RouteTrail = require(script.Parent.Parent.UI.RouteTrail)
@@ -240,10 +241,10 @@ function ContractController.start()
 				else "JOB"
 			panel.hint.Visible = guiding
 			panel.hint.Text = objective.hint
-			panel.progress.Text = Objective.progressText(active)
+			panel.progress.Text = Language.text(Objective.progressText(active))
 				.. (if Widgets.isCompact() then "" else `\n{ContractPanel.checklistText(active)}`)
 				-- The rating is news only once it dropped.
-				.. (if active.stars < 5 then `\nRating {ContractPanel.stars(active.stars)}` else "")
+				.. (if active.stars < 5 then `\n{Language.text("Rating")} {ContractPanel.stars(active.stars)}` else "")
 			panel.setProgress(Objective.progressFraction(active))
 			panel.dropButton.Visible = active.carrying
 
@@ -318,7 +319,8 @@ function ContractController.start()
 		if active and view then
 			panel.jobTitle.Text = active.title
 			panel.checklist.Text = ContractPanel.checklistText(active)
-			panel.reward.Text = ContractPanel.rewardText(active) .. (if firstBonus then `\n{firstBonus}` else "")
+			panel.reward.Text = ContractPanel.rewardText(active)
+				.. (if firstBonus then `\n{Language.text(firstBonus)}` else "")
 			local wait = view.freeTowAt - Workspace:GetServerTimeNow()
 			local canTow = wait <= 0 or view.tows > 0
 			panel.towText.Text =

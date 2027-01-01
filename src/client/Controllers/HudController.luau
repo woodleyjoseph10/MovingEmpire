@@ -254,7 +254,12 @@ function HudController.start()
 				show("Info", "Your dice are ready! Get out of the truck to roll.")
 			end
 		elseif missing > 0 then
-			show("Info", `Finish {missing} more {if missing == 1 then "job" else "jobs"} to get your first daily roll!`)
+			show(
+				"Info",
+				if missing == 1
+					then "Finish 1 more job to get your first daily roll!"
+					else `Finish {missing} more jobs to get your first daily roll!`
+			)
 		else
 			local left = DailyGift.countdown(Workspace:GetServerTimeNow())
 			show("Info", `Next daily roll in {left}. Every day in a row makes the dots worth more!`)

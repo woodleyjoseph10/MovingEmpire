@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
+local Language = require(script.Parent.Parent.UI.Language)
 local Sfx = require(script.Parent.Parent.Audio.Sfx)
 local Sounds = require(ReplicatedStorage.Shared.Config.Sounds)
 local StateController = require(script.Parent.StateController)
@@ -81,7 +82,7 @@ function LoadingController.create(parent: Instance): (ScreenGui, (t: number) -> 
 		function(t: number)
 			name.Visible = not logo.IsLoaded
 			truck.Position = UDim2.new((t * 0.45) % 1, 0, 0, 4 + math.sin(t * 16) * 1.5)
-			state.Text = "Opening your company" .. string.rep(".", math.floor(t * 2) % 4)
+			state.Text = Language.text("Opening your company") .. string.rep(".", math.floor(t * 2) % 4)
 		end
 end
 

@@ -12,6 +12,7 @@ local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractController = require(script.Parent.ContractController)
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Equipment = require(ReplicatedStorage.Shared.Config.Equipment)
+local Language = require(script.Parent.Parent.UI.Language)
 local RevealController = require(script.Parent.RevealController)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
@@ -96,6 +97,7 @@ function GuideController.start()
 			label.AnchorPoint = Vector2.new(0.5, 1)
 			label.Position = UDim2.new(0.5, 0, 1, -5)
 			label.TextXAlignment = Enum.TextXAlignment.Center
+			Widgets.fit(label, tile, 10)
 		end
 		local go = Widgets.button(frame, "Start my first job!", COLORS.accept, nil, if compact then 54 else 64)
 		go.Name = "Start"
@@ -132,7 +134,12 @@ function GuideController.start()
 		local picture = Widgets.icon(frame, "dolly", if compact then 78 else 110)
 		picture.LayoutOrder = 2
 		picture.Size = UDim2.new(1, 0, 0, if compact then 78 else 110)
-		local name = Widgets.heading(frame, `{tool.displayName}  ·  {Widgets.money(tool.price)}`, 22, COLORS.inkMoney)
+		local name = Widgets.heading(
+			frame,
+			`{Language.text(tool.displayName)}  ·  {Widgets.money(tool.price)}`,
+			22,
+			COLORS.inkMoney
+		)
 		name.TextXAlignment = Enum.TextXAlignment.Center
 		name.LayoutOrder = 3
 		line(frame, tool.description, 4, COLORS.inkSoft)

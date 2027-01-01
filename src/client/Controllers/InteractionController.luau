@@ -9,6 +9,7 @@ local Workspace = game:GetService("Workspace")
 
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
+local Language = require(script.Parent.Parent.UI.Language)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 
@@ -43,7 +44,7 @@ local function itemLabel(model: Model): string
 	end
 	local tool = definition.tool
 	if tool == nil then
-		return `{name} · {definition.size}`
+		return Language.join({ name, definition.size }, " · ")
 	end
 	local toolName = if tool == "HandTruck" then "Hand Truck" else tool
 	if ownsEquipment(tool) then
@@ -63,8 +64,7 @@ local function refreshTailgate(prompt: ProximityPrompt, model: Model)
 	local used = model:GetAttribute("CargoUsed")
 	local loaded = if type(count) == "number" then count else 0
 	local open = model:GetAttribute("DoorOpen") == true
-	local summary =
-		`{loaded} item{if loaded == 1 then "" else "s"} · {if type(used) == "number" then used else 0}% full`
+	local full = if type(used) == "number" then used else 0
 	if isCarrying() then
 		prompt.Enabled = open
 		prompt.ActionText = "Load"
@@ -77,7 +77,9 @@ local function refreshTailgate(prompt: ProximityPrompt, model: Model)
 		prompt.Enabled = open and loaded > 0
 		prompt.ActionText = if type(nextName) == "string" and nextName ~= "" then `Unload {nextName}` else "Unload"
 	end
-	prompt.ObjectText = `Truck · {summary}`
+	prompt.ObjectText = if loaded == 1
+		then `Truck · 1 item · {full}% full`
+		else `Truck · {loaded} items · {full}% full`
 end
 
 local function refreshAll()

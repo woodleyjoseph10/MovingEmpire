@@ -12,6 +12,7 @@ local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local CompanyName = require(ReplicatedStorage.Shared.Logic.CompanyName)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local FeedbackController = require(script.Parent.FeedbackController)
+local Language = require(script.Parent.Parent.UI.Language)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local LooksPanel = require(script.Parent.Parent.UI.LooksPanel)
 local StateController = require(script.Parent.StateController)
@@ -249,7 +250,7 @@ function LooksController.render(fresh: boolean)
 			LooksController.render(false)
 		end)
 		if slot.id == slotId then
-			current.who.Text = `{slot.displayName}: {string.lower(slot.who)}`
+			current.who.Text = `{Language.text(slot.displayName)}: {Language.text(slot.who)}`
 		end
 	end
 

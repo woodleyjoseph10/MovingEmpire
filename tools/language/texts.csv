@@ -1,0 +1,838 @@
+Key,Context,Example,Source
+,,,"$1,200 for your company"
+,,,"$2,800 for your company"
+,,,$400 for your company
+,,,"$6,000 for your company"
+,,,+25% job XP
+,,,+{1} in {2}
+,,,+{1} · +{2} XP
+,,,1. Load
+,,,15 minutes of play
+,,,"2 bookshelves, a filing cabinet, 4 crates and 3 boxes"
+,,,"2 coffee tables, 2 chairs and 6 boxes"
+,,,"2 fridges, 2 washing machines, 2 stoves, 8 crates and 6 boxes"
+,,,"2 fridges, 2 washing machines, 3 stoves, 5 crates and 5 boxes"
+,,,"2 pro uniforms, golden and chrome tools"
+,,,"2 sofas, 2 armchairs, a wardrobe, a dresser, a dining table and 11 fragile boxes"
+,,,"2 sofas, a bed, 2 armchairs, a dining table, a TV stand and 10 fragile boxes"
+,,,"2 sofas, a bed, 2 armchairs, a dresser, a dining table, 4 chairs and 6 fragile boxes"
+,,,"2 sofas, a bed, 2 armchairs, a wardrobe, a dining table, 4 chairs and 6 fragile boxes"
+,,,"2 sofas, a bed, a dining table, 4 chairs, a TV stand, a dresser and 7 fragile boxes"
+,,,2. Drive
+,,,"3 bookshelves, 2 crates and 4 boxes"
+,,,3 boxes
+,,,"3 boxes full of paint, yarn and model trains."
+,,,3 boxes that were up in the attic for years.
+,,,"3 desks, 4 chairs, 4 filing cabinets and 6 crates"
+,,,"3 fridges, 3 stoves, 8 crates and 6 boxes"
+,,,3. Get paid
+,,,30 minutes of play
+,,,4 boxes and 2 fragile boxes
+,,,4 boxes and 2 fragile ones with the plates. Fits your Starter Truck.
+,,,"4 desks, 4 chairs, 2 bookshelves and 4 crates"
+,,,"4 desks, 4 chairs, 2 filing cabinets and 6 crates"
+,,,"4 desks, 4 chairs, a TV stand and 7 crates"
+,,,"4 fridges, 8 crates and 7 boxes"
+,,,4 more logos and 4 more signs
+,,,4 shiny paints with matching rims
+,,,"5 desks, 5 chairs and 6 crates"
+,,,6 boxes
+,,,"6 boxes of toys, and not one may be forgotten. Fits your Starter Truck."
+,,,"6 washing machines, 8 crates and 6 boxes"
+,,,60 minutes of play
+,,,7 boxes
+,,,"A TV stand, a coffee table and 5 boxes. Fits your Starter Truck."
+,,,"A bed, a dining table, a coffee table and 8 boxes. Needs a Box Truck."
+,,,"A bed, a dining table, a dresser and 8 boxes of memories. Needs a Box Truck."
+,,,"A coffee table, an armchair and 5 boxes. Fits your Starter Truck."
+,,,"A counter, a shelf and a lot of stock crates."
+,,,"A dining table, an armchair and 5 boxes. Needs a van."
+,,,"A dresser, a TV stand and 6 boxes. Fills your Starter Truck."
+,,,"A dresser, a coffee table and 4 boxes. Fits your Starter Truck."
+,,,"A dresser, a coffee table and 6 boxes. Fills your Starter Truck."
+,,,"A dresser, a coffee table, 4 boxes and 2 fragile ones. Fills your Starter Truck."
+,,,"A dresser, an armchair and 5 boxes. Fills your Starter Truck."
+,,,"A dresser, an armchair, 3 boxes and 2 fragile ones. Fills your Starter Truck."
+,,,"A family's sofa, bed, armchair, coffee table and 6 boxes. Needs a Box Truck."
+,,,"A living room: sofa, armchair and 4 boxes. Needs a van."
+,,,"A luxury home, room by room: sofas, bed, wardrobe, dining set and fragile boxes. Needs the Heavy Hauler."
+,,,"A mansion's sofas, armchairs, bed, dining table, TV stand and fragile boxes. Needs the Heavy Hauler."
+,,,"A modern road truck, wider and longer: offices and appliance hauls. Slower to turn."
+,,,A packed-up room: 6 boxes. Fits your Starter Truck.
+,,,"A permit opens a new part of the city, with new jobs."
+,,,A roof over 5 trucks · Truck speed +5%
+,,,"A sofa, a coffee table, a TV stand and 4 boxes. Needs a van."
+,,,"A sofa, an armchair, a TV stand and 3 boxes. Needs a van."
+,,,"A sofa, an armchair, a coffee table and 3 boxes, just around the corner. Needs a van."
+,,,"A sofa, bed, dresser, coffee table and 6 boxes. Needs a Box Truck."
+,,,A student's 3 boxes to a first home.
+,,,"A tow brings your truck, its load and you back to your base. Free every {1} minutes."
+,,,A trained crew walks faster.
+,,,"A villa's sofas, bed, dresser, dining set and fragile boxes. Needs the Heavy Hauler."
+,,,"A whole family home: sofa, bed, dresser, armchair and 6 boxes. Needs a Box Truck."
+,,,"A whole library, packed: 6 boxes. Fits your Starter Truck."
+,,,AND
+,,,Abandon job
+,,,All sites busy
+,,,"An armchair, a coffee table, 2 boxes and 2 fragile ones. Fits your Starter Truck."
+,,,"An old canvas truck, reliable and nimble. Room for boxes and a few pieces."
+,,,Appliance Haul
+,,,Armchair
+,,,Art Collector's Move
+,,,At level {1}: {2}
+,,,Attic Clear-Out
+,,,BASE UPGRADE
+,,,BATHROOM
+,,,BEDROOM
+,,,BIGGER OFFICE
+,,,BOX TRUCK
+,,,BUY YOUR FIRST TOOL!
+,,,Back of the truck: {1}.
+,,,Base
+,,,Beanie
+,,,Bed
+,,,Bedroom Move
+,,,Bigger Office
+,,,Black
+,,,Blue Glow
+,,,Blue and pink glow below your trucks
+,,,Bonus +{1}
+,,,Bonuses: {1}
+,,,Book Lover's Move
+,,,Bookshelf
+,,,Bookshop Move
+,,,Boosts
+,,,Boss Chair
+,,,Bought the {1}! It waits at your base: select it in your fleet when you're back.
+,,,Bought the {1}! It's parked in your bay.
+,,,Bought the {1}: {2}
+,,,Box Boss
+,,,Box Burst
+,,,Box Hat
+,,,Box Run
+,,,Box Truck
+,,,Boxes
+,,,Boxes stack +{1}
+,,,Boxes stack. Furniture does not.
+,,,Brakes
+,,,Branding Pack
+,,,Bright Vest
+,,,Bring it to the back of the truck.
+,,,Bubblegum
+,,,Build
+,,,Build the step before it first.
+,,,Build up your lot on Depot Avenue. Everyone in the city sees it.
+,,,Buy
+,,,Buy a second truck
+,,,Buy and go!
+,,,"Buy once, yours for good. Every tool helps on all your jobs."
+,,,Buy your first piece of equipment
+,,,Buy your first tool!
+,,,CARGO ORGANIZER
+,,,CARGO STRAPS
+,,,CITY VAN
+,,,COMMERCIAL DISTRICT
+,,,COMPANY HQ
+,,,COMPANY SHOP
+,,,Café Move
+,,,Call Center Move
+,,,"Can do jobs without you, but needs a free truck."
+,,,Can you open the door?
+,,,Can't pick that up: {1}.
+,,,Can't take that out.
+,,,Cap
+,,,Cardboard Box
+,,,Careful handling: +10% contract pay.
+,,,"Careful, those are heavy!"
+,,,Cargo
+,,,Cargo Organizer
+,,,Cargo Straps
+,,,"Carries boxes to and from the truck with you, bigger pieces once trained. +10% contract pay per skill."
+,,,Carry speed {1}
+,,,Cash
+,,,Chair
+,,,Cherry Red
+,,,Chrome Tools
+,,,City Van
+,,,Close door
+,,,"Close the back door before you drive, or the load falls out."
+,,,Close the back door first.
+,,,Coffee Table
+,,,Cold Storage Haul
+,,,Commercial District
+,,,Company
+,,,Company HQ
+,,,Company Shop
+,,,Company VIP
+,,,Company base
+,,,Company level {1}
+,,,Company menu
+,,,Company name
+,,,Complete 100 moving jobs
+,,,Complete 2 Family Moves
+,,,Complete 2 Neighborhood Moves
+,,,Complete 3 Estate Moves
+,,,Complete 3 Office Moves
+,,,Complete 3 Shop Relocations
+,,,Complete a Bedroom Move
+,,,Complete a Box Run
+,,,Complete a Studio Move
+,,,Complete your first moving job
+,,,Continue
+,,,Corner House Move
+,,,Cottage Move
+,,,Country House Move
+,,,Cowboy Hat
+,,,Crew
+,,,Crew -{1}
+,,,Crew is full
+,,,Crew places +1 · Pay +5%
+,,,Crew places +2 · Pay +10%
+,,,Crew places +3 · Pay +15%
+,,,Crew {1} / {2} · wages {3} per job · each training: {4}% faster on their feet
+,,,Crown
+,,,Crown Burst
+,,,DELIVERED {1}/{2}
+,,,DISPATCHER
+,,,DOWNTOWN
+,,,DRIVER
+,,,Day {1} in a row  ·  Tomorrow: {2} a dot
+,,,Delivered {1}/{2}
+,,,Deliveries must come off your truck at the destination.
+,,,Design Studio Move
+,,,Desk
+,,,"Desks, chairs and four filing cabinets full of cases."
+,,,"Desks, chairs, a TV stand and crates of old newspapers."
+,,,"Desks, chairs, bookshelves and crates for a design studio."
+,,,"Desks, office chairs, filing cabinets and crates for a new office."
+,,,Dice
+,,,Dining Room Move
+,,,Dining Table
+,,,Dispatcher
+,,,"Does jobs without you in a second truck and brings the money home. Or comes along: works the truck's door, +4% truck speed per skill."
+,,,Dolly
+,,,Dorm Drop-Off
+,,,Doubles! {1} dots  ×  {2}
+,,,Downtown
+,,,Dresser
+,,,Drive
+,,,Drive this one
+,,,Drive to {1}.
+,,,Driver
+,,,Driver's door: {1}.
+,,,Drivers can't leave right now.
+,,,ENGINE TUNE-UP
+,,,Effects
+,,,Elite Movers
+,,,Emerald
+,,,Emergency Tow
+,,,Engine Tune-Up
+,,,Estate Move
+,,,Every dot pays. Doubles count twice!
+,,,Every job site for this job is busy. Try again in a moment.
+,,,Every lost star costs 10% of the pay.
+,,,"Everything here is optional. Jobs, trucks and levels are earned by playing."
+,,,Everything sorted and easy to unpack: +10% contract pay.
+,,,Everything's here. Thank you so much!
+,,,Extras
+,,,FIVE-BAY YARD
+,,,FOUR-BAY YARD
+,,,FRAGILE
+,,,FREE LOOK
+,,,FURNITURE DOLLY
+,,,Family Move
+,,,Fell off -{1}
+,,,Figures
+,,,Filing Cabinet
+,,,Finish 1 more job to get your first daily roll!
+,,,Finish or abandon your current job before switching trucks.
+,,,Finish or abandon your current job first.
+,,,Finish {1} more jobs to get your first daily roll!
+,,,Fireworks
+,,,First Apartment
+,,,"First furniture: a coffee table, an armchair and 4 boxes. Fits your Starter Truck."
+,,,First-job bonus: +{1} · {2} XP
+,,,Fits {1} · crew {2} / {3}
+,,,"Five desks, five chairs and crates of phones."
+,,,Five-Bay Yard
+,,,Follow the arrows on the road to your job.
+,,,Follow the yellow arrows.
+,,,For you and your crew
+,,,Forest Green
+,,,"Four fridges, crates and boxes. Needs a Large Mover."
+,,,Four-Bay Yard
+,,,Fragile Box
+,,,Free
+,,,Free tow every 5 minutes
+,,,Free tow in {1}
+,,,Free tow to base
+,,,Free tow {1} min sooner
+,,,"Fridges, washers and stoves straight from a showroom. Needs a Large Mover."
+,,,"Fridges, washers, stoves and crates out of a warehouse. Needs a Large Mover."
+,,,Fully trained
+,,,Furniture Dolly
+,,,GOAL
+,,,GOALS
+,,,Garage Clear-Out
+,,,Get a tow
+,,,Get a tow  {1}
+,,,Get a truck
+,,,Get back in your truck.
+,,,Get closer to pick that up.
+,,,Get in your truck.
+,,,Giant Box
+,,,Giant Crown
+,,,Giant Hand Truck
+,,,Giant Sofa
+,,,"Giant crown, sign and lights for your gate"
+,,,Giant hand truck for your gate
+,,,Glowing item: {1}.
+,,,Glowing item: {1}. Big pieces first.
+,,,Go to the back of the truck to unload.
+,,,Go to the back of the truck.
+,,,Goal
+,,,Goal +{1}
+,,,Goal complete: {1}! +${2}
+,,,Goal complete: {1}! +${2} and +{3} XP
+,,,Goals
+,,,Gold
+,,,Gold Shower
+,,,Golden Tools
+,,,Golden Truck
+,,,Grandma's Room Move
+,,,Grandparents' Move
+,,,Green
+,,,Guest Room Move
+,,,HAND TRUCK
+,,,HEADQUARTERS
+,,,HEAVY HAULER
+,,,HELP WANTED
+,,,Hand Truck
+,,,Hard Hat
+,,,Hats
+,,,Have 2 employees on your roster
+,,,Headquarters
+,,,Heavy Hauler
+,,,Heavy Lifter
+,,,Hello!
+,,,Help
+,,,Help wanted
+,,,"Highest top speed, but calmer to steer. Room for a sofa and an armchair."
+,,,Hire
+,,,Hire your first employee
+,,,Hobby Box Move
+,,,I need {1} moved to {2}. {3}
+,,,INDUSTRIAL DISTRICT
+,,,Ice Lights
+,,,Ice lights for your gate
+,,,Industrial District
+,,,It fell off here
+,,,Item
+,,,Item off the pad: {1}.
+,,,"Its box goes on over the cab. A full family home: sofa, bed and dresser together."
+,,,JOB
+,,,JOB BOARD
+,,,JOB DONE!
+,,,Job Board
+,,,Job abandoned.
+,,,Job accepted! Collect {1} items from {2}.
+,,,Job complete! Earned ${1}.
+,,,"Job complete, but the payment failed. Please rejoin."
+,,,Jobs
+,,,Jobs are unavailable on this server.
+,,,Jobs: {1}
+,,,Joins your fleet
+,,,KIDS' ROOM
+,,,KITCHEN
+,,,Kept until you use it
+,,,Kitchen Pack-Up
+,,,LARGE MOVER
+,,,LEVEL UP!
+,,,LEVEL {1}!
+,,,LIVING ROOM
+,,,LOADED {1}/{2}
+,,,Large
+,,,Large Funds
+,,,Large Mover
+,,,Laundromat Haul
+,,,Law Firm Move
+,,,Let go
+,,,Level 2
+,,,Level {1}
+,,,Level {1}  ·  +{2} XP
+,,,Lightning
+,,,Lights
+,,,Living Room Move
+,,,Load
+,,,Load it back into your truck.
+,,,Load it into your truck.
+,,,"Load the big pieces first, they take the most room!"
+,,,Loaded {1}/{2}
+,,,Loaded {1}/{2}   ·   Truck {3}% full
+,,,Loading…
+,,,Local Movers
+,,,Loft Move
+,,,Logos
+,,,Long XP Boost
+,,,Looks
+,,,"Looks for you, your crew and your tools"
+,,,Luxury homes. Fragile items and the best pay in town.
+,,,MORE CREW
+,,,MOVER
+,,,MOVING BLANKETS
+,,,Mansion Move
+,,,Medium
+,,,Medium Funds
+,,,Mega XP Boost
+,,,Midnight Gold
+,,,Money
+,,,Money Rain
+,,,Move 3 boxes to a new home.
+,,,Move the items onto the pad.
+,,,Mover
+,,,Movie Night Move
+,,,Moving Blankets
+,,,Moving Legends
+,,,Music
+,,,NEW CREW
+,,,NEW CREW!
+,,,NEW DISTRICT
+,,,NEW DISTRICT!
+,,,NEW JOB
+,,,NEW TOOL
+,,,NEW TOOL!
+,,,NEW TRUCK
+,,,NEW TRUCK!
+,,,Name plates
+,,,Neighborhood Move
+,,,New jobs on the board
+,,,New rank: {1}
+,,,Newsroom Move
+,,,Next Door Move
+,,,Next daily roll in {1}. Every day in a row makes the dots worth more!
+,,,Next job
+,,,Nightstand
+,,,No room to put that down here. Find a clear spot.
+,,,None
+,,,None yet: buy equipment and hire a crew.
+,,,Nursery Move
+,,,OFFICE
+,,,Ocean Blue
+,,,Off
+,,,Office
+,,,Office Crate
+,,,Office Relocation
+,,,"Office towers. Big relocations, big trucks."
+,,,On a {1} with the {2}
+,,,On all your trucks
+,,,On the glowing pad: {1}.
+,,,On top of your gate
+,,,On your sign and your trucks
+,,,One of your drivers is out with that truck.
+,,,One tow without the wait
+,,,Only a Driver on your roster can do that job alone.
+,,,Open
+,,,Open Road
+,,,Open door
+,,,Open the back of your truck.
+,,,Open the truck's door first.
+,,,Opening your company
+,,,Orange
+,,,Over here! I'm {1}. Thanks for coming!
+,,,Over your gate
+,,,Over your head
+,,,Overview
+,,,PACKER
+,,,PAID ON DELIVERY
+,,,PREMIUM ESTATES
+,,,PREMIUM PADDING
+,,,Packer
+,,,Packing Tape
+,,,Paid {1}
+,,,Paint
+,,,Park and get out to load.
+,,,Park by the pad and get out.
+,,,Party Lights
+,,,Passes
+,,,Pay {1}
+,,,"Perfect, not a scratch! Thank you!"
+,,,Permit
+,,,Permits
+,,,Pick up
+,,,Pick up the items at {1}.
+,,,Pick up what fell off the truck.
+,,,Pickup
+,,,Pink Glow
+,,,Please handle them with care!
+,,,Pop-Up Shop Move
+,,,Premium Estates
+,,,Premium Fleet
+,,,Premium Funds
+,,,Premium Padding
+,,,Pro Crew
+,,,Pro Mover
+,,,Pro Movers
+,,,Pro title and Gold Shower effect
+,,,Professional Mover
+,,,Put down
+,,,Put down  [B]
+,,,Put down  [G]
+,,,Put it all on
+,,,Put it down on the pad.
+,,,Put the box down before driving.
+,,,Put the item down first.
+,,,Quiet streets and family homes. Where every mover starts.
+,,,READY TO BUILD
+,,,RESIDENTIAL DISTRICT
+,,,ROUTE PLANNER
+,,,RT / LT  drive and brake   ·   Left stick  steer   ·   A  get out
+,,,Rating
+,,,Reach company level 12
+,,,Reach company level 2
+,,,Reach company level 3
+,,,Reach company level 6
+,,,Reach company level 9
+,,,Reach level 2 to hire your first employee.
+,,,Reach level {1} to take {2} jobs.
+,,,Reading Nook Move
+,,,Record Store Move
+,,,Red
+,,,Red Stripes
+,,,Refrigerator
+,,,Repeat: Off
+,,,Repeat: On
+,,,Residential District
+,,,Restaurant Kitchen Haul
+,,,Return to base to switch trucks.
+,,,Reward: {1}
+,,,Road Legend
+,,,Roblox could not check the name. Try again in a minute.
+,,,Roblox does not allow that name. Try another one in a minute.
+,,,"Roll sofas, beds, dressers and tables at nearly full speed. +15% carry speed."
+,,,Roll!
+,,,Roof Lights
+,,,Roof lights
+,,,Rookie Crew
+,,,Room for 2 trucks.
+,,,Room for 3 trucks.
+,,,Room for 4 trucks.
+,,,Room for 5 trucks.
+,,,Round your gate
+,,,Route Planner
+,,,Royal Lights
+,,,Royal Movers
+,,,Ruby Night
+,,,Runs the office and sends your free tow 1 minute sooner per skill. +10% contract XP per skill.
+,,,SETTINGS
+,,,SMALL OFFICE
+,,,START HERE
+,,,STARTER TRUCK
+,,,STEP {1} OF {2}
+,,,Save
+,,,"Saving is having trouble. We'll keep retrying, so stay in the game."
+,,,Saving is working again.
+,,,See you at {1}!
+,,,"Send out on jobs, again and again until you say stop:"
+,,,Settings
+,,,Shop
+,,,Shop Relocation
+,,,Shops and storefronts. Crate jobs with better pay.
+,,,Short XP Boost
+,,,Show me
+,,,Showroom Haul
+,,,Signs
+,,,Silver
+,,,"Six washing machines, crates and boxes. Needs a Large Mover."
+,,,Small
+,,,Small Funds
+,,,Small Office
+,,,Smarter routes: +15% contract XP.
+,,,Snow
+,,,Sofa
+,,,Sofa Hero
+,,,"Sofas, armchairs, a wardrobe and 11 fragile boxes of art. Needs the Heavy Hauler."
+,,,"Sofas, bed, dining set, TV stand and fragile boxes. Needs the Heavy Hauler."
+,,,Solid Gold
+,,,Sounds
+,,,Speed
+,,,Standard
+,,,Start my first job!
+,,,Starter Move
+,,,Starter Truck
+,,,"Stock crates, a desk, a bookshelf and a filing cabinet from a storefront."
+,,,"Stop near the house, then {1}."
+,,,"Stop next to it, then {1}."
+,,,Stop the truck before loading.
+,,,Stop the truck before unloading.
+,,,Stop the truck first.
+,,,Stop! The back door is open.
+,,,"Stop, then {1}."
+,,,"Stop, {1} and close it."
+,,,Storage Pickup
+,,,Stove
+,,,Strap boxes one layer higher in every truck.
+,,,Studio Move
+,,,Sunset
+,,,TAP TO ROLL!
+,,,THE ROAD AHEAD
+,,,THREE-BAY YARD
+,,,TRUCK GARAGE
+,,,TRUCK LOADED! TIME TO DRIVE.
+,,,TRUCK STUCK?
+,,,TV Lounge Move
+,,,TV Stand
+,,,TV stand
+,,,TWO-BAY YARD
+,,,TWO-FLOOR OFFICE
+,,,Take job
+,,,Talk
+,,,Tap again to abandon
+,,,Tap to confirm
+,,,Tap to continue
+,,,Teal
+,,,Teen Room Move
+,,,"Thank you! {1}: press ""Put it all on"" in the shop to wear it."
+,,,Thank you! {1}: {2}.
+,,,That district doesn't exist.
+,,,That doesn't belong in this truck.
+,,,That driver is not out on a job.
+,,,That employee isn't on your roster.
+,,,That equipment doesn't exist.
+,,,That isn't yours to move.
+,,,That job is no longer available.
+,,,That role doesn't exist.
+,,,That truck doesn't exist.
+,,,That upgrade doesn't exist.
+,,,That's everything! I'll meet you at {1}.
+,,,That's not your truck.
+,,,The books
+,,,The crew shuffled the load to fit the {1}.
+,,,The last 3 boxes that stayed behind.
+,,,"The long-nosed king of the road, with the biggest load floor. Built for estate moves."
+,,,The road ahead
+,,,The truck is empty.
+,,,The {1} is parked in your bay.
+,,,The {1} unlocks at level {2}.
+,,,There is no drop-off for this job on this server.
+,,,"There's my stuff! Right onto the pad, please."
+,,,"There's no room left for the {1}. Load big furniture before boxes, or use a bigger truck."
+,,,This employee can't be trained further.
+,,,This employee is already fully trained.
+,,,This job could not be set up. Please try again.
+,,,"Three bookshelves, crates and boxes full of books."
+,,,"Three fridges, three stoves and the kitchen's crates. Needs a Large Mover."
+,,,Three-Bay Yard
+,,,Thumbstick  drive   ·   Jump  get out
+,,,Titles
+,,,Tools
+,,,Tools and old toys: 7 boxes. Fits your Starter Truck.
+,,,Tow Hook
+,,,Tow to base
+,,,Townhouse Move
+,,,Toy Room Move
+,,,Train
+,,,Trophy
+,,,Trophy Burst
+,,,Truck
+,,,Truck Garage
+,,,Truck Orange
+,,,Truck loaded! Time to drive.
+,,,Truck speed {1}
+,,,Truck stuck?
+,,,Truck yard
+,,,Truck · 1 item · {1}% full
+,,,Truck · {1} items · {2}% full
+,,,Trucks
+,,,Trucks get +10% top speed and acceleration.
+,,,Turning
+,,,"Two coffee tables, chairs and 6 boxes of cups from a small café."
+,,,"Two shelves, a filing cabinet, crates and boxes of records."
+,,,Two-Bay Yard
+,,,Two-Floor Office
+,,,UPGRADES
+,,,Under your name
+,,,Uniforms
+,,,Unload
+,,,Unload your truck.
+,,,Unload {1}
+,,,Unlock Downtown
+,,,Unlock Premium Estates
+,,,Unlock the Commercial District
+,,,Unlock the Industrial District
+,,,Unlock the {1} to take {2} jobs.
+,,,Upgrade
+,,,Use
+,,,Use a tow ({1} left)
+,,,VIP
+,,,VIP Boss
+,,,VIP Purple
+,,,VIP Suit
+,,,"VIP name plate, title and effect"
+,,,"VIP suit, crown and purple truck"
+,,,Villa Move
+,,,W / S  drive and brake   ·   A / D  steer   ·   Space  get out
+,,,Wage {1} per job
+,,,Wages: {1} per job
+,,,Wardrobe
+,,,Warehouses and freight yards. The heaviest hauls.
+,,,Warm Lights
+,,,Washing Machine
+,,,"Wheel fridges, washers, stoves and cabinets at nearly full speed. +20% carry speed."
+,,,When you finish a job
+,,,Where every company starts.
+,,,White-glove service: +15% contract pay.
+,,,Wraps your items: a wrapped one that falls costs half the rating. +6% carry speed per skill.
+,,,XP {1}
+,,,YARD {1} / {2}
+,,,YOUR BASE GROWS!
+,,,YOUR DAILY ROLL!
+,,,YOUR JOB
+,,,YOUR MOVING COMPANY IS OPEN!
+,,,YOURS
+,,,Yard
+,,,Yard full: upgrade
+,,,You already have the {1}.
+,,,You already own the {1}.
+,,,You can try another name in {1} seconds.
+,,,You can't afford that.
+,,,You don't own the {1}.
+,,,You have rolled today's dice. Come back tomorrow!
+,,,You have {1}
+,,,"You made it! Bring everything onto the drop-off pad, the furniture too."
+,,,You made it! Just put everything on the drop-off pad.
+,,,You need {1} for the {2} permit.
+,,,You need {1} for the {2}.
+,,,You need {1} for this training.
+,,,You need {1} to hire a {2}.
+,,,You're not carrying anything.
+,,,You've arrived! Carry each item onto the drop-off pad.
+,,,Your XP boost has ended.
+,,,Your company is not ready yet.
+,,,Your company is now called {1}!
+,,,Your dice are ready! Get out of the truck to roll.
+,,,Your dolly and hand truck
+,,,Your driver
+,,,Your driver needs a truck of their own: buy a second one.
+,,,Your goal now
+,,,Your hands are full.
+,,,Your load fell off! Go back for it.
+,,,Your moving company is open!
+,,,Your new {1}
+,,,Your next free tow isn't ready yet.
+,,,Your next job is on the Job Board.
+,,,Your roster is full ({1}). Level up or upgrade your office to hire more.
+,,,Your save data was opened on another server. Please rejoin.
+,,,Your truck
+,,,Your truck can't get out right now. Try again in a moment.
+,,,Your truck is already at your base.
+,,,Your truck was towed to your base.
+,,,Your yard is full ({1} trucks). Upgrade it first.
+,,,"Your {1} fell off the truck! Stop, load it again and close the door. Rating: {2} of 5 stars."
+,,,Yours
+,,,"a TV stand, a coffee table and 5 boxes"
+,,,"a bed, a dining table, a coffee table and 8 boxes"
+,,,"a bed, a dining table, a dresser and 8 boxes"
+,,,"a bed, a sofa, a dresser, a coffee table and 6 boxes"
+,,,"a bed, a sofa, an armchair, a coffee table and 6 boxes"
+,,,"a bed, a sofa, an armchair, a dresser and 6 boxes"
+,,,"a coffee table, an armchair and 4 boxes"
+,,,"a coffee table, an armchair and 5 boxes"
+,,,"a desk, a bookshelf, 6 crates and 2 boxes"
+,,,"a desk, a bookshelf, a filing cabinet, 4 crates and 2 boxes"
+,,,"a dining table, an armchair and 5 boxes"
+,,,"a dresser, a TV stand and 6 boxes"
+,,,"a dresser, a coffee table and 4 boxes"
+,,,"a dresser, a coffee table and 6 boxes"
+,,,"a dresser, a coffee table, 4 boxes and 2 fragile boxes"
+,,,"a dresser, an armchair and 5 boxes"
+,,,"a dresser, an armchair, 3 boxes and 2 fragile boxes"
+,,,a few things
+,,,"a sofa, a coffee table, a TV stand and 4 boxes"
+,,,"a sofa, an armchair and 4 boxes"
+,,,"a sofa, an armchair, a TV stand and 3 boxes"
+,,,"a sofa, an armchair, a coffee table and 3 boxes"
+,,,after {1} wages
+,,,already carrying something
+,,,"an armchair, a coffee table, 2 boxes and 2 fragile boxes"
+,,,armchair
+,,,bed
+,,,bookshelf
+,,,box
+,,,cannot carry while seated
+,,,chair
+,,,coffee table
+,,,crate
+,,,desk
+,,,dining table
+,,,dresser
+,,,filing cabinet
+,,,fragile box
+,,,fridge
+,,,item
+,,,job
+,,,nightstand
+,,,none yet
+,,,not in the drop-off zone
+,,,paid on delivery
+,,,press A
+,,,press B
+,,,press D-pad down
+,,,press E
+,,,press F
+,,,press G
+,,,press R
+,,,press Space
+,,,press X
+,,,press Y
+,,,sofa
+,,,someone else is carrying that
+,,,stove
+,,,tap Drive
+,,,tap Jump
+,,,tap Put down
+,,,tap the prompt
+,,,wardrobe
+,,,washing machine
+,,,your base
+,,,{1} / {2} XP
+,,,{1} A DOT
+,,,{1} XP
+,,,{1} built! {2}
+,,,{1} crew places
+,,,{1} dots  ×  {2}
+,,,{1} earned
+,,,{1} finished a {2}: +${3} and +{4} XP.
+,,,{1} has left the company.
+,,,{1} hiring
+,,,{1} is already out on a job.
+,,,{1} is already unlocked.
+,,,{1} is out on a job. Wait until they are back.
+,,,{1} jobs
+,,,{1} jobs completed
+,,,{1} joined your crew as a {2}!
+,,,{1} look
+,,,{1} more unlocks
+,,,{1} pass  {2}
+,,,{1} per job
+,,,{1} permit
+,,,{1} studs
+,,,"{1} to {2} letters, on the sign over your gate. Leave it empty for your own name."
+,,,{1} trained to skill {2}.
+,,,{1} unlocked! New jobs are on the board.
+,,,{1} unlocks at level {2}.
+,,,{1} won't fit in the {2}. Pick a bigger truck.
+,,,"{1} x {2} floor, boxes {3} high"
+,,,{1} · Level {2}+
+,,,"{1} · {2}, rolls on your {3}"
+,,,"{1} · {2}, slow by hand (a {3} helps)"
+,,,{1}s can be hired from level {2}.
+,,,✓ All built
+,,,✓ All on
+,,,✓ Driving
+,,,✓ On
+,,,✓ Open
+,,,✓ Your truck
+,,,✓ Yours
+,,,⭐ {1} XP
+,,,🕒 A new job comes in {1}
+,,,"🕒 {1} new jobs are on the way, the next in {2}"

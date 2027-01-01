@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Hud = require(script.Parent.Hud)
+local Language = require(script.Parent.Language)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Widgets)
 local Window = require(script.Parent.Window)
@@ -102,7 +103,7 @@ end
 
 -- "$1,299 · 80 XP", saying so when crew wages were already taken off.
 function ContractPanel.rewardText(view: Types.ContractView): string
-	local wages = if view.wages > 0 then ` (after {Widgets.money(view.wages)} wages)` else ""
+	local wages = if view.wages > 0 then ` ({Language.text(`after {Widgets.money(view.wages)} wages`)})` else ""
 	return `{Widgets.money(view.payout)} · {view.xp} XP{wages}\n{ContractPanel.stars(view.stars)}`
 end
 
@@ -344,9 +345,9 @@ local function slip(
 	Widgets.heading(text, ContractPanel.cargoText(offer.templateId, offer.version), if compact then 14 else 19).LayoutOrder =
 		1
 	local note = if locked
-		then `🔒 {locked}`
+		then `🔒 {Language.text(locked)}`
 		elseif first and bonus then bonus
-		else `{offer.districtName}. {offer.description}`
+		else `{Language.text(offer.districtName)}. {Language.text(offer.description)}`
 	Widgets.label(text, note, small, true, if first then COLORS.inkGold else COLORS.inkSoft).LayoutOrder = 2
 
 	-- The bottom of the slip: pay on the left, the button on the right.

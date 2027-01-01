@@ -251,6 +251,27 @@ function Widgets.inline(parent: Instance, text: string, size: number, color: Col
 	return l
 end
 
+-- Keeps a one-line text inside `box`, with `margin` and the room of `beside` left free: words that are longer in another
+-- language get smaller.
+function Widgets.fit(label: TextLabel, box: GuiObject, margin: number, beside: GuiObject?)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Fit"
+	scale.Parent = label
+	local function follow()
+		local wide = label.AbsoluteSize.X / scale.Scale
+		local room = box.AbsoluteSize.X - margin - (if beside then beside.AbsoluteSize.X else 0)
+		if wide > 0 and room > 0 then
+			local share = math.min(1, room / wide)
+			if math.abs(share - scale.Scale) > 0.01 then
+				scale.Scale = share
+			end
+		end
+	end
+	label:GetPropertyChangedSignal("AbsoluteSize"):Connect(follow)
+	box:GetPropertyChangedSignal("AbsoluteSize"):Connect(follow)
+	follow()
+end
+
 -- One of the game's icons (Shared.Config.Icons), square.
 function Widgets.icon(parent: Instance, name: string, size: number): GuiObject
 	local icon = Icons.LIST[name]
@@ -397,6 +418,7 @@ end
 -- A one-line text field.
 function Widgets.input(parent: Instance, text: string, placeholder: string): TextBox
 	local box = Instance.new("TextBox")
+	box.AutoLocalize = false -- what the player wrote
 	box.BackgroundColor3 = Widgets.COLORS.panel
 	box.BorderSizePixel = 0
 	box.ClearTextOnFocus = false
@@ -424,10 +446,12 @@ function Widgets.iconText(button: TextButton, icon: string, text: string, iconSi
 	row.BackgroundTransparency = 1
 	row.Parent = button
 	Widgets.list(row, 4, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-	Widgets.icon(row, icon, iconSize).LayoutOrder = 1
+	local picture = Widgets.icon(row, icon, iconSize)
+	picture.LayoutOrder = 1
 	local label = Widgets.inline(row, text, textSize)
 	label.Name = "Label"
 	label.LayoutOrder = 2
+	Widgets.fit(label, button, 14, picture)
 	return label
 end
 
@@ -466,6 +490,7 @@ function Widgets.tile(parent: Instance, icon: string?, text: string, color: Colo
 	label.ZIndex = 3
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
 	label.TextXAlignment = Enum.TextXAlignment.Center
+	Widgets.fit(label, b, 6)
 	Widgets.setTileLabel(b, 24, 14)
 	return b
 end

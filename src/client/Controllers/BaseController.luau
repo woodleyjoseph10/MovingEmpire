@@ -11,6 +11,7 @@ local Workspace = game:GetService("Workspace")
 
 local Base = require(ReplicatedStorage.Shared.Config.Base)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
+local Language = require(script.Parent.Parent.UI.Language)
 local StateController = require(script.Parent.StateController)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Unpack = require(script.Parent.Parent.UI.Unpack)
@@ -148,7 +149,7 @@ local function hang(sign: BasePart, step: Base.Step)
 	board.Adornee = box
 	board.Parent = model
 	local top = Widgets.title(board, "READY TO BUILD", 40, COLORS.gold)
-	local name = Widgets.title(board, `{step.displayName}  {Widgets.money(step.price)}`, 40)
+	local name = Widgets.title(board, `{Language.text(step.displayName)}  {Widgets.money(step.price)}`, 40)
 	for index, label in { top, name } do
 		label.AutomaticSize = Enum.AutomaticSize.None
 		label.Position, label.Size = UDim2.fromScale(0, (index - 1) * 0.5), UDim2.fromScale(1, 0.5)

@@ -221,6 +221,7 @@ function Dress.plate(parent: Instance, name: string, worn: Worn): Frame?
 	list.Padding = UDim.new(0, 2)
 	list.Parent = frame
 	local label = words(frame, name, 20, if plate and plate.ink then plate.ink else Color3.new(1, 1, 1), 1)
+	label.AutoLocalize = false -- a name
 	if plate then
 		label.BackgroundTransparency = 0
 		label.BackgroundColor3 = plate.color

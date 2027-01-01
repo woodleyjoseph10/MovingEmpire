@@ -82,6 +82,13 @@ profile has loaded (`SpawnSystem`).
 - Windows are the open back of a moving truck, made with `client/UI/Window.luau` (one open at a time, pages through `addTab`); cards are paper with dark ink, progress is `Widgets.road`; icons by name from `Shared.Config.Icons`, drawn by `assets/blender/ui/icons.py`.
   Main screen: `UI/Hud.luau`; job card and Job Board window: `UI/ContractPanel.luau`; Goals and Settings are pages of the company window.
 
+### Languages
+
+- How it works and what the owner sets on Roblox: `docs/LANGUAGES.md`. Roblox translates a text on the screen when the whole of it is in the game's online list;
+  values are `{1}`, `{2}`. After changing texts run `node tools/language/list.js` (catalog texts first: `tools/language/dump.luau`) and upload `tools/language/texts.csv`.
+- Write a sentence as one text, with both forms (`1 item`, `3 items`) written out. Lines joined from several texts go through `Language.join` or `Language.text` (`client/UI/Language.luau`).
+  Names of players, companies and employees get `AutoLocalize = false`. One-line labels in a fixed box need `Widgets.fit`: other languages are longer.
+
 ### City and imported assets
 
 - Blender sources: `assets/blender/` (shared kit `lib/me_kit.py`; one script folder per model group). Exports
