@@ -10,6 +10,7 @@ local Districts = require(script.Parent.Parent.Config.Districts)
 local Employees = require(script.Parent.Parent.Config.Employees)
 local Equipment = require(script.Parent.Parent.Config.Equipment)
 local Furniture = require(script.Parent.Parent.Config.Furniture)
+local Looks = require(script.Parent.Parent.Config.Looks)
 local Vehicles = require(script.Parent.Parent.Config.Vehicles)
 
 export type Check<T> = { ok: true, value: T } | { ok: false, err: string }
@@ -278,6 +279,13 @@ function Business.unlocks(level: number): { Unlock }
 	for _, district in Districts.list() do
 		if district.requiredLevel == level and district.permitCost > 0 then
 			add("NEW DISTRICT", "sign", district.displayName, `{district.displayName} permit`)
+		end
+	end
+	for _, look in Looks.LIST do
+		for _, slot in Looks.SLOTS do
+			if look.level == level and look.slot == slot.id then
+				add("FREE LOOK", slot.icon, look.displayName, `{look.displayName} look`)
+			end
 		end
 	end
 	for _, role in Employees.listRoles() do

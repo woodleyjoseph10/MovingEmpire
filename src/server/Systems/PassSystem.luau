@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local NotificationSystem = require(script.Parent.NotificationSystem)
 local PlayerDataSystem = require(script.Parent.PlayerDataSystem)
+local Progression = require(ReplicatedStorage.Shared.Logic.Progression)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
 
@@ -26,10 +27,13 @@ function PassSystem.get(player: Player): { [string]: boolean }
 	return held[player] or {}
 end
 
--- Every look the player owns: bought ones and those of their passes.
+-- Every look the player owns: bought ones, those of their passes and those their level brought.
 function PassSystem.ownedLooks(player: Player): { [string]: boolean }
 	local data = PlayerDataSystem.getData(player)
-	return Looks.withPasses(if data then data.cosmetics.owned else {}, PassSystem.get(player))
+	if data == nil then
+		return {}
+	end
+	return Looks.allOwned(data.cosmetics.owned, PassSystem.get(player), Progression.levelFor(data.company.totalXp))
 end
 
 -- What Roblox said about a pass. Without it the player takes off what came with it.

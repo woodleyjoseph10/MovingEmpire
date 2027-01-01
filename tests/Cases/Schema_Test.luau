@@ -156,6 +156,9 @@ return function(t: RunUnitTest.TestContext)
 		local company = Schema.normalize({ cosmetics = { worn = { Sign = "SignRed", Logo = "LogoCrown" } } })
 		expect.deepEqual(company.cosmetics.worn, { Sign = "SignRed" })
 		-- Roblox is asked about passes later: until then their looks stay on, but are not owned.
+		local earned = Schema.normalize({ cosmetics = { worn = { Plate = "PlateRoad" } } })
+		expect.deepEqual(earned.cosmetics.worn, { Plate = "PlateRoad" })
+
 		local vip = Schema.normalize({ cosmetics = { worn = { Sign = "SignVip", Hat = "PaintVip" } } })
 		expect.deepEqual(vip.cosmetics, { owned = {}, worn = { Sign = "SignVip" } })
 	end)

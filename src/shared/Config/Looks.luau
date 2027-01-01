@@ -1,7 +1,8 @@
 --!strict
 -- Looks for the player's truck, crew and character, and for their company (docs/SHOP_AND_UI_PLAN.md, steps 3 and 4).
 -- They change nothing but how things look. A look is bought once and saved in the profile (`cosmetics`); Config.Shop lists each one as a product;
--- one with a price of 0 is everybody's and never a product, unless it has a `pass`: then it comes with that pass of Config.Shop.
+-- one with a price of 0 is everybody's and never a product, unless it has a `pass`: then it comes with that pass of Config.Shop,
+-- or a `level`: then every company that reaches it has it. Levels are looked up, never saved.
 -- The pictures and hats are made by assets/blender/looks/looks.py. `productId` 0: not created on Roblox yet (PRODUCT_IDS).
 
 export type Slot =
@@ -32,6 +33,8 @@ export type Look = {
 	plannedPrice: number,
 	-- Only with this pass (its id in Config.Shop).
 	pass: string?,
+	-- Earned at this company level, never sold.
+	level: number?,
 	-- Paint: the colour sheet of the truck in these colours, and how much it mirrors.
 	sheet: string?,
 	shine: number?,
@@ -157,8 +160,17 @@ local function lights(id: string, name: string, color: Color3, price: number, bu
 	return look
 end
 
+local function earned(level: number, look: Look): Look
+	look.level = level
+	return look
+end
+
 local WHITE = rgb(255, 255, 255)
 local GOLD = rgb(255, 176, 0)
+
+-- Earned looks get a badge, so they are not taken for a bought one.
+local roadPlate = plate("PlateRoad", "Open Road", rgb(62, 68, 84), rgb(255, 214, 70), 0)
+roadPlate.logo = "truck"
 
 local LIST: { Look } = {
 	paint("PaintOcean", "Ocean Blue", rgb(36, 104, 196), 49, "rbxassetid://87577541452734"),
@@ -194,12 +206,14 @@ local LIST: { Look } = {
 	hat("Beanie", "Beanie", rgb(40, 140, 132), 29),
 	hat("CowboyHat", "Cowboy Hat", rgb(150, 94, 60), 49),
 	hat("BoxHat", "Box Hat", rgb(186, 134, 80), 49),
+	earned(5, roadPlate),
 	plate("PlateTape", "Packing Tape", rgb(246, 220, 154), rgb(90, 52, 19), 49),
 	plate("PlateOrange", "Truck Orange", rgb(240, 124, 16), rgb(255, 255, 255), 49),
 	plate("PlateGold", "Gold", rgb(255, 200, 40), rgb(84, 48, 4), 99),
 	simple("Title", "TitleBoxBoss", "Box Boss", rgb(255, 178, 92), 49),
 	simple("Title", "TitleSofaHero", "Sofa Hero", rgb(120, 214, 255), 49),
 	simple("Title", "TitleRoadLegend", "Road Legend", rgb(255, 214, 70), 49),
+	earned(10, simple("Effect", "EffectTrophies", "Trophy Burst", rgb(40, 124, 78), 0)),
 	simple("Effect", "EffectBoxes", "Box Burst", rgb(186, 134, 80), 49),
 	simple("Effect", "EffectMoney", "Money Rain", rgb(40, 160, 76), 79),
 	simple("Effect", "EffectFireworks", "Fireworks", rgb(128, 72, 230), 99),
@@ -215,6 +229,7 @@ local LIST: { Look } = {
 	sign("SignBubblegum", "Bubblegum", rgb(232, 104, 164), WHITE, 49),
 	sign("SignMidnight", "Midnight Gold", rgb(36, 40, 62), rgb(255, 200, 60), 79),
 	sign("SignGold", "Gold", rgb(255, 196, 40), rgb(84, 48, 4), 99),
+	earned(15, figure("FigureChair", "Boss Chair", rgb(214, 150, 20), 0, "ME_Armchair", 8, 0, true)),
 	figure("FigureBox", "Giant Box", rgb(186, 134, 80), 49, "ME_BoxFragile", 8, 20, false),
 	figure("FigureSofa", "Giant Sofa", rgb(34, 116, 112), 79, "ME_Sofa", 6, 0, false),
 	figure("FigureTruck", "Golden Truck", rgb(214, 150, 20), 149, "ME_StarterTruck", 7.5, 90, true),
@@ -372,7 +387,7 @@ end
 
 -- A free look belongs to everybody.
 function Looks.isFree(look: Look): boolean
-	return look.plannedPrice == 0 and look.pass == nil
+	return look.plannedPrice == 0 and look.pass == nil and look.level == nil
 end
 
 function Looks.owns(owned: { [string]: boolean }, id: string?): boolean
@@ -380,15 +395,28 @@ function Looks.owns(owned: { [string]: boolean }, id: string?): boolean
 	return look ~= nil and (Looks.isFree(look) or owned[look.id] == true)
 end
 
--- The bought looks plus those of the passes in `held`.
-function Looks.withPasses(owned: { [string]: boolean }, held: { [string]: boolean }): { [string]: boolean }
-	local all = table.clone(owned)
+-- The bought looks plus those of the passes in `held` and those earned up to `level`.
+function Looks.allOwned(
+	bought: { [string]: boolean },
+	held: { [string]: boolean },
+	level: number
+): { [string]: boolean }
+	local all = table.clone(bought)
 	for _, look in LIST do
-		if look.pass and held[look.pass] then
+		if (look.pass and held[look.pass]) or (look.level and level >= look.level) then
 			all[look.id] = true
 		end
 	end
 	return all
+end
+
+-- Puts on what the levels after `old` up to `new` brought, where nothing is worn yet.
+function Looks.putOnEarned(worn: { [string]: string }, old: number, new: number)
+	for _, look in LIST do
+		if look.level and look.level > old and look.level <= new and worn[look.slot] == nil then
+			worn[look.slot] = look.id
+		end
+	end
 end
 
 -- Takes off everything that came with a pass.

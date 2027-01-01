@@ -18,8 +18,8 @@ local StateController = require(script.Parent.StateController)
 local Vehicles = require(ReplicatedStorage.Shared.Config.Vehicles)
 local Widgets = require(script.Parent.Parent.UI.Widgets)
 
--- What the shop knows about a look: is it for sale, its price as text (or the pass it comes with), and has it been paid
--- but not arrived yet. `buy` for a look of a pass shows the passes.
+-- What the shop knows about a look: is it for sale, its price as text (or the pass or level it comes with),
+-- and has it been paid but not arrived yet. `buy` for a look of a pass shows the passes.
 export type Offer = { shown: boolean, price: string, arriving: boolean }
 export type Desk = {
 	offer: (id: string) -> Offer,
@@ -293,7 +293,7 @@ function LooksController.render(fresh: boolean)
 	else
 		local offer = sales.offer(chosen)
 		current.action.Text = if offer.arriving then "…" else offer.price
-		Widgets.recolor(current.action, COLORS.accept)
+		Widgets.recolor(current.action, if look and look.level then COLORS.disabled else COLORS.accept)
 	end
 	setStage(current, fresh)
 end
@@ -307,7 +307,11 @@ local function act()
 	end
 	if chosen == nil or Looks.owns(owned, chosen) then
 		ClientNet.fireCompanyAction({ action = "WearLook", id = chosen or slotId })
-	elseif not sales.offer(chosen).arriving then
+		return
+	end
+	local look = Looks.get(chosen)
+	-- A look of a level can only be earned.
+	if look and look.level == nil and not sales.offer(chosen).arriving then
 		sales.buy(chosen)
 	end
 end

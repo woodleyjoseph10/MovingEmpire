@@ -83,6 +83,13 @@ local EFFECTS: { [string]: Burst } = {
 		speed = NumberRange.new(16, 26),
 		fall = 34,
 	},
+	EffectTrophies = {
+		image = Icons.LIST.trophy.image,
+		size = 1.5,
+		count = 26,
+		speed = NumberRange.new(16, 26),
+		fall = 34,
+	},
 	EffectMoney = {
 		image = Icons.LIST.money.image,
 		size = 1.3,

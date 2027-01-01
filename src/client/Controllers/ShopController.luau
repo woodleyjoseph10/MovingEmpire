@@ -185,6 +185,9 @@ function ShopController.start()
 			local look = Looks.get(id)
 			local pass = look and look.pass
 			local product = Shop.get(pass or id)
+			if look and look.level then
+				return { shown = true, price = `Level {look.level}`, arriving = false }
+			end
 			return {
 				shown = product ~= nil and isShown(product),
 				price = if pass then `{pass} pass  {ShopController.price(pass)}` else ShopController.price(id),

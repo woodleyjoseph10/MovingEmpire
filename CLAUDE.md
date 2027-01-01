@@ -71,6 +71,7 @@ profile has loaded (`SpawnSystem`).
 - Company looks (logo, sign, gate figure, lights) are looks too, slots with `group = "Company"`; `Shared.Util.Brand` puts them on lots
   (`LotSystem`) and trucks (`FleetSystem`; the place of the logo is `logo` in `Vehicles`, measured from the Blender model). A look with price 0
   is everybody's and no product: ask `Looks.owns`, never `cosmetics.owned` alone.
+- Looks with a `level` (5, 10, 15) are earned, never sold or saved: ownership follows the level (`Looks.allOwned`), and a new one goes on by itself where nothing is worn (`LooksSystem`).
 - Passes are sets of looks (`pass` in `Shared.Config.Looks`; `Shop` category "Passes"). `PassSystem` asks Roblox on every join and never saves the answer: for what a player may wear use
   `PassSystem.ownedLooks`. Test: `MovingEmpireDebug:Invoke("pass", userId, passId, true)`.
 - `WearLook` with the id of a pass puts on all of it (`Looks.putOn`): the "Put it all on" button. Every button that leads to a purchase shows its price (`ShopController.price`).

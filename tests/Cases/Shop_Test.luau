@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local Icons = require(ReplicatedStorage.Shared.Config.Icons)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local Receipts = require(ServerScriptService.Server.Logic.Receipts)
@@ -78,7 +79,7 @@ return function(t: RunUnitTest.TestContext)
 	t.test("a pass gives its looks and takes them away again", function()
 		expect.falsy(Looks.owns({}, "SignVip"))
 		local bought = { SignGold = true }
-		local owned = Looks.withPasses(bought, { VIP = true, Fleet = false })
+		local owned = Looks.allOwned(bought, { VIP = true, Fleet = false }, 1)
 		expect.truthy(Looks.owns(owned, "SignVip") and Looks.owns(owned, "SignGold"))
 		expect.falsy(Looks.owns(owned, "PaintRuby"))
 		expect.deepEqual(bought, { SignGold = true })
@@ -86,6 +87,32 @@ return function(t: RunUnitTest.TestContext)
 		local worn = { Sign = "SignVip", Paint = "PaintRuby", Hat = "Beanie", Logo = "LogoTruck" }
 		Looks.takeOff(worn, "VIP")
 		expect.deepEqual(worn, { Paint = "PaintRuby", Hat = "Beanie", Logo = "LogoTruck" })
+	end)
+
+	t.test("levels give looks that are never sold", function()
+		local count = 0
+		for _, look in Looks.LIST do
+			local level = look.level
+			if level then
+				count += 1
+				expect.equal(look.plannedPrice, 0)
+				expect.equal(look.pass, nil)
+				expect.equal(Shop.get(look.id), nil)
+				expect.falsy(Looks.owns({}, look.id))
+				expect.falsy(Looks.owns(Looks.allOwned({}, {}, level - 1), look.id))
+				expect.truthy(Looks.owns(Looks.allOwned({}, {}, level), look.id))
+				expect.truthy(table.find(Business.unlocksAt(level), `{look.displayName} look`) ~= nil)
+			end
+		end
+		expect.equal(count, 3)
+
+		-- On by itself, but never over something the player chose, and only when its level is new.
+		local worn: { [string]: string } = { Effect = "EffectMoney" }
+		Looks.putOnEarned(worn, 4, 10)
+		expect.deepEqual(worn, { Effect = "EffectMoney", Plate = "PlateRoad" })
+		worn = {}
+		Looks.putOnEarned(worn, 5, 9)
+		expect.deepEqual(worn, {})
 	end)
 
 	t.test("a whole pass goes on at once", function()

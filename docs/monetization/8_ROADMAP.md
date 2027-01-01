@@ -30,7 +30,7 @@ Priority 2 and 3 wait for your yes. Revenue effects are hypotheses.
 |---|---|---|---|---|---|---|---|
 | 12 | The paid tow goes to base only | Choose base or pickup | Strongest wish of player 3 | Used on long drives | Up a little, small price | Medium | Feels like paying to skip the game. Never make drives longer for it |
 | 13 | No black and gold uniform | Midnight Set, 179 | Player 5 | Collectors | Small | Medium: new clothing pictures | Needs item 10 first |
-| 14 | No look can be earned by level | One free look at levels 5, 10 and 15 | 4 and 5 | Looks get a meaning | None directly; keeps players | Medium | Must not copy a sold look |
+| 14 | No look can be earned by level | One free look at levels 5, 10 and 15 (**built** 2027-01-01: Open Road name plate, Trophy Burst, Boss Chair) | 4 and 5 | Looks get a meaning | None directly; keeps players | Medium | Must not copy a sold look |
 | 15 | Each look is tried alone | Try a whole pass on the stage | 1 and 5 | Easier choice | Up a little | Medium | Loading time on phones |
 
 Order of work if you agree: 1, 3, 4, 5, 6, all tests, your check, then a live version with the statistics. Price changes only after that, so the numbers stay comparable.

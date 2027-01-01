@@ -1,13 +1,15 @@
 --!strict
 -- Looks (Shared.Config.Looks): what a player wears goes on their character, their crew and over their head. Trucks are
--- painted by FleetSystem, lots by LotSystem, owned looks come from ShopSystem and PassSystem. The job effect is played by every client
--- (FeedbackController), which follows two attributes of the player: JobEffect and JobsDone.
+-- painted by FleetSystem, lots by LotSystem, owned looks come from ShopSystem and PassSystem. A look earned by
+-- a level goes on by itself where nothing is worn. The job effect is played by every client (FeedbackController), which
+-- follows two attributes of the player: JobEffect and JobsDone.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
+local CompanySystem = require(script.Parent.CompanySystem)
 local Dress = require(ReplicatedStorage.Shared.Util.Dress)
 local Looks = require(ReplicatedStorage.Shared.Config.Looks)
 local PassSystem = require(script.Parent.PassSystem)
@@ -140,6 +142,11 @@ function LooksSystem.init()
 			local data = PlayerDataSystem.getData(player)
 			player:SetAttribute("JobsDone", if data then data.stats.contractsCompleted else nil)
 		end
+	end)
+	CompanySystem.LevelUp:Connect(function(player: Player, old: number, new: number)
+		PlayerDataSystem.update(player, "cosmetics", function(data)
+			Looks.putOnEarned(data.cosmetics.worn, old, new)
+		end)
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		hooked[player] = nil

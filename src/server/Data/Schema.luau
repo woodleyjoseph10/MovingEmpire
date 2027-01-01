@@ -467,8 +467,8 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 	local worn = section(cosmetics, "worn", repairs)
 	for slot, id in worn do
 		local look = if type(id) == "string" then Looks.get(id :: string) else nil
-		-- Who has a pass is known only after the profile (PassSystem takes off what is not theirs).
-		local theirs = look and (look.pass ~= nil or Looks.owns(cosmetics.owned :: any, look.id))
+		-- Who has a pass is known only after the profile (PassSystem takes off what is not theirs). Levels never go down.
+		local theirs = look and (look.pass ~= nil or look.level ~= nil or Looks.owns(cosmetics.owned :: any, look.id))
 		if look == nil or look.slot ~= slot or not theirs then
 			worn[slot] = nil
 			table.insert(repairs, `cosmetics.worn: dropped {tostring(id)}`)
