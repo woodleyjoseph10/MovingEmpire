@@ -41,6 +41,8 @@ Of 100 new players about 80 still play after 30 to 60 seconds, 62 after 1:30, 50
   ways ended without "arrived" (`Route_Test` checks all places in the place file).
 - **The pad** (`UI/Waypoint.luau`) only shows a good place at the drop-off; anywhere on the lot counts.
 - **The first job cannot go wrong:** its door works itself, nothing falls out, and it counts 3 steps instead of 5.
+- **Three screens between the first and the second job, not five:** pay slip, level-up, "Buy your first tool!". Both buttons of that card start the
+  next job (`ContractController.takeNext`): no scene for the tool, no Job Board. The board comes after the second job.
 - **The first drive is the shortest there is:** lots are handed out in the order of `CityLayout.LOT_ORDER` (shortest drive to a home first) and the home is chosen by the
   drive, not the straight line (`PropertySystem`). Before, a player alone on a server got Lot 1 and drove 725 studs; now Lot 4 and about 200.
 - **A new company starts beside the back of its truck** (`SpawnSystem`, `BESIDE_BOXES`), looking at the place of the first boxes. From the normal spawn point the truck hid them.

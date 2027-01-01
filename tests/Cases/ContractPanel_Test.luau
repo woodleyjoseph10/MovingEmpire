@@ -36,6 +36,31 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(ContractPanel.comingText(2, -1), "🕒 2 new jobs are on the way, the next in 0:00")
 	end)
 
+	t.test("the next job is the first one that can be taken", function()
+		local function offer(id: string, locked: string?, available: boolean): Types.ContractOfferView
+			return {
+				id = id,
+				templateId = "BoxRun",
+				version = 1,
+				title = "",
+				description = "",
+				tier = "Residential",
+				districtName = "",
+				basePay = 0,
+				payPerStud = 0,
+				xp = 0,
+				total = 0,
+				requiredLevel = 1,
+				locked = locked,
+				available = available,
+			}
+		end
+		local busy, small = offer("busy", nil, false), offer("small", "Needs a van", true)
+		local first = ContractPanel.firstOpen({ busy, small, offer("open", nil, true), offer("later", nil, true) })
+		expect.equal(first and first.id, "open")
+		expect.equal(ContractPanel.firstOpen({ busy, small }), nil)
+	end)
+
 	local function job(state: Types.ContractState, wages: number): Types.ContractView
 		return {
 			id = "c",

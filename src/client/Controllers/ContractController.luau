@@ -42,6 +42,26 @@ function ContractController.openBoard()
 	end
 end
 
+-- Starts the next job without the board: the first one that can be taken. Opens the board if there is none.
+function ContractController.takeNext()
+	-- A finished job stays for a few seconds, and there are no offers until it is gone.
+	local patience = os.clock() + Contracts.COMPLETION_CLEANUP_SECONDS + 2
+	local state = StateController.get()
+	while state and state.contracts.active and state.contracts.active.state == "Completed" and os.clock() < patience do
+		task.wait(0.2)
+		state = StateController.get()
+	end
+	if state == nil or state.contracts.active then
+		return
+	end
+	local offer = ContractPanel.firstOpen(state.contracts.offers)
+	if offer then
+		ClientNet.fireContractAction({ action = "Accept", contractId = offer.id })
+	else
+		ContractController.openBoard()
+	end
+end
+
 local function toggleBoard()
 	if shownPanel then
 		Window.setOpen(shownPanel.window, not shownPanel.window.gui.Enabled)

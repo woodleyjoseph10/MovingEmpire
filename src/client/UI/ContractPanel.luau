@@ -393,6 +393,16 @@ local function slip(
 	end
 end
 
+-- The first job on the board that can be taken now.
+function ContractPanel.firstOpen(offers: { Types.ContractOfferView }): Types.ContractOfferView?
+	for _, offer in offers do
+		if offer.locked == nil and offer.available then
+			return offer
+		end
+	end
+	return nil
+end
+
 -- Rebuilds the job board rows when the offers changed. `onAccept` gets the offer id.
 -- `highlightTemplate` marks one job as the place to start (new players); `bonus` is what that first job pays on top.
 function ContractPanel.renderBoard(

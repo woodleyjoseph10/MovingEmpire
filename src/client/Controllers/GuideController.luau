@@ -1,6 +1,6 @@
 --!strict
 -- First-session guide. A new company (no completed jobs) gets a welcome card whose button starts the first job, and
--- the first completed job is followed by an offer to buy the first tool. The step-by-step
+-- the first completed job is followed by an offer to buy the first tool, which leads to the second job. The step-by-step
 -- hints for the first two jobs live in ContractController. Display only: everything here is
 -- derived from the mirrored state, and experienced players (a completed job) never see it.
 
@@ -19,8 +19,6 @@ local Widgets = require(script.Parent.Parent.UI.Widgets)
 
 local COLORS = Widgets.COLORS
 local FIRST_TOOL = "Dolly"
--- Long enough for the server's answer to a purchase.
-local BUY_ANSWER_SECONDS = 1
 
 local GuideController = {}
 
@@ -119,7 +117,8 @@ function GuideController.start()
 		popIn(frame)
 	end
 
-	-- After the first job: something to spend the first money on, then the next job.
+	-- After the first job: something to spend the first money on. Both buttons start the next job at once: a new player
+	-- has just seen the pay slip and the level-up, and meets the Job Board after the second job.
 	local function showFirstTool()
 		close()
 		local state = StateController.get()
@@ -143,23 +142,21 @@ function GuideController.start()
 		row.BackgroundTransparency = 1
 		row.Parent = frame
 		Widgets.list(row, 10, true).HorizontalFlex = Enum.UIFlexAlignment.Fill
-		local buy = Widgets.button(row, "Buy it!", COLORS.accept, 240, 50)
+		local buy = Widgets.button(row, "Buy and go!", COLORS.accept, 240, 50)
 		buy.TextSize = 22
 		buy.LayoutOrder = 1
 		buy.Activated:Connect(function()
 			close()
+			RevealController.skipTool(tool.id)
 			ClientNet.fireCompanyAction({ action = "BuyEquipment", id = tool.id })
-			-- Its reveal runs first.
-			task.delay(BUY_ANSWER_SECONDS, function()
-				RevealController.whenIdle(ContractController.openBoard)
-			end)
+			ContractController.takeNext()
 		end)
 		local later = Widgets.button(row, "Next job", COLORS.tab, 150, 50)
 		later.TextSize = 18
 		later.LayoutOrder = 2
 		later.Activated:Connect(function()
 			close()
-			ContractController.openBoard()
+			ContractController.takeNext()
 		end)
 		open = frame
 		popIn(frame)

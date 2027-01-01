@@ -48,6 +48,8 @@ type Maker = (parent: Instance) -> (Reveal.Scene, TextButton?, (() -> ())?)
 local queue: { Maker } = {}
 local playing = false
 local idle: { () -> () } = {}
+-- Tools bought on a card that already showed them: no scene.
+local shownTools: { [string]: boolean } = {}
 local sounds: { [string]: Sfx.Player } = {}
 
 local function busy(): boolean
@@ -159,6 +161,10 @@ function RevealController.whenIdle(callback: () -> ())
 	end
 end
 
+function RevealController.skipTool(id: string)
+	shownTools[id] = true
+end
+
 -- The scene for `new` levels reached at once.
 function RevealController.levelWin(old: Types.CompanyView, new: Types.CompanyView): Reveal.Win
 	local rank, index = Ranks.get(new.level)
@@ -236,7 +242,7 @@ local function purchases(old: Types.BusinessView, new: Types.BusinessView): { Re
 	end
 	for _, id in newIds(old.equipment, new.equipment) do
 		local item = Equipment.get(id)
-		if item then
+		if item and not shownTools[id] then
 			table.insert(
 				wins,
 				bought("NEW TOOL!", item.displayName, item.description, "dolly", item.price, item.requiredLevel)
