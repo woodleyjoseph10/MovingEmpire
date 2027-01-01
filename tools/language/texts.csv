@@ -5,6 +5,7 @@ Key,Context,Example,Source
 ,,,"$6,000 for your company"
 ,,,+25% job XP
 ,,,+{1} in {2}
+,,,1 crew place
 ,,,1. Load
 ,,,15 minutes of play
 ,,,"2 bookshelves, a filing cabinet, 4 crates and 3 boxes"
@@ -72,6 +73,7 @@ Key,Context,Example,Source
 ,,,"A whole library, packed: 6 boxes. Fits your Starter Truck."
 ,,,AND
 ,,,Abandon job
+,,,Acceleration
 ,,,All sites busy
 ,,,"An armchair, a coffee table, 2 boxes and 2 fragile ones. Fits your Starter Truck."
 ,,,"An old canvas truck, reliable and nimble. Room for boxes and a few pieces."
@@ -460,7 +462,6 @@ Key,Context,Example,Source
 ,,,Pick up
 ,,,Pick up the items at {1}.
 ,,,Pick up what fell off the truck.
-,,,Pickup
 ,,,Pink Glow
 ,,,Please handle them with care!
 ,,,Pop-Up Shop Move

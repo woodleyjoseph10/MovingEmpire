@@ -213,6 +213,8 @@ return function(t: RunUnitTest.TestContext)
 		expect.truthy(table.find(at3, "Family Move jobs") ~= nil)
 		-- The level-up reveal shows the first one big, and has a picture for each.
 		expect.equal(Business.unlocks(3)[1].vehicleId, "BoxTruck")
+		expect.truthy(table.find(Business.unlocksAt(2), "1 crew place"))
+		expect.truthy(table.find(Business.unlocksAt(4), "2 crew places"))
 		for level = 1, 20 do
 			for _, unlock in Business.unlocks(level) do
 				expect.truthy(Icons.LIST[unlock.icon] ~= nil)

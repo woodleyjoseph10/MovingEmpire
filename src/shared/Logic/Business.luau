@@ -312,7 +312,7 @@ function Business.unlocks(level: number): { Unlock }
 	end
 	local after = Business.employeeCapacity(level)
 	if after > Business.employeeCapacity(level - 1) then
-		add("MORE CREW", "vest", `{after} crew places`)
+		add("MORE CREW", "vest", if after == 1 then "1 crew place" else `{after} crew places`)
 	end
 	return result
 end

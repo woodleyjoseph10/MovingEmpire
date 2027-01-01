@@ -521,7 +521,7 @@ local function skillsOf(vehicle: Vehicles.VehicleDefinition, extraStack: number)
 			text = if cargo then `{cargo.width} x {cargo.length} x {cargo.stack}` else "?",
 		},
 		{ name = "Speed", share = vehicle.maxSpeed / best.speed, text = tostring(vehicle.maxSpeed) },
-		{ name = "Pickup", share = vehicle.acceleration / best.pickup, text = tostring(vehicle.acceleration) },
+		{ name = "Acceleration", share = vehicle.acceleration / best.pickup, text = tostring(vehicle.acceleration) },
 		{ name = "Brakes", share = vehicle.braking / best.brakes, text = tostring(vehicle.braking) },
 		{ name = "Turning", share = best.turn / vehicle.turnRadius, text = tostring(vehicle.turnRadius) },
 	}
@@ -617,7 +617,7 @@ local function renderFleet(content: ScrollingFrame, state: Types.PlayerStateView
 		bar.Position = UDim2.new(0, if compact then 52 else 74, 0.5, 0)
 		bar.Size = UDim2.new(1, if compact then -130 else -178, 0, if compact then 8 else 13)
 		fill.Size = UDim2.fromScale(math.clamp(skill.share, 0, 1), 1)
-		Widgets.fit(name, entry, if compact then 80 else 106, bar) -- what the bar leaves on its left
+		Widgets.fit(name, entry, if compact then 84 else 112, bar) -- what the bar leaves on its left, and a gap
 		local value = Widgets.label(entry, skill.text, size, true, COLORS.inkSoft)
 		value.AutomaticSize, value.Size = Enum.AutomaticSize.None, UDim2.fromScale(1, 1)
 		value.TextXAlignment = Enum.TextXAlignment.Right

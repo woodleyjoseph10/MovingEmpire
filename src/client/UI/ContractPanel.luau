@@ -153,9 +153,13 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	banner.Name = "Banner"
 	banner.AnchorPoint = Vector2.new(0.5, 0.5)
 	banner.Position = UDim2.fromScale(0.5, 0.34)
-	banner.Size = UDim2.fromOffset(700, 80)
+	-- On phones this is the room between the menu and the job card. A text that is longer in another language gets smaller.
+	banner.Size = UDim2.fromOffset(680, 80)
 	banner.BackgroundTransparency = 1
-	banner.TextSize = 52
+	banner.TextScaled = true
+	banner.TextSize = 52 -- Widgets.loud reads it
+	local largest = Instance.new("UITextSizeConstraint")
+	largest.Parent = banner
 	Widgets.loud(banner)
 	banner.TextColor3 = COLORS.money
 	banner.TextStrokeTransparency = 0
@@ -174,6 +178,7 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		Widgets.setTextSize(hint, if compact then 12 else 15)
 		Widgets.setTextSize(progress, if compact then 12 else 15)
 		bannerScale.Scale = if compact then 0.6 else 1
+		largest.MaxTextSize = math.round(52 * bannerScale.Scale) -- a UIScale leaves this number alone
 		road.Size = UDim2.new(1, 0, 0, if compact then 12 else 16)
 		local touch = Hud.isTouchLayout(compact)
 		dropButton.AnchorPoint = Vector2.new(if touch then 1 else 0.5, 1)

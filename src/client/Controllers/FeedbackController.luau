@@ -42,8 +42,6 @@ local function showBanner(text: string, color: Color3)
 	banner.TextColor3 = color
 	banner.TextTransparency = 0
 	banner.TextStrokeTransparency = 0.3
-	banner.Size = UDim2.fromOffset(500, 70)
-	TweenService:Create(banner, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Size = UDim2.fromOffset(600, 80) }):Play()
 	task.delay(2.2, function()
 		if token == bannerToken then
 			TweenService:Create(banner, TweenInfo.new(0.6), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()

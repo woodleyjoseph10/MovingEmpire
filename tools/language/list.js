@@ -49,7 +49,7 @@ function files(at) {
 }
 // One word on a button or a label: a script cannot tell those from names of instances.
 const WORDS = `Shop Company Trucks Crew Goals Settings Dice Jobs Base Goal GOAL JOB Overview Tools Permits Save Build Cargo Speed
-Pickup Brakes Turning YOURS Buy Yours Train Hire Permit Off Music Sounds Help Continue Item Small Medium Large Load Unload
+Acceleration Brakes Turning YOURS Buy Yours Train Hire Permit Off Music Sounds Help Continue Item Small Medium Large Load Unload
 Truck Drive Talk None Standard Free Use Company Dolly Mover Packer Driver Dispatcher Rating Office Yard GOALS SETTINGS item job
 box Roll! AND Loading…`.split(/\s+/);
 // Written by tools/city and by systems whose other texts are names of places.

@@ -44,7 +44,7 @@ To look at it: set your own Roblox account to one of the languages and join the 
 Translate > Strings, change it and save. Roblox leaves a corrected text alone while it is locked.
 
 These are machine translations. Let somebody who speaks the language play the first job once. Words to look at first because
-they have two meanings: Pickup (of a truck: how fast it speeds up), Crew, Yard, Permit, Dolly, Mover, Use, Let go.
+they have two meanings: Crew, Yard, Permit, Dolly, Mover, Use, Let go.
 
 ## Testing without Roblox's list
 
