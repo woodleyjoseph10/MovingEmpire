@@ -7,6 +7,7 @@ local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
+local SpecialOrder = require(ReplicatedStorage.Shared.Logic.SpecialOrder)
 
 export type Offer = {
 	id: string,
@@ -16,7 +17,12 @@ export type Offer = {
 	advance: number,
 	-- Set while the place is empty: when the next job comes.
 	readyAt: number?,
+	-- This job is a special order. Gone as soon as the job is taken: nobody gets a second try by starting over.
+	special: SpecialOrder.Kind?,
 }
+
+-- When a player's next special order comes (nil while one is on the board or runs), and the kind of the last one.
+export type Specials = { nextAt: number?, last: SpecialOrder.Kind? }
 
 local JobBoard = {}
 
@@ -26,6 +32,7 @@ local function put(offer: Offer, version: number)
 	offer.template = Contracts.version(offer.template.id, version) or offer.template
 	offer.advance = 0
 	offer.readyAt = nil
+	offer.special = nil
 end
 
 -- A job type starts with its first version until the player has done one (`done`: how many of each), then with any.
@@ -76,6 +83,34 @@ function JobBoard.restock(board: { Offer }, now: number, canTake: ((Contracts.Co
 		end
 	end
 	return changed
+end
+
+-- Makes one job the player can do a special order, when it is time. The two kinds take turns. True if it did.
+function JobBoard.tag(
+	board: { Offer },
+	specials: Specials,
+	now: number,
+	canTake: (Contracts.ContractTemplate) -> boolean
+): boolean
+	if specials.nextAt == nil or now < specials.nextAt then
+		return false
+	end
+	local open: { Offer } = {}
+	for _, offer in board do
+		if offer.readyAt == nil and canTake(offer.template) then
+			table.insert(open, offer)
+		end
+	end
+	if #open == 0 then
+		return false
+	end
+	local kind: SpecialOrder.Kind = if specials.last == nil
+		then (if math.random() < 0.5 then "Rush" else "Fragile")
+		elseif specials.last == "Rush" then "Fragile"
+		else "Rush"
+	open[math.random(#open)].special = kind
+	specials.last, specials.nextAt = kind, nil
+	return true
 end
 
 return JobBoard

@@ -241,6 +241,13 @@ function ContractController.start()
 				else "JOB"
 			panel.hint.Visible = guiding
 			panel.hint.Text = objective.hint
+			local special = active.special
+			panel.special.Visible = special ~= nil and active.state ~= "Completed"
+			if special then
+				local text, open = ContractPanel.specialText(special, Workspace:GetServerTimeNow())
+				panel.special.Text = text
+				panel.special.TextColor3 = if open then Widgets.COLORS.inkGold else Widgets.COLORS.inkSoft
+			end
 			panel.progress.Text = Language.text(Objective.progressText(active))
 				.. (if Widgets.isCompact() then "" else `\n{ContractPanel.checklistText(active)}`)
 				-- The rating is news only once it dropped.

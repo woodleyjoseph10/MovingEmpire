@@ -16,7 +16,7 @@ It is free. We only keep the list complete.
 
 ## The list
 
-`tools/language/texts.csv`, about 840 texts and 20,000 letters. Make it again after changing texts:
+`tools/language/texts.csv`, about 850 texts and 20,000 letters. Make it again after changing texts:
 
 1. Only if a catalog in `Shared/Config` changed: run `tools/language/dump.luau` in Studio's command bar in a copy of the
    current code and save what it prints as `tools/language/config.json`.

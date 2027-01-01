@@ -198,6 +198,7 @@ Key,Context,Example,Source
 ,,,DOWNTOWN
 ,,,DRIVER
 ,,,Day {1} in a row  ·  Tomorrow: {2} a dot
+,,,Deliver everything before the time is up and get a tip.
 ,,,Delivered {1}/{2}
 ,,,Deliveries must come off your truck at the destination.
 ,,,Design Studio Move
@@ -217,6 +218,7 @@ Key,Context,Example,Source
 ,,,Downtown
 ,,,Dresser
 ,,,Drive
+,,,Drive gently: after three hard bumps the tip is gone.
 ,,,Drive this one
 ,,,Drive to {1}.
 ,,,Driver
@@ -239,6 +241,7 @@ Key,Context,Example,Source
 ,,,FIVE-BAY YARD
 ,,,FOUR-BAY YARD
 ,,,FRAGILE
+,,,FRAGILE ORDER +{1}%
 ,,,FREE LOOK
 ,,,FURNITURE DOLLY
 ,,,Family Move
@@ -246,6 +249,8 @@ Key,Context,Example,Source
 ,,,Figures
 ,,,Filing Cabinet
 ,,,Finish 1 more job to get your first daily roll!
+,,,Finish 10 special orders
+,,,Finish 3 special orders
 ,,,Finish or abandon your current job before switching trucks.
 ,,,Finish or abandon your current job first.
 ,,,Finish {1} more jobs to get your first daily roll!
@@ -263,6 +268,7 @@ Key,Context,Example,Source
 ,,,"Four fridges, crates and boxes. Needs a Large Mover."
 ,,,Four-Bay Yard
 ,,,Fragile Box
+,,,Fragile load {1}
 ,,,Free
 ,,,Free tow every 5 minutes
 ,,,Free tow in {1}
@@ -415,6 +421,7 @@ Key,Context,Example,Source
 ,,,Next job
 ,,,Nightstand
 ,,,No room to put that down here. Find a clear spot.
+,,,No tip this time. The job still pays.
 ,,,None
 ,,,None yet: buy equipment and hire a crew.
 ,,,Nursery Move
@@ -440,6 +447,8 @@ Key,Context,Example,Source
 ,,,Open the truck's door first.
 ,,,Opening your company
 ,,,Orange
+,,,Ouch! One more bump and the tip is gone.
+,,,Ouch! That was a fragile load. Drive gently.
 ,,,Over here! I'm {1}. Thanks for coming!
 ,,,Over your gate
 ,,,Over your head
@@ -486,6 +495,7 @@ Key,Context,Example,Source
 ,,,RESIDENTIAL DISTRICT
 ,,,ROUTE PLANNER
 ,,,RT / LT  drive and brake   ·   Left stick  steer   ·   A  get out
+,,,RUSH ORDER +{1}%
 ,,,Rating
 ,,,Reach company level 12
 ,,,Reach company level 2
@@ -523,6 +533,8 @@ Key,Context,Example,Source
 ,,,Royal Movers
 ,,,Ruby Night
 ,,,Runs the office and sends your free tow 1 minute sooner per skill. +10% contract XP per skill.
+,,,Rush order: {1} from the first item
+,,,Rush order: {1} left
 ,,,SETTINGS
 ,,,SMALL OFFICE
 ,,,START HERE
@@ -624,7 +636,10 @@ Key,Context,Example,Source
 ,,,"Three fridges, three stoves and the kitchen's crates. Needs a Large Mover."
 ,,,Three-Bay Yard
 ,,,Thumbstick  drive   ·   Jump  get out
+,,,Time is up: no tip this time. The job still pays.
+,,,Tip +{1}
 ,,,Titles
+,,,Too many bumps: no tip this time. The job still pays.
 ,,,Tools
 ,,,Tools and old toys: 7 boxes. Fits your Starter Truck.
 ,,,Tow Hook

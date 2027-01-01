@@ -131,6 +131,7 @@ function BusinessSystem.objectiveFacts(data: ProfileData): ObjectiveLogic.Facts
 	return {
 		contracts = data.stats.contractsCompleted,
 		byTemplate = data.stats.contractsByTemplate,
+		special = data.stats.specialOrders,
 		level = levelOf(data),
 		vehicles = countSet(data.fleet.owned),
 		equipment = countSet(data.equipment),

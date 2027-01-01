@@ -38,6 +38,8 @@ local ServerNet = require(ServerScriptService.Server.Net.ServerNet)
 local Shop = require(ReplicatedStorage.Shared.Config.Shop)
 local ShopSystem = require(script.Parent.ShopSystem)
 local Signal = require(ReplicatedStorage.Shared.Util.Signal)
+local SpecialOrder = require(ReplicatedStorage.Shared.Logic.SpecialOrder)
+local SpecialOrders = require(ReplicatedStorage.Shared.Config.SpecialOrders)
 local StateSyncSystem = require(script.Parent.StateSyncSystem)
 local Types = require(ReplicatedStorage.Shared.Types)
 local VehicleSystem = require(script.Parent.VehicleSystem)
@@ -64,6 +66,9 @@ export type Contract = {
 	wages: number,
 	-- What fell off the truck so far (ContractLogic.stars).
 	damage: number,
+	-- The challenge of a special order, and the tip it paid.
+	special: SpecialOrder.Order?,
+	tip: number,
 	property: District.Property,
 	destination: District.Destination,
 	truck: VehicleSystem.Truck,
@@ -80,6 +85,7 @@ local active: { [Player]: Contract } = {}
 local byId: { [string]: Contract } = {}
 -- Each player's job board; it stays while they are on a job.
 local offers: { [Player]: { JobBoard.Offer } } = {}
+local specials: { [Player]: JobBoard.Specials } = {}
 -- Server time from which the player's next tow is free again.
 local freeTowAt: { [Player]: number } = {}
 local districtReady = false
@@ -104,6 +110,24 @@ function ContractSystem.addDamage(contract: Contract, amount: number)
 	if not contract.paid then
 		contract.damage += amount
 	end
+	ContractSystem.addHit(contract)
+end
+
+-- The load of a fragile order was hit: a crash (CrashSystem) or an item that fell off.
+function ContractSystem.addHit(contract: Contract)
+	local special = contract.special
+	if special == nil or contract.paid or not SpecialOrder.hit(special) then
+		return
+	end
+	NotificationSystem.notify(
+		contract.owner,
+		if special.missed then "Info" else "Error",
+		if special.missed
+			then "Too many bumps: no tip this time. The job still pays."
+			elseif special.hitsLeft == 1 then "Ouch! One more bump and the tip is gone."
+			else "Ouch! That was a fragile load. Drive gently."
+	)
+	StateSyncSystem.markDirty(contract.owner, "contracts")
 end
 
 -- What the job pays with the rating it has now.
@@ -132,6 +156,7 @@ end
 local function makeBoard(player: Player)
 	local data = PlayerDataSystem.getData(player)
 	offers[player] = JobBoard.new(if data then data.stats.contractsByTemplate else {})
+	specials[player] = { nextAt = 0, last = nil }
 	StateSyncSystem.markDirty(player, "contracts")
 end
 
@@ -164,6 +189,23 @@ local function contractFacts(player: Player): Business.ContractFacts
 		cargo = Business.truckCargo(vehicleId, bonuses.extraStack),
 		truckName = if vehicle then vehicle.displayName else "truck",
 	}
+end
+
+-- Gives the player's next special order to a job they can do now, when it is time.
+local function tagBoard(player: Player, now: number)
+	local board, waiting = offers[player], specials[player]
+	if board == nil or waiting == nil or waiting.nextAt == nil or now < waiting.nextAt or active[player] then
+		return
+	end
+	local facts = contractFacts(player)
+	if
+		facts.level >= SpecialOrders.LEVEL
+		and JobBoard.tag(board, waiting, now, function(template: Contracts.ContractTemplate): boolean
+			return Business.checkContract(facts, template).ok
+		end)
+	then
+		StateSyncSystem.markDirty(player, "contracts")
+	end
 end
 
 local function countItems(contract: Contract): (number, number, number)
@@ -255,6 +297,8 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 			destinationName = contract.destination.displayName,
 			destinationPosition = contract.destination.marker.Position,
 			truckId = contract.truck.id,
+			special = if contract.special then table.clone(contract.special) else nil,
+			tip = contract.tip,
 		}
 	end
 	local board = offers[player]
@@ -286,6 +330,7 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 				xp = template.xp,
 				total = ContractLogic.itemCount(template),
 				requiredLevel = template.requiredLevel,
+				special = offer.special,
 				locked = if check.ok then nil else check.err,
 				available = districtReady and PropertySystem.hasFreeProperty(template.district) and #destinationsFor(
 					template
@@ -317,6 +362,10 @@ local function teardown(contract: Contract)
 		local now = Workspace:GetServerTimeNow()
 		if contract.paid then
 			JobBoard.finish(board, contract.offer.id, now + math.random(Contracts.NEW_JOB_MIN, Contracts.NEW_JOB_MAX))
+		end
+		local waiting = specials[owner]
+		if contract.special and waiting then
+			waiting.nextAt = now + math.random(SpecialOrders.NEXT_MIN, SpecialOrders.NEXT_MAX)
 		end
 		local facts = contractFacts(owner)
 		JobBoard.restock(board, now, function(template: Contracts.ContractTemplate): boolean
@@ -355,7 +404,16 @@ local function complete(contract: Contract)
 		-- Kept on the contract: the completion screens show what was really given.
 		contract.xp = ShopSystem.boostXp(owner, contract.xp)
 		CompanySystem.addXp(owner, contract.xp)
-		CompanySystem.recordContractCompleted(owner, payout, contract.template.id)
+		local tip = SpecialOrder.tip(contract.special, payout)
+		if tip > 0 and EconomySystem.grant(owner, tip, `tip:{contract.template.id}`).ok then
+			contract.tip = tip
+		end
+		CompanySystem.recordContractCompleted(
+			owner,
+			payout + contract.tip,
+			contract.template.id,
+			contract.special ~= nil
+		)
 	else
 		warn(`[ContractSystem] payout failed for {owner.UserId}: {result.err}`)
 		NotificationSystem.notify(owner, "Error", "Job complete, but the payment failed. Please rejoin.")
@@ -372,6 +430,13 @@ function ContractSystem.refresh(contract: Contract)
 	end
 	local collected, loaded, delivered = countItems(contract)
 	payLoading(contract, loaded + delivered)
+	local special = contract.special
+	if
+		special
+		and SpecialOrder.tick(special, Workspace:GetServerTimeNow(), collected > 0, delivered >= contract.total)
+	then
+		NotificationSystem.notify(contract.owner, "Info", "Time is up: no tip this time. The job still pays.")
+	end
 	local truckPosition = VehicleSystem.getPosition(contract.truck)
 	local facts: ContractLogic.Facts = {
 		total = contract.total,
@@ -403,7 +468,7 @@ function ContractSystem.refresh(contract: Contract)
 	local carrying = FurnitureSystem.getCarried(contract.owner) ~= nil
 	local signature = `{contract.state}|{collected}|{loaded}|{delivered}|{carrying}|{CargoSystem.countLoaded(
 		contract.truck
-	)}|{contract.damage}|{fallenAt(contract)}`
+	)}|{contract.damage}|{fallenAt(contract)}|{if special then special.endsAt else nil}|{special ~= nil and special.missed}`
 	if signature ~= contract.lastSignature then
 		contract.lastSignature = signature
 		StateSyncSystem.markDirty(contract.owner, "contracts")
@@ -513,6 +578,8 @@ local function accept(player: Player, offerId: string)
 		bonusPay = pay.bonus,
 		wages = pay.wages,
 		damage = 0,
+		special = nil,
+		tip = 0,
 		property = property,
 		destination = destination,
 		truck = truck,
@@ -520,6 +587,17 @@ local function accept(player: Player, offerId: string)
 		ended = false,
 		lastSignature = "",
 	}
+	if offer.special then
+		contract.special = SpecialOrder.new(
+			offer.special,
+			SpecialOrder.rushSeconds(
+				#itemIds,
+				PropertySystem.drive(property.zone.Position, destination.marker.Position),
+				truck.definition.maxSpeed * truck.speedMultiplier
+			)
+		)
+		offer.special = nil
+	end
 	PlayerDataSystem.update(player, "recentPlaces", function(profile)
 		if parked == nil then
 			HouseReservations.remember(profile.recentPlaces, property.name)
@@ -613,6 +691,7 @@ function ContractSystem.init()
 	PlayerDataSystem.PlayerReady:Connect(makeBoard)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		offers[player] = nil
+		specials[player] = nil
 		freeTowAt[player] = nil
 		local contract = active[player]
 		if contract then
@@ -644,6 +723,7 @@ function ContractSystem.start()
 			if JobBoard.restock(board, now) then
 				StateSyncSystem.markDirty(player, "contracts")
 			end
+			tagBoard(player, now)
 		end
 	end)
 end

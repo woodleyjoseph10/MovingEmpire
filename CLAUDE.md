@@ -120,6 +120,8 @@ profile has loaded (`SpawnSystem`).
 - `BusinessSystem` owns the `CompanyAction` remote and every purchase (spend via `EconomySystem.trySpend`,
   then write; refund on a failed write). `ObjectiveSystem` pays goal rewards once. `PerksSystem` sets carry
   WalkSpeed. `JobSiteSystem` builds the non-residential job sites from source at startup.
+- Special orders (rush, fragile: one tagged job on the board from level 3, a tip on top): numbers in `Shared.Config.SpecialOrders`, rules in `Shared.Logic.SpecialOrder`, the tag in `JobBoard.tag`,
+  crashes in `CrashSystem`; "Special orders" in `docs/M3_PROGRESSION.md`. Losing one costs the tip, never pay.
 - New job type: one template in `Shared.Config.Contracts` (district, level, items); sites come from the district. Its other names and loads are in
   `VERSIONS` there: a finished job leaves the board and the next version comes after 3 to 5 minutes (`Server.Logic.JobBoard`). Run `CheckHomeJobs` after a change.
 - Solo Play in Studio uses the owner's real account and profile: run gameplay tests on Local Server players.

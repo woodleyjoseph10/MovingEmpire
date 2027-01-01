@@ -5,7 +5,7 @@
 Jobs pay money and XP. XP raises the company level (`Shared.Logic.Progression`, unchanged
 curve: L2 at 60 XP, L3 210, L4 460, L6 ~1,300, L9 ~3,300, L12 ~6,100). Levels unlock trucks,
 equipment, roles and district permits. Money buys them. Bigger trucks and permits open better
-job tiers, which pay more per minute. A goal chain (20 goals) always shows the next thing to aim
+job tiers, which pay more per minute. A goal chain (22 goals) always shows the next thing to aim
 for and pays a reward when met.
 
 ## Systems (server-authoritative)
@@ -70,6 +70,19 @@ trucks and pays 93 to 109% of the first one; XP is the same. The board says how 
 - Rules: `Server.Logic.JobBoard` (pure, `JobBoard_Test`). An abandoned job keeps its place. The time also runs during a job.
 - If the player can do no job that is left, the next one they can do comes at once (a new company has only three jobs).
 - Nothing is saved: joining again gives a full board, with a random version of every job type done before.
+
+### Special orders (2027-01-01)
+
+From level 3 one job on the board wears a tag and pays a tip of 25% on top when its challenge is met. Missing it costs the tip and nothing else.
+Numbers: `Shared.Config.SpecialOrders`; rules: `Shared.Logic.SpecialOrder`; design and reasons: `docs/superpowers/specs/2027-01-01-special-orders-design.md`.
+
+- **Rush**: the clock starts with the first item picked up and stops with the last one delivered. Time = 60 s + 18 s per item + 2.2 × the driving seconds
+  of `Route.find`, more for a truck slower than 40. Measured alone without crew: 7 items, 152 of 212 seconds used.
+- **Fragile**: the third hit costs the tip. A hit is an item that falls off, or a crash: 16 studs/s lost within 0.2 s (`CrashSystem`). Measured: full
+  brakes lose 8 to 9, also with a device that freezes for half a second; driving into a wall loses 25 to 38.
+- `JobBoard.tag` gives the tag to a job the player can do now; the two kinds take turns. It leaves the board when the job is taken: who gives up gets that
+  job back without it. The next one comes 3 to 5 minutes after the last one ended. Not saved.
+- The tip is its own entry in the ledger (`tip:<job>`) and its own part of the pay slip. Goals count finished orders with or without it (`stats.specialOrders`).
 
 Each purchase was priced at roughly 4–10 jobs of the tier where it unlocks. Goal rewards cover
 the gaps (the six goals before the second truck pay $950, the truck itself $750).

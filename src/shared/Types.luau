@@ -7,6 +7,7 @@ local ContractLogic = require(script.Parent.Logic.ContractLogic)
 local DailyGift = require(script.Parent.Logic.DailyGift)
 local Dispatch = require(script.Parent.Logic.Dispatch)
 local SettingsConfig = require(script.Parent.Config.Settings)
+local SpecialOrder = require(script.Parent.Logic.SpecialOrder)
 
 export type Settings = SettingsConfig.Settings
 export type SettingKey = SettingsConfig.SettingKey
@@ -75,6 +76,9 @@ export type ContractView = {
 	destinationName: string,
 	destinationPosition: Vector3,
 	truckId: string,
+	-- The challenge of a special order, and its tip once it is paid.
+	special: SpecialOrder.Order?,
+	tip: number,
 }
 
 -- A job on the board. Every template has a place there, empty for a while after the job is done; `locked` explains why
@@ -94,6 +98,7 @@ export type ContractOfferView = {
 	xp: number,
 	total: number,
 	requiredLevel: number,
+	special: SpecialOrder.Kind?,
 	-- Player-facing reason the job can't be accepted (level, district, truck size), or nil.
 	locked: string?,
 	-- False when every job site for it is busy (other players are using them).

@@ -15,6 +15,7 @@ return function(t: RunUnitTest.TestContext)
 		return {
 			contracts = 0,
 			byTemplate = {},
+			special = 0,
 			level = 1,
 			vehicles = 1,
 			equipment = 0,
@@ -53,18 +54,21 @@ return function(t: RunUnitTest.TestContext)
 		local f = facts()
 		f.contracts = 7
 		f.byTemplate.FamilyMove = 1
+		f.special = 2
 		f.level = 4
 		f.equipment = 2
 		f.districts.Commercial = true
 		local first = Objectives.get("FirstJob")
 		local family = Objectives.get("FamilyTwo")
+		local special = Objectives.get("SpecialThree")
 		local level3 = Objectives.get("Level3")
 		local equipment = Objectives.get("FirstEquipment")
 		local commercial = Objectives.get("UnlockCommercial")
 		local downtown = Objectives.get("UnlockDowntown")
-		assert(first and family and level3 and equipment and commercial and downtown, "objectives exist")
+		assert(first and family and special and level3 and equipment and commercial and downtown, "objectives exist")
 		expect.deepEqual({ ObjectiveLogic.progress(first, f) }, { 1, 1 })
 		expect.deepEqual({ ObjectiveLogic.progress(family, f) }, { 1, 2 })
+		expect.deepEqual({ ObjectiveLogic.progress(special, f) }, { 2, 3 })
 		expect.truthy(ObjectiveLogic.isMet(level3, f))
 		expect.truthy(ObjectiveLogic.isMet(equipment, f))
 		expect.truthy(ObjectiveLogic.isMet(commercial, f))

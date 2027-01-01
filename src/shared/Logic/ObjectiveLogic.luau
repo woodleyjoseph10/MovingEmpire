@@ -7,6 +7,7 @@ local Objectives = require(script.Parent.Parent.Config.Objectives)
 export type Facts = {
 	contracts: number,
 	byTemplate: { [string]: number },
+	special: number,
 	level: number,
 	vehicles: number,
 	equipment: number,
@@ -24,6 +25,8 @@ function ObjectiveLogic.progress(objective: Objectives.ObjectiveDefinition, fact
 		current = facts.contracts
 	elseif kind == "template" then
 		current = facts.byTemplate[objective.target or ""] or 0
+	elseif kind == "special" then
+		current = facts.special
 	elseif kind == "level" then
 		current = facts.level
 	elseif kind == "vehicles" then

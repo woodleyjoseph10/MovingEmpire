@@ -9,6 +9,8 @@ local Contracts = require(ReplicatedStorage.Shared.Config.Contracts)
 local Furniture = require(ReplicatedStorage.Shared.Config.Furniture)
 local Hud = require(script.Parent.Hud)
 local Language = require(script.Parent.Language)
+local SpecialOrder = require(ReplicatedStorage.Shared.Logic.SpecialOrder)
+local SpecialOrders = require(ReplicatedStorage.Shared.Config.SpecialOrders)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Widgets = require(script.Parent.Widgets)
 local Window = require(script.Parent.Window)
@@ -21,6 +23,8 @@ export type ContractPanel = {
 	objective: TextLabel,
 	-- How-to line for the current step (first job only).
 	hint: TextLabel,
+	-- The clock or the hearts of a special order.
+	special: TextLabel,
 	progress: TextLabel,
 	setProgress: (share: number, drive: boolean?) -> (),
 	dropButton: TextButton,
@@ -139,9 +143,11 @@ function ContractPanel.create(parent: Instance): ContractPanel
 	local hint = label("Hint", body, 2, 14, FONTS.bold)
 	hint.TextColor3 = COLORS.inkGold
 	hint.Visible = false
-	local progress = label("Progress", body, 3, 14, FONTS.bold)
+	local special = label("Special", body, 3, 15, FONTS.heavy)
+	special.Visible = false
+	local progress = label("Progress", body, 4, 14, FONTS.bold)
 	progress.TextColor3 = COLORS.inkSoft
-	local road, setProgress = Widgets.road(body, 16, 4)
+	local road, setProgress = Widgets.road(body, 16, 5)
 
 	-- Put down sits bottom-centre, or beside the jump button on phones.
 	local dropButton = Widgets.button(gui, "Put down  [G]", COLORS.accent, 220, 54)
@@ -176,6 +182,7 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		card.Size = UDim2.fromOffset(width, 0)
 		Widgets.setTextSize(objective, if compact then 15 else 19)
 		Widgets.setTextSize(hint, if compact then 12 else 15)
+		Widgets.setTextSize(special, if compact then 13 else 16)
 		Widgets.setTextSize(progress, if compact then 12 else 15)
 		bannerScale.Scale = if compact then 0.6 else 1
 		largest.MaxTextSize = math.round(52 * bannerScale.Scale) -- a UIScale leaves this number alone
@@ -242,6 +249,7 @@ function ContractPanel.create(parent: Instance): ContractPanel
 		tag = tag,
 		objective = objective,
 		hint = hint,
+		special = special,
 		progress = progress,
 		setProgress = setProgress,
 		dropButton = dropButton,
@@ -266,6 +274,19 @@ function ContractPanel.clock(seconds: number): string
 	return string.format("%d:%02d", whole // 60, whole % 60)
 end
 
+-- The line of a special order on the job card, and whether the tip is still to be had. `now`: server time.
+function ContractPanel.specialText(order: SpecialOrder.Order, now: number): (string, boolean)
+	if order.missed then
+		return "No tip this time. The job still pays.", false
+	elseif order.kind == "Fragile" then
+		local hearts = string.rep("♥", order.hitsLeft) .. string.rep("♡", SpecialOrders.HITS - order.hitsLeft)
+		return `Fragile load {hearts}`, true
+	elseif order.endsAt then
+		return `Rush order: {ContractPanel.clock(order.endsAt - now)} left`, true
+	end
+	return `Rush order: {ContractPanel.clock(order.seconds)} from the first item`, true
+end
+
 -- "🕒 2 new jobs are on the way, the next in 2:41", or "" when none is.
 function ContractPanel.comingText(newJobs: number, seconds: number): string
 	if newJobs <= 0 then
@@ -280,7 +301,7 @@ end
 local function offerSignature(offers: { Types.ContractOfferView }, highlightTemplate: string?): string
 	local parts: { string } = { highlightTemplate or "" }
 	for _, offer in offers do
-		table.insert(parts, `{offer.id}|{offer.locked or ""}|{offer.available}`)
+		table.insert(parts, `{offer.id}|{offer.locked or ""}|{offer.available}|{offer.special}`)
 	end
 	return table.concat(parts, ";")
 end
@@ -352,8 +373,11 @@ local function slip(
 	local note = if locked
 		then `🔒 {Language.text(locked)}`
 		elseif first and bonus then bonus
+		elseif offer.special == "Rush" then "Deliver everything before the time is up and get a tip."
+		elseif offer.special == "Fragile" then "Drive gently: after three hard bumps the tip is gone."
 		else `{Language.text(offer.districtName)}. {Language.text(offer.description)}`
-	Widgets.label(text, note, small, true, if first then COLORS.inkGold else COLORS.inkSoft).LayoutOrder = 2
+	Widgets.label(text, note, small, true, if first or offer.special then COLORS.inkGold else COLORS.inkSoft).LayoutOrder =
+		2
 
 	-- The bottom of the slip: pay on the left, the button on the right.
 	local foot = if compact then 42 else 50
@@ -391,10 +415,16 @@ local function slip(
 			onAccept(offer.id)
 		end
 	end)
-	if first then
-		local start = Widgets.tape(card, "START HERE", if compact then 12 else 14)
+	local tag = if first
+		then "START HERE"
+		elseif offer.special == "Rush" then `RUSH ORDER +{SpecialOrders.TIP_PERCENT}%`
+		elseif offer.special == "Fragile" then `FRAGILE ORDER +{SpecialOrders.TIP_PERCENT}%`
+		else nil
+	if tag then
+		local start = Widgets.tape(card, tag, if compact then 12 else 14)
 		start.AnchorPoint = Vector2.new(1, 0.5)
-		start.Position = UDim2.new(1, 4, 0, bandHeight + 4)
+		-- The longer tags of special orders would hide the stars: they stick to the top of the button.
+		start.Position = if first then UDim2.new(1, 4, 0, bandHeight + 4) else UDim2.new(1, 4, 1, -foot - 18)
 		start.ZIndex = 3
 	end
 end

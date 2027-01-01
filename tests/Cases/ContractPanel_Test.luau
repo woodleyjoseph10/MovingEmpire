@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterPlayer = game:GetService("StarterPlayer")
 
 local RunUnitTest = require(script.Parent.Parent.RunUnitTest)
+local SpecialOrder = require(ReplicatedStorage.Shared.Logic.SpecialOrder)
 local Types = require(ReplicatedStorage.Shared.Types)
 
 return function(t: RunUnitTest.TestContext)
@@ -69,6 +70,7 @@ return function(t: RunUnitTest.TestContext)
 			state = state,
 			payout = 1299,
 			advance = 0,
+			tip = 0,
 			xp = 80,
 			grossPay = 1299,
 			bonusPay = 0,
@@ -101,6 +103,19 @@ return function(t: RunUnitTest.TestContext)
 	t.test("reward text mentions wages only when there are some", function()
 		expect.equal(ContractPanel.rewardText(job("Loading", 0)), "$1,299 · 80 XP\n★★★★☆")
 		expect.equal(ContractPanel.rewardText(job("Loading", 21)), "$1,299 · 80 XP (after $21 wages)\n★★★★☆")
+	end)
+
+	t.test("a special order says what is left", function()
+		local rush = SpecialOrder.new("Rush", 200)
+		expect.equal((ContractPanel.specialText(rush, 0)), "Rush order: 3:20 from the first item")
+		rush.endsAt = 300
+		expect.equal((ContractPanel.specialText(rush, 290)), "Rush order: 0:10 left")
+		local fragile = SpecialOrder.new("Fragile", 0)
+		SpecialOrder.hit(fragile)
+		expect.equal((ContractPanel.specialText(fragile, 0)), "Fragile load ♥♥♡")
+		fragile.missed = true
+		local _, open = ContractPanel.specialText(fragile, 0)
+		expect.falsy(open)
 	end)
 
 	t.test("stars always show five", function()

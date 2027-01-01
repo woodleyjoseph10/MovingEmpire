@@ -3,13 +3,14 @@
 -- reward when it is met (the server checks, Shared.Logic.Objectives). Kinds:
 --   contracts   completed contracts of any kind   (goal = count)
 --   template    completed contracts of `target`   (goal = count)
+--   special     special orders finished, with or without the tip: nobody gets stuck on a goal they can't manage
 --   level       company level                     (goal = level)
 --   vehicles    trucks owned (starter included)   (goal = count)
 --   equipment   equipment owned                   (goal = count)
 --   employees   employees on the roster           (goal = count)
 --   district    district `target` unlocked        (goal = 1)
 
-export type Kind = "contracts" | "template" | "level" | "vehicles" | "equipment" | "employees" | "district"
+export type Kind = "contracts" | "template" | "special" | "level" | "vehicles" | "equipment" | "employees" | "district"
 
 export type ObjectiveDefinition = {
 	id: string,
@@ -120,6 +121,14 @@ local LIST: { ObjectiveDefinition } = {
 		rewardXp = 40,
 	},
 	{
+		id = "SpecialThree",
+		text = "Finish 3 special orders",
+		kind = "special",
+		goal = 3,
+		rewardMoney = 600,
+		rewardXp = 40,
+	},
+	{
 		id = "UnlockCommercial",
 		text = "Unlock the Commercial District",
 		kind = "district",
@@ -169,6 +178,14 @@ local LIST: { ObjectiveDefinition } = {
 		target = "OfficeMove",
 		goal = 3,
 		rewardMoney = 2500,
+		rewardXp = 100,
+	},
+	{
+		id = "SpecialTen",
+		text = "Finish 10 special orders",
+		kind = "special",
+		goal = 10,
+		rewardMoney = 3000,
 		rewardXp = 100,
 	},
 	{

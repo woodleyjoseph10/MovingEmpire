@@ -136,7 +136,7 @@ end
 local roads: { Route.Edge }? = nil
 
 -- How far `place` is for a truck at `near`: seconds over the roads of the city plan, or studs on any other map.
-local function drive(near: Vector3, place: Vector3): number
+function PropertySystem.drive(near: Vector3, place: Vector3): number
 	local district = Workspace:FindFirstChild("District")
 	if district == nil or district:GetAttribute("Layout") ~= CityLayout.ID then
 		return flatDistance(near, place)
@@ -163,7 +163,7 @@ local function reserveAmong(
 	end
 	local drives: { [string]: number } = {}
 	for name, place in places do
-		drives[name] = drive(near, place)
+		drives[name] = PropertySystem.drive(near, place)
 	end
 	table.sort(names, function(a: string, b: string): boolean
 		return if drives[a] == drives[b] then a < b else drives[a] < drives[b]

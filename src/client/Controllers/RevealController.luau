@@ -370,14 +370,18 @@ function RevealController.paySlip(
 	if lost > 0 then
 		table.insert(parts, `Fell off -{Widgets.money(lost)}`)
 	end
-	if all > job.payout then
-		table.insert(parts, `Goal +{Widgets.money(all - job.payout)}`)
+	if job.tip > 0 then
+		table.insert(parts, `Tip +{Widgets.money(job.tip)}`)
+	end
+	local goals = all - job.payout - job.tip
+	if goals > 0 then
+		table.insert(parts, `Goal +{Widgets.money(goals)}`)
 	end
 	local levelUp = new.level > old.level
 	return {
 		title = job.title,
 		stars = job.stars,
-		total = math.max(all, job.payout),
+		total = math.max(all, job.payout + job.tip),
 		xp = new.totalXp - old.totalXp,
 		details = Language.join(parts, "  ·  "),
 		level = old.level,

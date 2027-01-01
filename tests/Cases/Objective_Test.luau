@@ -18,6 +18,7 @@ return function(t: RunUnitTest.TestContext)
 			state = state,
 			payout = 300,
 			advance = 0,
+			tip = 0,
 			xp = 25,
 			grossPay = 300,
 			bonusPay = 0,

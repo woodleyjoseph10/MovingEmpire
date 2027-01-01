@@ -43,6 +43,46 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(first.advance, 0)
 	end)
 
+	t.test("special orders come one at a time and take turns", function()
+		local board = JobBoard.new({})
+		local specials: JobBoard.Specials = { nextAt = 100, last = nil }
+		local function small(template: Contracts.ContractTemplate): boolean
+			return template.requiredLevel == 1
+		end
+		local function tagged(): { JobBoard.Offer }
+			local found = {}
+			for _, offer in board do
+				if offer.special then
+					table.insert(found, offer)
+				end
+			end
+			return found
+		end
+		expect.falsy(JobBoard.tag(board, specials, 99, small))
+		-- Nothing the player can do: it waits.
+		expect.falsy(JobBoard.tag(board, specials, 100, function()
+			return false
+		end))
+		expect.equal(specials.nextAt, 100)
+		expect.truthy(JobBoard.tag(board, specials, 100, small))
+		local first = tagged()
+		expect.equal(#first, 1)
+		expect.truthy(small(first[1].template))
+		local kind = first[1].special
+		-- No second one while this one is open.
+		expect.falsy(JobBoard.tag(board, specials, 1e9, small))
+		first[1].special = nil
+		specials.nextAt = 200
+		expect.truthy(JobBoard.tag(board, specials, 200, small))
+		local second = tagged()
+		expect.equal(#second, 1)
+		expect.truthy(second[1].special ~= kind)
+		-- A new job in the same place is an ordinary one.
+		JobBoard.finish(board, second[1].id, 0)
+		JobBoard.restock(board, 0)
+		expect.equal(#tagged(), 0)
+	end)
+
 	t.test("every version comes by before one returns", function()
 		local board = JobBoard.new({})
 		local seen: { [string]: boolean } = {}

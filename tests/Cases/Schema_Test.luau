@@ -201,5 +201,6 @@ return function(t: RunUnitTest.TestContext)
 			stats = { contractsByTemplate = { StarterMove = 3.7, FamilyMove = -1, [5] = 2 } },
 		})
 		expect.deepEqual(data.stats.contractsByTemplate, { StarterMove = 3 })
+		expect.equal(data.stats.specialOrders, 0)
 	end)
 end

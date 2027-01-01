@@ -94,10 +94,16 @@ function CompanySystem.addXp(player: Player, amount: number): boolean
 end
 
 -- Records a completed contract in the player's statistics.
-function CompanySystem.recordContractCompleted(player: Player, earnings: number, templateId: string): boolean
+function CompanySystem.recordContractCompleted(
+	player: Player,
+	earnings: number,
+	templateId: string,
+	special: boolean
+): boolean
 	return PlayerDataSystem.update(player, "stats", function(data)
 		data.stats.contractsCompleted += 1
 		data.stats.lifetimeEarnings += math.max(0, math.floor(earnings))
+		data.stats.specialOrders += if special then 1 else 0
 		local byTemplate = data.stats.contractsByTemplate
 		byTemplate[templateId] = (byTemplate[templateId] or 0) + 1
 	end)
