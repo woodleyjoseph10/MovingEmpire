@@ -70,6 +70,8 @@ export type Pay = {
 	xp: number,
 	-- "Pay $300 · Bonus +$30 · Crew -$15"
 	details: string,
+	-- Rush order made in time: "0:48 left. New record!"
+	record: string?,
 	-- Share of the level bar before and after, and the level it belongs to.
 	level: number,
 	from: number,
@@ -758,7 +760,16 @@ function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 	details.AutomaticSize = Enum.AutomaticSize.None
 	details.Size = UDim2.new(0.84, 0, 0, 24 * unit)
 	details.TextXAlignment = Enum.TextXAlignment.Center
-	place(details, 0.7)
+	place(details, if pay.record then 0.691 else 0.7)
+	local record = Widgets.label(card, pay.record or "", math.max(12, 18 * unit), true, COLORS.inkGold)
+	record.Name = "Record"
+	record.FontFace = Widgets.FONTS.heavy
+	record.TextWrapped = false
+	record.AutomaticSize, record.Size = Enum.AutomaticSize.XY, UDim2.new()
+	record.TextXAlignment = Enum.TextXAlignment.Center
+	record.Visible = pay.record ~= nil
+	Widgets.fit(record, card, 150 * unit)
+	place(record, 0.73)
 	local stamp = picture(card, "stamp", 3)
 	stamp.Size = UDim2.fromOffset(180 * unit, 56 * unit)
 	stamp.Position = UDim2.fromScale(0.8, 0.6)
@@ -772,7 +783,7 @@ function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 	road.Size = UDim2.new(0.74, 0, 0, 26 * unit)
 	road.BackgroundColor3 = Color3.fromRGB(62, 66, 84)
 	road.Parent = card
-	place(road, 0.815)
+	place(road, if pay.record then 0.828 else 0.815)
 	road.Position -= UDim2.fromScale(0.035, 0)
 	Widgets.corner(road, 6)
 	Widgets.stroke(road, COLORS.outline, 3)
@@ -826,6 +837,7 @@ function Reveal.pay(parent: Instance, pay: Pay): (Scene, TextButton)
 		total.Text = `+{Widgets.money(pay.total * paid)}`
 		totalScale.Scale = pop(span(t, 1.15, 1.35)) * (1 + 0.16 * (1 - span(t, counted, counted + 0.25)) * paid)
 		details.TextTransparency = 1 - span(t, counted, counted + 0.2)
+		record.TextTransparency = details.TextTransparency
 		local filled = smooth(span(t, counted, ready - 0.1))
 		local full = pay.levelUp and filled >= 1
 		driver.Position = UDim2.fromScale(0.06 + 0.86 * (pay.from + (pay.to - pay.from) * filled), 0.5)

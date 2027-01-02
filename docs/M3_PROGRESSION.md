@@ -84,6 +84,8 @@ Numbers: `Shared.Config.SpecialOrders`; rules: `Shared.Logic.SpecialOrder`; desi
   brakes lose 8 to 9, also with a device that freezes for half a second; driving into a wall loses 25 to 38.
 - `JobBoard.tag` gives the tag to a job the player can do now; the two kinds take turns. It leaves the board when the job is taken: who gives up gets that
   job back without it. The next one comes 3 to 5 minutes after the last one ended. Not saved.
+- Best times: a rush order made in time leaves seconds on the clock; the most per job type is the player's record (`stats.bestRush`), shown on the pay slip
+  and on the board. It pays nothing. Design: `docs/superpowers/specs/2027-01-02-best-times-design.md`.
 - The tip is its own entry in the ledger (`tip:<job>`) and its own part of the pay slip. Goals count finished orders with or without it (`stats.specialOrders`).
 
 Each purchase was priced at roughly 4–10 jobs of the tier where it unlocks. Goal rewards cover

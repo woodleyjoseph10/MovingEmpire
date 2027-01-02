@@ -118,6 +118,13 @@ return function(t: RunUnitTest.TestContext)
 		expect.falsy(open)
 	end)
 
+	t.test("a rush order that was made says how it compares", function()
+		expect.equal(ContractPanel.recordText({ left = 33 }), "0:33 left. Your first record!")
+		expect.equal(ContractPanel.recordText({ left = 48, best = 33 }), "0:48 left. New record!")
+		expect.equal(ContractPanel.recordText({ left = 20, best = 48 }), "0:20 left. Your record: 0:48")
+		expect.equal(ContractPanel.recordText({ left = 48, best = 48 }), "0:48 left. Your record: 0:48")
+	end)
+
 	t.test("stars always show five", function()
 		expect.equal(ContractPanel.stars(2), "★★☆☆☆")
 	end)

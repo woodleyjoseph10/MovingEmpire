@@ -93,12 +93,13 @@ function CompanySystem.addXp(player: Player, amount: number): boolean
 	return ok
 end
 
--- Records a completed contract in the player's statistics.
+-- Records a completed contract in the player's statistics. `rushLeft`: seconds left in a rush order made in time.
 function CompanySystem.recordContractCompleted(
 	player: Player,
 	earnings: number,
 	templateId: string,
-	special: boolean
+	special: boolean,
+	rushLeft: number?
 ): boolean
 	return PlayerDataSystem.update(player, "stats", function(data)
 		data.stats.contractsCompleted += 1
@@ -106,6 +107,9 @@ function CompanySystem.recordContractCompleted(
 		data.stats.specialOrders += if special then 1 else 0
 		local byTemplate = data.stats.contractsByTemplate
 		byTemplate[templateId] = (byTemplate[templateId] or 0) + 1
+		if rushLeft then
+			data.stats.bestRush[templateId] = math.max(rushLeft, data.stats.bestRush[templateId] or 0)
+		end
 	end)
 end
 

@@ -15,6 +15,7 @@ local BaseController = require(script.Parent.BaseController)
 local Business = require(ReplicatedStorage.Shared.Logic.Business)
 local ClientNet = require(script.Parent.Parent.Net.ClientNet)
 local ContractController = require(script.Parent.ContractController)
+local ContractPanel = require(script.Parent.Parent.UI.ContractPanel)
 local DailyGift = require(ReplicatedStorage.Shared.Logic.DailyGift)
 local Districts = require(ReplicatedStorage.Shared.Config.Districts)
 local Employees = require(ReplicatedStorage.Shared.Config.Employees)
@@ -384,6 +385,7 @@ function RevealController.paySlip(
 		total = math.max(all, job.payout + job.tip),
 		xp = new.totalXp - old.totalXp,
 		details = Language.join(parts, "  ·  "),
+		record = if job.record then ContractPanel.recordText(job.record) else nil,
 		level = old.level,
 		from = Hud.xpFraction(old),
 		to = if levelUp then 1 else Hud.xpFraction(new),

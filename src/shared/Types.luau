@@ -79,6 +79,8 @@ export type ContractView = {
 	-- The challenge of a special order, and its tip once it is paid.
 	special: SpecialOrder.Order?,
 	tip: number,
+	-- Once a rush order was made in time: how it compares with the player's record.
+	record: SpecialOrder.Record?,
 }
 
 -- A job on the board. Every template has a place there, empty for a while after the job is done; `locked` explains why
@@ -99,6 +101,8 @@ export type ContractOfferView = {
 	total: number,
 	requiredLevel: number,
 	special: SpecialOrder.Kind?,
+	-- The player's record in rush orders of this template: seconds left.
+	bestRush: number?,
 	-- Player-facing reason the job can't be accepted (level, district, truck size), or nil.
 	locked: string?,
 	-- False when every job site for it is busy (other players are using them).

@@ -736,6 +736,7 @@ Key,Context,Example,Source
 ,,,Your new {1}
 ,,,Your next free tow isn't ready yet.
 ,,,Your next job is on the Job Board.
+,,,Your record: {1} left. Can you beat it?
 ,,,Your roster is full ({1}). Level up or upgrade your office to hire more.
 ,,,Your save data was opened on another server. Please rejoin.
 ,,,Your truck
@@ -826,6 +827,9 @@ Key,Context,Example,Source
 ,,,{1} jobs
 ,,,{1} jobs completed
 ,,,{1} joined your crew as a {2}!
+,,,{1} left. New record!
+,,,{1} left. Your first record!
+,,,{1} left. Your record: {2}
 ,,,{1} look
 ,,,{1} more unlocks
 ,,,{1} pass  {2}

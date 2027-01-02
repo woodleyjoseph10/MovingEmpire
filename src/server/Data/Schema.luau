@@ -42,6 +42,8 @@ export type ProfileData = {
 		contractsByTemplate: { [string]: number },
 		-- Special orders finished, with or without the tip.
 		specialOrders: number,
+		-- Most seconds left in a rush order, per template id.
+		bestRush: { [string]: number },
 	},
 	-- M3 business sections. All additive: normalize() fills them for older profiles.
 	fleet: {
@@ -108,6 +110,7 @@ function Schema.defaults(): ProfileData
 			lifetimeEarnings = 0,
 			contractsByTemplate = {},
 			specialOrders = 0,
+			bestRush = {},
 		},
 		fleet = {
 			owned = { [Vehicles.STARTER_ID] = true },
@@ -407,13 +410,15 @@ function Schema.normalize(data: RawTable): (ProfileData, { string })
 	fixInteger(stats, "contractsFailed", 0, 0, math.huge, "stats", repairs)
 	fixInteger(stats, "lifetimeEarnings", 0, 0, math.huge, "stats", repairs)
 	fixInteger(stats, "specialOrders", 0, 0, math.huge, "stats", repairs)
-	local byTemplate = section(stats, "contractsByTemplate", repairs)
-	for id, count in byTemplate do
-		if type(id) ~= "string" or not isFiniteNumber(count) or (count :: number) < 0 then
-			byTemplate[id] = nil
-			table.insert(repairs, `stats.contractsByTemplate: dropped {tostring(id)}`)
-		else
-			byTemplate[id] = math.floor(count :: number)
+	for _, name in { "contractsByTemplate", "bestRush" } do
+		local byTemplate = section(stats, name, repairs)
+		for id, count in byTemplate do
+			if type(id) ~= "string" or not isFiniteNumber(count) or (count :: number) < 0 then
+				byTemplate[id] = nil
+				table.insert(repairs, `stats.{name}: dropped {tostring(id)}`)
+			else
+				byTemplate[id] = math.floor(count :: number)
+			end
 		end
 	end
 

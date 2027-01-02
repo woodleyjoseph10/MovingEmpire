@@ -287,6 +287,17 @@ function ContractPanel.specialText(order: SpecialOrder.Order, now: number): (str
 	return `Rush order: {ContractPanel.clock(order.seconds)} from the first item`, true
 end
 
+-- The line of a rush order made in time, on the pay slip.
+function ContractPanel.recordText(record: SpecialOrder.Record): string
+	local left, best = ContractPanel.clock(record.left), record.best
+	if best == nil then
+		return `{left} left. Your first record!`
+	elseif record.left > best then
+		return `{left} left. New record!`
+	end
+	return `{left} left. Your record: {ContractPanel.clock(best)}`
+end
+
 -- "🕒 2 new jobs are on the way, the next in 2:41", or "" when none is.
 function ContractPanel.comingText(newJobs: number, seconds: number): string
 	if newJobs <= 0 then
@@ -373,6 +384,9 @@ local function slip(
 	local note = if locked
 		then `🔒 {Language.text(locked)}`
 		elseif first and bonus then bonus
+		elseif
+			offer.special == "Rush" and offer.bestRush
+		then `Your record: {ContractPanel.clock(offer.bestRush)} left. Can you beat it?`
 		elseif offer.special == "Rush" then "Deliver everything before the time is up and get a tip."
 		elseif offer.special == "Fragile" then "Drive gently: after three hard bumps the tip is gone."
 		else `{Language.text(offer.districtName)}. {Language.text(offer.description)}`

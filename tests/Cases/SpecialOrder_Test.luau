@@ -29,6 +29,20 @@ return function(t: RunUnitTest.TestContext)
 		expect.equal(SpecialOrder.tip(order, 1001), 250)
 	end)
 
+	t.test("only a rush order that was made has time left", function()
+		local order = SpecialOrder.new("Rush", 100)
+		expect.equal(SpecialOrder.left(order, 0), nil)
+		SpecialOrder.tick(order, 0, true, false)
+		-- Rounded like the clock on the job card.
+		expect.equal(SpecialOrder.left(order, 66.5), 34)
+		-- Delivered in time, but looked at late.
+		expect.equal(SpecialOrder.left(order, 100.2), 1)
+		SpecialOrder.tick(order, 101, true, false)
+		expect.equal(SpecialOrder.left(order, 101), nil)
+		expect.equal(SpecialOrder.left(SpecialOrder.new("Fragile", 0), 0), nil)
+		expect.equal(SpecialOrder.left(nil, 0), nil)
+	end)
+
 	t.test("the last hit costs the tip, and a rush order has no hits", function()
 		local order = SpecialOrder.new("Fragile", 0)
 		for _ = 1, SpecialOrders.HITS - 1 do

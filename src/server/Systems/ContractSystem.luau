@@ -66,9 +66,10 @@ export type Contract = {
 	wages: number,
 	-- What fell off the truck so far (ContractLogic.stars).
 	damage: number,
-	-- The challenge of a special order, and the tip it paid.
+	-- The challenge of a special order, the tip it paid, and how a rush order compares with the player's record.
 	special: SpecialOrder.Order?,
 	tip: number,
+	record: SpecialOrder.Record?,
 	property: District.Property,
 	destination: District.Destination,
 	truck: VehicleSystem.Truck,
@@ -299,11 +300,13 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 			truckId = contract.truck.id,
 			special = if contract.special then table.clone(contract.special) else nil,
 			tip = contract.tip,
+			record = contract.record,
 		}
 	end
 	local board = offers[player]
 	if board and contract == nil then
 		local facts = contractFacts(player)
+		local data = PlayerDataSystem.getData(player)
 		for _, offer in board do
 			-- Jobs above the player's level stay off the board; a missing permit or too small a truck still shows.
 			if facts.level < offer.template.requiredLevel then
@@ -331,6 +334,7 @@ function ContractSystem.buildView(player: Player): Types.ContractsView
 				total = ContractLogic.itemCount(template),
 				requiredLevel = template.requiredLevel,
 				special = offer.special,
+				bestRush = if data then data.stats.bestRush[template.id] else nil,
 				locked = if check.ok then nil else check.err,
 				available = districtReady and PropertySystem.hasFreeProperty(template.district) and #destinationsFor(
 					template
@@ -408,12 +412,14 @@ local function complete(contract: Contract)
 		if tip > 0 and EconomySystem.grant(owner, tip, `tip:{contract.template.id}`).ok then
 			contract.tip = tip
 		end
-		CompanySystem.recordContractCompleted(
-			owner,
-			payout + contract.tip,
-			contract.template.id,
-			contract.special ~= nil
-		)
+		local templateId = contract.template.id
+		local left = SpecialOrder.left(contract.special, Workspace:GetServerTimeNow())
+		local data = PlayerDataSystem.getData(owner)
+		local best = if data then data.stats.bestRush[templateId] else nil
+		CompanySystem.recordContractCompleted(owner, payout + contract.tip, templateId, contract.special ~= nil, left)
+		if data and left then
+			contract.record = { left = left, best = best }
+		end
 	else
 		warn(`[ContractSystem] payout failed for {owner.UserId}: {result.err}`)
 		NotificationSystem.notify(owner, "Error", "Job complete, but the payment failed. Please rejoin.")
@@ -580,6 +586,7 @@ local function accept(player: Player, offerId: string)
 		damage = 0,
 		special = nil,
 		tip = 0,
+		record = nil,
 		property = property,
 		destination = destination,
 		truck = truck,

@@ -16,6 +16,9 @@ export type Order = {
 	missed: boolean,
 }
 
+-- How a rush order that was made in time went: seconds left, and the player's record before it (nil: the first one).
+export type Record = { left: number, best: number? }
+
 -- Speeds of a truck in the last moment, oldest first.
 export type Track = { { at: number, speed: number } }
 
@@ -60,6 +63,14 @@ end
 -- What comes on top of `pay` when the job is done.
 function SpecialOrder.tip(order: Order?, pay: number): number
 	return if order and not order.missed then pay * SpecialOrders.TIP_PERCENT // 100 else 0
+end
+
+-- Whole seconds left on the clock of a rush order that was just made, as the job card shows them; nil for any other.
+function SpecialOrder.left(order: Order?, now: number): number?
+	if order == nil or order.kind ~= "Rush" or order.missed or order.endsAt == nil then
+		return nil
+	end
+	return math.max(1, math.ceil(order.endsAt - now))
 end
 
 -- Notes the speed of a truck; true if it lost so much at once that this was a crash and no braking.

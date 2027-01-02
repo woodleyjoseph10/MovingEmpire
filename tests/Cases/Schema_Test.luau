@@ -202,5 +202,13 @@ return function(t: RunUnitTest.TestContext)
 		})
 		expect.deepEqual(data.stats.contractsByTemplate, { StarterMove = 3 })
 		expect.equal(data.stats.specialOrders, 0)
+		expect.deepEqual(data.stats.bestRush, {})
+	end)
+
+	t.test("repairs rush records", function()
+		local data = Schema.normalize({
+			stats = { bestRush = { FamilyMove = 48, StarterMove = -1, OfficeMove = "9", [5] = 2 } },
+		})
+		expect.deepEqual(data.stats.bestRush, { FamilyMove = 48 })
 	end)
 end
